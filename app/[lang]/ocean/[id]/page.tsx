@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import LegendScreen from "@/components/legend/LegendScreen";
 import LegendJsonLd from "@/components/seo/LegendJsonLd";
-import { getLegendForMetadata } from "@/lib/seo/fetchForMetadata";
+import { getLegendForMetadata, getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { buildLegendMetadata } from "@/lib/seo/legendMetadata";
 import { resolveMetadataLocale } from "@/lib/seo/site";
 
@@ -28,14 +28,21 @@ export default async function OceanLegendPage({
 }) {
   const { id } = await params;
   const lang = resolveMetadataLocale((await headers()).get("accept-language"));
-  const data = await getLegendForMetadata(id);
+  const [data, feedData] = await Promise.all([
+    getLegendForMetadata(id),
+    getHomeFeedForHydration(),
+  ]);
 
   return (
     <>
       {data && (
         <LegendJsonLd legend={data.legend} videos={data.videos} world={data.world} lang={lang} />
       )}
-      <LegendScreen slug={id} />
+      <LegendScreen
+        slug={id}
+        initialData={data ? { legend: data.legend, videos: data.videos } : undefined}
+        initialFeedData={feedData}
+      />
     </>
   );
 }
