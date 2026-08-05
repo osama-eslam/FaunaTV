@@ -33,7 +33,11 @@ export default async function OceanLegendPage({
       {data && (
         <LegendJsonLd legend={data.legend} videos={data.videos} world={data.world} lang={lang} />
       )}
-      <LegendScreen slug={id} initialFeedData={feedData} />
+      <LegendScreen
+        slug={id}
+        initialData={data ? { legend: data.legend, videos: data.videos } : undefined}
+        initialFeedData={feedData}
+      />
     </>
   );
 }
