@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 /**
@@ -21,6 +22,33 @@ const supabase = createClient(
 const VALID_TYPES = new Set(["pageview", "search", "vital", "error", "security"]);
 const RATE_LIMIT_MAX = 60; // requests
 const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
+
+// Every field below lands in a row an anonymous caller controls, so each one
+// needs a ceiling — without them a single request can write an arbitrarily
+// large blob, and the rate limit only caps how *often* that happens, not how
+// big it gets. The limits are far above any value the client actually sends
+// (a real `metadata` is a few hundred bytes) so legitimate events never trip.
+const MAX_BODY_BYTES = 16 * 1024;
+const MAX_METADATA_BYTES = 4 * 1024;
+const MAX_SESSION_ID = 128;
+const MAX_PATH = 512;
+const MAX_REFERRER = 1024;
+const MAX_SHORT_TEXT = 64; // device_type / browser / os / language
+const MAX_SCREEN_DIMENSION = 20_000;
+
+/** Trims a client-supplied string to its column's sane maximum; longer is abuse, not data. */
+function clampText(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, max) : null;
+}
+
+/** Screen size is the only numeric client input — keep it inside plausible device bounds. */
+function clampDimension(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  const rounded = Math.round(value);
+  return rounded > 0 && rounded <= MAX_SCREEN_DIMENSION ? rounded : null;
+}
 
 type TrackBody = {
   type?: string;
@@ -53,6 +81,12 @@ export async function POST(request: Request) {
     );
   }
 
+  // Refuse oversized payloads before parsing them — reading the body first
+  // would mean buffering whatever was sent.
+  if (Number(request.headers.get("content-length") ?? "0") > MAX_BODY_BYTES) {
+    return NextResponse.json({ ok: false, error: "payload_too_large" }, { status: 413 });
+  }
+
   let body: TrackBody;
   try {
     body = (await request.json()) as TrackBody;
@@ -60,8 +94,36 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 
-  if (!body.type || !VALID_TYPES.has(body.type) || !body.session_id) {
+  const sessionId = clampText(body.session_id, MAX_SESSION_ID);
+  if (!body.type || !VALID_TYPES.has(body.type) || !sessionId) {
     return NextResponse.json({ ok: false }, { status: 400 });
+  }
+
+  const rawMetadata = body.metadata;
+  if (
+    rawMetadata !== undefined &&
+    (typeof rawMetadata !== "object" || rawMetadata === null || Array.isArray(rawMetadata))
+  ) {
+    return NextResponse.json({ ok: false }, { status: 400 });
+  }
+  const metadata = rawMetadata ?? {};
+  if (JSON.stringify(metadata).length > MAX_METADATA_BYTES) {
+    return NextResponse.json({ ok: false, error: "metadata_too_large" }, { status: 413 });
+  }
+
+  // `user_id` decides which account an event is attributed to, so it must
+  // never be taken from the request body — any caller could otherwise write
+  // events onto someone else's account. sendBeacon is same-origin, so the
+  // session cookie rides along and we can resolve the real user from it.
+  // Anonymous visitors claim no id and skip the auth round-trip entirely,
+  // which keeps the overwhelmingly common path free of extra latency.
+  let userId: string | null = null;
+  if (typeof body.user_id === "string" && body.user_id.length > 0) {
+    const sessionClient = await createSupabaseServerClient();
+    const {
+      data: { user },
+    } = await sessionClient.auth.getUser();
+    userId = user?.id ?? null;
   }
 
   const country = request.headers.get("x-vercel-ip-country");
@@ -69,19 +131,19 @@ export async function POST(request: Request) {
 
   const { error } = await supabase.from("analytics_events").insert({
     type: body.type,
-    session_id: body.session_id,
-    user_id: body.user_id ?? null,
-    path: body.path ?? null,
-    referrer: body.referrer ?? null,
+    session_id: sessionId,
+    user_id: userId,
+    path: clampText(body.path, MAX_PATH),
+    referrer: clampText(body.referrer, MAX_REFERRER),
     country: country ? decodeURIComponent(country) : null,
     city: city ? decodeURIComponent(city) : null,
-    device_type: body.device_type ?? null,
-    browser: body.browser ?? null,
-    os: body.os ?? null,
-    screen_width: body.screen_width ?? null,
-    screen_height: body.screen_height ?? null,
-    language: body.language ?? null,
-    metadata: body.metadata ?? {},
+    device_type: clampText(body.device_type, MAX_SHORT_TEXT),
+    browser: clampText(body.browser, MAX_SHORT_TEXT),
+    os: clampText(body.os, MAX_SHORT_TEXT),
+    screen_width: clampDimension(body.screen_width),
+    screen_height: clampDimension(body.screen_height),
+    language: clampText(body.language, MAX_SHORT_TEXT),
+    metadata,
   });
 
   if (error) {

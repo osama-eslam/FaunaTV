@@ -1,11 +1,18 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
  * Real health checks for the Command Center's status strip — no decorative
  * green dots. Each subsystem is actually probed with a timed network call;
  * "down" means the call genuinely failed, "degraded" means it succeeded but
  * was slow (>2s), "operational" otherwise.
+ *
+ * Admin-gated for the same reason the probes are real: every call fans out
+ * into three upstream requests (database, auth, storage), so left open this
+ * would be both an unauthenticated way to generate load on those subsystems
+ * and a public readout of their status. The only caller is the Command
+ * Center's own status strip, which already runs behind an admin session.
  */
 export const runtime = "nodejs";
 
@@ -33,6 +40,20 @@ function classify(result: { ok: boolean; latencyMs: number }): CheckResult {
 }
 
 export async function GET() {
+  const sessionClient = await createSupabaseServerClient();
+
+  const {
+    data: { user },
+  } = await sessionClient.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: "يجب تسجيل الدخول." }, { status: 401 });
+  }
+
+  const { data: isAdmin, error: adminCheckError } = await sessionClient.rpc("is_active_admin");
+  if (adminCheckError || !isAdmin) {
+    return NextResponse.json({ error: "غير مصرَّح لك بتنفيذ هذا الإجراء." }, { status: 403 });
+  }
+
   const start = Date.now();
 
   const [dbCheck, authCheck, storageCheck] = await Promise.all([
