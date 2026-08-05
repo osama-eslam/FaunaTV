@@ -1,0 +1,224 @@
+"use client";
+
+import Link from "next/link";
+import { useReveal } from "@/lib/motionPresets";
+import { Button } from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import Eyebrow from "@/components/ui/Eyebrow";
+import Logo from "@/components/ui/Logo";
+import {
+  ArrowIcon,
+  ArrowUpIcon,
+  InstagramIcon,
+  YoutubeIcon,
+  FacebookIcon,
+  XIcon,
+} from "@/components/ui/Icon";
+import { getSiteSections, legendHref, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";
+import { useLanguage } from "@/lib/i18n/language";
+import { useT } from "@/lib/i18n/useT";
+
+const SOCIAL_LINKS = [
+  { id: "instagram", label: "Instagram", Icon: InstagramIcon },
+  { id: "youtube", label: "YouTube", Icon: YoutubeIcon },
+  { id: "facebook", label: "Facebook", Icon: FacebookIcon },
+  { id: "x", label: "X", Icon: XIcon },
+];
+
+/**
+ * Rendered on every page (home, legend, ocean) rather than being homepage-only,
+ * so the archive's exploration paths stay one scroll away no matter where a
+ * visitor lands. Every link is still derived from the live feed — nothing
+ * here points at a section, world or legend that does not actually exist.
+ */
+export default function Footer({
+  legends,
+  feed,
+}: {
+  legends: LegendCardRow[];
+  feed: HomeFeed;
+}) {
+  const revealRef = useReveal<HTMLDivElement>();
+  const t = useT();
+  const { lang } = useLanguage();
+
+  const sections = getSiteSections(feed, lang);
+  const topLegends = legends.filter((legend) => legend.is_featured).slice(0, 6);
+  const worlds = feed.categoryBanners;
+
+  return (
+    <footer className="relative overflow-hidden border-t border-white/10 bg-black">
+      {/* Faint gold aura rising from the bottom edge */}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-64 opacity-[0.07]"
+        aria-hidden="true"
+        style={{
+          background:
+            "radial-gradient(ellipse 60% 100% at 50% 100%, var(--accent-gold) 0%, transparent 70%)",
+        }}
+      />
+
+      <div
+        ref={revealRef}
+        className="reveal relative mx-auto w-full max-w-7xl px-6 py-16 md:px-10 md:py-20"
+      >
+        <div className="grid gap-14 lg:grid-cols-[1.1fr_1.9fr] lg:gap-20">
+          {/* Brand + newsletter + social */}
+          <div>
+            <div className="flex items-center gap-3">
+              <Logo size={56} className="shadow-[0_0_16px_rgba(201,169,106,0.35)]" />
+              <p className="font-heading text-3xl font-black text-accent-gold [text-shadow:0_0_24px_rgba(201,169,106,0.45)]">
+                {t.brand}
+              </p>
+            </div>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-400">
+              {t.footer.tagline}
+            </p>
+
+            <form
+              className="mt-8"
+              onSubmit={(e) => e.preventDefault()}
+              aria-label={t.footer.newsletterAria}
+            >
+              <p className="text-sm font-bold text-foreground">
+                {t.footer.newsletterTitle}
+              </p>
+              <div className="mt-3 flex items-center gap-2 rounded-full border border-white/15 bg-white/5 p-1.5 backdrop-blur-xl transition-colors duration-300 focus-within:border-accent-gold/60">
+                <input
+                  type="email"
+                  required
+                  placeholder={t.footer.emailPlaceholder}
+                  aria-label={t.footer.emailAria}
+                  className="w-full min-w-0 bg-transparent px-4 text-sm text-foreground placeholder:text-neutral-500 focus:outline-none"
+                />
+                <Button type="submit" variant="accent" size="sm" className="shrink-0">
+                  {t.footer.subscribe}
+                  <ArrowIcon direction="left" className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </form>
+
+            <div className="mt-8 flex items-center gap-2.5">
+              {SOCIAL_LINKS.map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  title={`${label} — ${t.footer.comingSoon}`}
+                  aria-label={`${label} — ${t.footer.comingSoon}`}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.03] text-neutral-400 transition-all duration-300 hover:border-accent-gold/50 hover:bg-accent-gold/[0.08] hover:text-accent-gold"
+                >
+                  <Icon className="h-[17px] w-[17px]" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick links — every entry derived from the live archive */}
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+            <div>
+              <Eyebrow label={t.footer.quickLinks} />
+              <ul className="mt-4 space-y-3">
+                <li>
+                  <Link
+                    href="/"
+                    className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+                  >
+                    {t.footer.homeLink}
+                  </Link>
+                </li>
+                {sections.map((section) => (
+                  <li key={section.id}>
+                    <a
+                      href={`/#${section.id}`}
+                      className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+                    >
+                      {section.title}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <Link
+                    href="/super-admin"
+                    className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+                  >
+                    {t.footer.adminLink}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {worlds.length > 0 && (
+              <div>
+                <Eyebrow label={t.footer.worldsHeading} />
+                <ul className="mt-4 space-y-3">
+                  {worlds.map((world) => (
+                    <li key={world.id}>
+                      <a
+                        href={world.href}
+                        className="group flex items-baseline gap-2 text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+                      >
+                        <span className="truncate">{world.title}</span>
+                        <span className="shrink-0 text-[11px] text-neutral-500 transition-colors duration-300 group-hover:text-accent-gold/60">
+                          {world.count}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {topLegends.length > 0 && (
+              <div>
+                <Eyebrow label={t.footer.topLegendsHeading} />
+                <ul className="mt-4 space-y-3">
+                  {topLegends.map((legend) => (
+                    <li key={legend.id}>
+                      <a
+                        href={legendHref(legend)}
+                        className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+                      >
+                        {legend.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Community — placeholder for a feature not built yet */}
+        <div className="mt-14 flex flex-col items-start justify-between gap-5 rounded-2xl border border-dashed border-white/12 bg-white/[0.02] px-6 py-6 sm:flex-row sm:items-center md:px-8">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <p className="text-sm font-bold text-foreground">{t.footer.communityTitle}</p>
+              <Badge tone="neutral">{t.footer.comingSoon}</Badge>
+            </div>
+            <p className="mt-2 max-w-lg text-sm leading-relaxed text-neutral-500">
+              {t.footer.communityDescription}
+            </p>
+          </div>
+          <Button variant="ghost" size="sm" disabled className="shrink-0">
+            {t.footer.communityCta}
+          </Button>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row">
+          <p className="text-xs text-neutral-500">
+            © {new Date().getFullYear()} {t.brand} — {t.footer.copyright}
+          </p>
+          <Button
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            variant="ghost"
+            size="sm"
+          >
+            {t.footer.backToTop}
+            <ArrowUpIcon className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+      </div>
+    </footer>
+  );
+}

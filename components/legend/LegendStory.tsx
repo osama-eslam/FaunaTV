@@ -1,0 +1,124 @@
+"use client";
+
+import { useReveal } from "@/lib/motionPresets";
+import Tag from "@/components/ui/Tag";
+import Eyebrow from "@/components/ui/Eyebrow";
+import type { LegendPageData } from "@/lib/useLegendData";
+import { useT } from "@/lib/i18n/useT";
+import { useTrackChapterRead } from "@/lib/auth/useTrackActivity";
+
+/** One reveal-on-scroll chapter — a full editorial spread with its own numeral, image and pull-quote. */
+function ChapterCard({
+  chapter,
+  index,
+  total,
+}: {
+  chapter: LegendPageData["chapters"][number];
+  index: number;
+  total: number;
+}) {
+  const revealRef = useReveal<HTMLElement>();
+  const t = useT();
+  useTrackChapterRead(chapter.id, revealRef);
+
+  return (
+    <article
+      ref={revealRef}
+      className="reveal relative overflow-hidden rounded-2xl border border-white/10"
+    >
+      <div className="card-glass absolute inset-0" aria-hidden="true" />
+      {chapter.image_url && (
+        <div className="relative aspect-[16/9] w-full overflow-hidden sm:aspect-[21/9]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={chapter.image_url}
+            alt={chapter.title}
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+        </div>
+      )}
+
+      <div className="p-6 md:p-12">
+        <div className="mx-auto max-w-[68ch]">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-accent-gold/70 font-heading text-sm font-black text-accent-gold">
+              {chapter.chapter_number}
+            </span>
+            <Tag>{t.legendPage.story.chapterOf(index + 1, total)}</Tag>
+          </div>
+
+          <h3 className="mt-5 font-heading text-2xl leading-tight font-black text-white md:text-3xl">
+            {chapter.title}
+          </h3>
+
+          <div className="mt-5 h-px w-16 bg-gradient-to-l from-accent-gold/70 to-transparent" />
+
+          <div className="mt-6 space-y-5 text-[17px] leading-[1.9] text-neutral-300">
+            {chapter.content.split(/\n{2,}/).map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
+          </div>
+
+          {chapter.quote && (
+            <div className="relative mt-8">
+              <div
+                className="ambient-glow pointer-events-none absolute -inset-4 -z-10 opacity-80 blur-xl"
+                aria-hidden="true"
+              />
+              <blockquote className="relative border-s-4 border-accent-gold bg-white/[0.03] px-6 py-5 text-lg leading-relaxed font-semibold text-accent-gold italic">
+                <span
+                  className="absolute -top-3 -start-1 text-4xl text-accent-gold/30"
+                  aria-hidden="true"
+                >
+                  &ldquo;
+                </span>
+                {chapter.quote}
+              </blockquote>
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * The editorial heart of the page. `descText` opens as a magazine lede (drop
+ * cap and all); the chapters follow as full spreads. Either half can carry
+ * the section alone — a legend with only a short description but no written
+ * chapters yet still gets a proper story section, not a placeholder.
+ */
+export default function LegendStory({
+  descText,
+  chapters,
+}: {
+  descText: string | null;
+  chapters: LegendPageData["chapters"];
+}) {
+  const hasChapters = chapters.length > 0;
+  const t = useT();
+  if (!descText && !hasChapters) return null;
+
+  return (
+    <section id="story" className="relative scroll-mt-24 py-16 md:py-24">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Eyebrow label={t.legendPage.story.eyebrow} className="mb-10 md:mb-14" />
+
+        {descText && (
+          <p className="mx-auto max-w-[68ch] text-lg leading-[2] text-neutral-300 first-letter:float-start first-letter:me-3 first-letter:font-heading first-letter:text-6xl first-letter:leading-[0.8] first-letter:font-black first-letter:text-accent-gold md:text-xl">
+            {descText}
+          </p>
+        )}
+
+        {hasChapters && (
+          <div className={`space-y-10 ${descText ? "mt-14 md:mt-16" : ""}`}>
+            {chapters.map((chapter, i) => (
+              <ChapterCard key={chapter.id} chapter={chapter} index={i} total={chapters.length} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

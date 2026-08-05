@@ -1,26 +1,477 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0d0d0d;
+  --foreground: #ffffff;
+  --accent-gold: #c9a96a;
+  --accent-gold-bright: #ddc08a;
+  --glass-bg: rgba(15, 15, 15, 0.35);
+  /* A deliberately distinct near-black for card/chrome surfaces (PosterCard,
+     VideoCard, ShelfRow arrows) — one step lighter than the page background
+     itself, previously three different un-tokenized hand-picked hexes. */
+  --surface: #111111;
+
+  /* One easing curve for the whole platform — every motion shares it. */
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* A small, shared elevation scale — replaces hand-picked shadow rgba
+     values per component. sm/md/lg are neutral black elevation; glow is the
+     brand-gold accent shadow used on hover/focus states. */
+  --shadow-cine-sm: 0 12px 32px -16px rgba(0, 0, 0, 0.65);
+  --shadow-cine-md: 0 24px 56px -20px rgba(0, 0, 0, 0.75);
+  --shadow-cine-lg: 0 40px 90px -24px rgba(0, 0, 0, 0.85);
+  --shadow-cine-glow: 0 0 40px -8px rgba(201, 169, 106, 0.35);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-accent-gold: var(--accent-gold);
+  --color-accent-gold-bright: var(--accent-gold-bright);
+  --color-glass: var(--glass-bg);
+  --color-surface: var(--surface);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-heading);
+  --ease-cine: var(--ease-cine);
+  --shadow-cine-sm: var(--shadow-cine-sm);
+  --shadow-cine-md: var(--shadow-cine-md);
+  --shadow-cine-lg: var(--shadow-cine-lg);
+  --shadow-cine-glow: var(--shadow-cine-glow);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll experience                                                   */
+/* ------------------------------------------------------------------ */
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps anchor targets clear of the fixed header instead of landing under it. */
+  scroll-padding-top: 96px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Baseline focus ring for chrome that doesn't define its own (footer links,
+   breadcrumbs, nav underlines). Components with an explicit `outline-none` +
+   `focus-visible:ring-*` pair take over from here. */
+:focus-visible {
+  outline: 2px solid rgba(201, 169, 106, 0.55);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reveal — one-shot only                                              */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Blocks rise once, the first time they are seen, then stay put. The previous
+ * two-stage version re-animated on every scroll-past, which meant continuous
+ * observer + style work the whole way down the page.
+ */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.reveal {
+  opacity: 0;
+}
+
+.reveal-in {
+  animation: reveal 0.85s var(--ease-cine) forwards;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scroll-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(7px);
+    opacity: 1;
+  }
+}
+
+@keyframes suggestion-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px -8px rgba(201, 169, 106, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 32px -6px rgba(201, 169, 106, 0.3);
+  }
+}
+
+@keyframes shimmer-shift {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Mobile nav panel — a soft rise-and-fade rather than a directional slide, so
+   it reads correctly regardless of which side `inset-inline-end` resolves to. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fade-up 1s var(--ease-cine) both;
+}
+
+.animate-scroll-bob {
+  animation: scroll-bob 2.6s ease-in-out infinite;
+}
+
+.animate-suggestion-in {
+  animation: suggestion-in 0.3s var(--ease-cine) both;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Glassmorphism, ambient float, stagger reveal                       */
+/* ------------------------------------------------------------------ */
+
+/* Frosted card chrome — uses the --glass-bg token defined above. */
+.card-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Shared "ambient gold glow" backdrop accent — replaces the hand-rolled
+   radial-gradient glows previously duplicated separately across
+   LegendVideoTheatre, HomeCTA, Footer, and AmbientBackdrop. Defaults to the
+   brand gold; pass --glow-tint ("R G B", e.g. from lib/worldTheme.ts) to
+   recolor for a specific World/legend atmosphere. */
+.ambient-glow {
+  background: radial-gradient(
+    50% 55% at 50% 50%,
+    rgb(var(--glow-tint, 201 169 106) / 0.16) 0%,
+    transparent 75%
+  );
+}
+
+/* Idle card glow — opacity-driven, not box-shadow, since the glow layers it
+   sits under are blurred flat-color backgrounds with no shadow to pulse. */
+@keyframes glow-breathe {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+.animate-glow-breathe {
+  animation: glow-breathe 4s var(--ease-cine) infinite;
+}
+
+/* Floating ambient light — a slow, subtle drift for background glow orbs. */
+@keyframes float-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -4%, 0) scale(1.08);
+  }
+}
+
+.animate-float-drift {
+  animation: float-drift 14s var(--ease-cine) infinite;
+}
+
+/* Stagger reveal — reuses @keyframes reveal above, adds a per-item delay
+   driven by an inline --stagger-index custom property. */
+.reveal-stagger {
+  opacity: 0;
+}
+
+.reveal-stagger.reveal-in {
+  animation: reveal 0.85s var(--ease-cine) forwards;
+  animation-delay: calc(var(--stagger-index, 0) * 60ms);
+}
+
+/* ------------------------------------------------------------------ */
+/* Cinematic grades                                                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Hero grade. Deliberately heavy — heavier than a typical hero veil on
+ * purpose. The clip is only a few seconds long, so the goal is never to
+ * show it clearly: it should read as ambient movement behind a black scrim,
+ * present enough to feel alive, dim enough that nobody sits still long
+ * enough to catch it looping. A lens vignette and a faint cool/warm
+ * split-tone sit on top of the center-and-bottom darkening for depth.
+ */
+.hero-grade {
+  background:
+    radial-gradient(
+      135% 115% at 50% 45%,
+      transparent 28%,
+      rgba(13, 13, 13, 0.56) 100%
+    ),
+    radial-gradient(
+      60% 45% at 50% 0%,
+      rgba(90, 130, 170, 0.05) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 90% 70% at 50% 42%,
+      rgba(13, 13, 13, 0.5) 0%,
+      rgba(13, 13, 13, 0.8) 55%,
+      rgba(13, 13, 13, 0.98) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(13, 13, 13, 0.95) 0%,
+      rgba(13, 13, 13, 0.72) 26%,
+      rgba(13, 13, 13, 0.84) 62%,
+      #0d0d0d 100%
+    );
+}
+
+/* A lighter, more visible take on the raw footage than the LegendHero /
+   FeaturedDocumentary treatment — the homepage Hero wants the documentary
+   footage to read clearly behind the content, not just as texture. No blur:
+   the .hero-atmosphere scrim below carries the legibility work instead. */
+.hero-video-grade {
+  filter: contrast(1.05) saturate(0.92) brightness(0.8);
+}
+
+/* The homepage Hero's own vignette — a lighter sibling of .hero-grade (which
+   LegendHero and FeaturedDocumentary also use, so it stays untouched here).
+   Still a heavy dark edge/bottom for text legibility, but the center opens
+   up considerably more so the video reads as "documentary playing behind
+   the content" rather than a black screen. */
+.hero-atmosphere {
+  background:
+    radial-gradient(
+      130% 115% at 50% 42%,
+      transparent 34%,
+      rgba(13, 13, 13, 0.4) 100%
+    ),
+    radial-gradient(
+      60% 45% at 50% 0%,
+      rgba(90, 130, 170, 0.06) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 92% 72% at 50% 46%,
+      rgba(13, 13, 13, 0.22) 0%,
+      rgba(13, 13, 13, 0.52) 58%,
+      rgba(13, 13, 13, 0.86) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(13, 13, 13, 0.62) 0%,
+      rgba(13, 13, 13, 0.22) 24%,
+      rgba(13, 13, 13, 0.4) 55%,
+      rgba(13, 13, 13, 0.85) 88%,
+      #0d0d0d 100%
+    );
+}
+
+/* ------------------------------------------------------------------ */
+/* World atmosphere — a per-World tinted variant of the same heavy       */
+/* cinematic vignette, parameterized by --world-tint ("R G B", set       */
+/* inline per World via lib/worldTheme.ts). Still dark and heavy — the   */
+/* tint only washes through the mid gradient, it never lightens the      */
+/* overall scrim or hurts text contrast at the bottom.                   */
+/* ------------------------------------------------------------------ */
+.world-atmosphere {
+  background:
+    radial-gradient(130% 115% at 50% 42%, transparent 22%, rgba(13, 13, 13, 0.6) 100%),
+    radial-gradient(70% 55% at 50% 0%, rgb(var(--world-tint) / 0.16) 0%, transparent 72%),
+    radial-gradient(
+      ellipse 95% 75% at 50% 45%,
+      rgba(13, 13, 13, 0.42) 0%,
+      rgba(13, 13, 13, 0.8) 55%,
+      rgba(13, 13, 13, 0.97) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(13, 13, 13, 0.88) 0%,
+      rgba(13, 13, 13, 0.5) 30%,
+      rgba(13, 13, 13, 0.82) 68%,
+      #0d0d0d 100%
+    );
+}
+
+.world-glow {
+  background: rgb(var(--world-tint) / 0.1);
+}
+
+/* A near-imperceptible grain over the footage, the same turbulence texture
+   used elsewhere in the archive — reads as film stock rather than a clean
+   digital loop. */
+.hero-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+/* A barely-perceptible continuous zoom, layered under the scroll-driven
+   parallax already applied to the video element — the footage never sits
+   perfectly still, which is most of what separates "premium" from "a static
+   loop". Neutralized globally under prefers-reduced-motion. */
+@keyframes hero-kenburns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.045);
+  }
+}
+
+.hero-kenburns {
+  animation: hero-kenburns 24s ease-in-out infinite alternate;
+}
+
+/* A very slow, barely-perceptible vertical drift for hero posters — just
+   enough to read as "floating" rather than pasted flat onto the page. */
+@keyframes poster-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.animate-poster-float {
+  animation: poster-float 6.5s ease-in-out infinite;
+}
+
+/* Ambient layer vignette — keeps hovered artwork from reaching the edges. */
+.ambient-vignette {
+  background: radial-gradient(
+    ellipse 75% 60% at 50% 42%,
+    rgba(13, 13, 13, 0) 0%,
+    rgba(13, 13, 13, 0.62) 58%,
+    rgba(13, 13, 13, 0.93) 100%
+  );
+}
+
+.text-glow {
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.85);
+}
+
+/* ------------------------------------------------------------------ */
+/* Skeleton loading — a shimmer sweep instead of a generic opacity pulse */
+/* ------------------------------------------------------------------ */
+
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  animation: skeleton-sweep 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion                                                      */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-scroll-bob,
+  .animate-suggestion-in,
+  .animate-float-drift,
+  .animate-glow-breathe,
+  .animate-poster-float,
+  .reveal-in,
+  .reveal-stagger.reveal-in {
+    animation: none;
+  }
+
+  .reveal,
+  .reveal-in,
+  .reveal-stagger {
+    opacity: 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

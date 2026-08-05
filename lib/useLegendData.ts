@@ -1,0 +1,307 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  supabase,
+  type LegendRow,
+  type LegendVideoRow,
+  type StoryChapterRow,
+  type TimelineRow,
+} from "@/lib/supabase";
+import { legendHref, type ShelfCardData } from "@/lib/useHomeFeed";
+import { hashSalt, shuffleTail } from "@/lib/randomize";
+import { useLanguage, type Language } from "@/lib/i18n/language";
+import { categoryLabel } from "@/lib/i18n/strings";
+import { pickNullableText, pickText } from "@/lib/i18n/pick";
+import {
+  localizeChapter,
+  localizeLegend,
+  localizeTimelineEvent,
+  localizeVideo,
+} from "@/lib/i18n/localize";
+
+export type LegendPageData = {
+  legend: LegendRow;
+  videos: LegendVideoRow[];
+  chapters: StoryChapterRow[];
+  timeline: TimelineRow[];
+  /** Other legends worth discovering next — same world first, same category otherwise. */
+  related: ShelfCardData[];
+};
+
+/** What's actually fetched/cached — every field still carries both languages; localization happens at hook-return time (see useLegendData below), keyed off the active language. */
+type RawLegendData = {
+  legend: LegendRow;
+  videos: LegendVideoRow[];
+  chapters: StoryChapterRow[];
+  timeline: TimelineRow[];
+  relatedRows: RelatedRow[];
+};
+
+type LegendDataState =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "empty" }
+  | { status: "ready"; data: LegendPageData };
+
+type RawSettledState =
+  | { status: "error"; message: string }
+  | { status: "empty" }
+  | { status: "ready"; data: RawLegendData };
+
+const RELATED_COLUMNS =
+  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,card_image_url,backdrop_image_url,is_featured";
+
+type RelatedRow = Pick<
+  LegendRow,
+  | "id"
+  | "slug"
+  | "name"
+  | "name_en"
+  | "title"
+  | "title_en"
+  | "category"
+  | "sub_category"
+  | "sub_category_en"
+  | "quote"
+  | "quote_en"
+  | "badge"
+  | "badge_en"
+  | "card_image_url"
+  | "backdrop_image_url"
+  | "is_featured"
+>;
+
+const RELATED_LIMIT = 10;
+
+/**
+ * Legends sharing this one's exact world lead the rail; the rest fill in
+ * from its wider category. Featured legends still lead within each of those
+ * two tiers, but the remainder is shuffled (seeded per-session, salted per
+ * legend) so "More Like This" doesn't freeze into the same order forever.
+ *
+ * Grouping compares the raw (always-Arabic) `sub_category` — a stable,
+ * language-independent key — only the returned card's text is localized.
+ */
+function buildRelated(
+  rows: RelatedRow[],
+  subCategory: string | null,
+  salt: number,
+  lang: Language
+): ShelfCardData[] {
+  const sameWorld = rows.filter((row) => row.sub_category === subCategory);
+  const rest = rows.filter((row) => row.sub_category !== subCategory);
+  const ordered = [
+    ...shuffleTail(sameWorld, (row) => row.is_featured, salt),
+    ...shuffleTail(rest, (row) => row.is_featured, salt + 1),
+  ];
+
+  return ordered.slice(0, RELATED_LIMIT).map((row) => {
+    const quote = pickNullableText(lang, row.quote, row.quote_en);
+    return {
+      id: row.id,
+      title: pickText(lang, row.name, row.name_en),
+      subtitle: quote?.trim() || pickText(lang, row.title, row.title_en),
+      badge: pickNullableText(lang, row.badge, row.badge_en) ?? "",
+      kicker:
+        pickNullableText(lang, row.sub_category, row.sub_category_en)?.trim() ||
+        categoryLabel(lang, row.category),
+      image: row.card_image_url,
+      backdrop: row.backdrop_image_url || row.card_image_url,
+      href: legendHref(row),
+      featured: row.is_featured,
+    };
+  });
+}
+
+async function fetchLegendData(
+  slug: string,
+  partialData?: { legend: LegendRow; videos: LegendVideoRow[] }
+): Promise<RawSettledState> {
+  try {
+    let legend: LegendRow;
+
+    // Use prefetched legend if available (server-side cache), avoiding double-fetch
+    if (partialData?.legend) {
+      legend = partialData.legend;
+    } else {
+      const { data, error } = await supabase
+        .from("legends")
+        .select("id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,accent_color,stats,stats_en,is_featured,created_at")
+        .eq("slug", slug)
+        .maybeSingle();
+
+      if (error) throw new Error(error.message);
+      if (!data) return { status: "empty" };
+
+      legend = data as LegendRow;
+    }
+
+    // Fetch remaining data in parallel — chapters, timeline, and related always need a fresh fetch
+    const [chaptersRes, timelineRes, relatedRes, videosRes] = await Promise.all([
+      supabase
+        .from("story_chapters")
+        .select("id,legend_id,chapter_number,title,content,quote,image_url,display_order,title_en,content_en,quote_en")
+        .eq("legend_id", legend.id)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("legend_timelines")
+        .select("id,legend_id,year,title,description,badge,display_order,title_en,description_en,badge_en")
+        .eq("legend_id", legend.id)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("legends")
+        .select(RELATED_COLUMNS)
+        .eq("category", legend.category)
+        .neq("id", legend.id)
+        .order("created_at", { ascending: false })
+        .limit(20),
+      // Only fetch videos if not already provided via prefetch
+      partialData?.videos ? Promise.resolve({ data: partialData.videos, error: null }) : supabase
+        .from("legend_videos")
+        .select("id,legend_id,title,video_type,youtube_url,youtube_id,chapters,display_order,created_at,title_en,youtube_url_en,youtube_id_en")
+        .eq("legend_id", legend.id)
+        .order("display_order", { ascending: true }),
+    ]);
+
+    const firstError =
+      chaptersRes.error ?? timelineRes.error ?? relatedRes.error ?? videosRes.error;
+    if (firstError) throw new Error(firstError.message);
+
+    return {
+      status: "ready",
+      data: {
+        legend,
+        videos: (videosRes.data ?? []) as LegendVideoRow[],
+        chapters: (chaptersRes.data ?? []) as StoryChapterRow[],
+        timeline: (timelineRes.data ?? []) as TimelineRow[],
+        relatedRows: (relatedRes.data ?? []) as RelatedRow[],
+      },
+    };
+  } catch (err) {
+    return {
+      status: "error",
+      message: err instanceof Error ? err.message : "خطأ غير متوقع.",
+    };
+  }
+}
+
+/** Projects a raw fetch result onto the active language — legend/videos/chapters/timeline fields resolved, related rail rebuilt from its raw candidate rows. */
+function localizeLegendPageData(raw: RawLegendData, lang: Language): LegendPageData {
+  return {
+    legend: localizeLegend(raw.legend, lang),
+    videos: raw.videos.map((video) => localizeVideo(video, lang)),
+    chapters: raw.chapters.map((chapter) => localizeChapter(chapter, lang)),
+    timeline: raw.timeline.map((event) => localizeTimelineEvent(event, lang)),
+    related: buildRelated(raw.relatedRows, raw.legend.sub_category, hashSalt(raw.legend.slug), lang),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Client-side cache — module singleton (per slug) + sessionStorage,    */
+/* mirroring the pattern in useHomeFeed.ts. Only successful results are */
+/* ever cached; a resolved fetch is reused for the rest of the tab      */
+/* session (no repeat network call revisiting the same legend), while a */
+/* failed/empty result is never kept, so the next mount or retry() gets */
+/* a genuinely fresh attempt.                                           */
+/* ------------------------------------------------------------------ */
+
+const legendCache = new Map<string, RawLegendData>();
+const legendPromises = new Map<string, Promise<RawSettledState>>();
+
+function legendSessionKey(slug: string) {
+  // v2: raw cache payload gained the `_en` sibling fields + `relatedRows`
+  // (instead of pre-built, single-language related cards) — bumping the key
+  // means a stale v1 entry is simply ignored rather than crashing localization.
+  return `wl:legend:v2:${slug}`;
+}
+
+function readLegendSessionCache(slug: string): RawLegendData | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(legendSessionKey(slug));
+    return raw ? (JSON.parse(raw) as RawLegendData) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLegendSessionCache(slug: string, data: RawLegendData) {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(legendSessionKey(slug), JSON.stringify(data));
+  } catch {
+    // Best-effort only (private browsing, quota, etc.).
+  }
+}
+
+function loadLegendData(
+  slug: string,
+  partialData?: { legend: LegendRow; videos: LegendVideoRow[] }
+): Promise<RawSettledState> {
+  const cached = legendPromises.get(slug);
+  if (cached) return cached;
+  const p = fetchLegendData(slug, partialData)
+    .then((state) => {
+      if (state.status === "ready") {
+        legendCache.set(slug, state.data);
+        writeLegendSessionCache(slug, state.data);
+      } else {
+        // Don't keep an error/empty result cached — let the next mount retry.
+        legendPromises.delete(slug);
+      }
+      return state;
+    })
+    .catch((err) => {
+      legendPromises.delete(slug);
+      throw err;
+    });
+  legendPromises.set(slug, p);
+  return p;
+}
+
+export function useLegendData(
+  slug: string,
+  initialData?: { legend: LegendRow; videos: LegendVideoRow[] }
+) {
+  const { lang } = useLanguage();
+  const [settled, setSettled] = useState<{
+    slug: string;
+    tick: number;
+    state: RawSettledState;
+  } | null>(() => {
+    const warm = legendCache.get(slug) ?? readLegendSessionCache(slug);
+    if (!warm) return null;
+    legendCache.set(slug, warm);
+    return { slug, tick: 0, state: { status: "ready", data: warm } };
+  });
+  const [fetchTick, setFetchTick] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadLegendData(slug, initialData).then((state) => {
+      if (!cancelled) setSettled({ slug, tick: fetchTick, state });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, fetchTick, initialData]);
+
+  // Loading is DERIVED: any settled result from another slug/tick is stale.
+  const state: LegendDataState = useMemo(() => {
+    const rawState: RawSettledState | { status: "loading" } =
+      settled && settled.slug === slug && settled.tick === fetchTick
+        ? settled.state
+        : { status: "loading" };
+    return rawState.status === "ready"
+      ? { status: "ready", data: localizeLegendPageData(rawState.data, lang) }
+      : rawState;
+  }, [settled, slug, fetchTick, lang]);
+
+  const retry = useCallback(() => {
+    legendPromises.delete(slug);
+    setFetchTick((tick) => tick + 1);
+  }, [slug]);
+
+  return { state, retry };
+}

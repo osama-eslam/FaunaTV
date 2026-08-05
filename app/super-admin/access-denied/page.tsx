@@ -1,0 +1,26 @@
+import { LinkButton } from "@/components/ui/Button";
+
+/** Shown to a logged-in user whose email isn't on the SUPER_ADMIN_EMAILS allowlist — proxy.ts is what actually enforces this, this page is just the explanation. */
+export default function AccessDeniedPage() {
+  return (
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-6 text-center">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-20"
+        aria-hidden="true"
+        style={{
+          background:
+            "radial-gradient(ellipse 60% 45% at 50% 0%, rgba(239,68,68,0.25) 0%, transparent 65%)",
+        }}
+      />
+      <div className="relative w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-8 shadow-2xl backdrop-blur-xl">
+        <h1 className="font-heading text-2xl font-black text-red-300">الوصول مرفوض</h1>
+        <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+          حسابك مسجّل الدخول بنجاح، لكنه غير مصرّح له بالوصول إلى لوحة الإدارة العليا.
+        </p>
+        <LinkButton href="/" variant="ghost" className="mt-6 w-full">
+          العودة للرئيسية
+        </LinkButton>
+      </div>
+    </div>
+  );
+}
