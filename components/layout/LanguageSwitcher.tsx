@@ -19,9 +19,14 @@ const OPTIONS: { code: "ar" | "en"; label: string }[] = [
  * useSearchParams(), specifically to avoid that hook's Suspense-boundary
  * requirement, since this component renders inside Header on every page.
  *
- * On old unprefixed routes there is no [lang] segment to navigate within,
- * so it keeps today's exact behavior: flip the stored preference in place
- * via useLanguage's setLanguage, no navigation.
+ * Switching to English always lands on a real /en/... URL, and switching to
+ * Arabic always lands on the unprefixed one. That matters beyond navigation:
+ * a shared link is the only thing a social scraper ever sees, and it runs no
+ * JavaScript and carries none of the reader's localStorage. While the choice
+ * lived only in browser storage, someone reading in English copied a URL
+ * indistinguishable from the Arabic one, so WhatsApp previewed it in Arabic.
+ * The stored preference is still updated, so unprefixed routes and anything
+ * outside the [lang] tree keep rendering in the chosen language.
  */
 export default function LanguageSwitcher({ className = "" }: { className?: string }) {
   const { lang, setLanguage } = useLanguage();
@@ -31,14 +36,21 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
   const router = useRouter();
 
   const handleSelect = (code: "ar" | "en") => {
-    const currentUrlLang = params.lang === "en" || params.lang === "ar" ? params.lang : null;
-    if (!currentUrlLang) {
-      setLanguage(code);
-      return;
-    }
-    const rest = pathname.slice(`/${currentUrlLang}`.length);
+    if (code === lang) return;
+
+    // `search`/`hash` come from window.location at click-time rather than
+    // useSearchParams(), to avoid that hook's Suspense-boundary requirement —
+    // this component renders inside Header on every page.
     const { search, hash } = window.location;
-    router.replace(`/${code}${rest}${search}${hash}`);
+    const currentUrlLang = params.lang === "en" || params.lang === "ar" ? params.lang : null;
+    const basePath = currentUrlLang ? pathname.slice(`/${currentUrlLang}`.length) : pathname;
+    const normalized = basePath === "" ? "/" : basePath;
+
+    // Arabic is the unprefixed default; only English carries a prefix.
+    const target = code === "en" ? `/en${normalized === "/" ? "" : normalized}` : normalized;
+
+    setLanguage(code);
+    router.push(`${target}${search}${hash}`);
   };
 
   return (

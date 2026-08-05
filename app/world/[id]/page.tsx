@@ -4,7 +4,14 @@ import WorldScreen from "@/components/world/WorldScreen";
 import WorldJsonLd from "@/components/seo/WorldJsonLd";
 import { getWorldForMetadata } from "@/lib/seo/fetchForMetadata";
 import { localizeWorld } from "@/lib/i18n/localize";
-import { resolveMetadataLocale, SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/seo/site";
+import {
+  resolveMetadataLocale,
+  SITE_URL,
+  SITE_NAME,
+  SITE_DESCRIPTION,
+  OG_LOCALE,
+  languageAlternates,
+} from "@/lib/seo/site";
 
 const NOT_FOUND_TITLE = { ar: "العالم غير موجود", en: "World not found" } as const;
 
@@ -32,12 +39,13 @@ export async function generateMetadata({
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical },
+    alternates: { canonical, languages: languageAlternates(canonical) },
     openGraph: {
       title,
       description,
       url: `${SITE_URL}${canonical}`,
       type: "website",
+      locale: OG_LOCALE[lang],
       images: world.cover_image_url ? [{ url: world.cover_image_url }] : undefined,
     },
     twitter: {

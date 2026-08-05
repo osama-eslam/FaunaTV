@@ -1,15 +1,23 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import WorldScreen from "@/components/world/WorldScreen";
 import WorldJsonLd from "@/components/seo/WorldJsonLd";
 import { getWorldForMetadata } from "@/lib/seo/fetchForMetadata";
 import { localizeWorld } from "@/lib/i18n/localize";
-import { resolveMetadataLocale, SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/seo/site";
+import {
+  SITE_URL,
+  SITE_NAME,
+  SITE_DESCRIPTION,
+  OG_LOCALE,
+  languageAlternates,
+  localizedPath,
+  resolveRouteLang,
+} from "@/lib/seo/site";
 
-// Phase 1 routing mirror of app/world/[id]/page.tsx under the new /[lang]/
-// prefix — see app/[lang]/layout.tsx for why this file exists and
-// duplicates its unprefixed sibling verbatim (lang is accepted because the
-// route now carries it, but isn't used yet).
+// Routing mirror of app/world/[id]/page.tsx under the /[lang]/ prefix — see
+// app/[lang]/layout.tsx. Unlike its unprefixed sibling, the language here
+// comes from the URL segment rather than Accept-Language: a social scraper
+// sends no useful Accept-Language, so header-derived language meant /en/...
+// still previewed in Arabic, which is the whole reason this tree exists.
 
 const NOT_FOUND_TITLE = { ar: "العالم غير موجود", en: "World not found" } as const;
 
@@ -18,8 +26,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ lang: string; id: string }>;
 }): Promise<Metadata> {
-  const { id } = await params;
-  const lang = resolveMetadataLocale((await headers()).get("accept-language"));
+  const { lang: langParam, id } = await params;
+  const lang = resolveRouteLang(langParam);
   const worldRow = await getWorldForMetadata(id);
 
   if (!worldRow) {
@@ -30,19 +38,21 @@ export async function generateMetadata({
   }
 
   const world = localizeWorld(worldRow, lang);
-  const canonical = `/world/${world.id}`;
+  const basePath = `/world/${world.id}`;
+  const canonical = localizedPath(basePath, lang);
   const title = `${world.name} — ${SITE_NAME[lang]}`;
   const description = SITE_DESCRIPTION[lang];
 
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical },
+    alternates: { canonical, languages: languageAlternates(basePath) },
     openGraph: {
       title,
       description,
       url: `${SITE_URL}${canonical}`,
       type: "website",
+      locale: OG_LOCALE[lang],
       images: world.cover_image_url ? [{ url: world.cover_image_url }] : undefined,
     },
     twitter: {
@@ -59,8 +69,8 @@ export default async function WorldPage({
 }: {
   params: Promise<{ lang: string; id: string }>;
 }) {
-  const { id } = await params;
-  const lang = resolveMetadataLocale((await headers()).get("accept-language"));
+  const { lang: langParam, id } = await params;
+  const lang = resolveRouteLang(langParam);
   const world = await getWorldForMetadata(id);
 
   return (

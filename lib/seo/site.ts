@@ -57,3 +57,41 @@ export function resolveMetadataLocale(acceptLanguage: string | null): "ar" | "en
   if (!acceptLanguage) return "ar";
   return /^\s*en\b/i.test(acceptLanguage) ? "en" : "ar";
 }
+
+export type MetadataLang = "ar" | "en";
+
+/**
+ * Arabic is served from the unprefixed URL and English from /en.
+ *
+ * Arabic stays unprefixed deliberately: it is the site's default, and it is
+ * what the sitemap, every canonical tag, and every link already shared points
+ * at — moving it would invalidate all of them. English gets a real URL of its
+ * own because that is the only way a social scraper can know which language a
+ * shared link refers to. A scraper runs no JavaScript and carries none of the
+ * reader's localStorage, so a language kept only in browser storage is
+ * invisible to it and the preview always falls back to the default.
+ */
+export function localizedPath(path: string, lang: MetadataLang): string {
+  if (lang !== "en") return path;
+  return path === "/" ? "/en" : `/en${path}`;
+}
+
+/**
+ * hreflang set for a page, so a crawler that finds one language can reach the
+ * other. x-default points at Arabic, matching the unprefixed canonical.
+ */
+export function languageAlternates(path: string): Record<string, string> {
+  return {
+    ar: localizedPath(path, "ar"),
+    en: localizedPath(path, "en"),
+    "x-default": localizedPath(path, "ar"),
+  };
+}
+
+/** Narrows a raw [lang] route segment; anything unexpected falls back to Arabic. */
+export function resolveRouteLang(param: string | undefined): MetadataLang {
+  return param === "en" ? "en" : "ar";
+}
+
+/** Open Graph locale codes — WhatsApp, Facebook and Telegram read these. */
+export const OG_LOCALE = { ar: "ar_AR", en: "en_US" } as const;
