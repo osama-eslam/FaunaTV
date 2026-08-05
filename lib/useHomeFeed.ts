@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   supabase,
   type LegendCategory,
@@ -555,6 +555,35 @@ async function fetchRawFeed(): Promise<RawFeed> {
   };
 }
 
+/**
+ * The warm cache read as an external store rather than during render.
+ * sessionStorage doesn't exist on the server, so seeding the first render
+ * from it made the client's opening HTML disagree with the server's and React
+ * discarded the whole tree. useSyncExternalStore hydrates against
+ * `getWarmFeedServerSnapshot` and only then reveals the cached copy.
+ *
+ * The parsed object is promoted into `homeFeedCache` so repeat calls return
+ * the identical reference — getSnapshot must be referentially stable or React
+ * re-renders forever.
+ */
+function subscribeWarmFeed(): () => void {
+  // Nothing mutates this cache underneath us: the fetch below owns every
+  // write and re-renders through its own state. Subscription exists only to
+  // satisfy the API.
+  return () => {};
+}
+
+function getWarmFeedSnapshot(): RawFeed | null {
+  if (homeFeedCache) return homeFeedCache;
+  const fromSession = readSessionCache();
+  if (fromSession) homeFeedCache = fromSession;
+  return homeFeedCache;
+}
+
+function getWarmFeedServerSnapshot(): RawFeed | null {
+  return null;
+}
+
 function loadHomeFeed(): Promise<RawFeed> {
   if (homeFeedPromise) return homeFeedPromise;
   homeFeedPromise = fetchRawFeed()
@@ -586,24 +615,28 @@ function loadHomeFeed(): Promise<RawFeed> {
  * re-showing a loading skeleton on every single navigation.
  */
 export function useHomeFeed() {
-  const [state, setState] = useState<FeedState>(() => {
-    const warm = homeFeedCache ?? readSessionCache();
-    if (warm) {
-      homeFeedCache = warm;
-      return { status: "ready", ...warm };
-    }
-    return { status: "loading" };
-  });
+  const warm = useSyncExternalStore(
+    subscribeWarmFeed,
+    getWarmFeedSnapshot,
+    getWarmFeedServerSnapshot
+  );
+  const [fetched, setFetched] = useState<RawFeed | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     void loadHomeFeed().then((raw) => {
-      if (!cancelled) setState({ status: "ready", ...raw });
+      if (!cancelled) setFetched(raw);
     });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  // Fresh data once it lands, the session's warm copy until then, and the
+  // loading skeleton only when there is neither. Server-side `warm` is always
+  // null, so the server and the client's first render agree on "loading".
+  const raw = fetched ?? warm;
+  const state: FeedState = raw ? { status: "ready", ...raw } : { status: "loading" };
 
   const { lang } = useLanguage();
   const rawLegends = state.status === "ready" ? state.legends : EMPTY_LEGENDS;

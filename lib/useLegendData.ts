@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   supabase,
   type LegendRow,
@@ -235,6 +235,37 @@ function writeLegendSessionCache(slug: string, data: RawLegendData) {
   }
 }
 
+/**
+ * The warm cache read as an external store rather than during render.
+ * sessionStorage doesn't exist on the server, so seeding the first render
+ * from it made the client's opening HTML disagree with the server's (which
+ * can only ever be the skeleton) and React discarded the whole tree.
+ * useSyncExternalStore hydrates against the server snapshot and only then
+ * reveals the cached copy.
+ *
+ * The parsed object is promoted into `legendCache` so repeat calls return the
+ * identical reference — getSnapshot must be referentially stable or React
+ * re-renders forever.
+ */
+function subscribeWarmLegend(): () => void {
+  // Nothing mutates this cache underneath us: the fetch below owns every
+  // write and re-renders through its own state. Subscription exists only to
+  // satisfy the API.
+  return () => {};
+}
+
+function getWarmLegendSnapshot(slug: string): RawLegendData | null {
+  const cached = legendCache.get(slug);
+  if (cached) return cached;
+  const fromSession = readLegendSessionCache(slug);
+  if (fromSession) legendCache.set(slug, fromSession);
+  return fromSession;
+}
+
+function getWarmLegendServerSnapshot(): RawLegendData | null {
+  return null;
+}
+
 function loadLegendData(
   slug: string,
   partialData?: { legend: LegendRow; videos: LegendVideoRow[] }
@@ -269,13 +300,25 @@ export function useLegendData(
     slug: string;
     tick: number;
     state: RawSettledState;
-  } | null>(() => {
-    const warm = legendCache.get(slug) ?? readLegendSessionCache(slug);
-    if (!warm) return null;
-    legendCache.set(slug, warm);
-    return { slug, tick: 0, state: { status: "ready", data: warm } };
-  });
+  } | null>(null);
   const [fetchTick, setFetchTick] = useState(0);
+
+  // Warm start from a previous visit in this tab. Read through an external
+  // store rather than during render so the server and the client's first
+  // render agree — see getWarmLegendSnapshot above.
+  //
+  // Returns null once retry() has bumped the tick, so an explicit retry shows
+  // the skeleton and refetches instead of re-showing the stale copy — the
+  // same behaviour as before, when the cache was only consulted at mount.
+  const getWarm = useCallback(
+    () => (fetchTick === 0 ? getWarmLegendSnapshot(slug) : null),
+    [slug, fetchTick]
+  );
+  const warm = useSyncExternalStore(
+    subscribeWarmLegend,
+    getWarm,
+    getWarmLegendServerSnapshot
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -288,15 +331,18 @@ export function useLegendData(
   }, [slug, fetchTick, initialData]);
 
   // Loading is DERIVED: any settled result from another slug/tick is stale.
+  // Fresh data wins; the session's warm copy stands in until it lands; the
+  // skeleton shows only when there is neither. `warm` is always null on the
+  // server, so the server and the client's first render agree on "loading".
   const state: LegendDataState = useMemo(() => {
+    const fresh =
+      settled && settled.slug === slug && settled.tick === fetchTick ? settled.state : null;
     const rawState: RawSettledState | { status: "loading" } =
-      settled && settled.slug === slug && settled.tick === fetchTick
-        ? settled.state
-        : { status: "loading" };
+      fresh ?? (warm ? { status: "ready", data: warm } : { status: "loading" });
     return rawState.status === "ready"
       ? { status: "ready", data: localizeLegendPageData(rawState.data, lang) }
       : rawState;
-  }, [settled, slug, fetchTick, lang]);
+  }, [settled, slug, fetchTick, lang, warm]);
 
   const retry = useCallback(() => {
     legendPromises.delete(slug);

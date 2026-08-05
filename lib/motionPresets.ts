@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /**
  * One-shot scroll reveal.
@@ -131,18 +131,42 @@ export function useGridReveal<T extends HTMLElement>() {
  * duration elapses, no ongoing timers). Under prefers-reduced-motion it
  * skips straight to `target` with no animation.
  */
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+/**
+ * The motion preference read as an external store rather than during render.
+ * A media query only exists in the browser, so reading it while rendering
+ * makes the first client render disagree with the server HTML for exactly
+ * those visitors who ask for reduced motion. useSyncExternalStore is React's
+ * answer to that: it hydrates against `getServerSnapshot` and then re-renders
+ * if the real client value differs — the same approach lib/i18n/language.tsx
+ * already uses for the stored language.
+ */
+function subscribeReducedMotion(onChange: () => void): () => void {
+  const query = window.matchMedia(REDUCED_MOTION_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function getReducedMotionSnapshot(): boolean {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+/** The server has no media queries; assume motion is allowed. */
+function getReducedMotionServerSnapshot(): boolean {
+  return false;
 }
 
 export function useCountUp(target: number, durationMs = 1400) {
-  const [value, setValue] = useState(() => (prefersReducedMotion() ? target : 0));
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
+  const [value, setValue] = useState(0);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (reducedMotion) return;
 
     let raf = 0;
     const start = performance.now();
@@ -156,7 +180,10 @@ export function useCountUp(target: number, durationMs = 1400) {
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [target, durationMs]);
+  }, [target, durationMs, reducedMotion]);
 
-  return value;
+  // Reduced motion lands on the final number directly instead of animating —
+  // derived here rather than pushed through setState, so the animation state
+  // never needs a synchronous write from inside the effect.
+  return reducedMotion ? target : value;
 }
