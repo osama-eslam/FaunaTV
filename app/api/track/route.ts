@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
@@ -11,13 +10,15 @@ import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
  * stay null — no geo-IP service is called, no location is guessed.
  *
  * Rate limited to 60 requests per minute per IP to protect against abuse.
+ *
+ * The insert runs through the caller's own session client rather than a
+ * detached anonymous one, so `auth.uid()` is populated inside Postgres for a
+ * signed-in visitor. That is what lets the row-level policy on
+ * analytics_events tie `user_id` to the authenticated caller instead of
+ * trusting whatever the request body claimed. Anonymous visitors carry no
+ * session, so `auth.uid()` is null and `user_id` stays null — also allowed.
  */
 export const runtime = "nodejs";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 const VALID_TYPES = new Set(["pageview", "search", "vital", "error", "security"]);
 const RATE_LIMIT_MAX = 60; // requests
@@ -117,12 +118,13 @@ export async function POST(request: Request) {
   // session cookie rides along and we can resolve the real user from it.
   // Anonymous visitors claim no id and skip the auth round-trip entirely,
   // which keeps the overwhelmingly common path free of extra latency.
+  const supabase = await createSupabaseServerClient();
+
   let userId: string | null = null;
   if (typeof body.user_id === "string" && body.user_id.length > 0) {
-    const sessionClient = await createSupabaseServerClient();
     const {
       data: { user },
-    } = await sessionClient.auth.getUser();
+    } = await supabase.auth.getUser();
     userId = user?.id ?? null;
   }
 
