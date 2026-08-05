@@ -51,9 +51,15 @@ const nextConfig: NextConfig = {
             value: "strict-origin-when-cross-origin",
           },
           {
+            // `frame-src` must be listed explicitly: with no frame-src, CSP
+            // falls back to `default-src 'self'`, which refuses every
+            // cross-origin frame — Chrome then replaces the documentary
+            // player with its "This content is blocked" page. youtube.com is
+            // allowed alongside youtube-nocookie.com because the privacy
+            // player hands off to it for some playback paths.
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' gkxcuxdzlgabirqdfnbt.supabase.co cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' gkxcuxdzlgabirqdfnbt.supabase.co",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' gkxcuxdzlgabirqdfnbt.supabase.co cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' gkxcuxdzlgabirqdfnbt.supabase.co; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com",
           },
         ],
       },
