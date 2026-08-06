@@ -14,6 +14,46 @@ import { useT } from "@/lib/i18n/useT";
 const VIDEO_SOURCES = ["/videos/background.mp4", "/videos/background1.mp4", "/videos/background2.mp4"];
 const CROSSFADE_MS = 1200;
 
+/**
+ * A beat after the page finishes loading before the first clip is fetched.
+ * Long enough that the browser has settled the work that actually decides
+ * LCP; short enough that the footage is up before anyone reads the headline.
+ */
+const VIDEO_START_DELAY_MS = 200;
+
+/**
+ * Runs `start` once the page has finished loading, plus a short delay.
+ *
+ * The clips are ~2.6MB each and purely decorative (aria-hidden). Fetching one
+ * during page load put it in direct competition for bandwidth with the markup,
+ * fonts and Supabase data that decide when the hero can actually paint.
+ * Waiting for `load` means the video costs nothing until everything that
+ * matters has already arrived.
+ */
+function afterPageLoad(start: () => void): () => void {
+  let timer = 0;
+  const schedule = () => {
+    timer = window.setTimeout(start, VIDEO_START_DELAY_MS);
+  };
+
+  // readyState is already "complete" on a client-side navigation into the
+  // homepage, where the `load` event fired long ago and will never fire again.
+  if (document.readyState === "complete") schedule();
+  else window.addEventListener("load", schedule, { once: true });
+
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("load", schedule);
+  };
+}
+
+/** Attaches a source and lets the browser buffer it — see `preload="none"` in the markup below. */
+function loadClip(video: HTMLVideoElement, src: string) {
+  video.preload = "auto";
+  video.src = src;
+  video.load();
+}
+
 export default function Hero({
   legends,
   stats,
@@ -29,24 +69,53 @@ export default function Hero({
   const layerBRef = useRef<HTMLVideoElement>(null);
   const frontRef = useRef<"a" | "b">("a");
   const indexRef = useRef(0);
+  const startedRef = useRef(false);
   const [frontLayer, setFrontLayer] = useState<"a" | "b">("a");
   const [heroSearchOpen, setHeroSearchOpen] = useState(false);
   const t = useT();
 
-  // Mount-only: wire up the first two sources (front + the one crossfading in next).
+  // Only the first clip, and only once the page has finished loading. Both
+  // layers previously fetched a source on mount — 5.3MB of decorative video
+  // pulled down while the page was still trying to paint.
+  useEffect(() => {
+    const a = layerARef.current;
+    if (!a) return;
+    return afterPageLoad(() => {
+      if (startedRef.current) return;
+      startedRef.current = true;
+      loadClip(a, VIDEO_SOURCES[0]);
+      // Reduced motion keeps the old behaviour: the clip is fetched and holds
+      // on its first frame, it just never plays.
+      if (!prefersReducedMotion) void a.play().catch(() => {});
+    });
+    // prefersReducedMotion is read inside the callback; startedRef makes a
+    // re-run after it resolves a no-op rather than a second fetch.
+  }, [prefersReducedMotion]);
+
+  // The second layer stays completely empty — no src, no request — until the
+  // first clip is genuinely playing. That is what keeps a first visit to one
+  // video while still having the next one buffered before the crossfade needs
+  // it. Under reduced motion nothing ever plays, so this never fires and the
+  // other clips are never fetched at all.
   useEffect(() => {
     const a = layerARef.current;
     const b = layerBRef.current;
-    if (!a || !b) return;
-    a.src = VIDEO_SOURCES[0];
-    a.load();
-    if (VIDEO_SOURCES.length > 1) {
-      b.src = VIDEO_SOURCES[1 % VIDEO_SOURCES.length];
-      b.load();
-    }
+    if (!a || !b || VIDEO_SOURCES.length < 2) return;
+
+    const prefetchNext = () => {
+      if (b.src) return;
+      loadClip(b, VIDEO_SOURCES[1 % VIDEO_SOURCES.length]);
+    };
+
+    a.addEventListener("playing", prefetchNext, { once: true });
+    return () => a.removeEventListener("playing", prefetchNext);
   }, []);
 
   useEffect(() => {
+    // Nothing to pause or resume before the first clip has been attached, and
+    // calling play() on a source-less element would be the one thing that
+    // could start a fetch ahead of schedule.
+    if (!startedRef.current) return;
     const front = frontRef.current === "a" ? layerARef.current : layerBRef.current;
     if (!front) return;
     if (prefersReducedMotion) front.pause();
@@ -106,8 +175,7 @@ export default function Hero({
 
     window.setTimeout(() => {
       outgoing.pause();
-      outgoing.src = VIDEO_SOURCES[(nextIndex + 1) % VIDEO_SOURCES.length];
-      outgoing.load();
+      loadClip(outgoing, VIDEO_SOURCES[(nextIndex + 1) % VIDEO_SOURCES.length]);
     }, CROSSFADE_MS);
   };
 
@@ -130,7 +198,7 @@ export default function Hero({
           }`}
           muted
           playsInline
-          preload="auto"
+          preload="none"
           aria-hidden="true"
           tabIndex={-1}
           onEnded={() => handleEnded("a")}
@@ -142,7 +210,7 @@ export default function Hero({
           }`}
           muted
           playsInline
-          preload="auto"
+          preload="none"
           aria-hidden="true"
           tabIndex={-1}
           onEnded={() => handleEnded("b")}
