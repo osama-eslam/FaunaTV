@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import SuperAdminShell from "@/components/admin/SuperAdminShell";
+import { PermissionsProvider } from "@/components/admin/PermissionsProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { hasSuperAdminAccess } from "@/lib/superAdmin/access";
+import { hasSuperAdminAccess, resolveAdminPermissions } from "@/lib/superAdmin/access";
 
 /**
  * Defense in depth alongside proxy.ts: proxy.ts already keeps an
@@ -23,9 +24,15 @@ export default async function SuperAdminPage() {
     redirect("/super-admin/access-denied");
   }
 
+  // Resolved here rather than in the browser so the shell's very first paint
+  // already shows only the sections this admin may open.
+  const permissions = await resolveAdminPermissions(supabase, user.id, user.email);
+
   return (
     <ToastProvider>
-      <SuperAdminShell />
+      <PermissionsProvider permissions={permissions}>
+        <SuperAdminShell />
+      </PermissionsProvider>
     </ToastProvider>
   );
 }

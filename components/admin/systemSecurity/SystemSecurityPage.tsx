@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { useRecentEvents } from "@/lib/analysis/useRecentEvents";
 import { useDatabaseStats } from "@/lib/analysis/useDatabaseStats";
 import PermissionsDashboard from "../permissions/PermissionsDashboard";
+import { useAdminPermissions } from "../PermissionsProvider";
+import type { Permission } from "@/lib/permissions/definitions";
 import { PageSection } from "../mission/PageSection";
 import { SectionNav } from "../mission/SectionNav";
 import { KpiTile } from "../mission/KpiTile";
@@ -12,13 +14,21 @@ import { DataTable } from "../analysis/ui/DataTable";
 import { RpcBoundary } from "../analysis/ui/RpcBoundary";
 import { AlertIcon, ShieldIcon, ZapIcon, DatabaseIcon } from "@/components/ui/Icon";
 
-const NAV_ITEMS = [
-  { id: "access", label: "صلاحيات الإدارة" },
-  { id: "security", label: "الأمان" },
-  { id: "errors", label: "الأخطاء" },
-  { id: "performance", label: "الأداء" },
-  { id: "database", label: "قاعدة البيانات" },
-  { id: "backup", label: "النسخ الاحتياطي" },
+/**
+ * This page mixes three different authorities, so it is gated per section
+ * rather than as a whole: the permissions panel belongs to whoever manages
+ * permissions, the security/errors/performance readouts to the security
+ * dashboard holder, and storage to the database dashboard holder. An analyst
+ * with only can_access_database_dashboard therefore sees storage and nothing
+ * else — neither the section nor its anchor in the nav.
+ */
+const NAV_ITEMS: { id: string; label: string; requires: Permission }[] = [
+  { id: "access", label: "صلاحيات الإدارة", requires: "can_manage_permissions" },
+  { id: "security", label: "الأمان", requires: "can_access_security_dashboard" },
+  { id: "errors", label: "الأخطاء", requires: "can_access_security_dashboard" },
+  { id: "performance", label: "الأداء", requires: "can_access_security_dashboard" },
+  { id: "database", label: "قاعدة البيانات", requires: "can_access_database_dashboard" },
+  { id: "backup", label: "النسخ الاحتياطي", requires: "can_access_database_dashboard" },
 ];
 
 const SUBTYPE_LABELS: Record<string, string> = {
@@ -226,39 +236,53 @@ function DatabaseSectionContent() {
 }
 
 export default function SystemSecurityPage() {
+  const permissions = useAdminPermissions();
+  const can = (permission: Permission) => permissions.includes(permission);
+  const visibleNav = NAV_ITEMS.filter((item) => can(item.requires));
+
   return (
     <div>
-      <SectionNav items={NAV_ITEMS} />
+      <SectionNav items={visibleNav} />
 
       <div className="mx-auto w-full max-w-7xl">
-        <PageSection id="access" title="صلاحيات الإدارة" subtitle="حسابات الإدارة، الأدوار، والصلاحيات الدقيقة">
-          <PermissionsDashboard />
-        </PageSection>
+        {can("can_manage_permissions") && (
+          <PageSection id="access" title="صلاحيات الإدارة" subtitle="حسابات الإدارة، الأدوار، والصلاحيات الدقيقة">
+            <PermissionsDashboard />
+          </PageSection>
+        )}
 
-        <PageSection id="security" title="الأمان">
-          <SecuritySectionContent />
-        </PageSection>
+        {can("can_access_security_dashboard") && (
+          <>
+            <PageSection id="security" title="الأمان">
+              <SecuritySectionContent />
+            </PageSection>
 
-        <PageSection id="errors" title="الأخطاء والتحذيرات">
-          <ErrorsSectionContent />
-        </PageSection>
+            <PageSection id="errors" title="الأخطاء والتحذيرات">
+              <ErrorsSectionContent />
+            </PageSection>
 
-        <PageSection id="performance" title="الأداء و Core Web Vitals">
-          <PerformanceSectionContent />
-        </PageSection>
+            <PageSection id="performance" title="الأداء و Core Web Vitals">
+              <PerformanceSectionContent />
+            </PageSection>
+          </>
+        )}
 
-        <PageSection id="database" title="قاعدة البيانات والتخزين">
-          <DatabaseSectionContent />
-        </PageSection>
+        {can("can_access_database_dashboard") && (
+          <>
+            <PageSection id="database" title="قاعدة البيانات والتخزين">
+              <DatabaseSectionContent />
+            </PageSection>
 
-        <PageSection id="backup" title="النسخ الاحتياطي" subtitle="إدارة النسخ الاحتياطي التلقائي — قادم قريبًا">
-          <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.02] p-10 text-center">
-            <p className="text-sm text-neutral-400">
-              إدارة النسخ الاحتياطي ليست مُفعَّلة بعد — محجوزة لتحسين مستقبلي. Supabase يحتفظ بنسخ احتياطية تلقائية على مستوى
-              المشروع بشكل مستقل عن هذه اللوحة.
-            </p>
-          </div>
-        </PageSection>
+            <PageSection id="backup" title="النسخ الاحتياطي" subtitle="إدارة النسخ الاحتياطي التلقائي — قادم قريبًا">
+              <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.02] p-10 text-center">
+                <p className="text-sm text-neutral-400">
+                  إدارة النسخ الاحتياطي ليست مُفعَّلة بعد — محجوزة لتحسين مستقبلي. Supabase يحتفظ بنسخ احتياطية تلقائية على مستوى
+                  المشروع بشكل مستقل عن هذه اللوحة.
+                </p>
+              </div>
+            </PageSection>
+          </>
+        )}
       </div>
     </div>
   );

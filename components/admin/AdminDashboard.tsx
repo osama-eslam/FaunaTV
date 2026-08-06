@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import Logo from "@/components/ui/Logo";
+import { useAdminPermissions } from "./PermissionsProvider";
+import type { Permission } from "@/lib/permissions/definitions";
 
 // The exact curve behind --ease-cine — framer-motion needs a JS cubic-bezier
 // array, not the CSS custom property (same convention used elsewhere, e.g.
@@ -28,20 +30,55 @@ import VideosTab from "./VideosTab";
 import StoryTab from "./StoryTab";
 import TimelineTab from "./TimelineTab";
 
-const TABS = [
-  { id: "legends", label: "إدارة الأساطير" },
-  { id: "videos", label: "مكتبة الفيديوهات" },
-  { id: "story", label: "الفصول الروائية" },
-  { id: "timeline", label: "الخط الزمني" },
-] as const;
+/**
+ * `requires` lists the permissions that can open a tab — holding any ONE is
+ * enough. can_manage_localization appears on every content tab because a
+ * translator edits the `_en` columns of these same records; that mirrors the
+ * UPDATE policies in
+ * supabase/migrations/20260806_enforce_admin_permissions_rls.sql, so a tab is
+ * never offered that the database would then refuse to save.
+ */
+const TABS: { id: string; label: string; requires: Permission[] }[] = [
+  {
+    id: "legends",
+    label: "إدارة الأساطير",
+    requires: [
+      "can_upload_legends",
+      "can_edit_legends",
+      "can_delete_legends",
+      "can_manage_worlds",
+      "can_manage_localization",
+    ],
+  },
+  {
+    id: "videos",
+    label: "مكتبة الفيديوهات",
+    requires: ["can_upload_videos", "can_manage_localization"],
+  },
+  {
+    id: "story",
+    label: "الفصول الروائية",
+    requires: ["can_edit_stories", "can_manage_localization"],
+  },
+  {
+    id: "timeline",
+    label: "الخط الزمني",
+    requires: ["can_edit_timelines", "can_manage_localization"],
+  },
+];
 
-type TabId = (typeof TABS)[number]["id"];
+type TabId = string;
 
 const NAME_ORDER = { column: "name", ascending: true } as const;
 const DISPLAY_ORDER = { column: "display_order", ascending: true } as const;
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<TabId>("legends");
+  const permissions = useAdminPermissions();
+  const visibleTabs = useMemo(
+    () => TABS.filter((tab) => tab.requires.some((p) => permissions.includes(p))),
+    [permissions]
+  );
+  const [activeTab, setActiveTab] = useState<TabId>(() => visibleTabs[0]?.id ?? "");
 
   const legends = useAdminCollection<LegendRow, LegendInsert>(
     "legends",
@@ -108,7 +145,7 @@ export default function AdminDashboard() {
           className="flex flex-wrap items-center gap-2 md:gap-3"
           aria-label="أقسام لوحة التحكم"
         >
-          {TABS.map((tab) => {
+          {visibleTabs.map((tab) => {
             const isActive = tab.id === activeTab;
             return (
               <button
