@@ -176,6 +176,8 @@ const ar = {
       loginLink: "سجّل الدخول",
       checkEmailTitle: "تحقق من بريدك الإلكتروني",
       checkEmailMessage: "أرسلنا رابط تأكيد إلى بريدك الإلكتروني لإتمام إنشاء الحساب.",
+      createdBanner: "تم إنشاء الحساب بنجاح — أهلًا بك!",
+      createdConfirmBanner: "تم إنشاء الحساب — تحقّق من بريدك الإلكتروني لتفعيله.",
     },
     forgotPassword: {
       title: "استعادة كلمة المرور",
@@ -390,6 +392,8 @@ const en = {
       loginLink: "Log in",
       checkEmailTitle: "Check your email",
       checkEmailMessage: "We sent a confirmation link to your email to finish creating your account.",
+      createdBanner: "Account created successfully — welcome!",
+      createdConfirmBanner: "Account created — check your email to activate it.",
     },
     forgotPassword: {
       title: "Reset Password",

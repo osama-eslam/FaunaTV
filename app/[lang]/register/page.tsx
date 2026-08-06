@@ -1,66 +1,66 @@
 "use client";
 
-// Phase 1 routing mirror of app/register/page.tsx under the new /[lang]/
-// prefix — see app/[lang]/layout.tsx for why this file exists and
-// duplicates its unprefixed sibling verbatim.
+// Routing mirror of app/register/page.tsx under the /[lang]/ prefix — see
+// app/[lang]/layout.tsx. Kept identical to its unprefixed sibling.
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n/useT";
 import AuthPageShell from "@/components/auth/AuthPageShell";
 import AuthCard, { AuthError } from "@/components/auth/AuthCard";
+import AuthNotice from "@/components/auth/AuthNotice";
 import { FormField, Input } from "@/components/ui/Input";
-import { Button, LinkButton } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+
+/** Long enough to read the confirmation, short enough not to feel stuck. */
+const REDIRECT_DELAY_MS = 2200;
 
 export default function RegisterPage() {
   const t = useT();
+  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [done, setDone] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (loading) return;
     setLoading(true);
     setError("");
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { data, error: signUpError } = await supabase.auth.signUp({
       email: email.trim(),
       password,
       options: {
         data: { full_name: fullName.trim(), date_of_birth: dateOfBirth || null },
       },
     });
-    setLoading(false);
     if (signUpError) {
+      setLoading(false);
       setError(signUpError.message || t.auth.errors.generic);
       return;
     }
-    setDone(true);
-  };
 
-  if (done) {
-    return (
-      <AuthPageShell>
-        <AuthCard
-          eyebrow={t.brand}
-          title={t.auth.register.checkEmailTitle}
-          subtitle={t.auth.register.checkEmailMessage}
-        >
-          <LinkButton href="/login" variant="ghost" className="w-full">
-            {t.auth.register.loginLink}
-          </LinkButton>
-        </AuthCard>
-      </AuthPageShell>
+    // signUp returns a session only when the project doesn't require email
+    // confirmation. When it does, the account exists but isn't usable yet, so
+    // the banner has to say so — otherwise someone lands on the home page
+    // believing they're signed in and never checks their inbox.
+    setNotice(
+      data.session
+        ? t.auth.register.createdBanner
+        : t.auth.register.createdConfirmBanner
     );
-  }
+    setTimeout(() => router.replace("/"), REDIRECT_DELAY_MS);
+  };
 
   return (
     <AuthPageShell>
+      <AuthNotice message={notice} />
       <AuthCard eyebrow={t.brand} title={t.auth.register.title} subtitle={t.auth.register.subtitle}>
         <form onSubmit={submit} className="space-y-4">
           <FormField label={t.auth.register.fullNameLabel}>

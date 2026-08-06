@@ -8,9 +8,13 @@ import { getSafeRedirectPath } from "@/lib/auth/safeRedirect";
 import { useT } from "@/lib/i18n/useT";
 import AuthPageShell from "@/components/auth/AuthPageShell";
 import AuthCard, { AuthError } from "@/components/auth/AuthCard";
+import AuthNotice from "@/components/auth/AuthNotice";
 import { FormField, Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { trackSecurityEvent } from "@/lib/analytics/track";
+
+/** Long enough to read the confirmation, short enough not to feel stuck. */
+const REDIRECT_DELAY_MS = 2200;
 
 function LoginForm() {
   const t = useT();
@@ -20,7 +24,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [destination, setDestination] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -44,38 +48,21 @@ function LoginForm() {
     // getSafeRedirectPath rejects absolute/protocol-relative URLs so this
     // param can never send a logged-in user off-site (open redirect).
     const redirect = searchParams.get("redirect");
-    const target = getSafeRedirectPath(redirect, "/profile");
+    // Home by default. The `redirect` param still wins when there is one, so
+    // someone sent here from /super-admin still lands back where they meant
+    // to go rather than on the home page.
+    const target = getSafeRedirectPath(redirect, "/");
 
-    // Confirm before navigating. Previously this redirected the instant the
-    // call resolved, so a successful sign-in was indistinguishable from
-    // nothing having happened — the page simply changed under you. The
-    // explicit link is there in case the redirect doesn't land.
-    setDestination(target);
-    setTimeout(() => router.replace(target), 1200);
+    // Confirm, then navigate. This used to redirect the instant the call
+    // resolved, so a successful sign-in was indistinguishable from nothing
+    // having happened — the page simply changed underneath you.
+    setNotice(t.auth.login.successTitle);
+    setTimeout(() => router.replace(target), REDIRECT_DELAY_MS);
   };
-
-  if (destination) {
-    return (
-      <AuthPageShell>
-        <AuthCard
-          eyebrow={t.brand}
-          title={t.auth.login.successTitle}
-          subtitle={t.auth.login.successMessage}
-        >
-          <Button
-            variant="accent"
-            className="w-full"
-            onClick={() => router.replace(destination)}
-          >
-            {t.auth.login.goToProfile}
-          </Button>
-        </AuthCard>
-      </AuthPageShell>
-    );
-  }
 
   return (
     <AuthPageShell>
+      <AuthNotice message={notice} />
       <AuthCard eyebrow={t.brand} title={t.auth.login.title} subtitle={t.auth.login.subtitle}>
         <form onSubmit={submit} className="space-y-4">
           <FormField label={t.auth.login.emailLabel}>
