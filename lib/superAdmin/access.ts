@@ -29,7 +29,23 @@ export async function hasSuperAdminAccess(
 
   const { data, error } = await supabase.rpc("is_active_admin");
   if (error) return false;
-  return data === true;
+  if (data === true) return true;
+
+  // Not an admin *yet* — but the panel may hold a row for this address that
+  // was never linked to the account. The panel inserts by email and leaves
+  // user_id null; handle_new_user() fills it in, but that trigger only fires
+  // when the email registers for the first time. Someone who already had an
+  // account before being added stays unlinked forever, and is_active_admin()
+  // refuses them no matter how many permissions they were granted.
+  //
+  // link_admin_account() claims such a row using the caller's verified email.
+  // It returns false when there is nothing to claim, which is the common case,
+  // so the re-check below only runs when a row was actually linked.
+  const { data: linked, error: linkError } = await supabase.rpc("link_admin_account");
+  if (linkError || linked !== true) return false;
+
+  const { data: recheck, error: recheckError } = await supabase.rpc("is_active_admin");
+  return !recheckError && recheck === true;
 }
 
 /**

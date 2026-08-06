@@ -53,11 +53,16 @@ function draftFromRow(row: AdminUserRow): Draft {
 }
 
 /**
- * Data-model + management UI only — creating an admin here does NOT grant
- * /super-admin route access (that stays governed solely by SUPER_ADMIN_EMAILS
- * in proxy.ts, unchanged). A pending row (no user_id yet) auto-links the
- * moment that email registers via /register, via the extended
- * handle_new_user() trigger.
+ * Creating an admin here DOES grant /super-admin access: proxy.ts and
+ * app/super-admin/page.tsx both authorise from these rows via
+ * is_active_admin(), so adding someone here lets them in and removing or
+ * suspending them takes it away.
+ *
+ * A row is inserted from an email alone and starts with no user_id — shown as
+ * "بانتظار التسجيل". It gets linked either by handle_new_user() when that
+ * email registers, or by link_admin_account() the first time an already-
+ * registered person opens /super-admin. Until it is linked the account is
+ * refused, because is_active_admin() matches on user_id.
  */
 export default function PermissionsDashboard() {
   const { state, reload } = useAdminUsersList();
