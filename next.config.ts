@@ -9,6 +9,69 @@ import type { NextConfig } from "next";
  */
 const DEFAULT_LANG = "ar";
 
+const isDev = process.env.NODE_ENV === "development";
+
+/** The one Supabase project this app talks to — storage, auth and Postgres. */
+const SUPABASE_ORIGIN = "https://gkxcuxdzlgabirqdfnbt.supabase.co";
+
+/**
+ * Content Security Policy.
+ *
+ * `script-src` lists no third-party origins at all, because the site loads no
+ * third-party script: analytics are first-party rows written straight to
+ * Supabase over XHR (lib/analytics/track.ts), and web-vitals ships inside the
+ * bundle. The Supabase origin and cdn.jsdelivr.net that used to sit here were
+ * never serving a script — Supabase is an XHR target and belongs in
+ * `connect-src`, and nothing on the site has ever loaded from jsdelivr.
+ *
+ * `'unsafe-eval'` is development-only: React uses eval there to rebuild
+ * server-side error stacks in the browser, and neither React nor Next needs it
+ * in production.
+ *
+ * `'unsafe-inline'` remains in `script-src` and is the one weakness left. Next
+ * streams the App Router's RSC payload as ~11 inline
+ * `self.__next_f.push(...)` blocks per page whose contents change with the
+ * page's own data. Hashes are impractical against content that changes, and
+ * Subresource Integrity only covers external files. The only real alternative
+ * is a per-request nonce, which the Next.js docs are explicit costs you static
+ * rendering and ISR across the whole site.
+ *
+ * `style-src` keeps `'unsafe-inline'` deliberately: the app sets `style={{…}}`
+ * attributes throughout (aspect ratios, world tints, animation delays), and
+ * those are inline styles no nonce can cover.
+ *
+ * `img-src` stays open to `https:` on purpose — legend artwork is admin-
+ * supplied and can point at any host; narrowing it would break existing rows.
+ * It carries no weight in the Observatory score.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data: https:",
+  "font-src 'self' data:",
+  // ws: is the dev server's hot-reload socket.
+  `connect-src 'self' ${SUPABASE_ORIGIN}${isDev ? " ws:" : ""}`,
+  // The hero background clips are same-origin files under /videos.
+  "media-src 'self'",
+  // Must be explicit: with no frame-src, CSP falls back to `default-src
+  // 'self'`, which refuses every cross-origin frame — Chrome then replaces the
+  // documentary player with its "This content is blocked" page. youtube.com is
+  // allowed alongside youtube-nocookie.com because the privacy player hands
+  // off to it for some playback paths.
+  "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com",
+  // Explicit rather than inherited from default-src: the site embeds no
+  // plugins, and an unset object-src is scored as a gap in its own right.
+  "object-src 'none'",
+  // Stops injected markup from repointing every relative URL on the page.
+  "base-uri 'self'",
+  "form-action 'self'",
+  // The modern equivalent of X-Frame-Options, which is kept below for
+  // browsers that predate this directive.
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
 const nextConfig: NextConfig = {
   experimental: {
     // Enables app/global-not-found.tsx. Required because the root layout sits
@@ -124,15 +187,17 @@ const nextConfig: NextConfig = {
             value: "strict-origin-when-cross-origin",
           },
           {
-            // `frame-src` must be listed explicitly: with no frame-src, CSP
-            // falls back to `default-src 'self'`, which refuses every
-            // cross-origin frame — Chrome then replaces the documentary
-            // player with its "This content is blocked" page. youtube.com is
-            // allowed alongside youtube-nocookie.com because the privacy
-            // player hands off to it for some playback paths.
+            // Two years, covering subdomains, and flagged for the preload
+            // list. `preload` is only a declaration of intent — the domain
+            // still has to be submitted at hstspreload.org — but do not submit
+            // until every subdomain of faunatv.com is genuinely HTTPS-only:
+            // removal from the preload list takes months to propagate.
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
+          {
             key: "Content-Security-Policy",
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' gkxcuxdzlgabirqdfnbt.supabase.co cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' gkxcuxdzlgabirqdfnbt.supabase.co; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com",
+            value: CONTENT_SECURITY_POLICY,
           },
         ],
       },
