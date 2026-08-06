@@ -1,7 +1,10 @@
 "use client";
 
+// Split out of app/[lang]/profile/page.tsx so that route can be a Server
+// Component and export metadata — see lib/seo/utilityPage.ts.
+
 import { useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
@@ -63,7 +66,7 @@ function ActivityList({
   );
 }
 
-export default function ProfilePage() {
+export default function ProfileScreen() {
   const t = useT();
   const { lang } = useLanguage();
   const { state } = useProfileData();

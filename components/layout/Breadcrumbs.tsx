@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronIcon } from "@/components/ui/Icon";
 import type { LegendCategory } from "@/lib/supabase";
 import { useLanguage } from "@/lib/i18n/language";

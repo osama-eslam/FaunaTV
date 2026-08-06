@@ -477,7 +477,8 @@ export function getSiteSections(feed: HomeFeed, lang: Language): { id: string; t
   return items;
 }
 
-type RawFeed = {
+/** The four tables the whole feed is derived from — also the server→client hydration payload. */
+export type RawFeed = {
   legends: LegendCardRow[];
   videos: VideoWithLegend[];
   worlds: WorldRow[];
@@ -614,7 +615,7 @@ function loadHomeFeed(): Promise<RawFeed> {
  * silently revalidates in the background, instead of re-fetching and
  * re-showing a loading skeleton on every single navigation.
  */
-export function useHomeFeed() {
+export function useHomeFeed(initialData?: RawFeed) {
   const warm = useSyncExternalStore(
     subscribeWarmFeed,
     getWarmFeedSnapshot,
@@ -632,10 +633,17 @@ export function useHomeFeed() {
     };
   }, []);
 
-  // Fresh data once it lands, the session's warm copy until then, and the
-  // loading skeleton only when there is neither. Server-side `warm` is always
-  // null, so the server and the client's first render agree on "loading".
-  const raw = fetched ?? warm;
+  // Fresh data once it lands, then the server-rendered payload, then the
+  // session's warm copy, and the loading skeleton only when there is none of
+  // the three.
+  //
+  // `initialData` outranks `warm` deliberately. Without it the server had
+  // nothing to render — `getWarmFeedServerSnapshot` is always null — so the
+  // homepage's server HTML was a bare skeleton containing no legend name and
+  // no link to any of them. Ordering it after `warm` instead would hydrate
+  // correctly (warm is null during hydration) but then flash the possibly
+  // stale sessionStorage copy over freshly server-rendered content.
+  const raw = fetched ?? initialData ?? warm;
   const state: FeedState = raw ? { status: "ready", ...raw } : { status: "loading" };
 
   const { lang } = useLanguage();

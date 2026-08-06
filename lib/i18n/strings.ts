@@ -141,6 +141,19 @@ const ar = {
     introSubtitle: "رحلة بصرية عبر كل قصة موثّقة ضمن هذا العالم — أسطورة تلو الأخرى.",
     stats: { legends: "قصة موثّقة", documentaries: "فيلم وثائقي", events: "حدث تاريخي" },
   },
+  notFound: {
+    title: "الصفحة غير موجودة",
+    body: "هذه الصفحة غير موجودة أو تم حذفها.",
+    cta: "العودة إلى الرئيسية",
+  },
+  /** Browser-tab titles for the pages that carry no content of their own. */
+  pageTitles: {
+    login: "تسجيل الدخول",
+    register: "إنشاء حساب",
+    profile: "الملف الشخصي",
+    forgotPassword: "استعادة كلمة المرور",
+    resetPassword: "تعيين كلمة مرور جديدة",
+  },
   heroStats: { legends: "أسطورة", documentaries: "فيلم وثائقي", worlds: "عالمًا" },
   categories: {
     predators: "الشخصيات الأسطورية",
@@ -356,6 +369,19 @@ const en = {
     introTitle: "Every Legend in This World",
     introSubtitle: "A visual journey through every documented story in this world — one legend at a time.",
     stats: { legends: "documented story", documentaries: "documentary film", events: "historical event" },
+  },
+  notFound: {
+    title: "Page not found",
+    body: "This page doesn't exist, or it has been removed.",
+    cta: "Back to home",
+  },
+  /** Browser-tab titles for the pages that carry no content of their own. */
+  pageTitles: {
+    login: "Log In",
+    register: "Create Account",
+    profile: "Profile",
+    forgotPassword: "Reset Your Password",
+    resetPassword: "Set a New Password",
   },
   heroStats: { legends: "legends", documentaries: "documentary films", worlds: "worlds" },
   categories: {

@@ -1,11 +1,18 @@
 "use client";
 
+// Split out of app/[lang]/login/page.tsx so that route can be a Server
+// Component and export metadata — a Client Component cannot, which is why the
+// auth pages used to inherit the root layout's canonical and each claim to be
+// the home page. See lib/seo/utilityPage.ts.
+
 import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { supabase } from "@/lib/supabase";
 import { getSafeRedirectPath } from "@/lib/auth/safeRedirect";
 import { useT } from "@/lib/i18n/useT";
+import { useLanguage } from "@/lib/i18n/language";
+import { localizeHref } from "@/lib/i18n/href";
 import AuthPageShell from "@/components/auth/AuthPageShell";
 import AuthCard, { AuthError } from "@/components/auth/AuthCard";
 import AuthNotice from "@/components/auth/AuthNotice";
@@ -18,6 +25,7 @@ const REDIRECT_DELAY_MS = 2200;
 
 function LoginForm() {
   const t = useT();
+  const { lang } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
@@ -51,7 +59,10 @@ function LoginForm() {
     // Home by default. The `redirect` param still wins when there is one, so
     // someone sent here from /super-admin still lands back where they meant
     // to go rather than on the home page.
-    const target = getSafeRedirectPath(redirect, "/");
+    // Localized so signing in from /en/login lands back in the English tree
+    // rather than dropping the reader into Arabic. localizeHref leaves
+    // /super-admin (which has no localized twin) alone.
+    const target = localizeHref(getSafeRedirectPath(redirect, "/"), lang);
 
     // Confirm, then navigate. This used to redirect the instant the call
     // resolved, so a successful sign-in was indistinguishable from nothing
@@ -104,7 +115,7 @@ function LoginForm() {
   );
 }
 
-export default function LoginPage() {
+export default function LoginScreen() {
   return (
     <Suspense fallback={null}>
       <LoginForm />

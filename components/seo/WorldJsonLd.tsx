@@ -1,22 +1,44 @@
 import type { WorldRow } from "@/lib/supabase";
-import type { Language } from "@/lib/i18n/language";
 import { localizeWorld } from "@/lib/i18n/localize";
-import { SITE_URL, SITE_NAME } from "@/lib/seo/site";
+import { getStrings } from "@/lib/i18n/strings";
+import { SITE_URL, localizedUrl, describe, type MetadataLang } from "@/lib/seo/site";
 import JsonLd from "./JsonLd";
 
-/** BreadcrumbList for a World page — mirrors the visual Home → World trail. */
-export default function WorldJsonLd({ world: worldRow, lang }: { world: WorldRow; lang: Language }) {
+/**
+ * CollectionPage + BreadcrumbList for a World page — the visual Home → World
+ * trail, with URLs built for the language actually being served so the markup
+ * agrees with the page's canonical tag.
+ */
+export default function WorldJsonLd({ world: worldRow, lang }: { world: WorldRow; lang: MetadataLang }) {
   const world = localizeWorld(worldRow, lang);
-  const url = `${SITE_URL}/world/${world.id}`;
+  const t = getStrings(lang);
+  const url = localizedUrl(`/world/${world.id}`, lang);
+
+  const collection = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": url,
+    name: world.name,
+    description: describe(lang, `${world.name} — ${t.worldPage.description}`),
+    url,
+    image: world.cover_image_url ?? undefined,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    inLanguage: lang,
+  };
 
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: SITE_NAME[lang], item: SITE_URL },
+      { "@type": "ListItem", position: 1, name: t.common.home, item: localizedUrl("/", lang) },
       { "@type": "ListItem", position: 2, name: world.name, item: url },
     ],
   };
 
-  return <JsonLd data={breadcrumb} />;
+  return (
+    <>
+      <JsonLd data={collection} />
+      <JsonLd data={breadcrumb} />
+    </>
+  );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useReducedMotion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import SearchOverlay from "@/components/layout/SearchOverlay";

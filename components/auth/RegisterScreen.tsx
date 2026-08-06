@@ -1,10 +1,15 @@
 "use client";
 
+// Split out of app/[lang]/register/page.tsx so that route can be a Server
+// Component and export metadata — see lib/seo/utilityPage.ts.
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n/useT";
+import { useLanguage } from "@/lib/i18n/language";
+import { localizeHref } from "@/lib/i18n/href";
 import AuthPageShell from "@/components/auth/AuthPageShell";
 import AuthCard, { AuthError } from "@/components/auth/AuthCard";
 import AuthNotice from "@/components/auth/AuthNotice";
@@ -14,8 +19,9 @@ import { Button } from "@/components/ui/Button";
 /** Long enough to read the confirmation, short enough not to feel stuck. */
 const REDIRECT_DELAY_MS = 2200;
 
-export default function RegisterPage() {
+export default function RegisterScreen() {
   const t = useT();
+  const { lang } = useLanguage();
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
@@ -52,7 +58,7 @@ export default function RegisterPage() {
         ? t.auth.register.createdBanner
         : t.auth.register.createdConfirmBanner
     );
-    setTimeout(() => router.replace("/"), REDIRECT_DELAY_MS);
+    setTimeout(() => router.replace(localizeHref("/", lang)), REDIRECT_DELAY_MS);
   };
 
   return (

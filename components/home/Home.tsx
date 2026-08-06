@@ -4,10 +4,18 @@ import Hero from "@/components/hero/Hero";
 import HomeSections from "@/components/sections/HomeSections";
 import Footer from "@/components/layout/Footer";
 import { AmbientProvider } from "@/components/sections/AmbientBackdrop";
-import { useHomeFeed } from "@/lib/useHomeFeed";
+import { useHomeFeed, type RawFeed } from "@/lib/useHomeFeed";
 
-export default function Home() {
-  const { status, legends, feed, stats } = useHomeFeed();
+/**
+ * `initialData` is fetched on the server by app/[lang]/page.tsx so the
+ * homepage's HTML actually contains the archive. Without it every shelf,
+ * heading and legend link rendered only after client JS ran, and the served
+ * markup was an empty skeleton — no internal links for a crawler to follow
+ * into the 72 legend pages, and nothing to read on the site's most important
+ * page.
+ */
+export default function Home({ initialData }: { initialData?: RawFeed }) {
+  const { status, legends, feed, stats } = useHomeFeed(initialData);
 
   return (
     <AmbientProvider>

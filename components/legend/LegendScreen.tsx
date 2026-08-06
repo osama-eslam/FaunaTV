@@ -4,10 +4,9 @@ import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { RefreshIcon } from "@/components/ui/Icon";
-import { useLegendData, type LegendPageData } from "@/lib/useLegendData";
+import { useLegendData, type LegendPageData, type RawLegendData } from "@/lib/useLegendData";
 import { useHomeFeed, buildFeed, type HomeFeed, type LegendCardRow, type VideoWithLegend } from "@/lib/useHomeFeed";
 import type { WorldRow, LegendWorldLink } from "@/lib/supabase";
-import type { LegendRow, LegendVideoRow } from "@/lib/supabase";
 import { youTubeThumbnail } from "@/lib/youtube";
 import { BRAND_ACCENT } from "@/lib/constants";
 import Header from "@/components/layout/Header";
@@ -170,7 +169,8 @@ export default function LegendScreen({
   initialFeedData,
 }: {
   slug: string;
-  initialData?: { legend: LegendRow; videos: LegendVideoRow[] };
+  /** Complete server-fetched page payload — see lib/seo/fetchForMetadata.ts. */
+  initialData?: RawLegendData;
   initialFeedData?: {
     legends: LegendCardRow[];
     videos: VideoWithLegend[];

@@ -1,23 +1,20 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import WorldScreen from "@/components/world/WorldScreen";
 import WorldJsonLd from "@/components/seo/WorldJsonLd";
-import { getWorldForMetadata } from "@/lib/seo/fetchForMetadata";
+import { getWorldForMetadata, getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { localizeWorld } from "@/lib/i18n/localize";
+import { getStrings } from "@/lib/i18n/strings";
 import {
-  SITE_URL,
   SITE_NAME,
-  SITE_DESCRIPTION,
   OG_LOCALE,
+  OG_LOCALE_ALTERNATE,
   languageAlternates,
   localizedPath,
+  localizedUrl,
+  describe,
   resolveRouteLang,
 } from "@/lib/seo/site";
-
-// Routing mirror of app/world/[id]/page.tsx under the /[lang]/ prefix — see
-// app/[lang]/layout.tsx. Unlike its unprefixed sibling, the language here
-// comes from the URL segment rather than Accept-Language: a social scraper
-// sends no useful Accept-Language, so header-derived language meant /en/...
-// still previewed in Arabic, which is the whole reason this tree exists.
 
 const NOT_FOUND_TITLE = { ar: "العالم غير موجود", en: "World not found" } as const;
 
@@ -39,27 +36,34 @@ export async function generateMetadata({
 
   const world = localizeWorld(worldRow, lang);
   const basePath = `/world/${world.id}`;
-  const canonical = localizedPath(basePath, lang);
   const title = `${world.name} — ${SITE_NAME[lang]}`;
-  const description = SITE_DESCRIPTION[lang];
+  // The world's own copy, not the site boilerplate. Every world page used to
+  // ship the identical site description, which is exactly the duplicate-
+  // snippet pattern that gets a set of pages collapsed in search results.
+  const description = describe(lang, `${world.name} — ${getStrings(lang).worldPage.description}`);
+  const image = world.cover_image_url;
 
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical, languages: languageAlternates(basePath) },
+    alternates: {
+      canonical: localizedPath(basePath, lang),
+      languages: languageAlternates(basePath),
+    },
     openGraph: {
       title,
       description,
-      url: `${SITE_URL}${canonical}`,
+      url: localizedUrl(basePath, lang),
       type: "website",
       locale: OG_LOCALE[lang],
-      images: world.cover_image_url ? [{ url: world.cover_image_url }] : undefined,
+      alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: image ? [{ url: image, alt: world.name }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: world.cover_image_url ? [world.cover_image_url] : undefined,
+      images: image ? [{ url: image, alt: world.name }] : undefined,
     },
   };
 }
@@ -71,12 +75,19 @@ export default async function WorldPage({
 }) {
   const { lang: langParam, id } = await params;
   const lang = resolveRouteLang(langParam);
-  const world = await getWorldForMetadata(id);
+  const [world, feedData] = await Promise.all([
+    getWorldForMetadata(id),
+    getHomeFeedForHydration(),
+  ]);
+
+  // A real 404 status rather than a 200 carrying "not found" copy — see the
+  // same guard in ../../legend/[slug]/page.tsx.
+  if (!world) notFound();
 
   return (
     <>
-      {world && <WorldJsonLd world={world} lang={lang} />}
-      <WorldScreen id={id} />
+      <WorldJsonLd world={world} lang={lang} />
+      <WorldScreen id={id} initialFeedData={feedData} />
     </>
   );
 }

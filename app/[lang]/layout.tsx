@@ -1,52 +1,104 @@
 import type { Metadata } from "next";
+import { Tajawal, Readex_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
-import { SITE_NAME, SITE_DESCRIPTION, resolveRouteLang } from "@/lib/seo/site";
+import PageTransition from "@/components/layout/PageTransition";
+import { LanguageProvider } from "@/lib/i18n";
+import LanguagePreferenceRedirect from "@/components/layout/LanguagePreferenceRedirect";
+import SiteJsonLd from "@/components/seo/SiteJsonLd";
+import ErrorTracker from "@/components/analytics/ErrorTracker";
+import { dirFor } from "@/lib/i18n/dir";
+import {
+  SITE_URL,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  OG_LOCALE,
+  OG_LOCALE_ALTERNATE,
+  LANGS,
+  resolveRouteLang,
+  localizedUrl,
+} from "@/lib/seo/site";
+import "../globals.css";
 
-const SUPPORTED_LANGS = ["en", "ar"] as const;
+const tajawal = Tajawal({
+  variable: "--font-heading",
+  subsets: ["arabic", "latin"],
+  weight: ["700", "800", "900"],
+});
+
+const readexPro = Readex_Pro({
+  variable: "--font-body",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600"],
+});
 
 /**
- * Language-aware title default and template for this whole subtree.
+ * This is the app's ROOT layout — it owns <html>/<body> — and it deliberately
+ * sits under the [lang] segment, which is the arrangement the Next.js
+ * internationalization guide prescribes ("ensure all special files inside app/
+ * are nested under app/[lang]"). It replaced an app/layout.tsx that could only
+ * ever hardcode one language, so every English page shipped its markup as
+ * `<html lang="ar" dir="rtl">` and was corrected only after client JS ran.
  *
- * The root layout can only ever declare one static title, and it is Arabic —
- * so every page under /en that does not define its own metadata (login,
- * register, profile, the password screens) inherited an Arabic browser tab
- * while showing English content. Declaring it here fixes all of them at once
- * and is overridden by any page that does set its own.
+ * Arabic keeps its unprefixed URLs: next.config.ts rewrites `/legend/x` to
+ * `/ar/legend/x` internally, so the address bar, every canonical tag and every
+ * link already shared are unchanged while this tree still receives a concrete
+ * `lang`.
  */
+
+export function generateStaticParams() {
+  return LANGS.map((lang) => ({ lang }));
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const lang = resolveRouteLang((await params).lang);
+  const title = `${SITE_NAME[lang]} | ${SITE_TAGLINE[lang]}`;
+  const description = SITE_DESCRIPTION[lang];
 
   return {
-    title: {
-      default:
-        lang === "en"
-          ? `${SITE_NAME.en} | Wildlife Documentary Archive`
-          : "فاونا تيفي | أرشيف الأساطير البرية",
-      template: `%s | ${SITE_NAME[lang]}`,
+    // Needed so the OG/Twitter image file conventions resolve to an absolute
+    // production URL instead of falling back to localhost.
+    metadataBase: new URL(SITE_URL),
+    // `default` + `template`, scoped to this language's subtree — a template
+    // declared once for both trees is what used to append the Arabic brand to
+    // English tab titles.
+    title: { default: title, template: `%s | ${SITE_NAME[lang]}` },
+    description,
+    applicationName: SITE_NAME[lang],
+    keywords: [...SITE_KEYWORDS[lang]],
+    // No `alternates` here on purpose. Layout metadata is merged into every
+    // descendant, so a canonical declared at this level silently claimed that
+    // /login, /register, /profile and the password screens were all the home
+    // page. Each page now declares its own.
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
     },
-    description: SITE_DESCRIPTION[lang],
+    // Icons (favicon, tab icon, apple touch icon) and the OG/Twitter preview
+    // images are all picked up automatically from app/icon.png,
+    // app/apple-icon.png, app/opengraph-image.jpg and app/twitter-image.jpg
+    // via Next.js's file-based Metadata API. No app/favicon.ico on purpose:
+    // Next only allows a literal .ico there, and a stale one used to shadow
+    // the real icon.png in Chrome's tab.
+    openGraph: {
+      title,
+      description,
+      siteName: SITE_NAME[lang],
+      url: localizedUrl("/", lang),
+      type: "website",
+      locale: OG_LOCALE[lang],
+      alternateLocale: OG_LOCALE_ALTERNATE[lang],
+    },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
-/**
- * Phase 1 of the multilingual routing migration: adds /en/... and /ar/...
- * as a parallel route tree living alongside the existing unprefixed routes
- * (app/page.tsx, app/legend/[slug]/page.tsx, etc.), which are left
- * untouched and keep working exactly as before — sitemap.ts, canonical
- * tags, and every internal link still point at the unprefixed URLs.
- *
- * Every file under app/[lang]/ mirrors its unprefixed sibling page-for-page
- * with identical logic. This layout only validates the segment; the real
- * <html>/<body>, fonts, JsonLd, and LanguageProvider still come from the
- * single root app/layout.tsx, which wraps this tree the same as every other
- * route. Not wired to lib/i18n/language.tsx yet — the rendered language
- * still comes from localStorage exactly as before, so /en/... and /ar/...
- * currently render identically. That wiring is a later phase.
- */
 export default async function LangLayout({
   children,
   params,
@@ -54,10 +106,31 @@ export default async function LangLayout({
   children: React.ReactNode;
   params: Promise<{ lang: string }>;
 }) {
-  const { lang } = await params;
-  if (!SUPPORTED_LANGS.includes(lang as (typeof SUPPORTED_LANGS)[number])) {
+  const { lang: langParam } = await params;
+  if (!LANGS.includes(langParam as (typeof LANGS)[number])) {
     notFound();
   }
+  const lang = resolveRouteLang(langParam);
 
-  return <>{children}</>;
+  return (
+    <html
+      lang={lang}
+      dir={dirFor(lang)}
+      data-scroll-behavior="smooth"
+      className={`${tajawal.variable} ${readexPro.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col bg-background font-sans">
+        {/* The URL segment above is now the single source of truth for
+            language, so the old blocking boot script that patched <html> from
+            localStorage is gone — it would have fought the server-rendered
+            value and flashed the wrong direction on every /en page. */}
+        <SiteJsonLd lang={lang} />
+        <ErrorTracker />
+        <LanguageProvider lang={lang}>
+          <LanguagePreferenceRedirect lang={lang} />
+          <PageTransition>{children}</PageTransition>
+        </LanguageProvider>
+      </body>
+    </html>
+  );
 }

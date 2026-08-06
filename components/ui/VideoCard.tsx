@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import Badge from "./Badge";
 import { PlayIcon } from "./Icon";
 import { useT } from "@/lib/i18n/useT";

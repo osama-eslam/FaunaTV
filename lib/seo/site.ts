@@ -8,7 +8,7 @@ function getSiteUrl(): string {
         "This URL is used for canonical tags, OG images, sitemaps, and structured data."
     );
   }
-  return url ?? "http://localhost:3000";
+  return (url ?? "http://localhost:3000").replace(/\/+$/, "");
 }
 
 export const SITE_URL = getSiteUrl();
@@ -16,6 +16,11 @@ export const SITE_URL = getSiteUrl();
 export const SITE_NAME = {
   ar: "فاونا تيفي",
   en: "FaunaTV",
+} as const;
+
+export const SITE_TAGLINE = {
+  ar: "أرشيف الأساطير البرية",
+  en: "Wildlife Documentary Archive",
 } as const;
 
 export const SITE_DESCRIPTION = {
@@ -45,20 +50,12 @@ export const SITE_KEYWORDS = {
   ],
 } as const;
 
-/**
- * Best-effort locale signal for server-rendered metadata: this app's actual
- * language toggle is entirely client-side (localStorage, see lib/i18n), so a
- * server request has no reliable way to know a returning visitor's in-app
- * choice. Accept-Language is the closest available signal and is what every
- * crawler/social-preview bot sends — default stays Arabic, matching the
- * site's own hardcoded default (<html lang="ar"> in app/layout.tsx).
- */
-export function resolveMetadataLocale(acceptLanguage: string | null): "ar" | "en" {
-  if (!acceptLanguage) return "ar";
-  return /^\s*en\b/i.test(acceptLanguage) ? "en" : "ar";
-}
-
 export type MetadataLang = "ar" | "en";
+
+export const LANGS: readonly MetadataLang[] = ["ar", "en"];
+
+/** The site's default language — the one served from unprefixed URLs. */
+export const DEFAULT_LANG: MetadataLang = "ar";
 
 /**
  * Arabic is served from the unprefixed URL and English from /en.
@@ -76,15 +73,28 @@ export function localizedPath(path: string, lang: MetadataLang): string {
   return path === "/" ? "/en" : `/en${path}`;
 }
 
+/** Absolute URL for a site-relative path — used by canonicals, OG tags and JSON-LD. */
+export function absoluteUrl(path: string): string {
+  return path === "/" ? SITE_URL : `${SITE_URL}${path}`;
+}
+
+/** Absolute URL of `path` as served in `lang`. */
+export function localizedUrl(path: string, lang: MetadataLang): string {
+  return absoluteUrl(localizedPath(path, lang));
+}
+
 /**
  * hreflang set for a page, so a crawler that finds one language can reach the
  * other. x-default points at Arabic, matching the unprefixed canonical.
+ *
+ * Absolute URLs, not paths: Google requires fully-qualified hrefs in hreflang
+ * annotations, and a relative value there is silently ignored.
  */
 export function languageAlternates(path: string): Record<string, string> {
   return {
-    ar: localizedPath(path, "ar"),
-    en: localizedPath(path, "en"),
-    "x-default": localizedPath(path, "ar"),
+    ar: localizedUrl(path, "ar"),
+    en: localizedUrl(path, "en"),
+    "x-default": localizedUrl(path, "ar"),
   };
 }
 
@@ -95,3 +105,34 @@ export function resolveRouteLang(param: string | undefined): MetadataLang {
 
 /** Open Graph locale codes — WhatsApp, Facebook and Telegram read these. */
 export const OG_LOCALE = { ar: "ar_AR", en: "en_US" } as const;
+
+/** The `og:locale:alternate` value for a page — the language it is *not* in. */
+export const OG_LOCALE_ALTERNATE = { ar: OG_LOCALE.en, en: OG_LOCALE.ar } as const;
+
+/**
+ * Google truncates a search snippet around 150–160 characters, and a
+ * description cut mid-word reads as broken. Trim to the last whole word inside
+ * the budget instead, and only add an ellipsis when something was actually
+ * dropped. Also collapses the newlines and runs of whitespace that come out of
+ * editor-entered body copy, which would otherwise land verbatim in a meta tag.
+ */
+export function clampDescription(text: string, max = 160): string {
+  const normalized = text.replace(/\s+/g, " ").trim();
+  if (normalized.length <= max) return normalized;
+  const cut = normalized.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
+/**
+ * First non-empty candidate, falling back to the site description — a page
+ * that reaches `generateMetadata` with every content field blank would
+ * otherwise emit no meta description at all.
+ */
+export function describe(lang: MetadataLang, ...candidates: (string | null | undefined)[]): string {
+  for (const candidate of candidates) {
+    const text = candidate?.trim();
+    if (text) return clampDescription(text);
+  }
+  return clampDescription(SITE_DESCRIPTION[lang]);
+}

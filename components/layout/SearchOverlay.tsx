@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Button } from "@/components/ui/Button";
 import { SearchIcon } from "@/components/ui/Icon";
 import { legendHref, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";

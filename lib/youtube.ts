@@ -25,6 +25,11 @@ export function youTubeEmbedUrl(id: string): string {
   return `https://www.youtube-nocookie.com/embed/${id}`;
 }
 
+/** The canonical watch page — schema.org VideoObject.contentUrl, not the embed. */
+export function youTubeWatchUrl(id: string): string {
+  return `https://www.youtube.com/watch?v=${id}`;
+}
+
 /** Validates "mm:ss" or "hh:mm:ss" timestamps used by video chapters. */
 export function isValidTimestamp(value: string): boolean {
   return /^(?:\d{1,2}:)?[0-5]?\d:[0-5]\d$/.test(value.trim());

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useReveal } from "@/lib/motionPresets";
 import { Button } from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";

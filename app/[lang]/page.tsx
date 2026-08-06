@@ -1,50 +1,50 @@
 import type { Metadata } from "next";
 import Home from "@/components/home/Home";
+import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import {
-  SITE_URL,
   SITE_NAME,
+  SITE_TAGLINE,
   SITE_DESCRIPTION,
   OG_LOCALE,
+  OG_LOCALE_ALTERNATE,
   languageAlternates,
   localizedPath,
+  localizedUrl,
   resolveRouteLang,
 } from "@/lib/seo/site";
-
-// Routing mirror of app/page.tsx under the /[lang]/ prefix — see
-// app/[lang]/layout.tsx. Unlike its unprefixed sibling, the language here
-// comes from the URL segment rather than Accept-Language: a social scraper
-// sends no useful Accept-Language, so header-derived language meant /en
-// still previewed in Arabic, which is the whole reason this tree exists.
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
-  const { lang: langParam } = await params;
-  const lang = resolveRouteLang(langParam);
-  const title =
-    lang === "en"
-      ? `${SITE_NAME.en} | Wildlife Documentary Archive`
-      : "فاونا تيفي | أرشيف الأساطير البرية";
+  const lang = resolveRouteLang((await params).lang);
+  const title = `${SITE_NAME[lang]} | ${SITE_TAGLINE[lang]}`;
   const description = SITE_DESCRIPTION[lang];
-  const canonical = localizedPath("/", lang);
 
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical, languages: languageAlternates("/") },
+    // Self-referencing canonical per language: the Arabic home page claims
+    // "/", the English one claims "/en", and each lists the full hreflang set
+    // so the two are understood as translations rather than duplicates.
+    alternates: { canonical: localizedPath("/", lang), languages: languageAlternates("/") },
     openGraph: {
       title,
       description,
-      url: `${SITE_URL}${canonical}`,
+      url: localizedUrl("/", lang),
       type: "website",
       locale: OG_LOCALE[lang],
+      alternateLocale: OG_LOCALE_ALTERNATE[lang],
     },
     twitter: { card: "summary_large_image", title, description },
   };
 }
 
-export default function Page() {
-  return <Home />;
+// Rebuilt hourly so the archive stays server-rendered (and instantly served)
+// without freezing the homepage at whatever was published on build day.
+export const revalidate = 3600;
+
+export default async function Page() {
+  return <Home initialData={await getHomeFeedForHydration()} />;
 }

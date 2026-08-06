@@ -2,14 +2,14 @@
 
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import PosterCard from "@/components/ui/PosterCard";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
 import { ChevronIcon } from "@/components/ui/Icon";
-import { useHomeFeed, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";
+import { useHomeFeed, type HomeFeed, type LegendCardRow, type RawFeed } from "@/lib/useHomeFeed";
 import { useGridReveal, useParallax, useReveal } from "@/lib/motionPresets";
 import { getWorldPresentationStats, getWorldTheme } from "@/lib/worldTheme";
 import { useLanguage } from "@/lib/i18n/language";
@@ -61,8 +61,15 @@ function NotFoundScreen({ nav }: { nav: NavData }) {
  * reads as its own cinematic universe rather than an identical category
  * template — with zero admin/data changes, so it works for any future World.
  */
-export default function WorldScreen({ id }: { id: string }) {
-  const { status, legends, feed } = useHomeFeed();
+export default function WorldScreen({
+  id,
+  initialFeedData,
+}: {
+  id: string;
+  /** Server-fetched feed — this whole page is derived from it, so without it the world page server-rendered nothing but a skeleton. */
+  initialFeedData?: RawFeed;
+}) {
+  const { status, legends, feed } = useHomeFeed(initialFeedData);
   const nav: NavData = { legends, feed };
   const { lang } = useLanguage();
   const t = useT();

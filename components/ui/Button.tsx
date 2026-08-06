@@ -1,5 +1,5 @@
-import Link, { type LinkProps } from "next/link";
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
+import Link, { type AppLinkProps } from "@/components/ui/Link";
+import type { ButtonHTMLAttributes } from "react";
 
 export type ButtonVariant = "primary" | "accent" | "secondary" | "ghost";
 export type ButtonSize = "md" | "sm";
@@ -43,11 +43,12 @@ export function Button({
   return <button type={type} {...props} className={buttonClass(variant, size, className)} />;
 }
 
+/** Uses the language-aware <Link>, so a button in the English tree links into it. */
 export function LinkButton({
   variant = "primary",
   size = "md",
   className,
   ...props
-}: SharedProps & LinkProps & { children?: React.ReactNode } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+}: SharedProps & AppLinkProps) {
   return <Link {...props} className={buttonClass(variant, size, className)} />;
 }

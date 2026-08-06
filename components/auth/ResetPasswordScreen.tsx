@@ -1,5 +1,8 @@
 "use client";
 
+// Split out of app/[lang]/reset-password/page.tsx so that route can be a
+// Server Component and export metadata — see lib/seo/utilityPage.ts.
+
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n/useT";
@@ -14,7 +17,7 @@ import { Button, LinkButton } from "@/components/ui/Button";
  * establishes a session before this component mounts, so updateUser() below
  * just needs a password.
  */
-export default function ResetPasswordPage() {
+export default function ResetPasswordScreen() {
   const t = useT();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");

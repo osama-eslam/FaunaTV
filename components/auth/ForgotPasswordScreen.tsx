@@ -1,7 +1,10 @@
 "use client";
 
+// Split out of app/[lang]/forgot-password/page.tsx so that route can be a
+// Server Component and export metadata — see lib/seo/utilityPage.ts.
+
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n/useT";
 import AuthPageShell from "@/components/auth/AuthPageShell";
@@ -10,7 +13,7 @@ import { FormField, Input } from "@/components/ui/Input";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { SITE_URL } from "@/lib/seo/site";
 
-export default function ForgotPasswordPage() {
+export default function ForgotPasswordScreen() {
   const t = useT();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");

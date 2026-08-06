@@ -1,7 +1,8 @@
 "use client";
 
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/language";
+import { localizePathname } from "@/lib/i18n/href";
 import { useT } from "@/lib/i18n/useT";
 
 const OPTIONS: { code: "ar" | "en"; label: string }[] = [
@@ -31,7 +32,6 @@ const OPTIONS: { code: "ar" | "en"; label: string }[] = [
 export default function LanguageSwitcher({ className = "" }: { className?: string }) {
   const { lang, setLanguage } = useLanguage();
   const t = useT();
-  const params = useParams<{ lang?: string }>();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -42,12 +42,12 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
     // useSearchParams(), to avoid that hook's Suspense-boundary requirement —
     // this component renders inside Header on every page.
     const { search, hash } = window.location;
-    const currentUrlLang = params.lang === "en" || params.lang === "ar" ? params.lang : null;
-    const basePath = currentUrlLang ? pathname.slice(`/${currentUrlLang}`.length) : pathname;
-    const normalized = basePath === "" ? "/" : basePath;
 
-    // Arabic is the unprefixed default; only English carries a prefix.
-    const target = code === "en" ? `/en${normalized === "/" ? "" : normalized}` : normalized;
+    // The prefix is read off the pathname, never off useParams().lang. Arabic
+    // URLs are rewritten to /ar/... internally (see next.config.ts), so
+    // params.lang is "ar" on a URL with no /ar in it — the previous code
+    // trusted it and sliced three characters off /legend/simba.
+    const target = localizePathname(pathname, code);
 
     setLanguage(code);
     router.push(`${target}${search}${hash}`);

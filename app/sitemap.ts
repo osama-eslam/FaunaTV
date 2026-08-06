@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
-import { SITE_URL, languageAlternates } from "@/lib/seo/site";
+import { LANGS, languageAlternates, localizedUrl } from "@/lib/seo/site";
+import { legendBasePath } from "@/lib/seo/legendMetadata";
 
 export const revalidate = 3600;
 
@@ -12,54 +13,58 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
+type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates">;
+
+/**
+ * One sitemap entry per language per page, each carrying the complete
+ * hreflang set — including a self-reference.
+ *
+ * That reciprocity is a hard requirement, not a nicety: Google drops an
+ * hreflang cluster entirely unless every URL in it is itself listed and points
+ * back at all the others. This previously emitted only the Arabic URL with
+ * alternates pointing at both languages, so the English half of every pair was
+ * annotated but never declared, and the whole set was liable to be ignored.
+ */
+function localizedEntries(path: string, rest: Entry): MetadataRoute.Sitemap {
+  const languages = languageAlternates(path);
+  return LANGS.map((lang) => ({
+    url: localizedUrl(path, lang),
+    alternates: { languages },
+    ...rest,
+  }));
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ data: legends }, { data: worlds }] = await Promise.all([
+  const [legendsRes, worldsRes] = await Promise.all([
     supabase.from("legends").select("slug, category, created_at"),
     supabase.from("worlds").select("id, created_at"),
   ]);
 
-  /**
-   * Each entry lists the Arabic (unprefixed) URL and declares its English
-   * sibling through `alternates.languages`, which Next renders as xhtml:link
-   * hreflang tags. Listing the pair rather than two independent entries is
-   * what tells a crawler these are translations of one page instead of
-   * duplicate content.
-   */
-  const withAlternates = (
-    path: string,
-    rest: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">
-  ): MetadataRoute.Sitemap[number] => {
-    const languages = languageAlternates(path);
-    return {
-      url: `${SITE_URL}${path === "/" ? "" : path}`,
-      alternates: {
-        languages: Object.fromEntries(
-          Object.entries(languages).map(([code, href]) => [
-            code,
-            `${SITE_URL}${href === "/" ? "" : href}`,
-          ])
-        ),
-      },
-      ...rest,
-    };
-  };
+  // Fail loudly. Both queries used to be destructured straight to `data` and
+  // read as `data ?? []`, so any error — an RLS change, an unreachable
+  // database during the build — silently published a sitemap containing the
+  // home page and nothing else, which reads to a crawler as "every other URL
+  // was removed". A build that cannot enumerate the content should not ship.
+  const failure = legendsRes.error ?? worldsRes.error;
+  if (failure) {
+    throw new Error(`sitemap: could not read content from Supabase — ${failure.message}`);
+  }
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    withAlternates("/", { changeFrequency: "daily", priority: 1 }),
-  ];
+  const legends = legendsRes.data;
+  const worlds = worldsRes.data;
 
-  // Ocean-category legends live at /ocean/<slug> instead of /legend/<slug> —
-  // matches the href logic in lib/useHomeFeed.ts.
-  const legendRoutes: MetadataRoute.Sitemap = (legends ?? []).map((legend) =>
-    withAlternates(`/${legend.category === "ocean" ? "ocean" : "legend"}/${legend.slug}`, {
+  const staticRoutes = localizedEntries("/", { changeFrequency: "daily", priority: 1 });
+
+  const legendRoutes = (legends ?? []).flatMap((legend) =>
+    localizedEntries(legendBasePath(legend.category, legend.slug), {
       lastModified: legend.created_at ?? undefined,
       changeFrequency: "weekly",
       priority: 0.8,
     })
   );
 
-  const worldRoutes: MetadataRoute.Sitemap = (worlds ?? []).map((world) =>
-    withAlternates(`/world/${world.id}`, {
+  const worldRoutes = (worlds ?? []).flatMap((world) =>
+    localizedEntries(`/world/${world.id}`, {
       lastModified: world.created_at ?? undefined,
       changeFrequency: "weekly",
       priority: 0.6,

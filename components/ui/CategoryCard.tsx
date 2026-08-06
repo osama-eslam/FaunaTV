@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 
 /**
  * A large, cinematic doorway card for the Worlds shelf — deliberately bigger

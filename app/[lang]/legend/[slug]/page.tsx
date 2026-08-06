@@ -1,27 +1,22 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import LegendScreen from "@/components/legend/LegendScreen";
 import LegendJsonLd from "@/components/seo/LegendJsonLd";
-import { getLegendForMetadata, getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import {
+  getLegendForMetadata,
+  getLegendPageForHydration,
+  getHomeFeedForHydration,
+} from "@/lib/seo/fetchForMetadata";
 import { buildLegendMetadata } from "@/lib/seo/legendMetadata";
 import { resolveRouteLang } from "@/lib/seo/site";
-
-// Phase 1 routing mirror of app/legend/[slug]/page.tsx under the new
-// /[lang]/ prefix — see app/[lang]/layout.tsx for why this file exists and
-// duplicates its unprefixed sibling verbatim (lang is accepted because the
-// route now carries it, but isn't used yet).
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ lang: string; slug: string }>;
 }): Promise<Metadata> {
-  const { lang: langParam, slug } = await params;
-  // The URL segment is the authority here, not Accept-Language. A social
-  // scraper sends no useful Accept-Language, so deriving the language from
-  // the header meant /en/... still previewed in Arabic — the whole reason
-  // this URL tree exists.
-  const lang = resolveRouteLang(langParam);
-  return buildLegendMetadata(slug, lang, lang);
+  const { lang, slug } = await params;
+  return buildLegendMetadata(slug, resolveRouteLang(lang));
 }
 
 export default async function LegendPage({
@@ -31,21 +26,21 @@ export default async function LegendPage({
 }) {
   const { lang: langParam, slug } = await params;
   const lang = resolveRouteLang(langParam);
-  const [data, feedData] = await Promise.all([
+  const [data, pageData, feedData] = await Promise.all([
     getLegendForMetadata(slug),
+    getLegendPageForHydration(slug),
     getHomeFeedForHydration(),
   ]);
 
+  // Belt-and-braces with the layout's guard: a real 404 status, never a 200
+  // carrying "legend not found" text. That is a soft 404 — Google's own term
+  // for it — and it leaves a dead URL indexed and competing with live pages.
+  if (!data || !pageData) notFound();
+
   return (
     <>
-      {data && (
-        <LegendJsonLd legend={data.legend} videos={data.videos} world={data.world} lang={lang} />
-      )}
-      <LegendScreen
-        slug={slug}
-        initialData={data ? { legend: data.legend, videos: data.videos } : undefined}
-        initialFeedData={feedData}
-      />
+      <LegendJsonLd legend={data.legend} videos={data.videos} world={data.world} lang={lang} />
+      <LegendScreen slug={slug} initialData={pageData} initialFeedData={feedData} />
     </>
   );
 }

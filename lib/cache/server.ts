@@ -43,9 +43,15 @@ export const getCachedLegend = unstable_cache(
       .eq("slug", slug)
       .maybeSingle();
 
-    if (error || !legend) return null;
+    // A failed query and a slug that genuinely has no row are different
+    // answers and must not collapse into the same `null`. The page turns
+    // `null` into a real 404, and a 404 served because the database blinked
+    // is a 404 Google will happily cache and deindex the legend over.
+    if (error) {
+      throw new Error(`getCachedLegend(${slug}): ${error.message}`);
+    }
 
-    return legend as LegendRow;
+    return (legend as LegendRow) ?? null;
   },
   ["get-legend"],
   { ...STABLE_CACHE_OPTIONS, tags: [CACHE_TAGS.LEGEND_SLUG("arg0")] }
@@ -137,7 +143,13 @@ export const getCachedWorld = unstable_cache(
       .eq("id", id)
       .maybeSingle();
 
-    return error ? null : ((data as WorldRow) ?? null);
+    // Same reasoning as getCachedLegend: only a genuine miss may return null,
+    // because the page turns null into a 404.
+    if (error) {
+      throw new Error(`getCachedWorld(${id}): ${error.message}`);
+    }
+
+    return (data as WorldRow) ?? null;
   },
   ["get-world"],
   { ...STABLE_CACHE_OPTIONS, tags: [CACHE_TAGS.WORLD("arg0")] }

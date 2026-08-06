@@ -9,15 +9,16 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { useParams } from "next/navigation";
+import { dirFor } from "./dir";
 
 export type Language = "ar" | "en";
 
 export const LANGUAGE_STORAGE_KEY = "wl:lang";
 
-export function dirFor(lang: Language): "rtl" | "ltr" {
-  return lang === "ar" ? "rtl" : "ltr";
-}
+// Re-exported so the many existing `from "@/lib/i18n/language"` imports keep
+// working; the implementation lives in a non-client module so Server
+// Components (the root layout) can call it during SSR. See ./dir.
+export { dirFor };
 
 /** Browser language starting with "ar" → Arabic; everything else → English. */
 export function detectBrowserLanguage(): Language {
@@ -48,26 +49,19 @@ function applyDocumentLanguage(lang: Language) {
   document.documentElement.dir = dirFor(lang);
 }
 
-/**
- * Inlined as a blocking script in the document head (see app/layout.tsx) so
- * the correct `lang`/`dir` land on <html> before first paint — the same
- * flash-prevention trick a dark-mode toggle uses, applied to text direction
- * instead of color scheme. Keep the detection order in sync with
- * resolveInitialLanguage() above.
- */
-export const LANGUAGE_BOOT_SCRIPT = `(function(){try{var k=${JSON.stringify(
-  LANGUAGE_STORAGE_KEY
-)};var s=window.localStorage.getItem(k);var l=(s==="ar"||s==="en")?s:null;if(!l){var n=(navigator.languages&&navigator.languages[0])||navigator.language||"";l=n.toLowerCase().indexOf("ar")===0?"ar":"en";}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}catch(e){}})();`;
-
 /* ------------------------------------------------------------------ */
 /* External store — a module-level singleton read/written outside of   */
 /* React, subscribed to via useSyncExternalStore. This is the React-    */
 /* recommended way to read state that lives outside React (localStorage,*/
-/* navigator) without a setState-in-an-effect render cascade: the store */
-/* starts at the server's default ("ar", matching layout.tsx's static   */
-/* <html lang="ar">) and useSyncExternalStore reconciles it against the */
-/* real client value in the same commit that hydrates, no extra effect  */
-/* or render needed.                                                    */
+/* navigator) without a setState-in-an-effect render cascade.           */
+/*                                                                      */
+/* It is now only a fallback for a LanguageProvider mounted without an  */
+/* explicit `lang`; the language a page renders in comes from its URL.  */
+/* Its other job is persistence: setLanguage() records the reader's     */
+/* choice here, and LanguagePreferenceRedirect honours it on their next */
+/* visit. The blocking boot script that used to patch <html lang>/<dir> */
+/* from this store is gone — the root layout now renders both correctly */
+/* server-side, so the script could only have fought it.                */
 /* ------------------------------------------------------------------ */
 
 let currentLang: Language = "ar";
@@ -115,24 +109,31 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  // Phase 2: when the current route has a /[lang]/ segment, that URL is the
-  // source of truth — deterministic on both server and client via
-  // useParams(), so no store read is needed for it at all. Routes with no
-  // [lang] segment (old unprefixed routes, /super-admin) fall through to
-  // the existing localStorage/browser-detection store below, unchanged.
-  const params = useParams<{ lang?: string }>();
-  const urlLang: Language | null =
-    params.lang === "en" || params.lang === "ar" ? params.lang : null;
+/**
+ * `lang` is passed down from the route's Server Component (app/[lang]/layout.tsx),
+ * which read it from the URL segment. Passing it beats deriving it here from
+ * `useParams()`: Arabic URLs are served by an internal rewrite (`/legend/x` →
+ * `/ar/legend/x`, see next.config.ts), so a params-derived language depends on
+ * whether the client router reports the pre- or post-rewrite path — and if the
+ * two ever disagreed, the server and the browser would render different
+ * languages into the same markup. An explicit prop travels in the RSC payload
+ * and is identical on both sides by construction.
+ *
+ * Omitting it (the /super-admin tree passes its own) falls back to the
+ * localStorage/browser-detection store.
+ */
+export function LanguageProvider({
+  lang: langProp,
+  children,
+}: {
+  lang?: Language;
+  children: ReactNode;
+}) {
   const storedLang = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const lang = urlLang ?? storedLang;
+  const lang = langProp ?? storedLang;
 
-  // Keeps <html lang>/<dir> correct for whichever branch resolved `lang` —
-  // needed because the root layout's <html> is static markup that
-  // LANGUAGE_BOOT_SCRIPT only patches from localStorage/browser detection;
-  // a URL-derived language (e.g. English served from an Arabic-browser
-  // visit to /en/...) still needs dir="ltr" applied, or RTL/LTR layout and
-  // text direction would mismatch the actual rendered language.
+  // The <html> element is rendered by the root layout with this same language,
+  // so this only has to catch the store-driven branch and any in-place change.
   useEffect(() => {
     applyDocumentLanguage(lang);
   }, [lang]);

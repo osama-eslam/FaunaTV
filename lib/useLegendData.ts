@@ -14,6 +14,14 @@ import { useLanguage, type Language } from "@/lib/i18n/language";
 import { categoryLabel } from "@/lib/i18n/strings";
 import { pickNullableText, pickText } from "@/lib/i18n/pick";
 import {
+  LEGEND_COLUMNS,
+  LEGEND_VIDEO_COLUMNS,
+  RELATED_CANDIDATE_LIMIT,
+  RELATED_COLUMNS,
+  STORY_CHAPTER_COLUMNS,
+  TIMELINE_COLUMNS,
+} from "@/lib/legendColumns";
+import {
   localizeChapter,
   localizeLegend,
   localizeTimelineEvent,
@@ -29,8 +37,12 @@ export type LegendPageData = {
   related: ShelfCardData[];
 };
 
-/** What's actually fetched/cached — every field still carries both languages; localization happens at hook-return time (see useLegendData below), keyed off the active language. */
-type RawLegendData = {
+/**
+ * What's actually fetched/cached — every field still carries both languages;
+ * localization happens at hook-return time (see useLegendData below), keyed
+ * off the active language. Also the server→client hydration payload.
+ */
+export type RawLegendData = {
   legend: LegendRow;
   videos: LegendVideoRow[];
   chapters: StoryChapterRow[];
@@ -49,10 +61,7 @@ type RawSettledState =
   | { status: "empty" }
   | { status: "ready"; data: RawLegendData };
 
-const RELATED_COLUMNS =
-  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,card_image_url,backdrop_image_url,is_featured";
-
-type RelatedRow = Pick<
+export type RelatedRow = Pick<
   LegendRow,
   | "id"
   | "slug"
@@ -127,7 +136,7 @@ async function fetchLegendData(
     } else {
       const { data, error } = await supabase
         .from("legends")
-        .select("id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,accent_color,stats,stats_en,is_featured,created_at")
+        .select(LEGEND_COLUMNS)
         .eq("slug", slug)
         .maybeSingle();
 
@@ -141,12 +150,12 @@ async function fetchLegendData(
     const [chaptersRes, timelineRes, relatedRes, videosRes] = await Promise.all([
       supabase
         .from("story_chapters")
-        .select("id,legend_id,chapter_number,title,content,quote,image_url,display_order,title_en,content_en,quote_en")
+        .select(STORY_CHAPTER_COLUMNS)
         .eq("legend_id", legend.id)
         .order("display_order", { ascending: true }),
       supabase
         .from("legend_timelines")
-        .select("id,legend_id,year,title,description,badge,display_order,title_en,description_en,badge_en")
+        .select(TIMELINE_COLUMNS)
         .eq("legend_id", legend.id)
         .order("display_order", { ascending: true }),
       supabase
@@ -155,11 +164,11 @@ async function fetchLegendData(
         .eq("category", legend.category)
         .neq("id", legend.id)
         .order("created_at", { ascending: false })
-        .limit(20),
+        .limit(RELATED_CANDIDATE_LIMIT),
       // Only fetch videos if not already provided via prefetch
       partialData?.videos ? Promise.resolve({ data: partialData.videos, error: null }) : supabase
         .from("legend_videos")
-        .select("id,legend_id,title,video_type,youtube_url,youtube_id,chapters,display_order,created_at,title_en,youtube_url_en,youtube_id_en")
+        .select(LEGEND_VIDEO_COLUMNS)
         .eq("legend_id", legend.id)
         .order("display_order", { ascending: true }),
     ]);
@@ -291,10 +300,13 @@ function loadLegendData(
   return p;
 }
 
-export function useLegendData(
-  slug: string,
-  initialData?: { legend: LegendRow; videos: LegendVideoRow[] }
-) {
+/**
+ * `initialData` is the complete server-fetched payload (see
+ * getLegendPageForHydration). It does two jobs: it is what the server renders,
+ * so the page's HTML contains the actual story rather than a skeleton, and it
+ * spares the browser the legend/video round-trip on first load.
+ */
+export function useLegendData(slug: string, initialData?: RawLegendData) {
   const { lang } = useLanguage();
   const [settled, setSettled] = useState<{
     slug: string;
@@ -331,18 +343,27 @@ export function useLegendData(
   }, [slug, fetchTick, initialData]);
 
   // Loading is DERIVED: any settled result from another slug/tick is stale.
-  // Fresh data wins; the session's warm copy stands in until it lands; the
-  // skeleton shows only when there is neither. `warm` is always null on the
-  // server, so the server and the client's first render agree on "loading".
+  // Fresh data wins, then the server-rendered payload, then the session's warm
+  // copy; the skeleton shows only when there is none of the three.
+  //
+  // `initialData` outranks `warm` deliberately. It is what the server rendered,
+  // and `warm` is always null on the server, so putting it first is what makes
+  // the client's opening render agree with the server's HTML instead of
+  // replacing a fully-rendered page with a skeleton on hydration. Only the
+  // payload for *this* slug counts — a stale one from the previous route would
+  // otherwise show the wrong legend.
   const state: LegendDataState = useMemo(() => {
     const fresh =
       settled && settled.slug === slug && settled.tick === fetchTick ? settled.state : null;
+    const initial =
+      fetchTick === 0 && initialData?.legend.slug === slug ? initialData : null;
+    const seed = initial ?? warm;
     const rawState: RawSettledState | { status: "loading" } =
-      fresh ?? (warm ? { status: "ready", data: warm } : { status: "loading" });
+      fresh ?? (seed ? { status: "ready", data: seed } : { status: "loading" });
     return rawState.status === "ready"
       ? { status: "ready", data: localizeLegendPageData(rawState.data, lang) }
       : rawState;
-  }, [settled, slug, fetchTick, lang, warm]);
+  }, [settled, slug, fetchTick, lang, warm, initialData]);
 
   const retry = useCallback(() => {
     legendPromises.delete(slug);

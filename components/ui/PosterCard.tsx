@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useAmbient } from "@/components/sections/AmbientBackdrop";
 import type { ShelfCardData } from "@/lib/useHomeFeed";
 
