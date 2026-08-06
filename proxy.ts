@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { isSuperAdminEmail } from "@/lib/superAdmin/allowlist";
+import { hasSuperAdminAccess } from "@/lib/superAdmin/access";
 
 // A plain anon client for logging security events only — separate from the
 // cookie-aware createServerClient above, which is for reading the session.
@@ -72,7 +72,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const allowed = isSuperAdminEmail(user.email);
+  // Authorisation comes from admin_users via is_active_admin(), so an address
+  // granted in the Super Admin panel really can get in and a revoked one
+  // really cannot. This previously read an environment variable that the
+  // panel never writes, which locked out every admin added through it.
+  const allowed = await hasSuperAdminAccess(supabase, user.email);
 
   if (!allowed && !isAccessDeniedPage) {
     logSecurityEvent(request, "admin_access_denied", { email: user.email });

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import SuperAdminShell from "@/components/admin/SuperAdminShell";
 import { ToastProvider } from "@/components/ui/Toast";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isSuperAdminEmail } from "@/lib/superAdmin/allowlist";
+import { hasSuperAdminAccess } from "@/lib/superAdmin/access";
 
 /**
  * Defense in depth alongside proxy.ts: proxy.ts already keeps an
@@ -19,7 +19,7 @@ export default async function SuperAdminPage() {
   if (!user) {
     redirect("/login?redirect=/super-admin");
   }
-  if (!isSuperAdminEmail(user.email)) {
+  if (!(await hasSuperAdminAccess(supabase, user.email))) {
     redirect("/super-admin/access-denied");
   }
 
