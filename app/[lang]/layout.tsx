@@ -1,6 +1,36 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { SITE_NAME, SITE_DESCRIPTION, resolveRouteLang } from "@/lib/seo/site";
 
 const SUPPORTED_LANGS = ["en", "ar"] as const;
+
+/**
+ * Language-aware title default and template for this whole subtree.
+ *
+ * The root layout can only ever declare one static title, and it is Arabic —
+ * so every page under /en that does not define its own metadata (login,
+ * register, profile, the password screens) inherited an Arabic browser tab
+ * while showing English content. Declaring it here fixes all of them at once
+ * and is overridden by any page that does set its own.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = resolveRouteLang((await params).lang);
+
+  return {
+    title: {
+      default:
+        lang === "en"
+          ? `${SITE_NAME.en} | Wildlife Documentary Archive`
+          : "فاونا تيفي | أرشيف الأساطير البرية",
+      template: `%s | ${SITE_NAME[lang]}`,
+    },
+    description: SITE_DESCRIPTION[lang],
+  };
+}
 
 /**
  * Phase 1 of the multilingual routing migration: adds /en/... and /ar/...

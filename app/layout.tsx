@@ -28,7 +28,11 @@ export const metadata: Metadata = {
   // absolute production URL instead of falling back to localhost. Set
   // NEXT_PUBLIC_SITE_URL to the real deployed domain before shipping.
   metadataBase: new URL(SITE_URL),
-  title: { default: TITLE, template: `%s | ${SITE_NAME.ar}` },
+  // A plain string, deliberately not { default, template }. A template
+  // declared at the root applies to every descendant, including the English
+  // subtree — which is what appended the Arabic brand to English tab titles
+  // under /en. Each tree now declares its own; see app/[lang]/layout.tsx.
+  title: TITLE,
   description: DESCRIPTION,
   applicationName: SITE_NAME.ar,
   keywords: [...SITE_KEYWORDS.ar],

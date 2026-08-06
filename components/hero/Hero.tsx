@@ -112,9 +112,15 @@ export default function Hero({
   };
 
   return (
+    // A column, not a centring box, and min-h rather than a fixed h: the copy
+    // block and the stats are now siblings in the same flow, so flexbox keeps
+    // them apart instead of them being centred and bottom-pinned
+    // independently with nothing reserving space between. min-h also lets the
+    // hero grow on a short screen or with longer copy rather than forcing the
+    // two to collide.
     <section
       ref={sectionRef}
-      className="relative flex h-[clamp(640px,95vh,1200px)] w-full items-center justify-center overflow-hidden bg-background"
+      className="relative flex min-h-[clamp(640px,95vh,1200px)] w-full flex-col overflow-hidden bg-background"
     >
       <div className="hero-kenburns absolute inset-0 z-0 h-full w-full overflow-hidden">
         <video
@@ -162,7 +168,11 @@ export default function Hero({
 
       <Header legends={legends} feed={feed} />
 
-      <div className="relative z-20 flex w-full max-w-3xl flex-col items-center px-6 text-center">
+      {/* Grows to fill whatever is left and centres the copy within it, so the
+          headline still sits optically centred without the stats below being
+          taken out of flow to achieve it. */}
+      <div className="relative z-20 flex w-full flex-1 items-center justify-center px-6 pt-28 pb-10">
+        <div className="relative flex w-full max-w-3xl flex-col items-center text-center">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[380px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-gold/[0.08] blur-[100px]"
@@ -214,9 +224,14 @@ export default function Hero({
             {t.hero.documentariesCta}
           </Link>
         </div>
+        </div>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-6 pb-8 sm:pb-10">
+      {/* In flow and shrink-0, so the block above can never encroach on it —
+          the CTA row and these counters are now separated by real layout
+          rather than by two independent positioning schemes that happened not
+          to collide at one viewport size. */}
+      <div className="relative z-20 flex shrink-0 flex-col items-center gap-6 px-6 pb-8 sm:pb-10">
         <HeroStats stats={stats} />
         <span
           className="flex h-9 w-[22px] justify-center rounded-full border border-white/20"

@@ -1,7 +1,10 @@
 import { LinkButton } from "@/components/ui/Button";
 
+// Spelled out rather than relying on a root-level title template: that
+// template was removed so the Arabic brand stops being appended to English
+// titles under /en. This was its only remaining user.
 export const metadata = {
-  title: "صفحة غير موجودة",
+  title: { absolute: "صفحة غير موجودة | فاونا تيفي" },
   robots: { index: false },
 };
 
