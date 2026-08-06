@@ -116,14 +116,29 @@ export default function PermissionsDashboard() {
       ? await supabase.from("admin_users").update(values).eq("id", editingId)
       : await supabase.from("admin_users").insert(values);
 
-    setSaving(false);
     if (error) {
+      setSaving(false);
       showToast("error", `تعذر الحفظ: ${error.message}`);
       return;
     }
+
+    // A row is written with no user_id, and access is decided by user_id — so
+    // until it is linked the new admin is refused however many permissions
+    // they hold. Try to link it right now: this succeeds whenever the address
+    // already has an account, which is the case the registration trigger can
+    // never cover, since that trigger only fires on first sign-up.
+    const { data: linked } = await supabase.rpc("link_admin_account_by_email", {
+      target_email: values.email,
+    });
+
+    setSaving(false);
     showToast(
       "success",
-      editingId ? "تم تحديث الحساب." : "تم إنشاء حساب إداري معلَّق — سيُربط تلقائيًا عند التسجيل بهذا البريد."
+      editingId
+        ? "تم تحديث الحساب."
+        : linked === true
+          ? "تم إنشاء الحساب الإداري وربطه — يمكنه الدخول الآن بصلاحياته."
+          : "تم إنشاء الحساب الإداري — لا يوجد تسجيل بهذا البريد بعد، وسيُربط تلقائيًا فور تسجيله."
     );
     reload();
     if (!editingId) startCreate();

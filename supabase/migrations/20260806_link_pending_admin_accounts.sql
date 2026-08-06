@@ -82,6 +82,48 @@ grant execute on function public.link_admin_account() to authenticated;
 
 
 -- ==================================================================
+-- SECTION 1b — link on behalf of someone else, from the panel
+-- ==================================================================
+-- link_admin_account() above claims the CALLER's own row, which only helps
+-- once that person visits the dashboard themselves. This variant lets the
+-- Super Admin link the row at the moment they create it, so an admin added
+-- from an address that already has an account can sign in immediately
+-- instead of being refused until their first visit.
+--
+-- Restricted to can_manage_permissions — the same permission the INSERT
+-- policy on admin_users requires, so it grants nothing extra. It still only
+-- touches rows where user_id IS NULL, so it cannot re-point an existing
+-- admin at a different account.
+
+create or replace function public.link_admin_account_by_email(target_email text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  linked_count int;
+begin
+  if not public.admin_has_permission('can_manage_permissions') then
+    raise exception 'not authorized';
+  end if;
+
+  update public.admin_users a
+  set user_id = u.id
+  from auth.users u
+  where a.user_id is null
+    and lower(a.email) = lower(target_email)
+    and lower(u.email) = lower(a.email);
+
+  get diagnostics linked_count = row_count;
+  return linked_count > 0;
+end;
+$$;
+
+grant execute on function public.link_admin_account_by_email(text) to authenticated;
+
+
+-- ==================================================================
 -- SECTION 2 — repair every pending row that already has an account
 -- ==================================================================
 -- One-off backfill. Links any admin_users row whose email already belongs to

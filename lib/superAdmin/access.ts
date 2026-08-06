@@ -75,8 +75,12 @@ export async function resolveAdminPermissions(
     .maybeSingle();
 
   if (!error && data && data.status === "active") {
+    // `is not null`, not `length > 0` — admin_has_permission() in SQL treats a
+    // present-but-empty custom list as "no permissions at all". Falling back
+    // to the role defaults here instead would show sections the database then
+    // refuses, which is precisely the drift these two must not have.
     const custom = data.custom_permissions as Permission[] | null;
-    if (custom && custom.length > 0) return custom;
+    if (custom !== null) return custom;
     return getRole(data.role_id)?.defaults ?? [];
   }
 
