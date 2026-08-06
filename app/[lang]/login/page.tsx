@@ -24,6 +24,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [destination, setDestination] = useState<string | null>(null);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -34,8 +35,8 @@ function LoginForm() {
       email: email.trim(),
       password,
     });
-    setLoading(false);
     if (signInError) {
+      setLoading(false);
       trackSecurityEvent("login_failed", { email: email.trim() });
       setError(t.auth.errors.invalidCredentials);
       return;
@@ -47,8 +48,32 @@ function LoginForm() {
     // getSafeRedirectPath rejects absolute/protocol-relative URLs so this
     // param can never send a logged-in user off-site (open redirect).
     const redirect = searchParams.get("redirect");
-    router.push(getSafeRedirectPath(redirect, "/profile"));
+    const target = getSafeRedirectPath(redirect, "/profile");
+
+    // Confirm before navigating — see app/login/page.tsx for why.
+    setDestination(target);
+    setTimeout(() => router.replace(target), 1200);
   };
+
+  if (destination) {
+    return (
+      <AuthPageShell>
+        <AuthCard
+          eyebrow={t.brand}
+          title={t.auth.login.successTitle}
+          subtitle={t.auth.login.successMessage}
+        >
+          <Button
+            variant="accent"
+            className="w-full"
+            onClick={() => router.replace(destination)}
+          >
+            {t.auth.login.goToProfile}
+          </Button>
+        </AuthCard>
+      </AuthPageShell>
+    );
+  }
 
   return (
     <AuthPageShell>

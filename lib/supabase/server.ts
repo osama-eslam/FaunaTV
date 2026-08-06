@@ -9,6 +9,39 @@ import { cookies } from "next/headers";
  *
  * Call fresh per request (cookies() is request-scoped) — never module-level.
  */
+/**
+ * A read-only sibling of the client below: same session, but it never writes
+ * a cookie back.
+ *
+ * Use this anywhere the session is only being *identified*, especially on
+ * high-frequency or fire-and-forget endpoints. Supabase rotates refresh
+ * tokens and detects reuse, so if several such requests refresh concurrently
+ * one can persist a superseded token and knock the user out of their session.
+ * Refreshing is proxy.ts's job and should happen in exactly one place.
+ *
+ * The trade-off is that an access token which has already expired cannot be
+ * renewed here, so the caller simply reads as anonymous — correct for
+ * attribution, and never worth risking a live session over.
+ */
+export async function createSupabaseReadOnlyServerClient() {
+  const cookieStore = await cookies();
+
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll() {
+          // Deliberately empty — see the note above.
+        },
+      },
+    }
+  );
+}
+
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseReadOnlyServerClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 /**
@@ -118,7 +118,10 @@ export async function POST(request: Request) {
   // session cookie rides along and we can resolve the real user from it.
   // Anonymous visitors claim no id and skip the auth round-trip entirely,
   // which keeps the overwhelmingly common path free of extra latency.
-  const supabase = await createSupabaseServerClient();
+  // Read-only: this endpoint runs on every pageview via sendBeacon, and a
+  // token refresh written back from a fire-and-forget response can invalidate
+  // a live session. It only needs to identify the caller, never renew them.
+  const supabase = await createSupabaseReadOnlyServerClient();
 
   let userId: string | null = null;
   if (typeof body.user_id === "string" && body.user_id.length > 0) {

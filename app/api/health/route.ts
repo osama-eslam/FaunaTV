@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseReadOnlyServerClient } from "@/lib/supabase/server";
 
 /**
  * Real health checks for the Command Center's status strip — no decorative
@@ -40,7 +40,7 @@ function classify(result: { ok: boolean; latencyMs: number }): CheckResult {
 }
 
 export async function GET() {
-  const sessionClient = await createSupabaseServerClient();
+  const sessionClient = await createSupabaseReadOnlyServerClient();
 
   const {
     data: { user },
