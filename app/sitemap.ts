@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { LANGS, languageAlternates, localizedUrl } from "@/lib/seo/site";
 import { legendBasePath } from "@/lib/seo/legendMetadata";
+import { DOCUMENTS, legalPath } from "@/lib/legal/registry";
 
 export const revalidate = 3600;
 
@@ -55,6 +56,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes = localizedEntries("/", { changeFrequency: "daily", priority: 1 });
 
+  // The Trust Center and every legal document. These are indexable on purpose:
+  // an unfindable policy is not a published policy, and both AdSense review
+  // and data-protection regulators expect to reach them from the sitemap.
+  // `lastModified` comes from each document's own `updated` field, so a crawler
+  // is told a policy changed exactly when its text did — not on every deploy.
+  const legalRoutes = [
+    ...localizedEntries("/legal", { changeFrequency: "monthly", priority: 0.5 }),
+    ...DOCUMENTS.flatMap((doc) =>
+      localizedEntries(legalPath(doc.slug), {
+        lastModified: doc.updated,
+        changeFrequency: "yearly",
+        priority: 0.4,
+      })
+    ),
+  ];
+
   const legendRoutes = (legends ?? []).flatMap((legend) =>
     localizedEntries(legendBasePath(legend.category, legend.slug), {
       lastModified: legend.created_at ?? undefined,
@@ -71,5 +88,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
-  return [...staticRoutes, ...legendRoutes, ...worldRoutes];
+  return [...staticRoutes, ...legalRoutes, ...legendRoutes, ...worldRoutes];
 }

@@ -52,6 +52,22 @@ const ar = {
     communityCta: "كن أول من ينضم",
     copyright: "جميع الحقوق محفوظة. صُنع بشغف لتوثيق عظمة البرية.",
     backToTop: "العودة إلى الأعلى",
+    /**
+     * Legal links are listed here with literal slugs rather than read from
+     * lib/legal/registry: the Footer is a Client Component, and importing the
+     * registry would ship the full text of every policy in the browser bundle
+     * on every page of the site.
+     */
+    legalHeading: "الشفافية",
+    legalNavAria: "روابط قانونية",
+    legalLinks: [
+      { href: "/legal", label: "مركز الثقة" },
+      { href: "/legal/terms", label: "الشروط والأحكام" },
+      { href: "/legal/privacy", label: "سياسة الخصوصية" },
+      { href: "/legal/cookies", label: "سياسة الكوكيز" },
+      { href: "/legal/copyright", label: "حقوق النشر" },
+      { href: "/legal/dmca", label: "سياسة DMCA" },
+    ],
   },
   search: {
     dialogAria: "البحث في الأرشيف",
@@ -153,6 +169,70 @@ const ar = {
     profile: "الملف الشخصي",
     forgotPassword: "استعادة كلمة المرور",
     resetPassword: "تعيين كلمة مرور جديدة",
+  },
+  /**
+   * Chrome for the legal/trust document set. The documents themselves are
+   * content and live in lib/legal/documents — only the furniture around them
+   * (labels, headings, navigation) belongs here.
+   */
+  legal: {
+    hubEyebrow: "مركز الثقة",
+    hubTitle: "الشفافية والسياسات",
+    hubSubtitle:
+      "كل ما يحكم علاقتك بفاونا تيفي في مكان واحد: الاتفاقية، وما نفعله ببياناتك، وحقوقك، والمعايير التي نصنع بها المحتوى.",
+    breadcrumb: "الشؤون القانونية",
+    tocLabel: "محتويات الوثيقة",
+    updatedLabel: "آخر تحديث",
+    lastReviewed: "آخر مراجعة للسياسات",
+    documentCount: (n: number) => `${n} وثيقة`,
+    relatedEyebrow: "اقرأ أيضًا",
+    relatedTitle: "وثائق ذات صلة",
+    backToHub: "كل السياسات",
+    readDocument: "اقرأ الوثيقة",
+    contactEyebrow: "تواصل معنا",
+    contactTitle: "لم تجد ما تبحث عنه؟",
+    contactSubtitle:
+      "راسل الفريق المختص مباشرة. نلتزم بمواعيد ردّ معلنة لكل نوع من الطلبات.",
+    responseLabel: "زمن الرد",
+    summaryLabel: "ملخص الوثيقة",
+    filterPlaceholder: "ابحث في السياسات... خصوصية، إلغاء، حقوق نشر",
+    filterAria: "تصفية السياسات",
+    filterNoResults: "لا توجد سياسة مطابقة لبحثك. جرّب كلمة أخرى أو راسلنا مباشرة.",
+    /**
+     * A template pair rather than a function: this label is rendered by a
+     * Client Component whose count changes as the reader types, and a function
+     * cannot cross the server/client boundary. `{n}` is substituted at render.
+     */
+    filterCount: { one: "وثيقة واحدة", other: "{n} وثيقة" },
+  },
+  /** Cookie consent banner and preferences dialog. */
+  consent: {
+    bannerAria: "إشعار ملفات الارتباط",
+    bannerTitle: "الإعلانات وملفات الارتباط",
+    bannerBody:
+      "المحتوى المجاني على فاونا تيفي مموّل بالإعلانات. لا نضع أي كوكي تتبّع خاص بنا، ولا تُوضع كوكيز الإعلانات إلا بموافقتك.",
+    acceptAll: "أوافق",
+    rejectAll: "بدون كوكيز إعلانية",
+    managePreferences: "خيارات مفصّلة",
+    dialogTitle: "تفضيلات ملفات الارتباط",
+    dialogIntro:
+      "اختر ما تسمح به. يمكنك تغيير قرارك في أي وقت من تذييل أي صفحة، ويسري التغيير فورًا.",
+    dialogClose: "إغلاق",
+    alwaysOn: "ضرورية دائمًا",
+    essentialTitle: "ضرورية",
+    essentialBody:
+      "تسجيل الدخول، وتفضيل اللغة، وحفظ قرارك هذا. لا تعمل المنصة بدونها ولا يمكن إيقافها.",
+    analyticsTitle: "قياس الأداء",
+    analyticsBody:
+      "معرّف جلسة يُمحى بإغلاق التبويب، يخبرنا أي أقسام الأرشيف تُقرأ فعلًا. بلا كوكيز وبلا تتبّع بين الزيارات.",
+    advertisingTitle: "إعلانات",
+    advertisingBody:
+      "كوكيز من Google تتيح إعلانات أوثق صلة بك وقياس أدائها. رفضها لا يحجب أي محتوى — الإعلانات تبقى لكن غير مخصّصة.",
+    savePreferences: "حفظ التفضيلات",
+    readPolicy: "اقرأ سياسة الكوكيز",
+    footerButton: "تفضيلات الكوكيز",
+    statusGranted: "الإعلانات المخصّصة مفعّلة",
+    statusDenied: "الإعلانات المخصّصة موقوفة",
   },
   heroStats: { legends: "أسطورة", documentaries: "فيلم وثائقي", worlds: "عالمًا" },
   categories: {
@@ -281,6 +361,16 @@ const en = {
     communityCta: "Be the first to join",
     copyright: "All rights reserved. Made with passion to document the greatness of the wild.",
     backToTop: "Back to top",
+    legalHeading: "Transparency",
+    legalNavAria: "Legal links",
+    legalLinks: [
+      { href: "/legal", label: "Trust Center" },
+      { href: "/legal/terms", label: "Terms & Conditions" },
+      { href: "/legal/privacy", label: "Privacy Policy" },
+      { href: "/legal/cookies", label: "Cookie Policy" },
+      { href: "/legal/copyright", label: "Copyright" },
+      { href: "/legal/dmca", label: "DMCA Policy" },
+    ],
   },
   search: {
     dialogAria: "Search the archive",
@@ -382,6 +472,59 @@ const en = {
     profile: "Profile",
     forgotPassword: "Reset Your Password",
     resetPassword: "Set a New Password",
+  },
+  legal: {
+    hubEyebrow: "Trust Center",
+    hubTitle: "Transparency & policies",
+    hubSubtitle:
+      "Everything governing your relationship with FaunaTV in one place: the agreement, what we do with your data, your rights, and the standards we make the content to.",
+    breadcrumb: "Legal",
+    tocLabel: "On this page",
+    updatedLabel: "Last updated",
+    lastReviewed: "Policies last reviewed",
+    documentCount: (n: number) => `${n} document${n === 1 ? "" : "s"}`,
+    relatedEyebrow: "Read next",
+    relatedTitle: "Related documents",
+    backToHub: "All policies",
+    readDocument: "Read document",
+    contactEyebrow: "Get in touch",
+    contactTitle: "Not finding what you need?",
+    contactSubtitle:
+      "Write to the team that handles it. Every category of request has a published response time.",
+    responseLabel: "Response time",
+    summaryLabel: "In summary",
+    filterPlaceholder: "Search policies… privacy, cancellation, copyright",
+    filterAria: "Filter policies",
+    filterNoResults: "No policy matches your search. Try another term, or write to us directly.",
+    filterCount: { one: "1 document", other: "{n} documents" },
+  },
+  consent: {
+    bannerAria: "Cookie notice",
+    bannerTitle: "Advertising and cookies",
+    bannerBody:
+      "Free content on FaunaTV is funded by advertising. We set no tracking cookie of our own, and advertising cookies are not set unless you accept.",
+    acceptAll: "Accept",
+    rejectAll: "No advertising cookies",
+    managePreferences: "Detailed options",
+    dialogTitle: "Cookie preferences",
+    dialogIntro:
+      "Choose what you allow. You can change your decision at any time from the footer of any page, and it takes effect immediately.",
+    dialogClose: "Close",
+    alwaysOn: "Always required",
+    essentialTitle: "Essential",
+    essentialBody:
+      "Signing in, your language preference, and remembering this decision. The platform does not work without them and they cannot be switched off.",
+    analyticsTitle: "Measurement",
+    analyticsBody:
+      "A session identifier erased when you close the tab, telling us which parts of the archive are actually read. No cookies and no tracking between visits.",
+    advertisingTitle: "Advertising",
+    advertisingBody:
+      "Cookies from Google that allow more relevant advertising and measurement of its performance. Refusing blocks no content — ads remain, but non-personalised.",
+    savePreferences: "Save preferences",
+    readPolicy: "Read the Cookie Policy",
+    footerButton: "Cookie preferences",
+    statusGranted: "Personalised ads enabled",
+    statusDenied: "Personalised ads off",
   },
   heroStats: { legends: "legends", documentaries: "documentary films", worlds: "worlds" },
   categories: {

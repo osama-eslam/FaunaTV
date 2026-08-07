@@ -7,6 +7,8 @@ import { LanguageProvider } from "@/lib/i18n";
 import LanguagePreferenceRedirect from "@/components/layout/LanguagePreferenceRedirect";
 import SiteJsonLd from "@/components/seo/SiteJsonLd";
 import ErrorTracker from "@/components/analytics/ErrorTracker";
+import ConsentProvider from "@/components/consent/ConsentProvider";
+import ConsentBanner from "@/components/consent/ConsentBanner";
 import { dirFor } from "@/lib/i18n/dir";
 import {
   SITE_URL,
@@ -121,16 +123,37 @@ export default async function LangLayout({
       className={`${tajawal.variable} ${readexPro.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background font-sans">
+        {/* Google Consent Mode v2 defaults.
+
+            `beforeInteractive` puts this in the document head ahead of all
+            Next.js code, which is the whole point: the AdSense loader below
+            must never execute before the denied default is registered, or the
+            first page view of every EU/UK visitor sets advertising cookies
+            they were never asked about. Everything is denied until the visitor
+            decides — ads still serve, without cookies or ad identifiers, and
+            ConsentProvider issues the 'update' when they accept.
+
+            `wait_for_update` gives the banner half a second to resolve a
+            stored decision before Google acts on the default, which stops a
+            returning visitor who already accepted from being served one
+            non-personalised page. */}
+        <Script id="consent-mode-default" strategy="beforeInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});`}
+        </Script>
+
         {/* The URL segment above is now the single source of truth for
             language, so the old blocking boot script that patched <html> from
             localStorage is gone — it would have fought the server-rendered
             value and flashed the wrong direction on every /en page. */}
         <SiteJsonLd lang={lang} />
         <ErrorTracker />
-        <LanguageProvider lang={lang}>
-          <LanguagePreferenceRedirect lang={lang} />
-          <PageTransition>{children}</PageTransition>
-        </LanguageProvider>
+        <ConsentProvider>
+          <LanguageProvider lang={lang}>
+            <LanguagePreferenceRedirect lang={lang} />
+            <PageTransition>{children}</PageTransition>
+            <ConsentBanner />
+          </LanguageProvider>
+        </ConsentProvider>
         {/* Google AdSense loader. Declared once, here in the root layout, so it
             is present on every page of both language trees and nowhere else.
             `afterInteractive` keeps it off the critical path — it is fetched

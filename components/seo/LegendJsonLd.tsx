@@ -97,11 +97,24 @@ export default function LegendJsonLd({
     };
   });
 
-  const breadcrumbItems = [
+  /**
+   * Every crumb carries a URL — the type demands it, which is the point.
+   *
+   * This used to include a middle crumb for the legend's category whenever it
+   * had no linked world, spreading `item` in only when a URL existed. There is
+   * no category route in the app (see legendBasePath — categories resolve to
+   * /legend or /ocean, never to a listing of their own), so that crumb could
+   * never have one, and Search Console rejected the whole BreadcrumbList with
+   * "item field not included" on every unlinked legend.
+   *
+   * Dropping the crumb rather than inventing a URL for it is deliberate: a
+   * fabricated /category/predators would 404, and structured data pointing at
+   * a dead URL is worse than a shorter trail. If a category listing route is
+   * ever added, restore the crumb with its real path.
+   */
+  const breadcrumbItems: { name: string; item: string }[] = [
     { name: getStrings(lang).common.home, item: localizedUrl("/", lang) },
-    world
-      ? { name: world.name, item: localizedUrl(`/world/${world.id}`, lang) }
-      : { name: categoryLabel(lang, legend.category) },
+    ...(world ? [{ name: world.name, item: localizedUrl(`/world/${world.id}`, lang) }] : []),
     { name: legend.name, item: url },
   ];
 
@@ -112,7 +125,7 @@ export default function LegendJsonLd({
       "@type": "ListItem",
       position: index + 1,
       name: crumb.name,
-      ...(crumb.item ? { item: crumb.item } : {}),
+      item: crumb.item,
     })),
   };
 

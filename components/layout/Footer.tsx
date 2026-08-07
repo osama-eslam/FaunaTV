@@ -14,6 +14,7 @@ import {
   FacebookIcon,
   XIcon,
 } from "@/components/ui/Icon";
+import ConsentPreferencesButton from "@/components/consent/ConsentPreferencesButton";
 import { getSiteSections, legendHref, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";
 import { useLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
@@ -203,6 +204,35 @@ export default function Footer({
             {t.footer.communityCta}
           </Button>
         </div>
+
+        {/* Legal navigation. Present on every page rather than tucked into the
+            Trust Center alone — an AdSense review and most regulators expect
+            the privacy and cookie policies to be reachable from any page in
+            one click, and readers look for them here. */}
+        <nav
+          aria-label={t.footer.legalNavAria}
+          className="mt-12 border-t border-white/10 pt-8"
+        >
+          <Eyebrow label={t.footer.legalHeading} />
+          <ul className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {t.footer.legalLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              {/* The only way to withdraw consent once given — GDPR requires
+                  withdrawal to be as easy as granting it, so this sits beside
+                  the policies rather than inside one. */}
+              <ConsentPreferencesButton />
+            </li>
+          </ul>
+        </nav>
 
         {/* Bottom bar */}
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row">
