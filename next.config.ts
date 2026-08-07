@@ -15,14 +15,44 @@ const isDev = process.env.NODE_ENV === "development";
 const SUPABASE_ORIGIN = "https://gkxcuxdzlgabirqdfnbt.supabase.co";
 
 /**
+ * Google AdSense. The loader in app/[lang]/layout.tsx is only the entry point:
+ * it pulls further scripts from the googleads/googlesyndication origins, beacons
+ * ad-quality signals to the adtrafficquality hosts over XHR, and renders each ad
+ * unit inside a cross-origin iframe. All three need their own directive, so the
+ * origins are grouped here per usage rather than repeated inline.
+ */
+const ADSENSE_SCRIPT_ORIGINS = [
+  "https://pagead2.googlesyndication.com",
+  "https://tpc.googlesyndication.com",
+  "https://partner.googleadservices.com",
+  "https://googleads.g.doubleclick.net",
+  "https://adservice.google.com",
+].join(" ");
+
+const ADSENSE_CONNECT_ORIGINS = [
+  "https://pagead2.googlesyndication.com",
+  "https://googleads.g.doubleclick.net",
+  "https://ep1.adtrafficquality.google",
+  "https://ep2.adtrafficquality.google",
+].join(" ");
+
+const ADSENSE_FRAME_ORIGINS = [
+  "https://googleads.g.doubleclick.net",
+  "https://tpc.googlesyndication.com",
+  "https://www.google.com",
+  "https://ep1.adtrafficquality.google",
+  "https://ep2.adtrafficquality.google",
+].join(" ");
+
+/**
  * Content Security Policy.
  *
- * `script-src` lists no third-party origins at all, because the site loads no
- * third-party script: analytics are first-party rows written straight to
- * Supabase over XHR (lib/analytics/track.ts), and web-vitals ships inside the
- * bundle. The Supabase origin and cdn.jsdelivr.net that used to sit here were
- * never serving a script — Supabase is an XHR target and belongs in
- * `connect-src`, and nothing on the site has ever loaded from jsdelivr.
+ * `script-src` lists exactly one third party: Google AdSense. Analytics stay
+ * first-party — rows written straight to Supabase over XHR
+ * (lib/analytics/track.ts) — and web-vitals ships inside the bundle. The
+ * Supabase origin and cdn.jsdelivr.net that used to sit here were never serving
+ * a script — Supabase is an XHR target and belongs in `connect-src`, and
+ * nothing on the site has ever loaded from jsdelivr.
  *
  * `'unsafe-eval'` is development-only: React uses eval there to rebuild
  * server-side error stacks in the browser, and neither React nor Next needs it
@@ -46,12 +76,12 @@ const SUPABASE_ORIGIN = "https://gkxcuxdzlgabirqdfnbt.supabase.co";
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https:",
   "font-src 'self' data:",
   // ws: is the dev server's hot-reload socket.
-  `connect-src 'self' ${SUPABASE_ORIGIN}${isDev ? " ws:" : ""}`,
+  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS}${isDev ? " ws:" : ""}`,
   // The hero background clips are same-origin files under /videos.
   "media-src 'self'",
   // Must be explicit: with no frame-src, CSP falls back to `default-src
@@ -59,7 +89,9 @@ const CONTENT_SECURITY_POLICY = [
   // documentary player with its "This content is blocked" page. youtube.com is
   // allowed alongside youtube-nocookie.com because the privacy player hands
   // off to it for some playback paths.
-  "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com",
+  // The AdSense origins are here because every ad unit renders in a
+  // cross-origin iframe; without them the slots stay blank.
+  `frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com ${ADSENSE_FRAME_ORIGINS}`,
   // Explicit rather than inherited from default-src: the site embeds no
   // plugins, and an unset object-src is scored as a gap in its own right.
   "object-src 'none'",

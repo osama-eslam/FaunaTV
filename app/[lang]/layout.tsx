@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Tajawal, Readex_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import PageTransition from "@/components/layout/PageTransition";
 import { LanguageProvider } from "@/lib/i18n";
 import LanguagePreferenceRedirect from "@/components/layout/LanguagePreferenceRedirect";
@@ -130,6 +131,19 @@ export default async function LangLayout({
           <LanguagePreferenceRedirect lang={lang} />
           <PageTransition>{children}</PageTransition>
         </LanguageProvider>
+        {/* Google AdSense loader. Declared once, here in the root layout, so it
+            is present on every page of both language trees and nowhere else.
+            `afterInteractive` keeps it off the critical path — it is fetched
+            after hydration starts rather than blocking first paint. The
+            googlesyndication origins it needs are allowlisted in the CSP in
+            next.config.ts; without those entries the browser refuses this
+            script outright. */}
+        <Script
+          async
+          strategy="afterInteractive"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7122533733437182"
+          crossOrigin="anonymous"
+        />
       </body>
     </html>
   );
