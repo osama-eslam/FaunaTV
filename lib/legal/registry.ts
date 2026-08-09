@@ -3,6 +3,7 @@ import type { LegalDoc, LegalGroup } from "./types";
 
 import { terms } from "./documents/terms";
 import { termsOfUse } from "./documents/termsOfUse";
+import { premiumScope } from "./documents/premiumScope";
 import { acceptableUse } from "./documents/acceptableUse";
 import { communityGuidelines } from "./documents/communityGuidelines";
 import { privacy } from "./documents/privacy";
@@ -27,6 +28,10 @@ import { aiPolicy } from "./documents/aiPolicy";
 export const DOCUMENTS: readonly LegalDoc[] = [
   terms,
   termsOfUse,
+  // Directly after the two contract documents: it is a term of the deal —
+  // what the subscription fee actually buys — and the signup and checkout
+  // consent gates link to it by this slug.
+  premiumScope,
   acceptableUse,
   communityGuidelines,
   privacy,
