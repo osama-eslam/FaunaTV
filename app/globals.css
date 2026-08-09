@@ -445,6 +445,28 @@ html {
   }
 }
 
+/* The premium seal on the payment-success screen. One settle, no loop — a
+   moment of arrival rather than an ongoing effect. The halo behind it uses the
+   existing glow-breathe. */
+@keyframes premium-seal-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-premium-seal {
+  animation: premium-seal-in 0.9s var(--ease-cine) both;
+}
+
 /* ------------------------------------------------------------------ */
 /* Reduced motion                                                      */
 /* ------------------------------------------------------------------ */
@@ -456,6 +478,7 @@ html {
   .animate-float-drift,
   .animate-glow-breathe,
   .animate-poster-float,
+  .animate-premium-seal,
   .reveal-in,
   .reveal-stagger.reveal-in {
     animation: none;

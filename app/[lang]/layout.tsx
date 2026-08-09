@@ -9,6 +9,7 @@ import SiteJsonLd from "@/components/seo/SiteJsonLd";
 import ErrorTracker from "@/components/analytics/ErrorTracker";
 import ConsentProvider from "@/components/consent/ConsentProvider";
 import ConsentBanner from "@/components/consent/ConsentBanner";
+import AdsLoader from "@/components/ads/AdsLoader";
 import { dirFor } from "@/lib/i18n/dir";
 import {
   SITE_URL,
@@ -160,13 +161,14 @@ export default async function LangLayout({
             after hydration starts rather than blocking first paint. The
             googlesyndication origins it needs are allowlisted in the CSP in
             next.config.ts; without those entries the browser refuses this
-            script outright. */}
-        <Script
-          async
-          strategy="afterInteractive"
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7122533733437182"
-          crossOrigin="anonymous"
-        />
+            script outright.
+
+            Now wrapped in AdsLoader, which withholds it from readers with an
+            active subscription. Free and signed-out traffic is unaffected —
+            same script, same strategy, same publisher id. This layout stays a
+            Server Component with no session read of its own, so every route it
+            wraps keeps its existing static/ISR behaviour. */}
+        <AdsLoader />
       </body>
     </html>
   );

@@ -18,7 +18,7 @@
  */
 
 export const LEGEND_COLUMNS =
-  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,accent_color,stats,stats_en,is_featured,created_at";
+  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,accent_color,stats,stats_en,is_featured,is_premium,created_at";
 
 export const STORY_CHAPTER_COLUMNS =
   "id,legend_id,chapter_number,title,content,quote,image_url,display_order,title_en,content_en,quote_en";
@@ -30,7 +30,7 @@ export const LEGEND_VIDEO_COLUMNS =
   "id,legend_id,title,video_type,youtube_url,youtube_id,chapters,display_order,created_at,title_en,youtube_url_en,youtube_id_en";
 
 export const RELATED_COLUMNS =
-  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,card_image_url,backdrop_image_url,is_featured";
+  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,card_image_url,backdrop_image_url,is_featured,is_premium";
 
 /** How many same-category candidates to pull before the related rail is built. */
 export const RELATED_CANDIDATE_LIMIT = 20;

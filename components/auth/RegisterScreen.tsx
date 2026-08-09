@@ -13,6 +13,7 @@ import { localizeHref } from "@/lib/i18n/href";
 import AuthPageShell from "@/components/auth/AuthPageShell";
 import AuthCard, { AuthError } from "@/components/auth/AuthCard";
 import AuthNotice from "@/components/auth/AuthNotice";
+import LegalConsent from "@/components/legal/LegalConsent";
 import { FormField, Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 
@@ -30,10 +31,25 @@ export default function RegisterScreen() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // Acceptance of the Terms, Privacy Policy and Premium subscription scope.
+  // Unticked by default and never pre-ticked: consent that the user did not
+  // perform is not consent, and a pre-ticked box is unenforceable in most of
+  // the jurisdictions this site is read from.
+  const [consented, setConsented] = useState(false);
+  const [consentTouched, setConsentTouched] = useState(false);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (loading) return;
+
+    // Checked here as well as via the input's `required` attribute — the
+    // native constraint blocks the common path, this blocks any path that
+    // reaches submit without it.
+    if (!consented) {
+      setConsentTouched(true);
+      return;
+    }
+
     setLoading(true);
     setError("");
     const { data, error: signUpError } = await supabase.auth.signUp({
@@ -103,8 +119,26 @@ export default function RegisterScreen() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </FormField>
+          <LegalConsent
+            context="register"
+            checked={consented}
+            onChange={(next) => {
+              setConsented(next);
+              if (next) setConsentTouched(false);
+            }}
+            showError={consentTouched && !consented}
+            id="register-consent"
+          />
           <AuthError message={error} />
-          <Button type="submit" variant="accent" className="w-full" disabled={loading}>
+          <Button
+            type="submit"
+            variant="accent"
+            className="w-full"
+            // Deliberately not disabled on `!consented`: a dead button gives no
+            // reason, while a live one that refuses and names the missing
+            // consent does. Submission is blocked in `submit` instead.
+            disabled={loading}
+          >
             {loading ? t.auth.register.submitting : t.auth.register.submit}
           </Button>
         </form>

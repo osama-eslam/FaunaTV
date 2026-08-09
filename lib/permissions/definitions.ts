@@ -24,6 +24,7 @@ export const PERMISSIONS = [
   "can_import_data",
   "can_publish_content",
   "can_archive_content",
+  "can_manage_payments",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -47,6 +48,7 @@ export const PERMISSION_LABELS: Record<Permission, { ar: string; en: string }> =
   can_import_data: { ar: "استيراد البيانات", en: "Import data" },
   can_publish_content: { ar: "نشر المحتوى", en: "Publish content" },
   can_archive_content: { ar: "أرشفة المحتوى", en: "Archive content" },
+  can_manage_payments: { ar: "إدارة المدفوعات والاشتراكات", en: "Manage payments & subscriptions" },
 };
 
 export type RoleId =

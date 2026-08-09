@@ -16,7 +16,9 @@ import type { LegalDoc } from "../types";
 export const privacy: LegalDoc = {
   slug: "privacy",
   group: "privacy",
-  updated: "2026-08-07",
+  // Bumped with the payment-provider disclosure: Paymob is now named, and the
+  // transaction data we retain is spelled out.
+  updated: "2026-08-08",
   related: ["cookies", "data-retention", "account-deletion", "children-privacy"],
   content: {
     ar: {
@@ -161,7 +163,15 @@ export const privacy: LegalDoc = {
                 { term: "Vercel", text: "الاستضافة وتوصيل المحتوى. تمرّ الطلبات عبر بنيتها وتظهر في سجلاتها التقنية." },
                 { term: "Google AdSense", text: "عرض الإعلانات على المحتوى المجاني — بصفته مسؤولًا مستقلًا عن المعالجة." },
                 { term: "YouTube", text: "تشغيل الأفلام المضمّنة. نستخدم نطاق الخصوصية المعزّز (youtube-nocookie.com)، فلا تُوضع كوكيز حتى تُشغّل الفيديو." },
-                { term: "مزوّد الدفع", text: "معالجة الاشتراكات المدفوعة عند تفعيلها. لا تمرّ بيانات بطاقتك عبر خوادمنا." },
+                // Named, and described as it actually behaves: the checkout
+                // page is theirs, so card data goes to them and never to us.
+                // What we keep is the transaction record, and saying so is the
+                // disclosure that matters — "we don't store cards" on its own
+                // implies we store nothing at all, which is not true.
+                {
+                  term: "Paymob",
+                  text: "مزوّد الدفع الذي يعالج عمليات الشراء المدفوعة. تتم عملية الدفع بالكامل على صفحته، فلا تمرّ بيانات بطاقتك عبر خوادمنا ولا نراها إطلاقًا. نحتفظ لدينا بسجل العملية فقط: المبلغ والعملة والحالة ومعرّفات العملية لديه، مرتبطة بحسابك.",
+                },
               ],
             },
             {
@@ -424,7 +434,11 @@ export const privacy: LegalDoc = {
                 { term: "Vercel", text: "Hosting and content delivery. Requests pass through their infrastructure and appear in their technical logs." },
                 { term: "Google AdSense", text: "Serving advertising on Free Content — as an independent controller." },
                 { term: "YouTube", text: "Playing embedded films. We use the privacy-enhanced domain (youtube-nocookie.com), so no cookies are set until you start a video." },
-                { term: "Payment provider", text: "Processing paid subscriptions once they launch. Your card details never pass through our servers." },
+                // See the note on the Arabic entry.
+                {
+                  term: "Paymob",
+                  text: "The payment provider handling paid purchases. Payment is completed entirely on their page, so your card details never pass through our servers and are never seen by us. What we retain is the transaction record only: the amount, the currency, its status, and their identifiers for it, linked to your account.",
+                },
               ],
             },
             {

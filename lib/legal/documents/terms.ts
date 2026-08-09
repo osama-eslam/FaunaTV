@@ -2,16 +2,26 @@ import type { LegalDoc } from "../types";
 
 /**
  * The master agreement. Everything commercial lives here — eligibility,
- * accounts, subscriptions, billing, cancellation, liability — while the rules
+ * accounts, purchases, billing, account closure, liability — while the rules
  * for operating the service itself sit in [[terms-of-use]] and the rules for
  * behaviour sit in [[acceptable-use]]. The three are deliberately separate:
  * one 12,000-word wall is a document nobody reads, and the sections a reader
- * actually needs (how do I cancel? what happens to my data?) get buried.
+ * actually needs (what am I charged? what happens to my data?) get buried.
+ *
+ * Section 5 describes what the code actually does, and the two must be changed
+ * together. There is no recurring billing and no stored card — activate_payment
+ * adds a fixed period to `expires_at` and nothing ever re-charges — so the
+ * terms promise a single payment, no auto-renewal, and nothing to cancel. If
+ * tokenised recurring billing is ever built, section 5 is the first thing that
+ * has to change.
  */
 export const terms: LegalDoc = {
   slug: "terms",
   group: "agreement",
-  updated: "2026-08-07",
+  // Bumped with the section 5 rewrite: the payment and refund terms changed
+  // substantively, and a "last updated" date that lags a change of terms is
+  // the one field in a legal document a reader is entitled to rely on.
+  updated: "2026-08-08",
   related: ["terms-of-use", "acceptable-use", "privacy", "disclaimer"],
   content: {
     ar: {
@@ -98,21 +108,22 @@ export const terms: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "يُعرض سعر الاشتراك ودورة تجديده وما يشمله بوضوح قبل إتمام الشراء. وبتأكيدك للشراء فإنك تأذن لنا — أو لمزوّد الدفع الذي نتعامل معه — بخصم المبلغ المعلن.",
+              text: "يُعرض سعر الاشتراك ومدته وما يشمله بوضوح قبل إتمام الشراء، وبالعملة التي سيتم الخصم بها فعليًا. وبتأكيدك للشراء فإنك تأذن لمزوّد الدفع الذي نتعامل معه بخصم المبلغ المعلن مرة واحدة.",
             },
             {
               kind: "list",
               items: [
-                "**التجديد التلقائي:** يتجدد الاشتراك تلقائيًا في نهاية كل دورة بالسعر السائد وقتها، ما لم تُلغِه قبل تاريخ التجديد.",
-                "**الإلغاء:** يمكنك الإلغاء في أي وقت من إعدادات حسابك. يسري الإلغاء في نهاية الدورة المدفوعة الحالية، وتحتفظ بالوصول حتى ذلك التاريخ.",
-                "**تغيير الأسعار:** قد نغيّر الأسعار مستقبلًا، ولن يسري السعر الجديد عليك قبل إشعارك بمدة لا تقل عن 30 يومًا وقبل دورة تجديد جديدة.",
+                "**دفعة واحدة لا متكررة:** كل خطة عملية شراء منفردة تمنحك الوصول للمدة المذكورة ثم تنتهي. لا نحتفظ ببيانات بطاقتك ولا نملك أي وسيلة لخصم مبلغ منك مرة أخرى.",
+                "**لا تجديد تلقائي:** لا يتجدد الاشتراك من تلقاء نفسه. إذا أردت الاستمرار بعد انتهاء المدة، تشتري خطة جديدة بنفسك.",
+                "**لا حاجة إلى الإلغاء:** لعدم وجود خصم متكرر، لا يوجد اشتراك مستمر يُلغى. عند انتهاء المدة يعود حسابك إلى الوضع المجاني تلقائيًا مع الاحتفاظ ببياناتك وسجل قراءتك.",
+                "**الشراء المنفرد:** بعض المحتوى يمكن شراؤه وحده بدفعة واحدة، ويظل الوصول إليه قائمًا في حسابك دون ارتباط بأي خطة.",
+                "**تغيير الأسعار:** قد نغيّر الأسعار مستقبلًا. لا يؤثر ذلك على مدة اشتريتها بالفعل؛ ويسري السعر الجديد على عمليات الشراء اللاحقة فقط.",
                 "**الضرائب:** قد تُضاف الضرائب أو الرسوم المطبّقة في بلدك إلى السعر المعروض.",
-                "**فشل الدفع:** إذا تعذّر تحصيل المستحق، يجوز لنا تعليق مزايا الاشتراك إلى أن تُسوّى المدفوعات.",
               ],
             },
             {
               kind: "p",
-              text: "لا نخزّن بيانات بطاقتك على خوادمنا. تُعالَج المدفوعات لدى مزوّد دفع خارجي تخضع معالجته لسياسة الخصوصية الخاصة به.",
+              text: "لا نخزّن بيانات بطاقتك على خوادمنا ولا نراها في أي مرحلة. تتم عملية الدفع بالكامل على صفحة مزوّد الدفع الخارجي (Paymob)، وتخضع تلك المعالجة لسياسة الخصوصية الخاصة به. ما نحفظه لدينا هو سجل العملية فقط: المبلغ والعملة والحالة ومعرّفات العملية لدى مزوّد الدفع.",
             },
           ],
           subsections: [
@@ -122,11 +133,15 @@ export const terms: LegalDoc = {
               blocks: [
                 {
                   kind: "p",
-                  text: "إذا ألغيت اشتراكًا سنويًا خلال 14 يومًا من أول عملية شراء ولم تستهلك جزءًا جوهريًا من المحتوى المميز، يحق لك استرداد كامل. بعد هذه المدة تكون المبالغ المدفوعة عن دورة جارية غير قابلة للاسترداد إلا حيث يوجب القانون المطبّق غير ذلك.",
+                  text: "يُتاح الاسترداد في حالة واحدة: وجود خلل من جانبنا يمنعك من الوصول إلى المحتوى المميز الذي دفعت مقابله.",
                 },
                 {
                   kind: "p",
-                  text: "إذا تعذّر الوصول إلى الخدمة لخلل من جانبنا لمدة متصلة تتجاوز 72 ساعة، يحق لك طلب رصيد تناسبي عن تلك المدة عبر {{support}}.",
+                  text: "إذا تعذّر الوصول إلى الخدمة لخلل من جانبنا لمدة متصلة تتجاوز 72 ساعة، تواصل معنا عبر {{support}} خلال 14 يومًا من انتهاء الانقطاع لطلب تعويض يتناسب مع المدة المتأثرة من اشتراكك.",
+                },
+                {
+                  kind: "p",
+                  text: "فيما عدا ذلك، تكون المبالغ المدفوعة عن مدة جارية غير قابلة للاسترداد، إلا حيث يوجب القانون المطبّق في بلدك غير ذلك.",
                 },
               ],
             },
@@ -393,21 +408,22 @@ export const terms: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "The price of a subscription, its renewal cycle and what it includes are shown clearly before you complete a purchase. By confirming, you authorise us — or the payment provider we use — to charge the stated amount.",
+              text: "The price of a plan, how long it lasts and what it includes are shown clearly before you complete a purchase, in the currency you will actually be charged in. By confirming, you authorise our payment provider to charge the stated amount once.",
             },
             {
               kind: "list",
               items: [
-                "**Automatic renewal:** subscriptions renew automatically at the end of each cycle at the price then in force, unless cancelled before the renewal date.",
-                "**Cancellation:** you may cancel at any time from your account settings. Cancellation takes effect at the end of the current paid cycle, and you keep access until then.",
-                "**Price changes:** we may change prices in future. A new price will not apply to you without at least 30 days' notice and not before a new renewal cycle.",
+                "**A single, non-recurring payment:** each plan is one purchase that grants access for the stated period and then ends. We do not retain your card details and have no means of charging you again.",
+                "**No automatic renewal:** a plan does not renew by itself. If you wish to continue after it ends, you buy a new one yourself.",
+                "**Nothing to cancel:** because there is no recurring charge, there is no ongoing subscription to cancel. When the period ends your account simply returns to the free tier, with your data and reading history intact.",
+                "**Single purchases:** some Content may be bought on its own with a one-off payment. That access remains on your account independently of any plan.",
+                "**Price changes:** we may change prices in future. This does not affect a period you have already bought; a new price applies only to later purchases.",
                 "**Taxes:** taxes or levies applicable in your country may be added to the displayed price.",
-                "**Failed payment:** if an amount due cannot be collected, we may suspend subscription features until payment is settled.",
               ],
             },
             {
               kind: "p",
-              text: "We do not store your card details on our servers. Payments are handled by an external payment provider whose own privacy policy governs that processing.",
+              text: "We do not store your card details on our servers and never see them at any point. Payment is completed entirely on the external payment provider's own page (Paymob), and that processing is governed by their privacy policy. What we keep is the record of the transaction only: the amount, the currency, its status, and the provider's identifiers for it.",
             },
           ],
           subsections: [
@@ -417,11 +433,15 @@ export const terms: LegalDoc = {
               blocks: [
                 {
                   kind: "p",
-                  text: "If you cancel an annual subscription within 14 days of your first purchase and have not consumed a substantial part of the premium Content, you are entitled to a full refund. After that period, amounts paid for a cycle already under way are non-refundable except where applicable law requires otherwise.",
+                  text: "Refunds are available in one circumstance: a fault on our side that prevents you from reaching the premium Content you paid for.",
                 },
                 {
                   kind: "p",
-                  text: "If the service is unreachable through a fault on our side for a continuous period exceeding 72 hours, you may request a pro-rata credit for that period at {{support}}.",
+                  text: "If the service is unreachable through a fault on our side for a continuous period exceeding 72 hours, contact us at {{support}} within 14 days of the outage ending to request compensation proportionate to the affected part of your subscription.",
+                },
+                {
+                  kind: "p",
+                  text: "Otherwise, amounts paid for a period already under way are non-refundable, except where the law applicable in your country requires otherwise.",
                 },
               ],
             },

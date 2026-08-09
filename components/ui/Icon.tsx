@@ -240,6 +240,56 @@ export function DeviceIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
+/**
+ * The Premium mark. Drawn as a solid silhouette rather than a stroked outline
+ * because it is rendered as small as 10px on a compact poster card, where
+ * 1.8px strokes collapse into a smudge — a filled shape stays legible at every
+ * size the badge is used at.
+ */
+export function CrownIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M3 8.4c.7 0 1.3.6 1.3 1.3 0 .3-.1.6-.3.8l2.3 1.4c.5.3 1.2.1 1.5-.4l2.1-3.7a1.3 1.3 0 1 1 2.2 0l2.1 3.7c.3.5 1 .7 1.5.4l2.3-1.4a1.3 1.3 0 1 1 1-.8l-1.6 7.5a1 1 0 0 1-1 .8H6.6a1 1 0 0 1-1-.8L4 9.5a1.3 1.3 0 0 1-1-1.1Z" />
+      <rect x="6" y="19.2" width="12" height="1.8" rx=".9" />
+    </svg>
+  );
+}
+
+/**
+ * Shown on a locked premium legend. A closed padlock reads as "not yet yours"
+ * where the crown reads as "this is special" — the paywall needs both.
+ */
+export function LockIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+      <path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * Chapters. An open book rather than a document page — the premium payload is
+ * a long-form narrative, and a page glyph reads as "file", which is what the
+ * admin surfaces use it for.
+ */
+export function BookIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">
+      <path d="M12 6.6C10.4 5.2 8.4 4.5 5.5 4.5H4v13h1.5c2.9 0 4.9.7 6.5 2.1 1.6-1.4 3.6-2.1 6.5-2.1H20v-13h-1.5c-2.9 0-4.9.7-6.5 2.1Z" strokeLinejoin="round" />
+      <path d="M12 6.6v14" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function CheckIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className={className} aria-hidden="true">
+      <path d="m5 12.5 4.5 4.5L19 7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function SettingsIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">

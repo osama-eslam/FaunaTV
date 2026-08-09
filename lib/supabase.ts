@@ -31,6 +31,13 @@ export type LegendRow = {
   accent_color: string;
   stats: LegendStats;
   is_featured: boolean;
+  /**
+   * Premium content. The legends row itself stays publicly readable — the
+   * card, badge, title and locked state all need it — but the chapters,
+   * videos and timeline are gated behind an entitlement by RLS. See
+   * supabase/migrations/20260808_premium_entitlements_and_payments.sql.
+   */
+  is_premium: boolean;
   created_at: string;
   /** AI-generated English localization — sits beside the Arabic fields, never overwrites them. */
   name_en: string | null;

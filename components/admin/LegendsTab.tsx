@@ -84,6 +84,7 @@ type LegendDraft = {
   backdrop_image_url: string;
   statsText: string;
   is_featured: boolean;
+  is_premium: boolean;
   name_en: string;
   title_en: string;
   sub_category_en: string;
@@ -107,6 +108,9 @@ const emptyDraft: LegendDraft = {
   backdrop_image_url: "",
   statsText: "{}",
   is_featured: true,
+  // New legends are free unless the editor says otherwise. Defaulting to
+  // premium would silently paywall content on the next upload.
+  is_premium: false,
   name_en: "",
   title_en: "",
   sub_category_en: "",
@@ -138,6 +142,7 @@ function draftFromRow(row: LegendRow, worldIds: string[]): LegendDraft {
     backdrop_image_url: row.backdrop_image_url ?? "",
     statsText: JSON.stringify(row.stats ?? {}, null, 2),
     is_featured: row.is_featured,
+    is_premium: row.is_premium,
     name_en: row.name_en ?? "",
     title_en: row.title_en ?? "",
     sub_category_en: row.sub_category_en ?? "",
@@ -304,6 +309,7 @@ export default function LegendsTab({
       accent_color: BRAND_ACCENT,
       stats: parsedStats,
       is_featured: draft.is_featured,
+      is_premium: draft.is_premium,
       name_en: draft.name_en.trim() || null,
       title_en: draft.title_en.trim() || null,
       sub_category_en: draft.sub_category_en.trim() || null,
@@ -555,6 +561,16 @@ export default function LegendsTab({
             label="عرض الأسطورة في تبويب 'الكل' الرئيسي للقسم"
             checked={draft.is_featured}
             onChange={(checked) => set("is_featured", checked)}
+          />
+          {/* Premium gate. This flag only marks the legend as paid content —
+              access itself is decided server-side by has_legend_access(), so
+              flipping it here can never by itself unlock or leak anything.
+              Wired exactly like is_featured above, which is what keeps the
+              Create and Edit forms identical with no extra branch. */}
+          <ToggleSwitch
+            label="محتوى مميز — يتطلب اشتراكًا أو شراءً لعرض الفصول والفيديوهات"
+            checked={draft.is_premium}
+            onChange={(checked) => set("is_premium", checked)}
           />
           <div className="grid gap-2 sm:grid-cols-2">
             <AdminField label="الاقتباس السينمائي">

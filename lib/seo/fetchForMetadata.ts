@@ -122,7 +122,7 @@ export const getHomeFeedForHydration = cache(async () => {
   );
 
   const CARD_COLUMNS =
-    "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,is_featured,created_at";
+    "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,is_featured,is_premium,created_at";
 
   const [legendsRes, videosRes, worldsRes, legendWorldsRes] = await Promise.all([
     supabase
@@ -132,7 +132,7 @@ export const getHomeFeedForHydration = cache(async () => {
       .limit(500),
     supabase
       .from("legend_videos")
-      .select("id,title,title_en,youtube_id,youtube_id_en,video_type,created_at,legend_id,legends(slug,name,name_en,category,quote,quote_en,desc_text,desc_text_en,is_featured)")
+      .select("id,title,title_en,youtube_id,youtube_id_en,video_type,created_at,legend_id,legends(slug,name,name_en,category,quote,quote_en,desc_text,desc_text_en,is_featured,is_premium)")
       .order("created_at", { ascending: true })
       .limit(500),
     supabase

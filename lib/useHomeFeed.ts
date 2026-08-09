@@ -36,11 +36,12 @@ export type LegendCardRow = Pick<
   | "card_image_url"
   | "backdrop_image_url"
   | "is_featured"
+  | "is_premium"
   | "created_at"
 >;
 
 const CARD_COLUMNS =
-  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,is_featured,created_at";
+  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,is_featured,is_premium,created_at";
 
 type VideoLegendRef = {
   slug: string;
@@ -52,6 +53,7 @@ type VideoLegendRef = {
   desc_text: string | null;
   desc_text_en: string | null;
   is_featured: boolean;
+  is_premium: boolean;
 };
 
 export type VideoWithLegend = {
@@ -67,7 +69,7 @@ export type VideoWithLegend = {
 };
 
 const VIDEO_COLUMNS =
-  "id,title,title_en,youtube_id,youtube_id_en,video_type,created_at,legend_id,legends(slug,name,name_en,category,quote,quote_en,desc_text,desc_text_en,is_featured)";
+  "id,title,title_en,youtube_id,youtube_id_en,video_type,created_at,legend_id,legends(slug,name,name_en,category,quote,quote_en,desc_text,desc_text_en,is_featured,is_premium)";
 
 /** Structural shape every poster card renders — image-dominant, minimal text. */
 export type ShelfCardData = {
@@ -82,6 +84,8 @@ export type ShelfCardData = {
   backdrop: string;
   href: string;
   featured: boolean;
+  /** Drives the Premium badge on the card. Display only — access is decided server-side. */
+  isPremium: boolean;
 };
 
 /** One representative legend framed as a doorway into an entire wildlife world. */
@@ -164,7 +168,13 @@ export function legendHref(row: Pick<LegendCardRow, "category" | "slug">): strin
   return row.category === "ocean" ? `/ocean/${row.slug}` : `/legend/${row.slug}`;
 }
 
-function toCard(row: LegendCardRow, lang: Language): ShelfCardData {
+/**
+ * Exported so surfaces outside the home feed — the Premium Collection, for one
+ * — can project the same row shape onto the same card contract. Re-deriving
+ * that mapping elsewhere is how two shelves end up disagreeing about which
+ * field is a card's subtitle.
+ */
+export function toCard(row: LegendCardRow, lang: Language): ShelfCardData {
   const quote = pickNullableText(lang, row.quote, row.quote_en);
   return {
     id: row.id,
@@ -180,6 +190,7 @@ function toCard(row: LegendCardRow, lang: Language): ShelfCardData {
     backdrop: row.backdrop_image_url || row.card_image_url,
     href: legendHref(row),
     featured: row.is_featured,
+    isPremium: row.is_premium,
   };
 }
 
@@ -448,6 +459,7 @@ export function buildFeed(
           slug: video.legends!.slug,
         }),
         featured: false,
+        isPremium: video.legends!.is_premium ?? false,
       };
     });
 
