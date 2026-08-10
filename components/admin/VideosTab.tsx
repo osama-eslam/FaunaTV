@@ -37,7 +37,13 @@ import {
   LocalizationBadge,
   LocalizationProgressBar,
 } from "./fields";
-import { LegendSelect, ReorderControls, legendNameOf, moveItem } from "./shared";
+import {
+  LegendSelect,
+  ReorderControls,
+  legendNameOf,
+  moveItem,
+  useLatestLegendDefault,
+} from "./shared";
 
 /** Arabic/English field pair that defines a video's localization completeness. */
 function videoLocalizationPairs(row: LegendVideoRow) {
@@ -85,6 +91,20 @@ export default function VideosTab({
   const { generate: generateLocalization, loading: localizing } = useAiLocalize();
 
   useUnsavedWarning(dirty);
+
+  /**
+   * Opens a blank video on the legend created most recently, which is almost
+   * always the one being filled in. Still fully editable, "بدون ربط" included.
+   */
+  const latestLegendId = useLatestLegendDefault({
+    legends,
+    isCreating: editingId === null,
+    currentValue: draft.legend_id,
+    onApply: (legendId) => setDraft((d) => ({ ...d, legend_id: legendId })),
+  });
+
+  /** A blank draft that keeps the default rather than resetting to no link. */
+  const freshDraft = (): VideoDraft => ({ ...emptyDraft, legend_id: latestLegendId });
 
   const set = <K extends keyof VideoDraft>(key: K, value: VideoDraft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -168,7 +188,7 @@ export default function VideosTab({
     setSaving(false);
     if (ok) {
       setDirty(false);
-      if (!editingId) setDraft(emptyDraft);
+      if (!editingId) setDraft(freshDraft());
     }
   };
 
@@ -191,7 +211,7 @@ export default function VideosTab({
 
   const startCreate = () => {
     setEditingId(null);
-    setDraft(emptyDraft);
+    setDraft(freshDraft());
     setDirty(false);
   };
 

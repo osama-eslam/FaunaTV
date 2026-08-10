@@ -35,6 +35,7 @@ import {
   ReorderControls,
   groupRowsByLegend,
   moveWithinGroup,
+  useLatestLegendDefault,
 } from "./shared";
 
 /** Arabic/English field pairs that define a timeline event's localization completeness. */
@@ -84,6 +85,22 @@ export default function TimelineTab({
   const [saving, setSaving] = useState(false);
   const [filterLegendId, setFilterLegendId] = useState("");
   const { generate: generateLocalization, loading: localizing } = useAiLocalize();
+
+  /**
+   * Same default as the video and chapter tabs. Timeline entries were not part
+   * of the original request, but they carry the identical field with the
+   * identical problem, and one of three link selectors behaving differently
+   * would be its own small trap.
+   */
+  const latestLegendId = useLatestLegendDefault({
+    legends,
+    isCreating: editingId === null,
+    currentValue: draft.legend_id,
+    onApply: (legendId) => setDraft((d) => ({ ...d, legend_id: legendId })),
+  });
+
+  /** A blank draft that keeps the default rather than resetting to no link. */
+  const freshDraft = (): TimelineDraft => ({ ...emptyDraft, legend_id: latestLegendId });
 
   useUnsavedWarning(dirty);
 
@@ -159,7 +176,7 @@ export default function TimelineTab({
     setSaving(false);
     if (ok) {
       setDirty(false);
-      if (!editingId) setDraft(emptyDraft);
+      if (!editingId) setDraft(freshDraft());
     }
   };
 
@@ -180,7 +197,7 @@ export default function TimelineTab({
 
   const startCreate = () => {
     setEditingId(null);
-    setDraft(emptyDraft);
+    setDraft(freshDraft());
     setDirty(false);
   };
 

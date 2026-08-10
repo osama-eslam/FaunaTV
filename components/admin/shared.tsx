@@ -1,8 +1,82 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { LegendRow } from "@/lib/supabase";
 import { AdminField, AdminSelect } from "./fields";
+
+/**
+ * The id of the most recently created legend, or "" when there are none.
+ *
+ * Computed from `created_at` rather than taken from the head or tail of the
+ * array: the admin collections load legends in NAME_ORDER (alphabetical), so
+ * position carries no information about age. Compared as timestamps rather
+ * than as strings because lexicographic ordering of ISO dates only holds while
+ * every value shares one format and offset, which is a property of the data
+ * this code has no way to guarantee.
+ */
+export function useLatestLegendId(legends: LegendRow[]): string {
+  return useMemo(() => {
+    let newestId = "";
+    let newestAt = -Infinity;
+    for (const legend of legends) {
+      const at = Date.parse(legend.created_at);
+      if (Number.isNaN(at) || at <= newestAt) continue;
+      newestAt = at;
+      newestId = legend.id;
+    }
+    return newestId;
+  }, [legends]);
+}
+
+/**
+ * Pre-selects the newest legend on a blank draft.
+ *
+ * The workflow this exists for: create a legend, then immediately add its
+ * video or its first chapter. The link field used to open on "بدون ربط",
+ * so every one of those meant scrolling an alphabetical list to find the
+ * legend that had just been created seconds earlier.
+ *
+ * It is a default, not a binding. It writes the value once, into a draft that
+ * is still empty, and then never touches it again — so choosing a different
+ * legend, or deliberately choosing "بدون ربط", survives untouched. Nothing
+ * about the underlying relationship changes: this fills in the same field the
+ * editor was always free to set, and `legend_id: draft.legend_id || null` on
+ * save still turns an empty selection into a null link exactly as before.
+ *
+ * The write deliberately bypasses the tabs' `set()` helper so it does not mark
+ * the form dirty. A default the editor never asked for must not be able to
+ * trigger the unsaved-changes warning on the way out.
+ *
+ * Returns the id so the caller can seed its own fresh drafts with it — the
+ * effect below only covers the first load, when `legends` is still arriving.
+ */
+export function useLatestLegendDefault({
+  legends,
+  isCreating,
+  currentValue,
+  onApply,
+}: {
+  legends: LegendRow[];
+  /** False while editing an existing row — never re-point a saved link. */
+  isCreating: boolean;
+  currentValue: string;
+  onApply: (legendId: string) => void;
+}): string {
+  const latestId = useLatestLegendId(legends);
+  // Survives the re-render the apply itself causes, and keeps a later arrival
+  // of `legends` from overwriting a choice the editor has since made.
+  const applied = useRef(false);
+
+  useEffect(() => {
+    if (applied.current || !isCreating || currentValue !== "" || !latestId) {
+      return;
+    }
+    applied.current = true;
+    onApply(latestId);
+  }, [latestId, isCreating, currentValue, onApply]);
+
+  return latestId;
+}
 
 export function LegendSelect({
   legends,
