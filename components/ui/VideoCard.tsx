@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
 import Badge from "./Badge";
 import { PlayIcon } from "./Icon";
@@ -55,6 +56,7 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
 
       <Image
         src={image}
+        unoptimized={needsUnoptimized(image)}
         alt={title}
         fill
         sizes="(min-width: 640px) 376px, 312px"

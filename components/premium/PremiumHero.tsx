@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import { CrownIcon, CheckIcon } from "@/components/ui/Icon";
 
 /**
@@ -89,6 +90,7 @@ export default function PremiumHero({
               >
                 <Image
                   src={poster.src}
+                  unoptimized={needsUnoptimized(poster.src)}
                   alt=""
                   fill
                   quality={30}

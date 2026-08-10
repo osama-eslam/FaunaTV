@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { CrownIcon, LockIcon, CheckIcon } from "@/components/ui/Icon";
 import { useT } from "@/lib/i18n/useT";
@@ -97,6 +98,7 @@ export default function PremiumLock({
         {backdrop && (
           <Image
             src={backdrop}
+            unoptimized={needsUnoptimized(backdrop)}
             alt=""
             fill
             sizes="100vw"

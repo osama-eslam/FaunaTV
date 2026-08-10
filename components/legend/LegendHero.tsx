@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
 import Badge from "@/components/ui/Badge";
 import { PlayIcon } from "@/components/ui/Icon";
@@ -139,6 +140,7 @@ function BackdropHero({
         <div ref={parallaxRef} className="absolute inset-0" aria-hidden="true">
           <Image
             src={image}
+            unoptimized={needsUnoptimized(image)}
             alt=""
             fill
             priority
@@ -177,6 +179,7 @@ function BackdropHero({
             <div className="animate-poster-float relative aspect-[2/3] overflow-hidden rounded-[1.5rem] border-4 border-background shadow-[0_35px_80px_-18px_rgba(0,0,0,0.9)]">
               <Image
                 src={legend.card_image_url}
+                unoptimized={needsUnoptimized(legend.card_image_url)}
                 alt={legend.name}
                 fill
                 priority
@@ -218,6 +221,7 @@ function PortraitHero({
       <div ref={parallaxRef} className="absolute inset-0" aria-hidden="true">
         <Image
           src={legend.card_image_url}
+          unoptimized={needsUnoptimized(legend.card_image_url)}
           alt=""
           fill
           priority
@@ -238,6 +242,7 @@ function PortraitHero({
           <div className="animate-poster-float relative aspect-[2/3] overflow-hidden rounded-[1.75rem] border border-white/10 shadow-[0_45px_100px_-22px_rgba(0,0,0,0.9)]">
             <Image
               src={legend.card_image_url}
+              unoptimized={needsUnoptimized(legend.card_image_url)}
               alt={legend.name}
               fill
               priority

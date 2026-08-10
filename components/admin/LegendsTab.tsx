@@ -29,6 +29,7 @@ import {
   AdminField,
   AdminFieldEn,
   AdminInput,
+  AdminPremiumTag,
   AdminSelect,
   AdminTextarea,
   AiGenerateButton,
@@ -42,6 +43,7 @@ import {
   LoadingRows,
   LocalizationBadge,
   LocalizationProgressBar,
+  TierChip,
   ToggleSwitch,
 } from "./fields";
 
@@ -193,6 +195,13 @@ export default function LegendsTab({
   const [statsErrorEn, setStatsErrorEn] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<LegendRow | null>(null);
   const [saving, setSaving] = useState(false);
+  /**
+   * Which tier the list is showing. Purely a view filter — it never touches
+   * what is saved, and the counts are drawn from the unfiltered rows so
+   * switching to a tier with nothing in it still reports an honest zero
+   * rather than hiding the chip.
+   */
+  const [tierFilter, setTierFilter] = useState<"all" | "premium" | "free">("all");
   const { generate: generateLocalization, loading: localizing } = useAiLocalize();
 
   useUnsavedWarning(dirty);
@@ -373,6 +382,25 @@ export default function LegendsTab({
     setStatsErrorEn(false);
   };
 
+  /**
+   * Counted over every row, not the filtered view, so the chips keep reading
+   * as a summary of the whole collection while one of them is active.
+   */
+  const tierCounts = useMemo(
+    () => ({
+      all: rows.length,
+      premium: rows.filter((row) => row.is_premium).length,
+      free: rows.filter((row) => !row.is_premium).length,
+    }),
+    [rows]
+  );
+
+  const visibleRows = useMemo(() => {
+    if (tierFilter === "premium") return rows.filter((row) => row.is_premium);
+    if (tierFilter === "free") return rows.filter((row) => !row.is_premium);
+    return rows;
+  }, [rows, tierFilter]);
+
   const startCreate = () => {
     setEditingId(null);
     setDraft(emptyDraft);
@@ -397,6 +425,32 @@ export default function LegendsTab({
           </h3>
           <GoldButton onClick={startCreate}>+ أسطورة جديدة</GoldButton>
         </div>
+        {/* Tier filter. Premium content is otherwise indistinguishable from
+            free in this list — `is_premium` lives on the edit form, so the
+            only way to audit which items are actually paywalled was to open
+            them one at a time. */}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <TierChip
+            label="الكل"
+            count={tierCounts.all}
+            active={tierFilter === "all"}
+            onClick={() => setTierFilter("all")}
+          />
+          <TierChip
+            label="مميز"
+            count={tierCounts.premium}
+            active={tierFilter === "premium"}
+            onClick={() => setTierFilter("premium")}
+            tone="gold"
+          />
+          <TierChip
+            label="مجاني"
+            count={tierCounts.free}
+            active={tierFilter === "free"}
+            onClick={() => setTierFilter("free")}
+          />
+        </div>
+
         <div className="mt-5 space-y-3">
           {loading ? (
             <LoadingRows />
@@ -404,14 +458,26 @@ export default function LegendsTab({
             <LoadErrorState message={loadError} onRetry={() => void load()} />
           ) : rows.length === 0 ? (
             <EmptyState message="لا توجد أساطير بعد. أنشئ أول أسطورة من النموذج المجاور." />
+          ) : visibleRows.length === 0 ? (
+            <EmptyState
+              message={
+                tierFilter === "premium"
+                  ? "لا يوجد محتوى مميز بعد. فعّل «محتوى مميز» على أي أسطورة لتظهر هنا."
+                  : "كل المحتوى مميز حاليًا — لا توجد أساطير مجانية."
+              }
+            />
           ) : (
-            rows.map((row) => (
+            visibleRows.map((row) => (
               <div
                 key={row.id}
                 className={`flex items-center gap-4 rounded-2xl border p-3 transition-colors duration-300 ${
                   editingId === row.id
                     ? "border-accent-gold/50 bg-accent-gold/5"
-                    : "border-white/10 bg-white/[0.03] hover:border-white/20"
+                    : row.is_premium
+                      ? // Tinted, but well short of the editing state above —
+                        // this marks a tier, it does not mean "selected".
+                        "border-accent-gold/25 bg-accent-gold/[0.04] hover:border-accent-gold/45"
+                      : "border-white/10 bg-white/[0.03] hover:border-white/20"
                 }`}
               >
                 <span
@@ -433,6 +499,7 @@ export default function LegendsTab({
                     {labelFor(categories, row.category)} · {row.slug}
                   </p>
                 </div>
+                {row.is_premium && <AdminPremiumTag />}
                 <IncompleteBadge
                   missing={legendMissingParts(row.id, chapters, videos)}
                 />

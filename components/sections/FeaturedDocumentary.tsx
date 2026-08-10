@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
 import { useReducedMotion } from "framer-motion";
 import { useReveal } from "@/lib/motionPresets";
@@ -50,7 +51,14 @@ export default function FeaturedDocumentary({ items }: { items: ShelfCardData[] 
                 each time the rotation advances — a simple, cheap crossfade
                 without hand-rolled opacity state. */}
             <div key={item.id} className="animate-fade-up absolute inset-0">
-              <Image src={item.backdrop} alt="" fill sizes="100vw" className="object-cover" />
+              <Image
+                src={item.backdrop}
+                unoptimized={needsUnoptimized(item.backdrop)}
+                alt=""
+                fill
+                sizes="100vw"
+                className="object-cover"
+              />
               <div className="hero-grade absolute inset-0" aria-hidden="true" />
 
               {items.length > 1 && !prefersReducedMotion && (

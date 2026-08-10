@@ -6,20 +6,25 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  * Lets the admin panel's image fields accept an external URL exactly like a
  * direct upload: fetches the remote image server-side (avoids the browser
  * CORS restriction a client-side fetch would hit), then re-uploads the bytes
- * into the same `faunatv-media` bucket `uploadLegendMedia` uses — so the
+ * into the same bucket `uploadLegendMedia` uses — so the
  * saved value is always our own storage URL, whether the admin picked a file
  * or pasted a link.
  *
  * Authenticated via the caller's real cookie-based Supabase session (same
  * mechanism app/super-admin/page.tsx uses) rather than a throwaway anonymous
  * client — no service-role key involved. This is what lets the storage RLS
- * policy (bucket_id = 'faunatv-media' and is_active_admin()) actually
+ * policy (bucket_id = MEDIA_BUCKET and is_active_admin()) actually
  * see who's calling and pass for a real admin on its own merits.
  */
 
 export const runtime = "nodejs";
 
-const MEDIA_BUCKET = "faunatv-media";
+/**
+ * Must stay identical to MEDIA_BUCKET in lib/supabase.ts — see the note there
+ * for why the bucket keeps its pre-rebrand name. Duplicated rather than
+ * imported because that module instantiates the browser client at import time.
+ */
+const MEDIA_BUCKET = "wild-legends-media";
 const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/avif"];
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 

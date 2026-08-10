@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
 import { useAmbient } from "@/components/sections/AmbientBackdrop";
 import type { ShelfCardData } from "@/lib/useHomeFeed";
@@ -94,7 +95,7 @@ function PosterCardComponent({
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute ${glow} animate-glow-breathe ${
-          isPremium ? "opacity-45" : "opacity-25"
+          isPremium ? "opacity-[0.55]" : "opacity-25"
         }`}
       />
       <div
@@ -114,7 +115,7 @@ function PosterCardComponent({
         style={{ aspectRatio: "2 / 3" }}
         className={`relative overflow-hidden border bg-surface transition-[transform,border-color,box-shadow] duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1.5 ${
           isPremium
-            ? `${isIcon ? "rounded-[20px]" : "rounded-[18px]"} border-accent-gold/35 shadow-[0_22px_50px_-22px_rgba(0,0,0,0.8),0_0_34px_-20px_rgba(201,169,106,0.5)] group-hover:border-accent-gold/70 group-hover:shadow-[0_40px_84px_-28px_rgba(0,0,0,0.88),0_0_70px_-20px_rgba(201,169,106,0.55)]`
+            ? `${isIcon ? "rounded-[20px]" : "rounded-[18px]"} border-accent-gold/45 shadow-[0_22px_50px_-22px_rgba(0,0,0,0.8),0_0_40px_-18px_rgba(201,169,106,0.6)] group-hover:border-accent-gold/75 group-hover:shadow-[0_40px_84px_-28px_rgba(0,0,0,0.88),0_0_70px_-20px_rgba(201,169,106,0.55)]`
             : isIcon
               ? "rounded-[20px] border-white/[0.09] shadow-[0_22px_48px_-22px_rgba(0,0,0,0.75)] group-hover:border-accent-gold/55 group-hover:shadow-[0_40px_84px_-28px_rgba(0,0,0,0.85),0_0_60px_-24px_rgba(201,169,106,0.3)]"
               : `rounded-[18px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.7)] group-hover:shadow-[0_34px_70px_-26px_rgba(0,0,0,0.8)] ${
@@ -131,6 +132,7 @@ function PosterCardComponent({
 
         <Image
           src={item.image}
+          unoptimized={needsUnoptimized(item.image)}
           alt={item.title}
           fill
           sizes={frame.sizes}
@@ -156,7 +158,7 @@ function PosterCardComponent({
         {isPremium && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-px z-10 border border-accent-gold/20 transition-colors duration-700 ease-[var(--ease-cine)] group-hover:border-accent-gold/40 ${
+            className={`pointer-events-none absolute inset-px z-10 border border-accent-gold/[0.32] transition-colors duration-700 ease-[var(--ease-cine)] group-hover:border-accent-gold/55 ${
               isIcon ? "rounded-[19px]" : "rounded-[17px]"
             }`}
           />

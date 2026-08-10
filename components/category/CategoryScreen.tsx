@@ -44,9 +44,23 @@ export default function CategoryScreen({
       <header className="max-w-3xl">
         <Eyebrow label={isPremiumSection ? t.categoryPage.premiumEyebrow : t.categoryPage.eyebrow} />
 
-        <h1 className="mt-5 font-heading text-3xl leading-[1.15] font-black text-white md:text-5xl">
-          {name}
-        </h1>
+        {/* The seal repeats the one on the homepage premium band
+            (components/sections/PremiumSections.tsx) so arriving here from
+            that rail feels continuous. aria-hidden because the Eyebrow above
+            already states the tier in words. */}
+        <div className="mt-5 flex items-start gap-3.5">
+          {isPremiumSection && (
+            <span
+              aria-hidden="true"
+              className="mt-1 hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent-gold/30 bg-gradient-to-b from-accent-gold/[0.14] to-transparent shadow-[0_0_28px_-10px_rgba(201,169,106,0.5)] sm:flex md:h-12 md:w-12"
+            >
+              <CrownIcon className="h-5 w-5 text-accent-gold" />
+            </span>
+          )}
+          <h1 className="font-heading text-3xl leading-[1.15] font-black text-white md:text-5xl">
+            {name}
+          </h1>
+        </div>
 
         {description && (
           <p className="mt-4 text-[15px] leading-[1.9] text-neutral-400">{description}</p>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
 import { Button } from "@/components/ui/Button";
 import { SearchIcon } from "@/components/ui/Icon";
@@ -395,7 +396,14 @@ export default function SearchOverlay({
                           }`}
                         >
                           <span className={`relative shrink-0 overflow-hidden ${THUMB[item.type]}`}>
-                            <Image src={item.image} alt="" fill sizes="80px" className="object-cover" />
+                            <Image
+                              src={item.image}
+                              unoptimized={needsUnoptimized(item.image)}
+                              alt=""
+                              fill
+                              sizes="80px"
+                              className="object-cover"
+                            />
                           </span>
                           <span className="min-w-0">
                             <span className="block truncate font-bold text-white">

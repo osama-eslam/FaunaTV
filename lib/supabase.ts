@@ -232,7 +232,20 @@ export const supabase: SupabaseClient = createBrowserClient(supabaseUrl, supabas
 /* Storage upload helper                                               */
 /* ------------------------------------------------------------------ */
 
-export const MEDIA_BUCKET = "faunatv-media";
+/**
+ * The storage bucket holding every image on the site.
+ *
+ * The name is pre-rebrand and stays that way deliberately. This was
+ * "faunatv-media" from the FaunaTV rename (2a98294) until it was found that no
+ * such bucket had ever been created — the rename moved the constant and left
+ * storage behind, so every upload since had failed with "Bucket not found".
+ *
+ * Renaming the bucket to match the app was the other option and is the wrong
+ * one: every legend row stores a fully-qualified public URL containing this
+ * segment, so a rename breaks all of them at once. The name is data, not
+ * branding, and no user ever sees it.
+ */
+export const MEDIA_BUCKET = "wild-legends-media";
 
 const ALLOWED_IMAGE_TYPES = [
   "image/png",
@@ -251,8 +264,8 @@ export type UploadResult = {
 };
 
 /**
- * Uploads an image into the existing `faunatv-media` bucket and returns
- * its public URL. Validates type and size before touching the network.
+ * Uploads an image into the MEDIA_BUCKET bucket and returns its public URL.
+ * Validates type and size before touching the network.
  */
 export async function uploadLegendMedia(file: File): Promise<UploadResult> {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
@@ -302,7 +315,7 @@ export function isOwnMediaUrl(url: string): boolean {
 
 /**
  * Fetches an externally-linked image server-side (via /api/import-image) and
- * re-uploads it into `faunatv-media`, returning the same shape as
+ * re-uploads it into MEDIA_BUCKET, returning the same shape as
  * `uploadLegendMedia` so a pasted URL ends up as a first-class stored asset,
  * identical to a direct file upload.
  */

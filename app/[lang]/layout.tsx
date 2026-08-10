@@ -137,10 +137,23 @@ export default async function LangLayout({
             `wait_for_update` gives the banner half a second to resolve a
             stored decision before Google acts on the default, which stops a
             returning visitor who already accepted from being served one
-            non-personalised page. */}
-        <Script id="consent-mode-default" strategy="beforeInteractive">
-          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});`}
-        </Script>
+            non-personalised page.
+
+            Written as `dangerouslySetInnerHTML` rather than as children.
+            Both forms are documented for inline scripts, but the children
+            form makes React log "Encountered a script tag while rendering
+            React component" on every client render — React refuses to
+            execute script children it renders on the client, and warns
+            because it cannot tell that this one is only ever injected into
+            the server HTML by `beforeInteractive`. The emitted markup is
+            identical; only the warning goes away. */}
+        <Script
+          id="consent-mode-default"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});`,
+          }}
+        />
 
         {/* The URL segment above is now the single source of truth for
             language, so the old blocking boot script that patched <html> from

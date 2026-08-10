@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 type Ambient = { id: string; image: string } | null;
@@ -92,6 +93,7 @@ function AmbientLayer({ ambient }: { ambient: Ambient }) {
           >
             <Image
               src={ambient.image}
+              unoptimized={needsUnoptimized(ambient.image)}
               alt=""
               fill
               // A quarter-width, low-quality source upscaled to full bleed:
