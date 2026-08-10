@@ -8,7 +8,7 @@ import { useReveal } from "@/lib/motionPresets";
 import VideoCard from "@/components/ui/VideoCard";
 import Badge from "@/components/ui/Badge";
 import Eyebrow from "@/components/ui/Eyebrow";
-import { ExpandIcon, CollapseIcon, PlayIcon } from "@/components/ui/Icon";
+import { ExpandIcon, CollapseIcon, PlayIcon, GlobeIcon } from "@/components/ui/Icon";
 import { useT } from "@/lib/i18n/useT";
 import { useTrackVideoWatch } from "@/lib/auth/useTrackActivity";
 
@@ -124,6 +124,19 @@ export default function LegendVideoTheatre({ videos }: { videos: LegendVideoRow[
                   {active.title}
                 </h3>
                 <div className="flex shrink-0 items-center gap-2">
+                  {/* Stated whenever the film's audio is English, in both site
+                      languages. An Arabic reader who is not told will assume a
+                      dubbed track exists; saying so is cheaper than the
+                      complaint, and honest either way. */}
+                  {active.audio_lang === "en" && (
+                    <span
+                      title={t.premium.audioEnglishOnlyAria}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-neutral-200"
+                    >
+                      <GlobeIcon className="h-3 w-3 text-neutral-400" />
+                      {t.premium.audioEnglishOnly}
+                    </span>
+                  )}
                   {chaptersData.duration && (
                     <span
                       dir="ltr"

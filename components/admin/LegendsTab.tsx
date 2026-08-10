@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useCategories } from "@/lib/useCategories";
 import {
-  LEGEND_CATEGORIES,
   type LegendInsert,
   type LegendRow,
   type LegendStats,
@@ -120,12 +120,26 @@ const emptyDraft: LegendDraft = {
   statsTextEn: "{}",
 };
 
-const CATEGORY_LABELS: Record<LegendInsert["category"], string> = {
+/**
+ * Fallback labels for the four categories that predate `content_categories`.
+ *
+ * The dropdown and the row list read the database through `useCategories()`
+ * now. This map only fills the gap between mount and first response, and
+ * covers a category whose row has been deleted out from under an existing
+ * legend. Do not add to it when adding a section — that is the admin panel's
+ * job, not this file's.
+ */
+const CATEGORY_LABELS: Record<string, string> = {
   predators: "المفترسون",
   battles: "المعارك",
   survival: "الصمود",
   ocean: "المحيطات",
 };
+
+/** Arabic label for a slug, preferring the database row over the fallback. */
+function labelFor(categories: { slug: string; nameAr: string }[], slug: string): string {
+  return categories.find((c) => c.slug === slug)?.nameAr ?? CATEGORY_LABELS[slug] ?? slug;
+}
 
 function draftFromRow(row: LegendRow, worldIds: string[]): LegendDraft {
   return {
@@ -167,6 +181,11 @@ export default function LegendsTab({
   videos: LegendVideoRow[];
 }) {
   const { rows, loading, loadError, load, create, update, remove } = collection;
+  // Sections, from the database rather than a constant — so a category added
+  // in Supabase appears here without a deploy.
+  const { categories } = useCategories();
+  const selectableCategories = categories.filter((c) => c.isActive !== false);
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<LegendDraft>(emptyDraft);
   const [dirty, setDirty] = useState(false);
@@ -411,7 +430,7 @@ export default function LegendsTab({
                     {row.name}
                   </p>
                   <p className="truncate text-xs text-neutral-500">
-                    {CATEGORY_LABELS[row.category]} · {row.slug}
+                    {labelFor(categories, row.category)} · {row.slug}
                   </p>
                 </div>
                 <IncompleteBadge
@@ -445,18 +464,34 @@ export default function LegendsTab({
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <AdminField label="التصنيف">
+          <AdminField label="القسم">
             <AdminSelect
               value={draft.category}
-              onChange={(e) =>
-                set("category", e.target.value as LegendInsert["category"])
-              }
+              onChange={(e) => {
+                const slug = e.target.value;
+                set("category", slug as LegendInsert["category"]);
+                // Mirror the database trigger so the form shows the truth
+                // before saving rather than after. Only ever turns the flag
+                // ON: moving an item into a premium section marks it premium,
+                // moving it out leaves an editor's explicit choice alone.
+                const picked = selectableCategories.find((c) => c.slug === slug);
+                if (picked?.isPremiumByDefault) set("is_premium", true);
+              }}
             >
-              {LEGEND_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {CATEGORY_LABELS[c]} ({c})
+              {selectableCategories.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.nameAr} ({c.slug}){c.isPremiumByDefault ? " — بريميوم" : ""}
                 </option>
               ))}
+              {/* A legend filed under a retired section keeps showing it,
+                  rather than silently snapping to the first active option
+                  the moment someone opens the form. */}
+              {draft.category &&
+                !selectableCategories.some((c) => c.slug === draft.category) && (
+                  <option value={draft.category}>
+                    {labelFor(categories, draft.category)} ({draft.category}) — غير مفعّل
+                  </option>
+                )}
             </AdminSelect>
           </AdminField>
           <AdminField label="المعرف (Slug)">
@@ -665,7 +700,7 @@ export default function LegendsTab({
                 </span>
               )}
               <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-neutral-400">
-                {CATEGORY_LABELS[draft.category]}
+                {labelFor(categories, draft.category)}
               </span>
             </div>
             {draft.card_image_url && (

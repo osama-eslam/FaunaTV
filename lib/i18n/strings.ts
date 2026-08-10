@@ -240,6 +240,10 @@ const ar = {
     badgeAria: "محتوى مميز — يتطلب اشتراكًا أو شراءً",
     badgeAriaUnlocked: "محتوى مميز — مفتوح في حسابك",
     unlockedOnAccount: "هذا المحتوى المميز مفتوح في حسابك",
+    // Stated in Arabic, about an English soundtrack. The alternative — leaving
+    // it unsaid — lets an Arabic reader assume a dubbed track exists.
+    audioEnglishOnly: "الصوت متاح باللغة الإنجليزية فقط",
+    audioEnglishOnlyAria: "هذا الفيلم صوته بالإنجليزية فقط",
     lockedTitle: "هذا المحتوى مميز",
     lockedBody:
       "الفصول الكاملة والأفلام الوثائقية لهذه الأسطورة متاحة للمشتركين، أو بشراء هذه الأسطورة وحدها.",
@@ -466,6 +470,22 @@ const ar = {
    * قائمًا. عناوين المستندات هنا مكرّرة عن lib/legal/documents لأن استيراد
    * السجلّ في مكوّن عميل يجرّ نصوص السياسات كلها إلى حزمة المتصفح.
    */
+  /**
+   * The category landing pages at /category/[slug]. Labels only — every
+   * category *name* and description comes from `content_categories`, so
+   * adding a section never touches this block.
+   */
+  categoryPage: {
+    eyebrow: "قسم",
+    premiumEyebrow: "قسم بريميوم",
+    itemCount: (n: number) => (n === 1 ? "عنصر واحد" : `${n.toLocaleString("ar-EG")} عنصرًا`),
+    emptyTitle: "لا يوجد محتوى في هذا القسم بعد",
+    emptyBody: "نعمل على إضافة المحتوى. عُد قريبًا.",
+    backToHome: "العودة للرئيسية",
+    seeAll: "عرض الكل",
+    lockedNote: "محتوى هذا القسم متاح لأعضاء بريميوم.",
+  },
+
   legalConsent: {
     registerLead: "بإنشاء الحساب، أوافق على",
     checkoutLead: "قبل إتمام الدفع، أوافق على",
@@ -777,6 +797,8 @@ const en = {
     badgeAria: "Premium content — requires a subscription or purchase",
     badgeAriaUnlocked: "Premium content — unlocked on your account",
     unlockedOnAccount: "This premium content is unlocked on your account",
+    audioEnglishOnly: "English audio only",
+    audioEnglishOnlyAria: "This film has English audio only",
     lockedTitle: "This content is Premium",
     lockedBody:
       "The full chapters and documentary films for this legend are available to subscribers, or by purchasing this legend on its own.",
@@ -977,6 +999,17 @@ const en = {
   },
   heroStats: { legends: "legends", documentaries: "documentary films", worlds: "worlds" },
 
+  categoryPage: {
+    eyebrow: "Section",
+    premiumEyebrow: "Premium section",
+    itemCount: (n: number) => (n === 1 ? "1 item" : `${n.toLocaleString("en-US")} items`),
+    emptyTitle: "Nothing in this section yet",
+    emptyBody: "We're adding content. Check back soon.",
+    backToHome: "Back to home",
+    seeAll: "See all",
+    lockedNote: "This section's content is available to Premium members.",
+  },
+
   legalConsent: {
     registerLead: "By creating an account, I agree to the",
     checkoutLead: "Before completing payment, I agree to the",
@@ -1082,6 +1115,20 @@ export function getStrings(lang: Language): UiStrings {
   return DICTIONARY[lang];
 }
 
+/**
+ * Label for one of the four categories that predate `content_categories`.
+ *
+ * Categories are database rows now, so this dictionary is no longer the
+ * authority — lib/categories.ts is, and callers that can reach it should use
+ * `categoryName` / `categoryNameBySlug` instead. This survives for the
+ * synchronous call sites that hold only a slug and cannot await a fetch, and
+ * for the offline fallback path.
+ *
+ * An unknown slug returns the slug rather than `undefined`: a card reading
+ * "one-vs-one" is a legible bug; a blank label looks like broken layout and
+ * hides its own cause.
+ */
 export function categoryLabel(lang: Language, category: LegendCategory): string {
-  return DICTIONARY[lang].categories[category];
+  const known: Record<string, string> = DICTIONARY[lang].categories;
+  return known[category] ?? category;
 }

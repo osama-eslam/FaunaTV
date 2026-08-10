@@ -5,14 +5,46 @@ import { createBrowserClient } from "@supabase/ssr";
 /* Row types — mirror the EXISTING database schema (do not modify DB) */
 /* ------------------------------------------------------------------ */
 
-export type LegendCategory = "predators" | "battles" | "survival" | "ocean";
+/**
+ * A category slug.
+ *
+ * Was a closed union of four literals until categories became rows in
+ * `content_categories` (supabase/migrations/20260812_content_categories.sql).
+ * It is a plain string now because the set is no longer knowable at compile
+ * time — that is the entire point of the change: a new section is an INSERT,
+ * not a redeploy.
+ *
+ * The alias is kept rather than replaced with bare `string` so the ten call
+ * sites that pass one still say what they mean, and so a future narrowing
+ * (say, a generated union from the database) has one place to land.
+ */
+export type LegendCategory = string;
 
-/** Categories offered in the admin UI ("battles" stays type-valid for legacy rows). */
+/**
+ * Legacy fallback list.
+ *
+ * The admin dropdown and the homepage read `content_categories` through
+ * lib/categories.ts now. This survives only as the offline default in that
+ * module's failure path — do not add to it when adding a section.
+ */
 export const LEGEND_CATEGORIES: LegendCategory[] = [
   "predators",
   "survival",
   "ocean",
 ];
+
+/** One row of `content_categories`. See lib/categories.ts for the app-facing shape. */
+export type ContentCategoryRow = {
+  id: string;
+  name_ar: string;
+  name_en: string;
+  description_ar: string | null;
+  description_en: string | null;
+  default_is_premium: boolean;
+  is_active: boolean;
+  sort_order: number;
+  theme_tint: string | null;
+};
 
 export type LegendStats = Record<string, string>;
 
@@ -123,6 +155,15 @@ export type LegendVideoRow = {
    */
   youtube_url_en: string | null;
   youtube_id_en: string | null;
+  /**
+   * Spoken-audio language of the film. `'en'` drives the "English audio only"
+   * notice, shown in both site languages.
+   *
+   * Null means unspecified, and is rendered as no claim at all rather than as
+   * "Arabic": asserting an Arabic track that does not exist is the specific
+   * failure this column exists to prevent, and every row predating it is null.
+   */
+  audio_lang: "ar" | "en" | "both" | null;
 };
 
 export type LegendVideoInsert = Omit<LegendVideoRow, "id" | "created_at">;

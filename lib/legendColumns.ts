@@ -17,6 +17,23 @@
  * which took the whole server render down to the loading skeleton.
  */
 
+/**
+ * The public card projection, shared by the home feed and the category
+ * landing pages.
+ *
+ * It lives here rather than in useHomeFeed.ts for the mechanical reason in the
+ * header above: useHomeFeed became a client module the moment it started
+ * calling a hook from a `"use client"` file, and the category page is a Server
+ * Component. Importing the string from there handed supabase-js a client
+ * reference and failed with the same "split is not a function" this module was
+ * created to prevent.
+ *
+ * "PUBLIC" is load-bearing: every column here is safe for a signed-out reader.
+ * Premium payload lives in the three gated tables, never in this list.
+ */
+export const CARD_COLUMNS_PUBLIC =
+  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,is_featured,is_premium,created_at";
+
 export const LEGEND_COLUMNS =
   "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,accent_color,stats,stats_en,is_featured,is_premium,created_at";
 
@@ -27,7 +44,7 @@ export const TIMELINE_COLUMNS =
   "id,legend_id,year,title,description,badge,display_order,title_en,description_en,badge_en";
 
 export const LEGEND_VIDEO_COLUMNS =
-  "id,legend_id,title,video_type,youtube_url,youtube_id,chapters,display_order,created_at,title_en,youtube_url_en,youtube_id_en";
+  "id,legend_id,title,video_type,youtube_url,youtube_id,chapters,display_order,created_at,title_en,youtube_url_en,youtube_id_en,audio_lang";
 
 export const RELATED_COLUMNS =
   "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,card_image_url,backdrop_image_url,is_featured,is_premium";

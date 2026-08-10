@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { LANGS, languageAlternates, localizedUrl } from "@/lib/seo/site";
 import { legendBasePath } from "@/lib/seo/legendMetadata";
+import { getCategories } from "@/lib/categories";
 import { DOCUMENTS, legalPath } from "@/lib/legal/registry";
 
 export const revalidate = 3600;
@@ -88,5 +89,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
-  return [...staticRoutes, ...legalRoutes, ...legendRoutes, ...worldRoutes];
+  /**
+   * One entry per active category, in both languages.
+   *
+   * Only categories that actually contain something are listed. A section
+   * created in the admin panel but not yet filled would otherwise be
+   * submitted to crawlers as a page whose entire content is an empty state,
+   * which is the classic thin-content signal — and it starts populating the
+   * sitemap on its own the moment the first item is published, with no
+   * deploy, which is the whole point of the category table.
+   *
+   * These are *page* URLs. No media URL enters the sitemap: the premium
+   * payload lives in tables RLS withholds, and nothing here can reach it.
+   */
+  const populated = new Set((legends ?? []).map((legend) => legend.category));
+  const categoryRoutes = (await getCategories())
+    .filter((category) => populated.has(category.slug))
+    .flatMap((category) =>
+      localizedEntries(`/category/${category.slug}`, {
+        changeFrequency: "weekly",
+        priority: 0.6,
+      })
+    );
+
+  return [
+    ...staticRoutes,
+    ...legalRoutes,
+    ...categoryRoutes,
+    ...legendRoutes,
+    ...worldRoutes,
+  ];
 }

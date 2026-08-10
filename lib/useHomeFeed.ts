@@ -4,44 +4,30 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   supabase,
   type LegendCategory,
-  type LegendRow,
   type LegendWorldLink,
   type VideoType,
   type WorldRow,
 } from "@/lib/supabase";
 import { youTubeThumbnail } from "@/lib/youtube";
 import { hashSalt, seededPick, shuffleTail } from "@/lib/randomize";
+import { CARD_COLUMNS_PUBLIC } from "@/lib/legendColumns";
+import { toCard, legendHref, type ShelfCardData, type LegendCardRow } from "@/lib/cardProjection";
 import { useLanguage, type Language } from "@/lib/i18n/language";
 import { categoryLabel, getStrings } from "@/lib/i18n/strings";
+import type { Category } from "@/lib/categories";
+import { usePublicCategories } from "@/lib/usePublicCategories";
 import { pickNullableText, pickText } from "@/lib/i18n/pick";
 
-/** Lightweight card projection of a `legends` row (Layer 1 — card overview). */
-export type LegendCardRow = Pick<
-  LegendRow,
-  | "id"
-  | "slug"
-  | "name"
-  | "name_en"
-  | "title"
-  | "title_en"
-  | "category"
-  | "sub_category"
-  | "sub_category_en"
-  | "quote"
-  | "quote_en"
-  | "badge"
-  | "badge_en"
-  | "desc_text"
-  | "desc_text_en"
-  | "card_image_url"
-  | "backdrop_image_url"
-  | "is_featured"
-  | "is_premium"
-  | "created_at"
->;
+// Re-exported for the client callers already importing it from here. The
+// value itself lives in lib/legendColumns.ts, which no client module touches —
+// see the note there.
+const CARD_COLUMNS = CARD_COLUMNS_PUBLIC;
 
-const CARD_COLUMNS =
-  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,is_featured,is_premium,created_at";
+// Re-exported so the dozen client call sites that import these from here keep
+// working; the definitions live in lib/cardProjection.ts, which the server may
+// also import.
+export { toCard, legendHref };
+export type { ShelfCardData, LegendCardRow };
 
 type VideoLegendRef = {
   slug: string;
@@ -70,23 +56,6 @@ export type VideoWithLegend = {
 
 const VIDEO_COLUMNS =
   "id,title,title_en,youtube_id,youtube_id_en,video_type,created_at,legend_id,legends(slug,name,name_en,category,quote,quote_en,desc_text,desc_text_en,is_featured,is_premium)";
-
-/** Structural shape every poster card renders — image-dominant, minimal text. */
-export type ShelfCardData = {
-  id: string;
-  title: string;
-  subtitle: string;
-  badge: string;
-  /** Small lineage label (sub-category) shown above the title on hover. */
-  kicker: string;
-  image: string;
-  /** Full-bleed art driving the page-wide ambient layer while hovered. */
-  backdrop: string;
-  href: string;
-  featured: boolean;
-  /** Drives the Premium badge on the card. Display only — access is decided server-side. */
-  isPremium: boolean;
-};
 
 /** One representative legend framed as a doorway into an entire wildlife world. */
 export type CategoryBanner = {
@@ -125,7 +94,7 @@ const RECENTLY_ADDED_LIMIT = 16;
  * ranking stay identical across languages. The user-facing label is
  * `categoryLabel(lang, category)` (lib/i18n/strings.ts); never this.
  */
-const CATEGORY_LABELS_AR: Record<LegendCategory, string> = {
+const CATEGORY_LABELS_AR: Record<string, string> = {
   predators: "الشخصيات الأسطورية",
   survival: "قصص النجاة",
   ocean: "أعماق المحيط",
@@ -164,35 +133,6 @@ function slugify(text: string): string {
   return text.trim().replace(/\s+/g, "-");
 }
 
-export function legendHref(row: Pick<LegendCardRow, "category" | "slug">): string {
-  return row.category === "ocean" ? `/ocean/${row.slug}` : `/legend/${row.slug}`;
-}
-
-/**
- * Exported so surfaces outside the home feed — the Premium Collection, for one
- * — can project the same row shape onto the same card contract. Re-deriving
- * that mapping elsewhere is how two shelves end up disagreeing about which
- * field is a card's subtitle.
- */
-export function toCard(row: LegendCardRow, lang: Language): ShelfCardData {
-  const quote = pickNullableText(lang, row.quote, row.quote_en);
-  return {
-    id: row.id,
-    title: pickText(lang, row.name, row.name_en),
-    subtitle: quote?.trim() || pickText(lang, row.title, row.title_en),
-    badge: pickNullableText(lang, row.badge, row.badge_en) ?? "",
-    kicker:
-      pickNullableText(lang, row.sub_category, row.sub_category_en)?.trim() ||
-      categoryLabel(lang, row.category),
-    image: row.card_image_url,
-    // No row carries a backdrop yet; the card art stands in until one is
-    // uploaded, at which point the ambient layer upgrades on its own.
-    backdrop: row.backdrop_image_url || row.card_image_url,
-    href: legendHref(row),
-    featured: row.is_featured,
-    isPremium: row.is_premium,
-  };
-}
 
 /** Re-projects a raw card row's displayable fields onto the active language — used for the hook's direct `legends` return (Header/Footer/SearchOverlay). */
 function toLocalizedCard(row: LegendCardRow, lang: Language): LegendCardRow {
@@ -214,7 +154,10 @@ function featuredFirst(rows: LegendCardRow[]): LegendCardRow[] {
 
 /** Always the Arabic source — a stable, language-independent bucketing/URL key (see CATEGORY_LABELS_AR). */
 function canonicalGroupKey(legend: LegendCardRow): string {
-  return legend.sub_category?.trim() || CATEGORY_LABELS_AR[legend.category];
+  // Falls back to the slug for any category created after this map was
+  // written — categories are database rows now, and an undefined key here
+  // would collapse every such legend into one unnamed world.
+  return legend.sub_category?.trim() || CATEGORY_LABELS_AR[legend.category] || legend.category;
 }
 
 /**
@@ -243,7 +186,7 @@ function buildWorldGroups(rest: LegendCardRow[], lang: Language) {
   for (const [key, items] of [...groups]) {
     if (items.length >= MIN_GROUP_SIZE) continue;
     groups.delete(key);
-    for (const row of items) addTo(CATEGORY_LABELS_AR[row.category], row);
+    for (const row of items) addTo(CATEGORY_LABELS_AR[row.category] || row.category, row);
   }
 
   return [...groups]
@@ -297,6 +240,24 @@ export type HomeFeed = {
   recentlyAdded: ShelfCardData[];
   /** Every documentary except the one already spent on the featured slot. */
   documentaryShelf: ShelfCardData[];
+  /**
+   * One rail per premium section, in the categories' own sort order.
+   *
+   * Empty sections are omitted entirely rather than rendered as a heading over
+   * nothing — a category exists from the moment it is created, and its first
+   * item may be weeks later. The rail appears on its own once something is
+   * published, with no deploy.
+   */
+  premiumSections: PremiumSection[];
+};
+
+export type PremiumSection = {
+  slug: string;
+  title: string;
+  /** The category's own blurb, when an editor wrote one. */
+  description: string | null;
+  href: string;
+  items: ShelfCardData[];
 };
 
 export function buildFeed(
@@ -304,16 +265,30 @@ export function buildFeed(
   videos: VideoWithLegend[],
   worlds: WorldRow[],
   legendWorlds: LegendWorldLink[],
-  lang: Language
+  lang: Language,
+  /**
+   * Optional so the two existing call sites keep working. Without it there
+   * are simply no premium rails — which is the correct degradation, not a
+   * broken homepage.
+   */
+  categories: Category[] = []
 ): HomeFeed {
+  // Sections an editor marked premium get their own rails below and are kept
+  // out of the generic world grouping, so a premium item is not also scattered
+  // through "Discover" as though it were ordinary free content.
+  const premiumSlugs = new Set(
+    categories.filter((c) => c.isPremiumByDefault && c.isActive).map((c) => c.slug)
+  );
+  const ordinary = legends.filter((legend) => !premiumSlugs.has(legend.category));
+
   const legendaryIcons = shuffleTail(
-    featuredFirst(legends.filter((legend) => legend.category === "predators")),
+    featuredFirst(ordinary.filter((legend) => legend.category === "predators")),
     (legend) => legend.is_featured,
     hashSalt("legendary-icons")
-  ).map((row) => toCard(row, lang));
+  ).map((row) => toCard(row, lang, categories));
 
   const rawWorldGroups = buildWorldGroups(
-    legends.filter((legend) => legend.category !== "predators"),
+    ordinary.filter((legend) => legend.category !== "predators"),
     lang
   );
 
@@ -463,6 +438,28 @@ export function buildFeed(
       };
     });
 
+  /**
+   * One rail per premium section, featured items first then newest — the same
+   * ordering convention every other shelf uses, so an editor's `is_featured`
+   * flag means one thing across the whole site.
+   *
+   * `.filter(items.length > 0)` is the empty-state rule: a section with
+   * nothing in it does not appear in public discovery at all. Its page still
+   * exists and explains itself to anyone arriving by direct link.
+   */
+  const premiumSections: PremiumSection[] = categories
+    .filter((category) => category.isPremiumByDefault && category.isActive)
+    .map((category) => ({
+      slug: category.slug,
+      title: lang === "en" ? category.nameEn : category.nameAr,
+      description: lang === "en" ? category.descriptionEn : category.descriptionAr,
+      href: `/category/${category.slug}`,
+      items: featuredFirst(
+        legends.filter((legend) => legend.category === category.slug)
+      ).map((row) => toCard(row, lang, categories)),
+    }))
+    .filter((section) => section.items.length > 0);
+
   return {
     legendaryIcons,
     featuredDocumentary,
@@ -471,6 +468,7 @@ export function buildFeed(
     worldGroups,
     recentlyAdded,
     documentaryShelf,
+    premiumSections,
   };
 }
 
@@ -665,9 +663,15 @@ export function useHomeFeed(initialData?: RawFeed) {
   const legendWorlds =
     state.status === "ready" ? state.legendWorlds : EMPTY_LEGEND_WORLDS;
 
+  // Sections are database rows, so the premium rails depend on a second
+  // fetch. It resolves independently of the feed: until it lands the homepage
+  // renders exactly as it did before, then the premium rails appear. That is
+  // the right order — the free shelves must never wait on a premium query.
+  const { categories } = usePublicCategories();
+
   const feed = useMemo(
-    () => buildFeed(rawLegends, videos, worlds, legendWorlds, lang),
-    [rawLegends, videos, worlds, legendWorlds, lang]
+    () => buildFeed(rawLegends, videos, worlds, legendWorlds, lang, categories),
+    [rawLegends, videos, worlds, legendWorlds, lang, categories]
   );
 
   // The raw card rows, re-projected onto the active language — the shape

@@ -52,6 +52,7 @@ type VideoDraft = {
   youtube_url: string;
   youtube_url_en: string;
   duration: string;
+  audio_lang: "" | "ar" | "en" | "both";
   chapters: VideoChapter[];
 };
 
@@ -60,6 +61,7 @@ const emptyDraft: VideoDraft = {
   title: "",
   title_en: "",
   video_type: "وثائقي",
+  audio_lang: "",
   youtube_url: "",
   youtube_url_en: "",
   duration: "",
@@ -144,6 +146,9 @@ export default function VideosTab({
       youtube_id: youtubeId,
       youtube_url_en: draft.youtube_url_en.trim() || null,
       youtube_id_en: youtubeIdEn,
+      // Empty string means "not stated", which is stored as null and rendered
+      // as no claim — never as an assertion that an Arabic track exists.
+      audio_lang: draft.audio_lang || null,
       // Duration lives inside the chapters jsonb envelope (schema has no duration column).
       // Shared between AR/EN for now — see chapters_en note in the migration file.
       chapters: {
@@ -175,6 +180,7 @@ export default function VideosTab({
       title: row.title,
       title_en: row.title_en ?? "",
       video_type: row.video_type,
+      audio_lang: row.audio_lang ?? "",
       youtube_url: row.youtube_url,
       youtube_url_en: row.youtube_url_en ?? "",
       duration: meta.duration ?? "",
@@ -304,6 +310,23 @@ export default function VideosTab({
                     {t}
                   </option>
                 ))}
+              </AdminSelect>
+            </AdminField>
+
+            {/* Left unset by default. "غير محدد" stores null, which renders as
+                no claim at all — the site never tells a reader an Arabic track
+                exists unless someone chose to say so. */}
+            <AdminField label="لغة الصوت">
+              <AdminSelect
+                value={draft.audio_lang}
+                onChange={(e) =>
+                  set("audio_lang", e.target.value as VideoDraft["audio_lang"])
+                }
+              >
+                <option value="">غير محدد</option>
+                <option value="ar">عربي</option>
+                <option value="en">إنجليزي فقط — يظهر تنبيه للمشاهد</option>
+                <option value="both">عربي وإنجليزي</option>
               </AdminSelect>
             </AdminField>
           </div>
