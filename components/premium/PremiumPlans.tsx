@@ -439,18 +439,26 @@ export default function PremiumPlans({
                     </span>
                   </span>
 
-                  {/* Effective value, then the canonical USD figure — so a
-                      converted local price is never the only number shown. */}
-                  <span className="mt-3 space-y-1">
-                    {plan.perMonthDisplay && (
-                      <span className="block text-[12.5px] font-semibold text-neutral-300">
-                        {t.premium.perMonthEquivalent(plan.perMonthDisplay)}
-                      </span>
-                    )}
-                    <span className="block text-[11.5px] text-neutral-500">
-                      {t.premium.usdNote(plan.usdDisplay)}
+                  {/* The canonical USD figure used to sit under this, so a
+                      converted local price was never the only number shown.
+                      TEMPORARILY HIDDEN at the owner's request — display only,
+                      and nothing behind it changed: `usdDisplay` is still
+                      resolved on the server and still travels on every card,
+                      `t.premium.usdNote` is still in both string tables, and
+                      the charge is unaffected. Restoring it is uncommenting
+                      the line below, not rebuilding anything.
+
+                        <span className="block text-[11.5px] text-neutral-500">
+                          {t.premium.usdNote(plan.usdDisplay)}
+                        </span>
+
+                      The price the reader sees is now the charge currency
+                      alone, which is the figure their statement will show. */}
+                  {plan.perMonthDisplay && (
+                    <span className="mt-3 block text-[12.5px] font-semibold text-neutral-300">
+                      {t.premium.perMonthEquivalent(plan.perMonthDisplay)}
                     </span>
-                  </span>
+                  )}
 
                   {/* A comparison between two live prices, worded as one. Not
                       a discount, and never presented as a former price. */}
