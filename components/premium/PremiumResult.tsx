@@ -65,12 +65,9 @@ function toOutcome(status: PaymentStatus | null): Outcome {
 export default function PremiumResult({
   transactionId,
   initialStatus,
-  kind,
 }: {
   transactionId: string | null;
   initialStatus: PaymentStatus | null;
-  /** Which product was bought — a subscription, or one legend outright. */
-  kind: "subscription" | "legend" | null;
 }) {
   const t = useT();
   const { lang } = useLanguage();
@@ -201,12 +198,12 @@ export default function PremiumResult({
                 {outcome === "paid" ? t.premium.successHeadline : t.premium.resultTitle[outcome]}
               </h1>
 
+              {/* No longer branches on what was bought. A subscription is the
+                  only thing this screen can be confirming, and the membership
+                  summary below states the plan and the date from the server's
+                  own answer rather than from the transaction row. */}
               <p className="mx-auto mt-4 max-w-md text-[14.5px] leading-[1.9] text-neutral-300">
-                {outcome === "paid"
-                  ? kind === "legend"
-                    ? t.premium.successLegendBody
-                    : t.premium.successBody
-                  : t.premium.resultBody[outcome]}
+                {outcome === "paid" ? t.premium.successBody : t.premium.resultBody[outcome]}
               </p>
             </div>
 

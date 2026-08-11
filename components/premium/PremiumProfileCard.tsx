@@ -36,7 +36,17 @@ export default function PremiumProfileCard() {
     return <div className="skeleton mt-6 h-[132px] w-full rounded-2xl" />;
   }
 
-  const { isPremium, subscription, purchasedLegends } = status;
+  /**
+   * `purchasedLegends` counts the entitlements this reader holds.
+   *
+   * Kept, and still shown, although buying a single legend is no longer
+   * offered. The count is non-zero for exactly two people: someone who bought
+   * one before the product was withdrawn, and someone an administrator granted
+   * access to. Hiding it would make a reader's real, paid-for access invisible
+   * on the one page that is supposed to account for it. The label says
+   * "unlocked on your account", which is true of both and advertises nothing.
+   */
+  const { isPremium, subscription, purchasedLegends: unlockedLegends } = status;
 
   const expiryLabel = subscription
     ? new Intl.DateTimeFormat(lang === "ar" ? "ar" : "en", {
@@ -89,9 +99,9 @@ export default function PremiumProfileCard() {
                 <li className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-neutral-300">
                   {t.premium.adFreeLabel}
                 </li>
-                {purchasedLegends > 0 && (
+                {unlockedLegends > 0 && (
                   <li className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-neutral-300">
-                    {t.premium.profilePurchasedLegends(purchasedLegends)}
+                    {t.premium.profileUnlockedLegends(unlockedLegends)}
                   </li>
                 )}
               </ul>
@@ -145,13 +155,13 @@ export default function PremiumProfileCard() {
               {t.premium.profileFreeBody}
             </p>
 
-            {/* Someone who bought a legend outright is not a subscriber, but
-                they are not empty-handed either — saying so avoids a card that
-                reads as though their purchase never happened. */}
-            {purchasedLegends > 0 && (
+            {/* Someone holding an entitlement is not a subscriber, but they are
+                not empty-handed either — saying so avoids a card that reads as
+                though the access they hold never happened. */}
+            {unlockedLegends > 0 && (
               <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-accent-gold/25 bg-accent-gold/[0.06] px-2.5 py-1 text-[11px] font-semibold text-accent-gold">
                 <CheckIcon className="h-3 w-3" />
-                {t.premium.profilePurchasedLegends(purchasedLegends)}
+                {t.premium.profileUnlockedLegends(unlockedLegends)}
               </p>
             )}
           </div>

@@ -46,7 +46,13 @@ export const refunds: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "تنطبق هذه السياسة على كل مبلغ يُدفع لـ{{operator}} عبر الموقع: خطط بريميوم الأسبوعية والشهرية، وشراء أسطورة بعينها بدفعة واحدة. وهي جزء من [[terms]] وتُقرأ معها؛ وعند أي تعارض ظاهري في شأن الدفع، تسود أحكام القسم 5 من الشروط.",
+              text: "تنطبق هذه السياسة على كل مبلغ يُدفع لـ{{operator}} عبر الموقع، وهو حصرًا اشتراك بريميوم أسبوعي أو شهري. وهي جزء من [[terms]] وتُقرأ معها؛ وعند أي تعارض ظاهري في شأن الدفع، تسود أحكام القسم 5 من الشروط.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "الخدمات المتاحة",
+              text: "**الخدمات المتاحة هي اشتراكات زمنية محددة (أسبوعية وشهرية)، ولا يوجد خيار لشراء أسطورة أو محتوى فردي مستمر.** وإلى جانبهما تظل الخطة المجانية متاحة دائمًا دون أي بيانات دفع. وليست هناك خدمة ثالثة تُباع على هذا الموقع.",
             },
             {
               kind: "p",
@@ -200,15 +206,21 @@ export const refunds: LegalDoc = {
         },
         {
           id: "single-legend",
-          heading: "8. شراء أسطورة بعينها",
+          heading: "8. لا يوجد شراء لمحتوى منفرد",
           blocks: [
             {
               kind: "p",
-              text: "شراء أسطورة واحدة بدفعة واحدة يمنحك وصولًا دائمًا إليها لا يرتبط بأي خطة ولا ينتهي بانتهاء مدة. وتنطبق عليه القواعد نفسها: يُسترد المبلغ إذا لم يُفعَّل الوصول أو تعذّر بسبب خلل لدينا، ولا يُسترد لمجرد أنك قرأت المحتوى ثم غيّرت رأيك.",
+              text: "الخدمات المتاحة على فاونا تيفي هي اشتراكات زمنية محددة (أسبوعية وشهرية)، ولا يوجد خيار لشراء أسطورة أو محتوى فردي مستمر. وأي عرض من هذا النوع كان متاحًا في السابق فقد سُحب، ولم يعد من الممكن إنشاء عملية دفع مقابله.",
             },
             {
               kind: "p",
-              text: "وإذا سُحبت أسطورة اشتريتها من الأرشيف نهائيًا لأسباب خارجة عن إرادتنا، تواصل معنا: نعالج هذه الحالة بردّ المبلغ أو بمنح وصول بديل، بحسب ما هو أنسب لك.",
+              text: "ولا يمسّ هذا السحب أحدًا اشترى قبل حدوثه: الوصول الذي اقتناه يظل قائمًا في حسابه بالشروط نفسها التي اشتُري بها، ويظل خاضعًا لهذه السياسة فيما يخص أي طلب استرداد يتعلق به.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "خياران لا ثالث لهما",
+              text: "**الخطة المجانية** — تصفّح المكتبة الأساسية وأدوات الاكتشاف، دون تسجيل أي بيانات دفع ودون انتهاء. و**اشتراك بريميوم** — أسبوعي أو شهري، دفعة واحدة لمدة محددة تفتح المحتوى المميز بالكامل ثم تنتهي وحدها.",
             },
           ],
         },
@@ -262,7 +274,13 @@ export const refunds: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "This policy applies to every amount paid to {{operator}} through the site: the weekly and monthly Premium plans, and buying a single legend outright. It forms part of the [[terms]] and is read with them; where the two appear to conflict on a payment question, section 5 of the Terms prevails.",
+              text: "This policy applies to every amount paid to {{operator}} through the site, which is exclusively a weekly or monthly Premium subscription. It forms part of the [[terms]] and is read with them; where the two appear to conflict on a payment question, section 5 of the Terms prevails.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "What is offered",
+              text: "**The services offered are fixed-period subscriptions (weekly and monthly). There is no option to purchase an individual legend, item or any other single piece of content.** Alongside them, the Free plan remains available at all times with no payment details. No third product is sold on this site.",
             },
             {
               kind: "p",
@@ -416,15 +434,21 @@ export const refunds: LegalDoc = {
         },
         {
           id: "single-legend",
-          heading: "8. Buying a single legend",
+          heading: "8. There is no purchase of individual content",
           blocks: [
             {
               kind: "p",
-              text: "Buying one legend outright gives you permanent access to it, tied to no plan and expiring with no period. The same rules apply: refundable where access was never activated or could not be reached because of a fault of ours, and not refundable simply because you read it and then changed your mind.",
+              text: "The services offered on FaunaTV are fixed-period subscriptions — weekly and monthly — and there is no option to buy a legend or any other individual item on an ongoing basis. Any such offer that existed previously has been withdrawn, and no payment can be created for one.",
             },
             {
               kind: "p",
-              text: "If a legend you bought is permanently withdrawn from the archive for reasons outside our control, write to us: we handle that case with either a refund or substitute access, whichever suits you better.",
+              text: "The withdrawal takes nothing from anyone who bought before it: the access they acquired remains on their account on the terms it was bought under, and remains governed by this policy for any refund request relating to it.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "Two options, and no third",
+              text: "**The Free plan** — browse the core library and the discovery tools, with no payment details recorded and no expiry. And **a Premium subscription** — weekly or monthly, a single payment for a fixed period that unlocks the whole premium archive and then ends by itself.",
             },
           ],
         },

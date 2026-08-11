@@ -44,7 +44,7 @@ export default async function LegendPage({
   // chapters, so the lock the reader sees and the rows the database returned
   // can never disagree. Shared with /ocean/[id], which renders the identical
   // screen and must reach the identical decision.
-  const gate = await resolveLegendGate(pageData, lang);
+  const gate = await resolveLegendGate(pageData);
 
   return (
     <>

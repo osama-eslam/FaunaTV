@@ -9,7 +9,6 @@ import {
 import type { LegendVideoRow, StoryChapterRow, TimelineRow } from "@/lib/supabase";
 import type { RawLegendData } from "@/lib/useLegendData";
 import { hasLegendAccess } from "./access";
-import { getLegendPrice } from "./plans";
 import type { PremiumAccess } from "./types";
 
 /**
@@ -42,35 +41,25 @@ import type { PremiumAccess } from "./types";
  * agrees this user may have them, not because this code decided so.
  */
 export async function resolveLegendGate(
-  pageData: RawLegendData,
-  lang: "ar" | "en"
+  pageData: RawLegendData
 ): Promise<{ access: PremiumAccess; pageData: RawLegendData }> {
   if (!pageData.legend.is_premium) {
-    return { access: { hasAccess: true, legendPrice: null }, pageData };
+    return { access: { hasAccess: true }, pageData };
   }
 
   const hasAccess = await hasLegendAccess(pageData.legend.id);
 
   if (!hasAccess) {
-    // The lock needs a price to offer; nothing else about the page changes,
-    // because the payload it would have shown is already empty.
-    const legendPrice = await getLegendPrice(lang);
-    return {
-      access: {
-        hasAccess: false,
-        legendPrice: legendPrice
-          ? {
-              display: legendPrice.price.display,
-              compareAtDisplay: legendPrice.compareAt?.display ?? null,
-            }
-          : null,
-      },
-      pageData,
-    };
+    // No price is resolved here any more. The lock used to carry the cost of
+    // buying this legend alone, and that product no longer exists — the only
+    // offer is a subscription, and its prices belong on the plans page where
+    // they can be compared. Nothing else about the page changes, because the
+    // payload it would have shown is already empty.
+    return { access: { hasAccess: false }, pageData };
   }
 
   return {
-    access: { hasAccess: true, legendPrice: null },
+    access: { hasAccess: true },
     pageData: await withEntitledPayload(pageData),
   };
 }

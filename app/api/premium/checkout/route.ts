@@ -11,22 +11,35 @@ import type { PremiumSettingsRow, SubscriptionPlanRow } from "@/lib/premium/type
  *
  * The security property this route exists to guarantee: **the browser chooses
  * what is being bought, never what it costs.** The request body carries a plan
- * id or a legend id and nothing else that matters. The amount, the currency
- * and the exchange rate are all derived server-side from the database and the
- * FX cache. A request claiming `amount: 1` is not rejected — the field is
- * simply never read.
+ * id and nothing else that matters. The amount, the currency and the exchange
+ * rate are all derived server-side from the database and the FX cache. A
+ * request claiming `amount: 1` is not rejected — the field is simply never
+ * read.
  *
  * The buyer is taken from the verified session cookie, not from the body, so
  * there is no user id for a caller to substitute.
+ *
+ * ------------------------------------------------------------------
+ * One product, and only one
+ * ------------------------------------------------------------------
+ * A fixed-period subscription is the only thing this endpoint will sell. The
+ * single-legend purchase it used to also create intentions for is withdrawn:
+ * it is gone from the paywall, from the pricing page and from the Refund &
+ * Cancellation Policy, and refusing it here is what makes that a fact about
+ * the system rather than a claim about the interface. A caller that posts
+ * `kind: "legend"` is answered with 410, not quietly served.
+ *
+ * The refusal is deliberately at the entry point rather than deeper in.
+ * Everything downstream — reconciliation, activate_payment, entitlements —
+ * stays exactly as it was, because transactions created before the withdrawal
+ * still have to settle and the access they bought still has to hold.
  */
 
 export const runtime = "nodejs";
 /** Reads the session cookie and the visitor's edge country — never cacheable. */
 export const dynamic = "force-dynamic";
 
-type CheckoutBody =
-  | { kind: "subscription"; planId: string; lang?: string }
-  | { kind: "legend"; legendId: string; lang?: string };
+type CheckoutBody = { kind?: string; planId?: string; lang?: string };
 
 /** A user-safe failure. Internal detail is logged, never returned. */
 function fail(status: number, code: string, message: string) {
@@ -82,11 +95,25 @@ export async function POST(request: Request) {
     () => undefined // The function may not be deployed yet; never fail checkout over bookkeeping.
   );
 
-  // ---- What is being bought, and what it costs (server-derived) -------
-  let amountUsdMinor: number;
-  let itemName: string;
-  let planId: string | null = null;
-  let legendId: string | null = null;
+  // ---- What is being bought -------------------------------------------
+  // 410 rather than 400: a client asking for a legend purchase is not
+  // malformed, it is asking for something this merchant used to sell and no
+  // longer does, and that distinction is what the status code is for.
+  if (body.kind === "legend") {
+    return fail(
+      410,
+      "legend_purchase_withdrawn",
+      "Individual purchases are no longer offered. Premium is available as a weekly or monthly subscription."
+    );
+  }
+
+  if (body.kind !== "subscription") {
+    return fail(400, "invalid_kind", "We could not read that request.");
+  }
+
+  if (typeof body.planId !== "string" || !body.planId) {
+    return fail(400, "invalid_plan", "Please choose a plan.");
+  }
 
   const { data: settingsRow } = await service
     .from("premium_settings")
@@ -95,51 +122,22 @@ export async function POST(request: Request) {
     .maybeSingle();
   const settings = settingsRow as PremiumSettingsRow | null;
 
-  if (body.kind === "subscription") {
-    if (typeof body.planId !== "string" || !body.planId) {
-      return fail(400, "invalid_plan", "Please choose a plan.");
-    }
+  const { data: planRow } = await service
+    .from("subscription_plans")
+    .select("*")
+    .eq("id", body.planId)
+    .eq("is_active", true)
+    .maybeSingle();
 
-    const { data: planRow } = await service
-      .from("subscription_plans")
-      .select("*")
-      .eq("id", body.planId)
-      .eq("is_active", true)
-      .maybeSingle();
-
-    const plan = planRow as SubscriptionPlanRow | null;
-    if (!plan) {
-      return fail(404, "plan_not_found", "That plan is no longer available.");
-    }
-
-    amountUsdMinor = plan.price_usd_minor;
-    itemName = lang === "en" ? plan.name_en : plan.name_ar;
-    planId = plan.id;
-  } else if (body.kind === "legend") {
-    if (typeof body.legendId !== "string" || !body.legendId) {
-      return fail(400, "invalid_legend", "We could not identify that legend.");
-    }
-
-    const { data: legend } = await service
-      .from("legends")
-      .select("id, name, name_en, is_premium")
-      .eq("id", body.legendId)
-      .maybeSingle();
-
-    if (!legend) {
-      return fail(404, "legend_not_found", "We could not find that legend.");
-    }
-    if (!legend.is_premium) {
-      // Selling access to free content would take money for nothing.
-      return fail(400, "not_premium", "This legend is already free to read.");
-    }
-
-    amountUsdMinor = settings?.legend_price_usd_minor ?? 299;
-    itemName = (lang === "en" ? legend.name_en : legend.name) ?? legend.name;
-    legendId = legend.id;
-  } else {
-    return fail(400, "invalid_kind", "We could not read that request.");
+  const plan = planRow as SubscriptionPlanRow | null;
+  if (!plan) {
+    return fail(404, "plan_not_found", "That plan is no longer available.");
   }
+
+  // ---- What it costs (server-derived) ---------------------------------
+  const amountUsdMinor = plan.price_usd_minor;
+  const itemName = lang === "en" ? plan.name_en : plan.name_ar;
+  const planId = plan.id;
 
   // ---- Price resolution ----------------------------------------------
   // No `preferredCurrency` is passed: the currency comes from the edge
@@ -155,9 +153,12 @@ export async function POST(request: Request) {
     .from("payment_transactions")
     .insert({
       user_id: user.id,
-      kind: body.kind,
+      kind: "subscription",
       plan_id: planId,
-      legend_id: legendId,
+      // Always null now. The column and its check constraint stay because
+      // historical legend purchases are still in this table and still have to
+      // be readable — see the migration that closed this path.
+      legend_id: null,
       status: "pending",
       amount_usd_minor: price.usdMinor,
       charged_amount_minor: price.chargedMinor,
@@ -184,7 +185,7 @@ export async function POST(request: Request) {
         {
           name: itemName.slice(0, 50),
           amount: price.chargedMinor,
-          description: body.kind === "subscription" ? "FaunaTV Premium" : "FaunaTV legend",
+          description: "FaunaTV Premium",
           quantity: 1,
         },
       ],

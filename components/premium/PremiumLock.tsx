@@ -1,17 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import { needsUnoptimized } from "@/lib/imageSource";
-import { Button, LinkButton } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/Button";
 import { CrownIcon, LockIcon, CheckIcon } from "@/components/ui/Icon";
 import { useT } from "@/lib/i18n/useT";
-import { useLanguage } from "@/lib/i18n/language";
-import { withLang } from "@/lib/i18n/href";
-import { useAuth } from "@/lib/auth/useAuth";
-import { useRouter } from "next/navigation";
 import type { LegendRow } from "@/lib/supabase";
-import type { LegendPriceDisplay } from "@/lib/premium/types";
 
 /**
  * Replaces the story, timeline and video sections on a premium legend the
@@ -35,58 +29,16 @@ import type { LegendPriceDisplay } from "@/lib/premium/types";
  * substantial behind this* without the page having to hold the thing it is
  * protecting.
  *
- * Two routes out, because the brief requires both to be reachable: subscribe
- * to everything, or buy this one legend outright.
+ * One route out, and only one: a Premium subscription. The second button here
+ * used to start a checkout for this legend alone; that product is withdrawn,
+ * so the component no longer holds any checkout state of its own — it links to
+ * the plans page and the decision is made there, beside the prices and the
+ * consent gate. What is left is presentation with no network calls in it.
  */
-export default function PremiumLock({
-  legend,
-  legendPrice,
-}: {
-  legend: LegendRow;
-  /** Server-resolved price of buying this legend alone, plus any live offer. */
-  legendPrice: LegendPriceDisplay | null;
-}) {
+export default function PremiumLock({ legend }: { legend: LegendRow }) {
   const t = useT();
-  const { lang } = useLanguage();
-  const router = useRouter();
-  const { user } = useAuth();
-
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const backdrop = legend.backdrop_image_url || legend.card_image_url;
-
-  async function buyLegend() {
-    setError(null);
-
-    if (!user) {
-      const back = withLang(`/premium?legend=${legend.id}`, lang);
-      router.push(withLang(`/login?redirect=${encodeURIComponent(back)}`, lang));
-      return;
-    }
-
-    setBusy(true);
-    try {
-      const response = await fetch("/api/premium/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // Only the legend id travels. The price is read server-side from
-        // premium_settings — a body claiming an amount is never consulted.
-        body: JSON.stringify({ kind: "legend", legendId: legend.id, lang }),
-      });
-      const body = (await response.json()) as { checkoutUrl?: string; message?: string };
-
-      if (!response.ok || !body.checkoutUrl) {
-        setError(body.message ?? t.premium.errorGeneric);
-        setBusy(false);
-        return;
-      }
-      window.location.href = body.checkoutUrl;
-    } catch {
-      setError(t.premium.errorGeneric);
-      setBusy(false);
-    }
-  }
 
   return (
     <section
@@ -180,16 +132,10 @@ export default function PremiumLock({
             ))}
           </ul>
 
-          {error && (
-            <p
-              role="alert"
-              className="mx-auto mt-7 max-w-md rounded-xl border border-accent-gold/30 bg-accent-gold/[0.06] px-4 py-3 text-[13.5px] text-accent-gold-bright"
-            >
-              {error}
-            </p>
-          )}
-
-          {/* ---- The two ways out -------------------------------------- */}
+          {/* ---- The way out ------------------------------------------- */}
+          {/* `?legend=` is kept even though nothing is bought per-legend any
+              more: it is what carries the reader back here after signing in,
+              and PremiumPlans reads it for exactly that. */}
           <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <LinkButton
               href={`/premium?legend=${legend.id}`}
@@ -198,33 +144,9 @@ export default function PremiumLock({
             >
               {t.premium.unlockCta}
             </LinkButton>
-
-            <Button
-              variant="secondary"
-              onClick={buyLegend}
-              disabled={busy}
-              className="w-full sm:w-auto"
-            >
-              {busy ? t.premium.checkoutLoading : t.premium.buyLegendCta}
-            </Button>
           </div>
 
-          {/* The single-legend price, stated under the button it belongs to
-              rather than inside the label — a struck-through figure inside a
-              pill button wraps badly at 320px and reads as noise. */}
-          {legendPrice && (
-            <p className="mt-4 text-[13px] text-neutral-400">
-              {legendPrice.compareAtDisplay && (
-                <>
-                  <span className="text-neutral-500 line-through">
-                    {legendPrice.compareAtDisplay}
-                  </span>{" "}
-                </>
-              )}
-              <span className="font-bold text-accent-gold">{legendPrice.display}</span>{" "}
-              {t.premium.oneTimeNote}
-            </p>
-          )}
+          <p className="mt-4 text-[13px] text-neutral-400">{t.premium.subscriptionOnlyNote}</p>
         </div>
       </div>
     </section>

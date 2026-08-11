@@ -212,41 +212,9 @@ export const getPricedPlans = cache(
   }
 );
 
-/** The single-legend purchase price, resolved for display on a locked legend. */
-export type LegendPrice = {
-  price: ResolvedPrice;
-  /** Reference price, or null when this purchase is not on offer. */
-  compareAt: ResolvedPrice | null;
-};
-
-export const getLegendPrice = cache(
-  async (lang: "ar" | "en"): Promise<LegendPrice | null> => {
-    try {
-      const supabase = await createSupabaseReadOnlyServerClient();
-      const { data } = await supabase
-        .from("premium_settings")
-        .select("*")
-        .eq("id", true)
-        .maybeSingle();
-
-      const settings = data as PremiumSettingsRow | null;
-      if (!settings) return null;
-
-      const price = await resolvePrice(settings.legend_price_usd_minor, lang, {
-        fallbackCurrency: settings.fallback_currency,
-      });
-
-      const compareAt =
-        settings.legend_compare_at_usd_minor &&
-        settings.legend_compare_at_usd_minor > settings.legend_price_usd_minor
-          ? await resolvePrice(settings.legend_compare_at_usd_minor, lang, {
-              fallbackCurrency: settings.fallback_currency,
-            })
-          : null;
-
-      return { price, compareAt };
-    } catch {
-      return null;
-    }
-  }
-);
+/**
+ * `getLegendPrice()` used to live here, resolving what one legend cost to buy
+ * outright. That product is withdrawn — the paywall offers a subscription and
+ * nothing else — so the function, and the two `premium_settings` columns it
+ * read, are gone. See supabase/migrations/20260815_subscriptions_only.sql.
+ */

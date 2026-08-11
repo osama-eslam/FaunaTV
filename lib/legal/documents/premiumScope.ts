@@ -27,7 +27,9 @@ import type { LegalDoc } from "../types";
 export const premiumScope: LegalDoc = {
   slug: "premium-subscription-scope",
   group: "agreement",
-  updated: "2026-08-09",
+  // Bumped when the refund policy became a document of its own and this text
+  // started linking it rather than naming it in flat prose.
+  updated: "2026-08-11",
   related: ["terms", "refunds", "copyright", "dmca", "content-removal", "disclaimer"],
   content: {
     ar: {

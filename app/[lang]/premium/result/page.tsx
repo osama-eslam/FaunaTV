@@ -98,7 +98,6 @@ export default async function PremiumResultPage({
         // Reconciliation is the fresher of the two — the row was read in the
         // same request but the RPC may have updated it in between.
         initialStatus={reconciled ?? transaction?.status ?? null}
-        kind={transaction?.kind ?? null}
       />
     </LegalPageShell>
   );

@@ -47,10 +47,6 @@ export type SubscriptionPlanRow = {
 
 export type PremiumSettingsRow = {
   id: boolean;
-  /** Price of buying a single premium legend outright, in USD cents. */
-  legend_price_usd_minor: number;
-  /** Optional reference ("was") price for one legend, in USD cents. Display only. */
-  legend_compare_at_usd_minor: number | null;
   fallback_currency: string;
   updated_at: string;
 };
@@ -58,6 +54,14 @@ export type PremiumSettingsRow = {
 export type PaymentTransactionRow = {
   id: string;
   user_id: string;
+  /**
+   * Only 'subscription' is ever written now — the single-legend purchase is
+   * withdrawn and the checkout route refuses it. 'legend' stays in the union
+   * because rows created before the withdrawal are still in this table and
+   * still have to be read, reconciled and refunded. Narrowing it here would
+   * make historical payments unrepresentable in the type system while they
+   * remain perfectly real in the database.
+   */
   kind: "subscription" | "legend";
   plan_id: string | null;
   legend_id: string | null;
@@ -105,27 +109,20 @@ export type EntitlementRow = {
 };
 
 /**
- * Both figures arrive already formatted and in the same currency, resolved by
- * lib/premium/pricing.ts. `compareAtDisplay` is non-null only when an offer is
- * configured in the database.
- */
-export type LegendPriceDisplay = {
-  display: string;
-  compareAtDisplay: string | null;
-};
-
-/**
  * The premium decision a legend page carries into the browser.
  *
  * Lives here rather than beside the component that consumes it so the server
  * modules that *produce* it do not have to import a Client Component to name
  * their own return type.
+ *
+ * One field, and no price. It used to carry the cost of buying this legend
+ * alone, which is no longer sold — the paywall now links to the plans page and
+ * the only question left for this type to answer is whether the reader may
+ * read the content.
  */
 export type PremiumAccess = {
   /** Decided on the server by lib/premium/access.ts — never in the browser. */
   hasAccess: boolean;
-  /** Formatted single-legend purchase price, or null if it could not resolve. */
-  legendPrice: LegendPriceDisplay | null;
 };
 
 /**

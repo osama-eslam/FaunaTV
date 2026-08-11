@@ -170,7 +170,7 @@ export const privacy: LegalDoc = {
                 // implies we store nothing at all, which is not true.
                 {
                   term: "Paymob",
-                  text: "مزوّد الدفع الذي يعالج عمليات الشراء المدفوعة. تتم عملية الدفع بالكامل على صفحته، فلا تمرّ بيانات بطاقتك عبر خوادمنا ولا نراها إطلاقًا. نحتفظ لدينا بسجل العملية فقط: المبلغ والعملة والحالة ومعرّفات العملية لديه، مرتبطة بحسابك.",
+                  text: "مزوّد الدفع الذي يعالج اشتراكات بريميوم المدفوعة. تتم عملية الدفع بالكامل على صفحته، فلا تمرّ بيانات بطاقتك عبر خوادمنا ولا نراها إطلاقًا. نحتفظ لدينا بسجل العملية فقط: المبلغ والعملة والحالة ومعرّفات العملية لديه، مرتبطة بحسابك.",
                 },
               ],
             },
@@ -437,7 +437,7 @@ export const privacy: LegalDoc = {
                 // See the note on the Arabic entry.
                 {
                   term: "Paymob",
-                  text: "The payment provider handling paid purchases. Payment is completed entirely on their page, so your card details never pass through our servers and are never seen by us. What we retain is the transaction record only: the amount, the currency, its status, and their identifiers for it, linked to your account.",
+                  text: "The payment provider handling paid Premium subscriptions. Payment is completed entirely on their page, so your card details never pass through our servers and are never seen by us. What we retain is the transaction record only: the amount, the currency, its status, and their identifiers for it, linked to your account.",
                 },
               ],
             },

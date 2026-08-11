@@ -163,7 +163,7 @@ function LegendContent({
           stands in for four empty sections rather than hiding populated ones.
           Removing this component would produce a bare page, not a leak. */}
       {legend.is_premium && !access.hasAccess ? (
-        <PremiumLock legend={legend} legendPrice={access.legendPrice} />
+        <PremiumLock legend={legend} />
       ) : (
         <>
           {/* Premium identity survives being unlocked. The legend is still
@@ -193,7 +193,7 @@ export default function LegendScreen({
   initialFeedData,
   // Defaults to permissive because a free legend never consults it, and a
   // premium one has RLS behind it regardless of what is passed here.
-  access = { hasAccess: true, legendPrice: null },
+  access = { hasAccess: true },
 }: {
   slug: string;
   /** Premium access decision, computed on the server. */

@@ -247,7 +247,7 @@ const ar = {
       },
       {
         title: "المجاني والمميز",
-        body: "معظم الأرشيف مجاني ومموّل بالإعلانات. وبعض الأساطير محتوى مميز: فصولها الكاملة وخطها الزمني وأفلامها تُفتح باشتراك أو بشراء الأسطورة وحدها. الاشتراك دفعة واحدة لمدة محددة، بلا تجديد تلقائي وبلا حفظ لبيانات بطاقتك.",
+        body: "معظم الأرشيف مجاني ومموّل بالإعلانات. وبعض الأساطير محتوى مميز: فصولها الكاملة وخطها الزمني وأفلامها تُفتح باشتراك بريميوم. والخدمات المتاحة خياران لا ثالث لهما: الخطة المجانية، أو اشتراك زمني محدد أسبوعي أو شهري — دفعة واحدة لمدة معلومة، بلا تجديد تلقائي وبلا حفظ لبيانات بطاقتك، ودون أي خيار لشراء أسطورة أو محتوى فردي.",
       },
       {
         title: "أين نعمل",
@@ -319,7 +319,7 @@ const ar = {
   /** Premium content, subscriptions and checkout. */
   premium: {
     badge: "مميز",
-    badgeAria: "محتوى مميز — يتطلب اشتراكًا أو شراءً",
+    badgeAria: "محتوى مميز — يتطلب اشتراكًا",
     badgeAriaUnlocked: "محتوى مميز — مفتوح في حسابك",
     unlockedOnAccount: "هذا المحتوى المميز مفتوح في حسابك",
     // Stated in Arabic, about an English soundtrack. The alternative — leaving
@@ -328,9 +328,8 @@ const ar = {
     audioEnglishOnlyAria: "هذا الفيلم صوته بالإنجليزية فقط",
     lockedTitle: "هذا المحتوى مميز",
     lockedBody:
-      "الفصول الكاملة والأفلام الوثائقية لهذه الأسطورة متاحة للمشتركين، أو بشراء هذه الأسطورة وحدها.",
+      "الفصول الكاملة والأفلام الوثائقية لهذه الأسطورة متاحة لمشتركي بريميوم.",
     subscribeCta: "اشترك في بريميوم",
-    buyLegendCta: "اشترِ هذه الأسطورة",
     signInFirst: "سجّل الدخول للمتابعة",
     profileFree: "حساب مجاني",
     profilePremium: "عضو بريميوم",
@@ -389,7 +388,13 @@ const ar = {
       "تصفّح بلا إعلانات",
     ],
     unlockCta: "افتح بريميوم",
-    oneTimeNote: "لهذه الأسطورة وحدها، دفعة واحدة",
+    /**
+     * تُعرض أسفل زر الحاجز، في الموضع الذي كان يحمل سعر شراء الأسطورة وحدها.
+     * تنص صراحةً على أن المعروض اشتراك زمني لا شراء لمحتوى منفرد — وهي الجملة
+     * التي تجعل الصفحة متسقة مع سياسة الاسترداد والإلغاء.
+     */
+    subscriptionOnlyNote:
+      "الوصول متاح باشتراك أسبوعي أو شهري فقط. لا يوجد خيار لشراء أسطورة أو محتوى فردي.",
 
     // ---- خدمة بريميوم (قسم المجموعة) ----
     navLabel: "بريميوم",
@@ -486,7 +491,6 @@ const ar = {
     successEyebrow: "أهلًا بك في بريميوم",
     successHeadline: "أصبحت عضوًا في بريميوم",
     successBody: "لديك الآن وصول كامل إلى مجموعتنا المميزة، وتجربة قراءة بلا إعلانات.",
-    successLegendBody: "تم فتح هذه الأسطورة في حسابك بشكل دائم.",
     statusActive: "اشتراك نشط",
     exploreCollection: "استكشف المجموعة المميزة",
     subscriptionLabel: "الاشتراك",
@@ -495,12 +499,19 @@ const ar = {
     profilePremiumBody: "وصول كامل لكل المحتوى المميز، وتجربة بلا إعلانات.",
     profileFreeBody:
       "اشترك في بريميوم للوصول إلى الفصول الكاملة والأفلام الوثائقية، وتصفّح بلا إعلانات.",
-    profilePurchasedLegends: (n: number) =>
+    /**
+     * «مفتوحة» لا «مشتراة».
+     *
+     * لم يعد شراء أسطورة منفردة معروضًا، لكن هذا العدّاد لا يزال يظهر لمن
+     * اشترى قبل سحب الخيار ولمن منحه مسؤول وصولًا. الصياغة الجديدة صحيحة في
+     * الحالتين ولا توحي بوجود خيار شراء قائم.
+     */
+    profileUnlockedLegends: (n: number) =>
       n === 1
-        ? "أسطورة واحدة مشتراة"
+        ? "أسطورة واحدة مفتوحة في حسابك"
         : n === 2
-          ? "أسطورتان مشتراتان"
-          : `${n.toLocaleString("ar-EG")} أساطير مشتراة`,
+          ? "أسطورتان مفتوحتان في حسابك"
+          : `${n.toLocaleString("ar-EG")} أساطير مفتوحة في حسابك`,
     adFreeLabel: "بلا إعلانات",
 
     // ---- صفحة العضوية: البطل السينمائي ----
@@ -582,8 +593,8 @@ const ar = {
         a: "يعود حسابك إلى الوضع المجاني: يبقى الأرشيف المجاني كما هو، ويعود المحتوى المميز مغلقًا حتى تشترك مرة أخرى. لا يُحذف حسابك ولا سجل قراءتك.",
       },
       {
-        q: "هل أستطيع شراء أسطورة واحدة فقط؟",
-        a: "نعم. في صفحة أي أسطورة مميزة يوجد خيار شرائها وحدها بدفعة واحدة، ويبقى وصولك إليها دائمًا حتى لو لم تشترك في خطة.",
+        q: "هل أستطيع شراء أسطورة أو محتوى منفرد؟",
+        a: "لا. الخدمات المتاحة هي اشتراكات زمنية محددة (أسبوعية وشهرية) تفتح المحتوى المميز بالكامل، ولا يوجد خيار لشراء أسطورة أو محتوى فردي. وإلى جانبهما تظل الخطة المجانية متاحة دائمًا بلا أي بيانات دفع.",
       },
       {
         q: "بأي عملة سيتم الخصم؟",
@@ -925,7 +936,7 @@ const en = {
       },
       {
         title: "Free and Premium",
-        body: "Most of the archive is free and funded by advertising. Some legends are premium: their complete chapters, timeline and films unlock with a subscription, or by buying that one legend outright. A subscription is a single payment for a fixed period — no automatic renewal, and no card details stored with us.",
+        body: "Most of the archive is free and funded by advertising. Some legends are premium: their complete chapters, timeline and films unlock with a Premium subscription. There are two options and no third — the Free plan, or a fixed-period weekly or monthly subscription: a single payment for a stated period, with no automatic renewal, no card details stored with us, and no option to buy an individual legend or item.",
       },
       {
         title: "Where we operate",
@@ -990,16 +1001,15 @@ const en = {
   },
   premium: {
     badge: "PREMIUM",
-    badgeAria: "Premium content — requires a subscription or purchase",
+    badgeAria: "Premium content — requires a subscription",
     badgeAriaUnlocked: "Premium content — unlocked on your account",
     unlockedOnAccount: "This premium content is unlocked on your account",
     audioEnglishOnly: "English audio only",
     audioEnglishOnlyAria: "This film has English audio only",
     lockedTitle: "This content is Premium",
     lockedBody:
-      "The full chapters and documentary films for this legend are available to subscribers, or by purchasing this legend on its own.",
+      "The full chapters and documentary films for this legend are available to Premium subscribers.",
     subscribeCta: "Subscribe to Premium",
-    buyLegendCta: "Buy this legend",
     signInFirst: "Sign in to continue",
     profileFree: "Free account",
     profilePremium: "Premium member",
@@ -1056,7 +1066,9 @@ const en = {
       "Reading with no advertising",
     ],
     unlockCta: "Unlock Premium",
-    oneTimeNote: "for this legend alone, one-time",
+    /** Sits where the single-legend price used to. See the Arabic note. */
+    subscriptionOnlyNote:
+      "Access is available on a weekly or monthly subscription only. There is no option to buy an individual legend or item.",
 
     // ---- Premium Service (the collection surface) ----
     navLabel: "Premium",
@@ -1129,7 +1141,6 @@ const en = {
     successHeadline: "You're a Premium member",
     successBody:
       "You now have full access to our exclusive Premium collection, and reading with no advertising.",
-    successLegendBody: "This legend is now permanently unlocked on your account.",
     statusActive: "Active subscription",
     exploreCollection: "Explore the Premium Collection",
     subscriptionLabel: "Subscription",
@@ -1138,8 +1149,11 @@ const en = {
     profilePremiumBody: "Full access to all premium content, and an ad-free experience.",
     profileFreeBody:
       "Subscribe to Premium for the complete chapters and documentary films, and reading with no advertising.",
-    profilePurchasedLegends: (n: number) =>
-      n === 1 ? "1 legend purchased" : `${n} legends purchased`,
+    /** "Unlocked", not "purchased". See the Arabic note. */
+    profileUnlockedLegends: (n: number) =>
+      n === 1
+        ? "1 legend unlocked on your account"
+        : `${n} legends unlocked on your account`,
     adFreeLabel: "Ad-free",
 
     // ---- Membership page: cinematic hero ----
@@ -1218,8 +1232,8 @@ const en = {
         a: "Your account returns to the free tier: the free archive stays exactly as it is, and premium content closes again until you subscribe once more. Nothing about your account or your reading history is deleted.",
       },
       {
-        q: "Can I buy just one legend?",
-        a: "Yes. Every premium legend's page offers a one-off purchase of that legend alone, and that access stays with your account permanently, whether or not you ever take a plan.",
+        q: "Can I buy a single legend or item?",
+        a: "No. What we offer is fixed-period subscriptions — weekly and monthly — which unlock the whole premium archive, and there is no option to buy an individual legend or item. Alongside them, the Free plan remains available at all times with no payment details at all.",
       },
       {
         q: "Which currency am I charged in?",

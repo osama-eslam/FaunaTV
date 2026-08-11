@@ -47,7 +47,7 @@ export default async function OceanLegendPage({
   // premium legend rendered four empty sections where the paywall belongs —
   // the content was never exposed (RLS withheld it), but the page did not say
   // why it was bare or offer any way to unlock it.
-  const gate = await resolveLegendGate(pageData, lang);
+  const gate = await resolveLegendGate(pageData);
 
   return (
     <>

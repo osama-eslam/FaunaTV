@@ -44,7 +44,7 @@ import { usePremiumStatus } from "@/lib/premium/usePremiumStatus";
  */
 export default function PremiumBadge({
   size = "md",
-  /** Lets an outright purchase of *this* legend read as unlocked. */
+  /** Lets an entitlement to *this* legend read as unlocked. */
   legendId,
 }: {
   size?: "sm" | "md";
