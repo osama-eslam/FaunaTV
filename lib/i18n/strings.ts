@@ -60,6 +60,22 @@ const ar = {
      */
     legalHeading: "الشفافية",
     legalNavAria: "روابط قانونية",
+    /**
+     * الأربع صفحات التي يشترط مزوّد الدفع بلوغها من فوتر أي صفحة بنقرة واحدة:
+     * من نحن، واتصل بنا، وسياسة الخصوصية، وسياسة الاسترداد والإلغاء.
+     *
+     * مفصولة عن روابط «الشفافية» أدناه عمدًا لا تكرارًا لها: صفّ واحد قصير
+     * يضم الأربعة معًا هو ما يبحث عنه المراجع، وإذابتها داخل قائمة من اثني
+     * عشر رابطًا قانونيًا تجعل العثور عليها مسألة حظ.
+     */
+    companyHeading: "عن الموقع",
+    companyNavAria: "روابط الموقع الأساسية",
+    companyLinks: [
+      { href: "/about", label: "من نحن" },
+      { href: "/contact", label: "اتصل بنا" },
+      { href: "/legal/privacy", label: "سياسة الخصوصية" },
+      { href: "/legal/refunds", label: "سياسة الاسترداد والإلغاء" },
+    ],
     legalLinks: [
       { href: "/legal", label: "مركز الثقة" },
       { href: "/legal/terms", label: "الشروط والأحكام" },
@@ -205,6 +221,72 @@ const ar = {
      */
     filterCount: { one: "وثيقة واحدة", other: "{n} وثيقة" },
   },
+
+  /**
+   * صفحة «من نحن».
+   *
+   * صفحة مستقلة لا وثيقة قانونية: مركز الثقة يشرح ما نلتزم به، وهذه تشرح من
+   * نحن ولماذا يوجد هذا الأرشيف أصلًا — وهو سؤال يسبق أي سياسة. وبوابات الدفع
+   * تطلبها صراحةً ضمن صفحات التاجر الأساسية.
+   *
+   * كل جملة هنا وصف لما يفعله الموقع فعلًا. لا أرقام موظفين ولا تواريخ تأسيس
+   * ولا شراكات — وهي بالضبط الادعاءات التي تُراجَع أولًا ولا يمكننا إثباتها.
+   */
+  aboutPage: {
+    eyebrow: "من نحن",
+    title: "أرشيف يوثّق أساطير البرية",
+    lede: "فاونا تيفي أرشيف رقمي عربي يوثّق سير أشهر حيوانات البرية بالاسم والتاريخ والمصدر — لا ملخّصات عامة عن الأنواع، بل قصص أفراد بعينهم عاشوا وتركوا أثرًا مسجّلًا.",
+    sections: [
+      {
+        title: "ما الذي نصنعه",
+        body: "لكل أسطورة في الأرشيف صفحة كاملة: قصة مكتوبة فصلًا بفصل، وخط زمني للأحداث بتواريخها، وبطاقة حقائق موجزة، وما تيسّر من أفلام وثائقية مرتبطة بها. الهدف أن تخرج من الصفحة وأنت تعرف القصة كاملة، لا مقدّمتها.",
+      },
+      {
+        title: "كيف نعدّ المحتوى",
+        body: "نجمع المادة من التوثيق المنشور والتقارير الميدانية والأفلام الوثائقية، ثم نكتبها بالعربية والإنجليزية. حين نستعين بالذكاء الاصطناعي في الترجمة أو التحرير نقولها صراحةً في سياسة الذكاء الاصطناعي، ويظل القرار التحريري الأخير بشريًا.",
+      },
+      {
+        title: "المجاني والمميز",
+        body: "معظم الأرشيف مجاني ومموّل بالإعلانات. وبعض الأساطير محتوى مميز: فصولها الكاملة وخطها الزمني وأفلامها تُفتح باشتراك أو بشراء الأسطورة وحدها. الاشتراك دفعة واحدة لمدة محددة، بلا تجديد تلقائي وبلا حفظ لبيانات بطاقتك.",
+      },
+      {
+        title: "أين نعمل",
+        body: "نعمل من الإسكندرية في جمهورية مصر العربية، ونتعامل بالجنيه المصري عبر Paymob. الموقع متاح بالعربية والإنجليزية، والأسعار تُعرض بالعملة التي سيتم الخصم بها فعليًا.",
+      },
+    ],
+    ctaTitle: "لديك سؤال أو ملاحظة؟",
+    ctaBody: "صفحة التواصل فيها عنواننا ورقم هاتفنا وعناوين البريد المخصّصة لكل نوع من الطلبات، مع زمن الرد المُعلن لكل منها.",
+    ctaPrimary: "تواصل معنا",
+    ctaSecondary: "استكشف الأرشيف",
+  },
+
+  /**
+   * صفحة «اتصل بنا».
+   *
+   * العنوان والهاتف والبريد كلها من lib/legal/entity.ts، فلا تُكتب هنا حرفيًا:
+   * تغيير رقم في مكان واحد يجب أن يغيّره في الصفحة والفوتر والمستندات معًا.
+   */
+  contactPage: {
+    eyebrow: "اتصل بنا",
+    title: "تواصل معنا مباشرة",
+    subtitle:
+      "كل طلب له عنوان مخصّص وزمن ردّ معلن. وإن لم تكن متأكدًا إلى أين ترسل، راسلنا على العنوان العام وسنحوّله إلى الفريق المختص.",
+    addressLabel: "العنوان",
+    phoneLabel: "رقم الهاتف",
+    phoneNote: "مسبوقًا بكود الدولة (+20).",
+    emailLabel: "البريد الإلكتروني",
+    emailNote: "العنوان العام لكل ما لا يندرج تحت فئة بعينها.",
+    callAria: "اتصل بنا هاتفيًا",
+    mapLabel: "مقر العمل",
+    responseTitle: "متى نردّ",
+    responseBody:
+      "نلتزم بأزمنة ردّ معلنة لكل نوع من الطلبات، وهي مذكورة بجانب كل عنوان في القائمة أدناه. أيام العمل هي أيام العمل الرسمية في جمهورية مصر العربية.",
+    billingTitle: "استفسارات الدفع والاسترداد",
+    billingBody:
+      "لأي سؤال عن عملية دفع أو اشتراك أو طلب استرداد، راسلنا على عنوان الفوترة وأرفق معرّف العملية إن وُجد. شروط الاسترداد كاملةً في سياسة الاسترداد والإلغاء.",
+    billingCta: "سياسة الاسترداد والإلغاء",
+  },
+
   /** Cookie consent banner and preferences dialog. */
   consent: {
     bannerAria: "إشعار ملفات الارتباط",
@@ -270,16 +352,6 @@ const ar = {
     pageSubtitle:
       "افتح كل الفصول الكاملة والأفلام الوثائقية والخطوط الزمنية الموثّقة في أرشيف فاونا تيفي — بدفعة واحدة، بلا تجديد تلقائي، وبلا إعلانات.",
     benefitsTitle: "ما الذي تحصل عليه",
-    benefits: [
-      "كل الفصول الروائية الكاملة لكل أسطورة",
-      "جميع الأفلام الوثائقية بجودتها الكاملة",
-      "الخطوط الزمنية الموثّقة بالتفصيل",
-      "وصول فوري لكل ما يُضاف إلى الأرشيف",
-      // Deliberately not "cancel any time": there is no recurring charge to
-      // cancel, and promising a cancellation flow that does not exist would
-      // be the one unsupported claim on this page.
-      "دفعة واحدة — لا تجديد تلقائي ولا خصم متكرر",
-    ],
     perWeek: "أسبوعيًا",
     perMonth: "شهريًا",
     perYear: "سنويًا",
@@ -342,7 +414,70 @@ const ar = {
     // percentage next to an Arabic-Indic figure reads as a rendering bug.
     savePercent: (percent: number) => `وفّر ${percent.toLocaleString("ar-EG")}٪`,
     bestValue: "الأفضل قيمة",
-    planIncludes: "تشمل كل الخطط",
+
+    /**
+     * ما تشمله كل خطة، مكتوبًا داخل بطاقتها.
+     *
+     * مفهرَسة بمدة الفوترة لا بمعرّف الخطة: المعرّفات صفوف في قاعدة البيانات
+     * يمكن تغييرها من لوحة التحكم، أما المدة فهي عمود مقيّد بثلاث قيم فقط،
+     * ومصفوفة كاملة عليها لا يمكن أن تترك خطة بلا مميزات معروضة.
+     *
+     * الوعود هنا مقصورة على ما ينفّذه الكود فعلًا: دفعة واحدة، بلا تجديد
+     * تلقائي، وبلا خصم متكرر — لأن activate_payment يضيف مدة إلى تاريخ
+     * الانتهاء ولا يعيد الخصم أبدًا.
+     */
+    planFeatures: {
+      week: [
+        "كل ما في الخطة المجانية، بلا استثناء",
+        "الفصول الروائية الكاملة لكل أسطورة مميزة",
+        "الأفلام الوثائقية بجودتها الكاملة وبلا فواصل",
+        "الخطوط الزمنية الموثّقة حدثًا بحدث",
+        "تصفّح بلا إعلانات على الموقع كله",
+        "دفعة واحدة لسبعة أيام — بلا تجديد تلقائي",
+      ],
+      month: [
+        "كل ما في الخطة الأسبوعية، بلا استثناء",
+        "ثلاثون يومًا من الوصول الكامل بتكلفة يومية أقل",
+        "كل ما يُضاف إلى الأرشيف خلال مدة اشتراكك",
+        "تصفّح بلا إعلانات على الموقع كله",
+        "دفعة واحدة لثلاثين يومًا — بلا تجديد تلقائي",
+      ],
+      // مدة غير معروضة حاليًا (أُلغيت الخطة السنوية)، وتبقى هنا لأن العمود في
+      // قاعدة البيانات ما زال يقبلها — خطة تُفعَّل غدًا يجب ألا تظهر ببطاقة
+      // خالية من المميزات.
+      year: [
+        "كل ما في الخطة الشهرية، بلا استثناء",
+        "سنة كاملة من الوصول بأقل تكلفة يومية",
+        "كل ما يُضاف إلى الأرشيف خلال مدة اشتراكك",
+        "تصفّح بلا إعلانات على الموقع كله",
+        "دفعة واحدة لسنة كاملة — بلا تجديد تلقائي",
+      ],
+    },
+
+    /**
+     * الخطة المجانية.
+     *
+     * بطاقة معروضة لا خطة تُشترى: لا يقابلها صفّ في subscription_plans ولا
+     * يمكن الدفع مقابلها، فهي ليست زرًّا في مجموعة الاختيار وإنما وصف لما
+     * يحصل عليه الزائر الآن دون أن يدفع شيئًا.
+     */
+    freePlanName: "الخطة المجانية",
+    freePlanPrice: "مجانًا",
+    freePlanInterval: "دائمًا",
+    freePlanBilled: "بلا بطاقة وبلا أي خصم",
+    freePlanNote: "لا تحتاج إلى بيانات دفع، ولا تنتهي.",
+    freePlanCta: "ابدأ التصفّح",
+    freePlanCurrent: "خطتك الحالية",
+    freePlanFeatures: [
+      "تصفّح المكتبة الأساسية كاملة",
+      "أدوات الاكتشاف: البحث، والفئات، وعوالم البرية",
+      "بطاقات الأساطير ومقدّمات قصصها",
+      "الفيديوهات والخطوط الزمنية غير المميزة",
+      "حساب مجاني وحفظ لغتك المفضّلة",
+      "المحتوى المجاني مموّل بالإعلانات",
+    ],
+    planFeaturesHeading: "تشمل هذه الخطة",
+
     secureNote:
       "الدفع يتم عبر صفحة Paymob الآمنة. بيانات بطاقتك لا تمر عبر خوادمنا في أي مرحلة.",
     leavingNote: "ستنتقل إلى صفحة الدفع الآمنة، ثم تعود إلى هنا تلقائيًا.",
@@ -628,6 +763,15 @@ const en = {
     copyright: "All rights reserved. Made with passion to document the greatness of the wild.",
     backToTop: "Back to top",
     legalHeading: "Transparency",
+    /** The four pages a payment provider requires in the footer. See the Arabic note. */
+    companyHeading: "About FaunaTV",
+    companyNavAria: "Primary site links",
+    companyLinks: [
+      { href: "/about", label: "About Us" },
+      { href: "/contact", label: "Contact Us" },
+      { href: "/legal/privacy", label: "Privacy Policy" },
+      { href: "/legal/refunds", label: "Refund & Cancellation Policy" },
+    ],
     legalNavAria: "Legal links",
     legalLinks: [
       { href: "/legal", label: "Trust Center" },
@@ -764,6 +908,58 @@ const en = {
     filterNoResults: "No policy matches your search. Try another term, or write to us directly.",
     filterCount: { one: "1 document", other: "{n} documents" },
   },
+
+  /** About Us — a standalone page, not a policy. See the Arabic note. */
+  aboutPage: {
+    eyebrow: "About us",
+    title: "An archive that documents wild legends",
+    lede: "FaunaTV is a bilingual digital archive documenting the lives of the wild's best-known animals by name, date and source — not general summaries of a species, but the stories of particular individuals who lived and left a recorded trace.",
+    sections: [
+      {
+        title: "What we make",
+        body: "Every legend in the archive gets a full page: a story written chapter by chapter, a timeline of events with their dates, a concise fact card, and whatever documentary film relates to it. The aim is that you leave the page knowing the whole story, not its opening.",
+      },
+      {
+        title: "How the content is made",
+        body: "We work from published documentation, field reporting and documentary film, then write it in both Arabic and English. Where AI assists with translation or editing we say so plainly in our AI policy, and the final editorial decision stays human.",
+      },
+      {
+        title: "Free and Premium",
+        body: "Most of the archive is free and funded by advertising. Some legends are premium: their complete chapters, timeline and films unlock with a subscription, or by buying that one legend outright. A subscription is a single payment for a fixed period — no automatic renewal, and no card details stored with us.",
+      },
+      {
+        title: "Where we operate",
+        body: "We work from Alexandria, in the Arab Republic of Egypt, and settle in Egyptian pounds through Paymob. The site is published in Arabic and English, and prices are shown in the currency you will actually be charged in.",
+      },
+    ],
+    ctaTitle: "A question, or something to tell us?",
+    ctaBody: "The contact page carries our address, our phone number, and the mailbox for each category of request — each with the response time we commit to.",
+    ctaPrimary: "Contact us",
+    ctaSecondary: "Explore the archive",
+  },
+
+  /** Contact Us. Address, phone and email all come from lib/legal/entity.ts. */
+  contactPage: {
+    eyebrow: "Contact us",
+    title: "Reach us directly",
+    subtitle:
+      "Every kind of request has its own address and a published response time. If you are not sure where to write, use the general address and we will route it to the right team.",
+    addressLabel: "Address",
+    phoneLabel: "Phone",
+    phoneNote: "Dial with the country code (+20).",
+    emailLabel: "Email",
+    emailNote: "The general address, for anything that does not fall into a specific category.",
+    callAria: "Call us",
+    mapLabel: "Place of business",
+    responseTitle: "When we reply",
+    responseBody:
+      "We commit to a published response time for each kind of request; it is stated beside every address in the list below. Business days are the official working days of the Arab Republic of Egypt.",
+    billingTitle: "Payment and refund enquiries",
+    billingBody:
+      "For anything about a payment, a subscription or a refund request, write to the billing address and include the transaction reference if you have one. The full terms are in the Refund & Cancellation Policy.",
+    billingCta: "Refund & Cancellation Policy",
+  },
+
   consent: {
     bannerAria: "Cookie notice",
     bannerTitle: "Advertising and cookies",
@@ -823,14 +1019,6 @@ const en = {
     pageSubtitle:
       "Unlock every full chapter, documentary film and sourced timeline in the FaunaTV archive — one payment, no automatic renewal, and no advertising.",
     benefitsTitle: "What you get",
-    benefits: [
-      "Every complete narrative chapter, for every legend",
-      "All documentary films at full quality",
-      "The detailed, sourced timelines",
-      "Immediate access to everything added to the archive",
-      // Deliberately not "cancel any time" — see the Arabic note.
-      "A single payment — no auto-renewal, no recurring charge",
-    ],
     perWeek: "per week",
     perMonth: "per month",
     perYear: "per year",
@@ -885,7 +1073,53 @@ const en = {
     wasPrice: (amount: string) => `Was ${amount}`,
     savePercent: (percent: number) => `Save ${percent}%`,
     bestValue: "Best value",
-    planIncludes: "Every plan includes",
+
+    /** What each plan contains, printed inside its own card. See the Arabic note. */
+    planFeatures: {
+      week: [
+        "Everything in the Free plan, in full",
+        "Every complete narrative chapter, for every premium legend",
+        "All documentary films at full quality, uninterrupted",
+        "The sourced timelines, event by event",
+        "No advertising anywhere on the site",
+        "One payment for seven days — no automatic renewal",
+      ],
+      month: [
+        "Everything in the Weekly plan, in full",
+        "Thirty days of full access at a lower cost per day",
+        "Everything added to the archive while your access runs",
+        "No advertising anywhere on the site",
+        "One payment for thirty days — no automatic renewal",
+      ],
+      // Not currently offered (the yearly plan was withdrawn); kept because the
+      // database column still accepts the interval. See the Arabic note.
+      year: [
+        "Everything in the Monthly plan, in full",
+        "A full year of access at the lowest cost per day",
+        "Everything added to the archive while your access runs",
+        "No advertising anywhere on the site",
+        "One payment for a full year — no automatic renewal",
+      ],
+    },
+
+    /** The Free plan card. Displayed, never sold — see the Arabic note. */
+    freePlanName: "Free plan",
+    freePlanPrice: "Free",
+    freePlanInterval: "always",
+    freePlanBilled: "No card, no charge",
+    freePlanNote: "No payment details needed, and it does not expire.",
+    freePlanCta: "Start browsing",
+    freePlanCurrent: "Your current plan",
+    freePlanFeatures: [
+      "Browse the whole core library",
+      "The discovery tools: search, categories and the wild worlds",
+      "Legend cards and the opening of every story",
+      "All non-premium videos and timelines",
+      "A free account, and your language preference remembered",
+      "Free content is funded by advertising",
+    ],
+    planFeaturesHeading: "This plan includes",
+
     secureNote:
       "Payment is taken on Paymob's secure page. Your card details never pass through our servers.",
     leavingNote: "You'll continue to the secure payment page, then return here automatically.",

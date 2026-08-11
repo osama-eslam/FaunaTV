@@ -28,7 +28,7 @@ export const premiumScope: LegalDoc = {
   slug: "premium-subscription-scope",
   group: "agreement",
   updated: "2026-08-09",
-  related: ["terms", "copyright", "dmca", "content-removal", "disclaimer"],
+  related: ["terms", "refunds", "copyright", "dmca", "content-removal", "disclaimer"],
   content: {
     ar: {
       title: "نطاق اشتراك بريميوم",
@@ -62,7 +62,7 @@ export const premiumScope: LegalDoc = {
             },
             {
               kind: "p",
-              text: "هذا مستند مستقل. وهو لا يحلّ محلّ [[terms|شروط الاستخدام]] أو [[privacy|سياسة الخصوصية]] أو سياسة الاسترداد أو [[copyright|سياسة حقوق النشر]] أو [[dmca|سياسة DMCA]] أو أي مستند قانوني آخر، ولا يعدّلها ولا يعيد صياغتها ولا يلغيها، وتظلّ جميعها سارية بكامل أحكامها. وحين يتناول هذا المستند ومستند آخر الموضوع نفسه، يُقرآن معًا؛ ولا يحكم هذا المستند إلا توصيف اشتراك بريميوم ونطاقه.",
+              text: "هذا مستند مستقل. وهو لا يحلّ محلّ [[terms|شروط الاستخدام]] أو [[privacy|سياسة الخصوصية]] أو [[refunds|سياسة الاسترداد والإلغاء]] أو [[copyright|سياسة حقوق النشر]] أو [[dmca|سياسة DMCA]] أو أي مستند قانوني آخر، ولا يعدّلها ولا يعيد صياغتها ولا يلغيها، وتظلّ جميعها سارية بكامل أحكامها. وحين يتناول هذا المستند ومستند آخر الموضوع نفسه، يُقرآن معًا؛ ولا يحكم هذا المستند إلا توصيف اشتراك بريميوم ونطاقه.",
             },
             {
               kind: "p",
@@ -484,7 +484,7 @@ export const premiumScope: LegalDoc = {
               kind: "note",
               tone: "info",
               title: "الأثر على اشتراكك",
-              text: "لمّا كان الاشتراك وصولًا إلى خدمة فاونا تيفي لا شراءً لأي مادة بعينها، فإن عدم توافر مادة بعينها لا يشكّل بذاته إخلالًا بتقديم الخدمة المشترَك فيها. ويخضع أي استحقاق لاسترداد أو رصيد أو تعويض آخر حصرًا لـ[[terms|شروط الاستخدام]] وسياسة الاسترداد ولقوانين حماية المستهلك الواجبة التطبيق، ولا يستبعد هذا البند تلك الحماية ولا يحدّ منها.",
+              text: "لمّا كان الاشتراك وصولًا إلى خدمة فاونا تيفي لا شراءً لأي مادة بعينها، فإن عدم توافر مادة بعينها لا يشكّل بذاته إخلالًا بتقديم الخدمة المشترَك فيها. ويخضع أي استحقاق لاسترداد أو رصيد أو تعويض آخر حصرًا لـ[[terms|شروط الاستخدام]] و[[refunds|سياسة الاسترداد والإلغاء]] ولقوانين حماية المستهلك الواجبة التطبيق، ولا يستبعد هذا البند تلك الحماية ولا يحدّ منها.",
             },
           ],
         },
@@ -614,7 +614,7 @@ export const premiumScope: LegalDoc = {
             },
             {
               kind: "p",
-              text: "This is a standalone document. It does not replace, amend, restate, or supersede the [[terms|Terms of Use]], the [[privacy|Privacy Policy]], the Refund Policy, the [[copyright|Copyright Policy]], the [[dmca|DMCA Policy]], or any other legal document, each of which continues to apply in full. Where this document and another address the same subject, they are read together; this document governs only the characterisation and scope of the Premium subscription.",
+              text: "This is a standalone document. It does not replace, amend, restate, or supersede the [[terms|Terms of Use]], the [[privacy|Privacy Policy]], the [[refunds|Refund & Cancellation Policy]], the [[copyright|Copyright Policy]], the [[dmca|DMCA Policy]], or any other legal document, each of which continues to apply in full. Where this document and another address the same subject, they are read together; this document governs only the characterisation and scope of the Premium subscription.",
             },
             {
               kind: "p",
@@ -1030,7 +1030,7 @@ export const premiumScope: LegalDoc = {
               kind: "note",
               tone: "info",
               title: "Effect on your subscription",
-              text: "Because a subscription is access to the FaunaTV service rather than a purchase of any individual item, the unavailability of a particular item does not of itself constitute a failure to deliver the subscribed service. Any entitlement to a refund, credit or other remedy is governed exclusively by the [[terms|Terms of Use]], the Refund Policy and applicable consumer-protection law, whose protections this clause neither excludes nor limits.",
+              text: "Because a subscription is access to the FaunaTV service rather than a purchase of any individual item, the unavailability of a particular item does not of itself constitute a failure to deliver the subscribed service. Any entitlement to a refund, credit or other remedy is governed exclusively by the [[terms|Terms of Use]], the [[refunds|Refund & Cancellation Policy]] and applicable consumer-protection law, whose protections this clause neither excludes nor limits.",
             },
           ],
         },

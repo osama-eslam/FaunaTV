@@ -196,6 +196,36 @@ export function GlobeIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
+export function MapPinIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">
+      <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="12" cy="10" r="2.6" />
+    </svg>
+  );
+}
+
+export function PhoneIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">
+      <path
+        d="M8.2 3.5H4.9A1.9 1.9 0 0 0 3 5.5c0 8.3 7.2 15.5 15.5 15.5a1.9 1.9 0 0 0 2-1.9v-3.3l-4-1.6-2 2.2a14.7 14.7 0 0 1-6.9-6.9l2.2-2-1.6-4Z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function MailIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">
+      <rect x="2.8" y="5" width="18.4" height="14" rx="2.4" />
+      <path d="m3.6 7 7.3 5.3a2 2 0 0 0 2.2 0L20.4 7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function AlertIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">

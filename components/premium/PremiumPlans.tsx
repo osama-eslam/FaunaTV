@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
 import LegalConsent from "@/components/legal/LegalConsent";
 import { CrownIcon, CheckIcon, ShieldIcon } from "@/components/ui/Icon";
 import { useT } from "@/lib/i18n/useT";
@@ -78,7 +78,59 @@ export type PlanCardData = {
   usdDisplay: string;
   isFallback: boolean;
   requestedCurrency: string | null;
+  /**
+   * What this plan contains, listed inside its own card.
+   *
+   * Chosen on the server from the plan's billing interval, so a card can never
+   * render without a feature list and a plan added in the admin panel gets the
+   * right one without a deploy. Marketing copy rather than database content:
+   * it describes access the code already grants, so it lives in the string
+   * table beside the rest of the page.
+   */
+  features: string[];
 };
+
+/**
+ * The feature list printed inside one plan card.
+ *
+ * Built from `<span role="list">` rather than a real `<ul>` on purpose. A paid
+ * card's whole body sits inside the `<label>` that acts as its radio, and a
+ * `<label>`'s content model is phrasing content — a `<ul>` there is invalid
+ * markup, which browsers recover from by moving it out of the label and
+ * silently breaking the click target for the plan. The ARIA roles give a
+ * screen reader the same list semantics without that risk, and the free card
+ * (which is not a label) uses the identical component so all three cards
+ * announce alike.
+ */
+function PlanFeatures({
+  heading,
+  features,
+  tone,
+}: {
+  heading: string;
+  features: readonly string[];
+  tone: "gold" | "neutral";
+}) {
+  return (
+    <span className="mt-6 block flex-1 border-t border-white/[0.07] pt-5">
+      <span className="block text-[10px] font-bold tracking-[0.2em] text-neutral-500 uppercase">
+        {heading}
+      </span>
+      <span role="list" className="mt-3.5 flex flex-col gap-2.5">
+        {features.map((feature) => (
+          <span key={feature} role="listitem" className="flex items-start gap-2.5">
+            <CheckIcon
+              className={`mt-[3px] h-3.5 w-3.5 shrink-0 ${
+                tone === "gold" ? "text-accent-gold" : "text-neutral-500"
+              }`}
+            />
+            <span className="text-[13px] leading-[1.65] text-neutral-300">{feature}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
 
 export default function PremiumPlans({
   plans,
@@ -223,6 +275,66 @@ export default function PremiumPlans({
         <legend className="sr-only">{t.premium.pageEyebrow}</legend>
 
         <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {/* ---- The free tier -----------------------------------------
+              A card, not a choice. There is no `subscription_plans` row
+              behind it and no amount to charge, so making it a fourth radio
+              would put an option in the group that checkout would reject —
+              and would imply the reader has to select something before they
+              can read anything, which is the opposite of what it says.
+
+              It is listed first because it is where every reader already is:
+              the two paid cards only mean something next to what is free. */}
+          <div className="relative flex h-full flex-col overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.02] p-6 md:p-7">
+            <span className="flex min-h-[24px] flex-wrap items-center gap-2">
+              {/* Shown only once the server has answered, and only to someone
+                  it says is not a member — a subscriber must not be told the
+                  free tier is their current plan. */}
+              {premiumReady && !premium.isPremium && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-2.5 py-[3px] text-[9.5px] font-bold tracking-[0.14em] text-neutral-300">
+                  <CheckIcon className="h-3 w-3" />
+                  {t.premium.freePlanCurrent}
+                </span>
+              )}
+            </span>
+
+            <span className="mt-5 font-heading text-[19px] font-black text-white">
+              {t.premium.freePlanName}
+            </span>
+            <span className="mt-1.5 text-[12px] font-semibold tracking-wide text-neutral-500">
+              {t.premium.freePlanBilled}
+            </span>
+
+            <span className="mt-5 flex flex-wrap items-baseline gap-x-2">
+              <span className="font-heading text-[38px] leading-none font-black text-white">
+                {t.premium.freePlanPrice}
+              </span>
+              <span className="text-[12.5px] text-neutral-400">
+                {t.premium.freePlanInterval}
+              </span>
+            </span>
+
+            {/* Occupies the same slot as the paid cards' per-month/USD block,
+                so all three price blocks sit on one line across the row. */}
+            <span className="mt-3 block text-[11.5px] text-neutral-500">
+              {t.premium.freePlanNote}
+            </span>
+
+            <PlanFeatures
+              heading={t.premium.planFeaturesHeading}
+              features={t.premium.freePlanFeatures}
+              tone="neutral"
+            />
+
+            <LinkButton
+              href="/"
+              variant="ghost"
+              size="sm"
+              className="mt-7 w-full rounded-full py-2.5 text-[12.5px]"
+            >
+              {t.premium.freePlanCta}
+            </LinkButton>
+          </div>
+
           {plans.map((plan) => {
             const isSelected = plan.id === selected;
             // Server-decided: this is the plan the reader actually paid for.
@@ -353,10 +465,20 @@ export default function PremiumPlans({
                   )}
 
                   {plan.description && (
-                    <span className="mt-5 flex-1 text-[13.5px] leading-relaxed text-neutral-400">
+                    <span className="mt-5 block text-[13.5px] leading-relaxed text-neutral-400">
                       {plan.description}
                     </span>
                   )}
+
+                  {/* What this plan buys, on the card that sells it. `flex-1`
+                      lives on the list so the CTA is pinned to the bottom of
+                      every card regardless of how many lines each list runs
+                      to — the three buttons stay on one line across the row. */}
+                  <PlanFeatures
+                    heading={t.premium.planFeaturesHeading}
+                    features={plan.features}
+                    tone="gold"
+                  />
 
                   {/* Selection state, carried by a shape and a word as well as
                       by colour — the tick and the label change together. The
@@ -378,26 +500,9 @@ export default function PremiumPlans({
         </div>
       </fieldset>
 
-      {/* ---- What every plan contains ---- */}
-      <section
-        aria-labelledby="premium-plan-includes"
-        className="mt-14 rounded-[24px] border border-white/[0.08] bg-white/[0.02] p-7 md:p-9"
-      >
-        <h2
-          id="premium-plan-includes"
-          className="text-[11px] font-bold tracking-[0.22em] text-neutral-500 uppercase"
-        >
-          {t.premium.planIncludes}
-        </h2>
-        <ul className="mt-6 grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
-          {t.premium.benefits.map((benefit) => (
-            <li key={benefit} className="flex items-start gap-2.5">
-              <CheckIcon className="mt-[3px] h-3.5 w-3.5 shrink-0 text-accent-gold" />
-              <span className="text-[14px] leading-[1.7] text-neutral-300">{benefit}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* The shared "every plan includes" panel that used to sit here is gone:
+          each card now states its own contents, and a second list repeating
+          them below reads as though the cards were incomplete. */}
 
       {/* The exact charge, stated before the button. Required by the rule that
           we never display one currency and charge another — when the local

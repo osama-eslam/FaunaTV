@@ -55,7 +55,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const legends = legendsRes.data;
   const worlds = worldsRes.data;
 
-  const staticRoutes = localizedEntries("/", { changeFrequency: "daily", priority: 1 });
+  const staticRoutes = [
+    ...localizedEntries("/", { changeFrequency: "daily", priority: 1 }),
+    // About Us and Contact Us. Not legal documents, so they are not in
+    // DOCUMENTS and would otherwise never be submitted — and they are two of
+    // the four pages a payment provider checks for, which makes being
+    // crawlable and reachable part of what they are for.
+    ...localizedEntries("/about", { changeFrequency: "yearly", priority: 0.5 }),
+    ...localizedEntries("/contact", { changeFrequency: "yearly", priority: 0.5 }),
+  ];
 
   // The Trust Center and every legal document. These are indexable on purpose:
   // an unfindable policy is not a published policy, and both AdSense review

@@ -21,8 +21,11 @@ export const terms: LegalDoc = {
   // Bumped with the section 5 rewrite: the payment and refund terms changed
   // substantively, and a "last updated" date that lags a change of terms is
   // the one field in a legal document a reader is entitled to rely on.
-  updated: "2026-08-08",
-  related: ["terms-of-use", "acceptable-use", "privacy", "disclaimer"],
+  // Bumped again when section 5.1 gained its cross-reference to the standalone
+  // refund policy: the reader is being pointed at terms that now live in two
+  // documents, which is a change to what section 5 says.
+  updated: "2026-08-11",
+  related: ["refunds", "terms-of-use", "acceptable-use", "privacy", "disclaimer"],
   content: {
     ar: {
       title: "الشروط والأحكام",
@@ -142,6 +145,10 @@ export const terms: LegalDoc = {
                 {
                   kind: "p",
                   text: "فيما عدا ذلك، تكون المبالغ المدفوعة عن مدة جارية غير قابلة للاسترداد، إلا حيث يوجب القانون المطبّق في بلدك غير ذلك.",
+                },
+                {
+                  kind: "p",
+                  text: "تفاصيل هذه الأحكام كاملةً — الحالات المشمولة وغير المشمولة، وكيفية تقديم الطلب، ومدة تنفيذ الاسترداد — في [[refunds]]، وهي جزء من هذه الشروط وتُقرأ معها.",
                 },
               ],
             },
@@ -442,6 +449,10 @@ export const terms: LegalDoc = {
                 {
                   kind: "p",
                   text: "Otherwise, amounts paid for a period already under way are non-refundable, except where the law applicable in your country requires otherwise.",
+                },
+                {
+                  kind: "p",
+                  text: "These provisions are set out in full — what is and is not covered, how to make a request, and how long a refund takes to reach you — in the [[refunds]], which forms part of these Terms and is read with them.",
                 },
               ],
             },

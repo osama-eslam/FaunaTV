@@ -205,13 +205,38 @@ export default function Footer({
           </Button>
         </div>
 
-        {/* Legal navigation. Present on every page rather than tucked into the
-            Trust Center alone — an AdSense review and most regulators expect
-            the privacy and cookie policies to be reachable from any page in
-            one click, and readers look for them here. */}
+        {/* The four pages that must be one click from anywhere on the site:
+            About Us, Contact Us, the Privacy Policy and the Refund &
+            Cancellation Policy. Kept as their own row above the wider legal
+            list — a payment reviewer opens the footer looking for exactly
+            these four, and a twelve-item policy list is where they get lost.
+            Larger type than the row below for the same reason. */}
+        <nav
+          aria-label={t.footer.companyNavAria}
+          className="mt-12 border-t border-white/10 pt-8"
+        >
+          <Eyebrow label={t.footer.companyHeading} />
+          <ul className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-3">
+            {t.footer.companyLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:text-accent-gold"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* The rest of the policy set. Present on every page rather than tucked
+            into the Trust Center alone — an AdSense review and most regulators
+            expect the privacy and cookie policies to be reachable from any page
+            in one click, and readers look for them here. */}
         <nav
           aria-label={t.footer.legalNavAria}
-          className="mt-12 border-t border-white/10 pt-8"
+          className="mt-8 border-t border-white/10 pt-8"
         >
           <Eyebrow label={t.footer.legalHeading} />
           <ul className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">

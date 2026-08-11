@@ -124,6 +124,11 @@ export default async function PremiumPage({
       usdDisplay: formatMoney(price.usdMinor, "USD", lang),
       isFallback: price.isFallback,
       requestedCurrency: price.requestedCurrency,
+      // Keyed by the interval rather than by the plan id: ids are database
+      // rows an administrator can add, intervals are a three-value check
+      // constraint, so this lookup cannot miss and leave a card with no
+      // feature list.
+      features: t.premium.planFeatures[plan.billing_interval],
     })
   );
 
