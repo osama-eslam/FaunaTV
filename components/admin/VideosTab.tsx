@@ -55,6 +55,70 @@ function videoLocalizationPairs(row: LegendVideoRow) {
   return [[row.title, row.title_en]] as const;
 }
 
+/** Above this, a single-rendition direct file stalls for most viewers. */
+const LARGE_FILE_BYTES = 50 * 1024 * 1024;
+
+type ProbeResult =
+  | { state: "loading" }
+  | { state: "error"; message: string }
+  | { state: "ok"; bytes: number | null; contentType: string; acceptsRanges: boolean };
+
+function formatMb(bytes: number): string {
+  return bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/**
+ * Weighs a direct media file before it is published.
+ *
+ * A direct file has no adaptive streaming — the browser pulls the one
+ * rendition that exists. A 147 MB 1080p source is a perfectly valid link that
+ * plays terribly, and nothing about the URL says so. This is the only place
+ * that fact can be surfaced while it is still cheap to act on.
+ */
+function FileWeightNotice({ probe }: { probe: ProbeResult }) {
+  if (probe.state === "loading") {
+    return <p className="mt-2 text-[11px] text-neutral-500">جارٍ فحص حجم الملف…</p>;
+  }
+  if (probe.state === "error") {
+    return <p className="mt-2 text-[11px] text-amber-300/90">{probe.message}</p>;
+  }
+
+  const heavy = probe.bytes !== null && probe.bytes > LARGE_FILE_BYTES;
+  return (
+    <div
+      className={`mt-2 rounded-xl border p-2.5 text-[11px] leading-relaxed ${
+        heavy
+          ? "border-amber-400/30 bg-amber-500/[0.06] text-amber-200"
+          : "border-white/10 bg-black/30 text-neutral-400"
+      }`}
+    >
+      <p>
+        نوع الملف: <b dir="ltr">{probe.contentType || "غير معروف"}</b>
+        {probe.bytes !== null && (
+          <>
+            {" · "}الحجم: <b dir="ltr">{formatMb(probe.bytes)}</b>
+          </>
+        )}
+      </p>
+      {heavy && (
+        <p className="mt-1">
+          هذا الملف كبير. الملفات المباشرة لا تملك جودات متعددة، فالمتصفح يحمّل هذه النسخة
+          وحدها — وستتقطّع لدى معظم المشاهدين. استخدم نسخة أصغر (‎480p أو ‎720p) إن توفّرت،
+          أو ارفع الفيلم على منصة بث.
+        </p>
+      )}
+      {!probe.acceptsRanges && (
+        <p className="mt-1">
+          هذا الخادم لا يدعم طلبات النطاق، ولن يستطيع المشاهد التنقّل داخل الفيلم دون إعادة
+          تحميله من البداية.
+        </p>
+      )}
+    </div>
+  );
+}
+
 /**
  * What the site will actually do with the pasted link, shown before saving.
  *
@@ -226,6 +290,42 @@ export default function VideosTab({
     [draft.source_url_en]
   );
   const previewPoster = videoThumbnail(draft.source_url, draft.poster_url);
+
+  /**
+   * Probed on blur rather than per keystroke: a half-typed URL is not a URL,
+   * and probing one would fire a request per character. Only direct files are
+   * probed — a platform embed's weight is the platform's problem, not ours.
+   */
+  const [probe, setProbe] = useState<ProbeResult | null>(null);
+  const probeFile = async () => {
+    const url = draft.source_url.trim();
+    const resolved = resolveVideoSource(url);
+    if (!url || resolved?.kind !== "file") {
+      setProbe(null);
+      return;
+    }
+    setProbe({ state: "loading" });
+    try {
+      const res = await fetch("/api/video-probe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setProbe({ state: "error", message: data.error ?? "تعذر فحص الملف." });
+        return;
+      }
+      setProbe({
+        state: "ok",
+        bytes: data.bytes ?? null,
+        contentType: data.contentType ?? "",
+        acceptsRanges: Boolean(data.acceptsRanges),
+      });
+    } catch {
+      setProbe({ state: "error", message: "تعذر فحص الملف." });
+    }
+  };
   const previewPosterEn = videoThumbnail(draft.source_url_en, draft.poster_url_en);
 
   const chaptersValid = draft.chapters.every(
@@ -541,7 +641,11 @@ export default function VideosTab({
               <AdminInput
                 dir="ltr"
                 value={draft.source_url}
-                onChange={(e) => set("source_url", e.target.value)}
+                onChange={(e) => {
+                  set("source_url", e.target.value);
+                  setProbe(null);
+                }}
+                onBlur={() => void probeFile()}
                 placeholder="https://... أو https://cdn.example.com/film.mp4"
               />
               {draft.source_url.trim() && !source && (
@@ -552,6 +656,7 @@ export default function VideosTab({
             </AdminField>
 
             {source && <SourcePreview source={source} poster={previewPoster} />}
+            {source?.kind === "file" && probe && <FileWeightNotice probe={probe} />}
 
             <div className="mt-3">
               <ImageUploadField

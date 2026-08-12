@@ -156,6 +156,8 @@ const ar = {
       enterFullscreen: "ملء الشاشة",
       exitFullscreen: "إنهاء ملء الشاشة",
       unavailable: "هذا الفيلم غير متاح للعرض حاليًا.",
+      fileFailed: "تعذّر تشغيل هذا الملف في متصفحك.",
+      openDirect: "فتح الملف مباشرة",
     },
     timeline: { eyebrow: "التسلسل الزمني", heading: "محطات لا تُنسى" },
     related: {
@@ -865,6 +867,8 @@ const en = {
       enterFullscreen: "Fullscreen",
       exitFullscreen: "Exit Fullscreen",
       unavailable: "This film is not available to play right now.",
+      fileFailed: "This file could not be played in your browser.",
+      openDirect: "Open the file directly",
     },
     timeline: { eyebrow: "Timeline", heading: "Unforgettable Milestones" },
     related: {

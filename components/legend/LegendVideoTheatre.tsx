@@ -76,6 +76,7 @@ export default function LegendVideoTheatre({
   const revealRef = useReveal<HTMLElement>();
   const [activeId, setActiveId] = useState(videos[0]?.id ?? null);
   const [startSeconds, setStartSeconds] = useState<number | null>(null);
+  const [fileFailed, setFileFailed] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLVideoElement>(null);
   const t = useT();
@@ -115,12 +116,17 @@ export default function LegendVideoTheatre({
     autoplay: startSeconds !== null,
     host,
   });
-  const poster = videoThumbnail(activeUrl, active.poster_url);
+  // Falls back to the legend's artwork. A direct media file exposes no
+  // thumbnail, so without this the player is a black rectangle until the
+  // viewer presses play — which reads as broken, not as "not started yet".
+  const poster = videoThumbnail(activeUrl, active.poster_url) ?? fallbackImage ?? null;
 
   const selectVideo = (id: string) => {
     if (id === activeId) return;
     setActiveId(id);
     setStartSeconds(null);
+    // Cleared with the selection: the next film's playability is its own.
+    setFileFailed(false);
   };
 
   return (
@@ -155,16 +161,40 @@ export default function LegendVideoTheatre({
                   // controls rather than a custom skin: they bring keyboard
                   // access, captions, picture-in-picture and the platform's
                   // own accessibility affordances for free.
-                  <video
-                    ref={fileRef}
-                    key={source.url}
-                    src={source.url}
-                    poster={poster ?? undefined}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="h-full w-full bg-black"
-                  />
+                  <>
+                    <video
+                      ref={fileRef}
+                      key={source.url}
+                      src={source.url}
+                      poster={poster ?? undefined}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      onError={() => setFileFailed(true)}
+                      onLoadedMetadata={() => setFileFailed(false)}
+                      className="h-full w-full bg-black"
+                    />
+                    {/* A codec the browser cannot decode, a host that refuses
+                        the request, a dead link — all of which otherwise leave
+                        an unexplained black rectangle. The direct link is the
+                        useful escape hatch: it lets the viewer (and whoever
+                        entered the row) see what actually happens. */}
+                    {fileFailed && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center">
+                        <p className="text-sm text-neutral-300">
+                          {t.legendPage.theatre.fileFailed}
+                        </p>
+                        <a
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-white transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
+                        >
+                          {t.legendPage.theatre.openDirect}
+                        </a>
+                      </div>
+                    )}
+                  </>
                 ) : source ? (
                   <iframe
                     // Keyed on the URL so a chapter seek — which is encoded in
