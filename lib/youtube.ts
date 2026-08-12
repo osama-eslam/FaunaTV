@@ -21,14 +21,13 @@ export function youTubeThumbnail(id: string): string {
   return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
 }
 
-export function youTubeEmbedUrl(id: string): string {
-  return `https://www.youtube-nocookie.com/embed/${id}`;
-}
-
-/** The canonical watch page — schema.org VideoObject.contentUrl, not the embed. */
-export function youTubeWatchUrl(id: string): string {
-  return `https://www.youtube.com/watch?v=${id}`;
-}
+/**
+ * The embed and watch-page URL builders that used to live here now belong to
+ * lib/videoSource.ts, alongside every other platform's. YouTube stopped being
+ * a special case the moment a film could come from anywhere; what remains here
+ * is only what is genuinely YouTube-specific (id extraction, the thumbnail
+ * host) plus the timestamp helpers the chapter editor shares.
+ */
 
 /** Validates "mm:ss" or "hh:mm:ss" timestamps used by video chapters. */
 export function isValidTimestamp(value: string): boolean {

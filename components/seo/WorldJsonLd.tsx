@@ -12,7 +12,11 @@ import JsonLd from "./JsonLd";
 export default function WorldJsonLd({ world: worldRow, lang }: { world: WorldRow; lang: MetadataLang }) {
   const world = localizeWorld(worldRow, lang);
   const t = getStrings(lang);
-  const url = localizedUrl(`/world/${world.id}`, lang);
+  // Encoded because a legacy world's id is its Arabic grouping key, not a
+  // uuid (see lib/worldGrouping.ts). A no-op for the uuid case, and it keeps
+  // this URL byte-identical to the page's own canonical tag — structured data
+  // that disagrees with the canonical is structured data Google distrusts.
+  const url = localizedUrl(`/world/${encodeURIComponent(world.id)}`, lang);
 
   const collection = {
     "@context": "https://schema.org",

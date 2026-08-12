@@ -155,6 +155,7 @@ const ar = {
       eyebrow: "الأرشيف الوثائقي",
       enterFullscreen: "ملء الشاشة",
       exitFullscreen: "إنهاء ملء الشاشة",
+      unavailable: "هذا الفيلم غير متاح للعرض حاليًا.",
     },
     timeline: { eyebrow: "التسلسل الزمني", heading: "محطات لا تُنسى" },
     related: {
@@ -863,6 +864,7 @@ const en = {
       eyebrow: "Documentary Archive",
       enterFullscreen: "Fullscreen",
       exitFullscreen: "Exit Fullscreen",
+      unavailable: "This film is not available to play right now.",
     },
     timeline: { eyebrow: "Timeline", heading: "Unforgettable Milestones" },
     related: {

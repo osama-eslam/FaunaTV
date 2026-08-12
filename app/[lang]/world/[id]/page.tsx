@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import WorldScreen from "@/components/world/WorldScreen";
 import WorldJsonLd from "@/components/seo/WorldJsonLd";
-import { getWorldForMetadata, getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { resolveWorld, getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { localizeWorld } from "@/lib/i18n/localize";
 import { getStrings } from "@/lib/i18n/strings";
 import {
@@ -25,17 +25,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang: langParam, id } = await params;
   const lang = resolveRouteLang(langParam);
-  const worldRow = await getWorldForMetadata(id);
+  const resolved = await resolveWorld(id);
 
-  if (!worldRow) {
+  if (!resolved) {
     return {
       title: { absolute: `${NOT_FOUND_TITLE[lang]} — ${SITE_NAME[lang]}` },
       robots: { index: false, follow: true },
     };
   }
 
-  const world = localizeWorld(worldRow, lang);
-  const basePath = `/world/${world.id}`;
+  const world = localizeWorld(resolved.row, lang);
+  const basePath = `/world/${encodeURIComponent(resolved.id)}`;
   const title = `${world.name} — ${SITE_NAME[lang]}`;
   // The world's own copy, not the site boilerplate. Every world page used to
   // ship the identical site description, which is exactly the duplicate-
@@ -75,18 +75,18 @@ export default async function WorldPage({
 }) {
   const { lang: langParam, id } = await params;
   const lang = resolveRouteLang(langParam);
-  const [world, feedData] = await Promise.all([
-    getWorldForMetadata(id),
+  const [resolved, feedData] = await Promise.all([
+    resolveWorld(id),
     getHomeFeedForHydration(),
   ]);
 
   // A real 404 status rather than a 200 carrying "not found" copy — see the
   // same guard in ../../legend/[slug]/page.tsx.
-  if (!world) notFound();
+  if (!resolved) notFound();
 
   return (
     <>
-      <WorldJsonLd world={world} lang={lang} />
+      <WorldJsonLd world={resolved.row} lang={lang} />
       <WorldScreen id={id} initialFeedData={feedData} />
     </>
   );

@@ -8,15 +8,19 @@ import {
   type VideoType,
   type WorldRow,
 } from "@/lib/supabase";
-import { youTubeThumbnail } from "@/lib/youtube";
+import { videoThumbnail } from "@/lib/videoSource";
 import { hashSalt, seededPick, shuffleTail } from "@/lib/randomize";
 import { CARD_COLUMNS_PUBLIC } from "@/lib/legendColumns";
 import { toCard, legendHref, type ShelfCardData, type LegendCardRow } from "@/lib/cardProjection";
 import { useLanguage, type Language } from "@/lib/i18n/language";
 import { categoryLabel, getStrings } from "@/lib/i18n/strings";
-import type { Category } from "@/lib/categories";
-import { usePublicCategories } from "@/lib/usePublicCategories";
+import { getCategories, type Category } from "@/lib/categories";
 import { pickNullableText, pickText } from "@/lib/i18n/pick";
+import {
+  bucketLegendsByWorld,
+  slugifyWorldKey,
+  worldGroupCandidates,
+} from "@/lib/worldGrouping";
 
 // Re-exported for the client callers already importing it from here. The
 // value itself lives in lib/legendColumns.ts, which no client module touches —
@@ -40,13 +44,21 @@ type VideoLegendRef = {
   desc_text_en: string | null;
   is_featured: boolean;
   is_premium: boolean;
+  /** Poster of last resort for a film whose platform exposes no thumbnail. */
+  card_image_url: string;
+  backdrop_image_url: string | null;
 };
 
 export type VideoWithLegend = {
   id: string;
   title: string;
   title_en: string | null;
-  youtube_id: string;
+  /** Any platform, or a direct media file — see lib/videoSource.ts. */
+  source_url: string | null;
+  source_url_en: string | null;
+  poster_url: string | null;
+  poster_url_en: string | null;
+  youtube_id: string | null;
   youtube_id_en: string | null;
   video_type: VideoType;
   created_at: string;
@@ -54,8 +66,11 @@ export type VideoWithLegend = {
   legends: VideoLegendRef | null;
 };
 
+// MUST stay identical to the copy in lib/seo/fetchForMetadata.ts — the server
+// render and the client refresh build the same shelves from these rows, and a
+// column present on one side only would hydrate to different markup.
 const VIDEO_COLUMNS =
-  "id,title,title_en,youtube_id,youtube_id_en,video_type,created_at,legend_id,legends(slug,name,name_en,category,quote,quote_en,desc_text,desc_text_en,is_featured,is_premium)";
+  "id,title,title_en,source_url,source_url_en,poster_url,poster_url_en,youtube_id,youtube_id_en,video_type,created_at,legend_id,legends(slug,name,name_en,category,quote,quote_en,desc_text,desc_text_en,is_featured,is_premium,card_image_url,backdrop_image_url)";
 
 /** One representative legend framed as a doorway into an entire wildlife world. */
 export type CategoryBanner = {
@@ -81,25 +96,10 @@ const EMPTY_LEGENDS: LegendCardRow[] = [];
 const EMPTY_VIDEOS: VideoWithLegend[] = [];
 const EMPTY_WORLDS: WorldRow[] = [];
 const EMPTY_LEGEND_WORLDS: LegendWorldLink[] = [];
-
-/** Sub-category groups smaller than this fold back into their parent category. */
-const MIN_GROUP_SIZE = 3;
+const EMPTY_CATEGORIES: Category[] = [];
 
 /** How many of the most recently added legends the "recently added" rail shows. */
 const RECENTLY_ADDED_LIMIT = 16;
-
-/**
- * Canonical (always-Arabic) display names for the `category` enum — used only
- * as an internal grouping/ordering key so World ids, URLs and GROUP_ORDER
- * ranking stay identical across languages. The user-facing label is
- * `categoryLabel(lang, category)` (lib/i18n/strings.ts); never this.
- */
-const CATEGORY_LABELS_AR: Record<string, string> = {
-  predators: "الشخصيات الأسطورية",
-  survival: "قصص النجاة",
-  ocean: "أعماق المحيط",
-  battles: "معارك الحياة البرية",
-};
 
 /**
  * Narrative running order of the thematic worlds that sit alongside the
@@ -129,11 +129,6 @@ function groupRank(canonicalKey: string): number {
   return index === -1 ? GROUP_ORDER.length : index;
 }
 
-function slugify(text: string): string {
-  return text.trim().replace(/\s+/g, "-");
-}
-
-
 /** Re-projects a raw card row's displayable fields onto the active language — used for the hook's direct `legends` return (Header/Footer/SearchOverlay). */
 function toLocalizedCard(row: LegendCardRow, lang: Language): LegendCardRow {
   return {
@@ -147,17 +142,33 @@ function toLocalizedCard(row: LegendCardRow, lang: Language): LegendCardRow {
   };
 }
 
+/**
+ * The card image for a documentary, resolved down a chain rather than assumed.
+ *
+ * A YouTube id used to be enough — every film had one and every thumbnail came
+ * from `img.youtube.com`. Now a film can come from a platform that exposes no
+ * derivable poster at all (Vimeo, Facebook, a direct .mp4), so the chain is:
+ * the editor's poster override, then whatever the source URL gives away, then
+ * the legend's own artwork. The last of those always exists, which is what
+ * keeps every shelf card rendering an image.
+ */
+function videoPoster(video: VideoWithLegend, lang: Language): string {
+  const useEnglish = lang === "en" && Boolean(video.source_url_en?.trim() || video.youtube_id_en);
+  const url = useEnglish
+    ? video.source_url_en || video.youtube_id_en
+    : video.source_url || video.youtube_id;
+  const override = useEnglish ? video.poster_url_en : video.poster_url;
+  return (
+    videoThumbnail(url, override) ??
+    video.legends?.backdrop_image_url ??
+    video.legends?.card_image_url ??
+    ""
+  );
+}
+
 /** Curated rows lead their group; the rest keep their authored order. */
 function featuredFirst(rows: LegendCardRow[]): LegendCardRow[] {
   return [...rows].sort((a, b) => Number(b.is_featured) - Number(a.is_featured));
-}
-
-/** Always the Arabic source — a stable, language-independent bucketing/URL key (see CATEGORY_LABELS_AR). */
-function canonicalGroupKey(legend: LegendCardRow): string {
-  // Falls back to the slug for any category created after this map was
-  // written — categories are database rows now, and an undefined key here
-  // would collapse every such legend into one unnamed world.
-  return legend.sub_category?.trim() || CATEGORY_LABELS_AR[legend.category] || legend.category;
 }
 
 /**
@@ -170,24 +181,14 @@ function canonicalGroupKey(legend: LegendCardRow): string {
  * Grouping/ids/ordering are keyed off the canonical Arabic title so World
  * URLs (`/world/<slug>`) never change with the active language; only the
  * returned `title` (shown to the visitor) is localized.
+ *
+ * The bucketing itself lives in lib/worldGrouping.ts because the world route
+ * is a Server Component and cannot import a runtime value from this
+ * `"use client"` module — see the header there. Only the ordering, shuffling
+ * and localization are applied here.
  */
 function buildWorldGroups(rest: LegendCardRow[], lang: Language) {
-  const groups = new Map<string, LegendCardRow[]>();
-  const addTo = (key: string, row: LegendCardRow) => {
-    const bucket = groups.get(key);
-    if (bucket) bucket.push(row);
-    else groups.set(key, [row]);
-  };
-
-  for (const legend of rest) {
-    addTo(canonicalGroupKey(legend), legend);
-  }
-
-  for (const [key, items] of [...groups]) {
-    if (items.length >= MIN_GROUP_SIZE) continue;
-    groups.delete(key);
-    for (const row of items) addTo(CATEGORY_LABELS_AR[row.category] || row.category, row);
-  }
+  const groups = bucketLegendsByWorld(rest);
 
   return [...groups]
     .map(([key, items]) => {
@@ -196,7 +197,7 @@ function buildWorldGroups(rest: LegendCardRow[], lang: Language) {
         pickNullableText(lang, representative.sub_category, representative.sub_category_en)?.trim() ||
         categoryLabel(lang, representative.category);
       return {
-        id: slugify(key),
+        id: slugifyWorldKey(key),
         // Featured legends still lead; the rest shuffle per-session so the
         // shelf and its cover pick ("items[0]") don't feel frozen in place
         // across every visit.
@@ -287,10 +288,9 @@ export function buildFeed(
     hashSalt("legendary-icons")
   ).map((row) => toCard(row, lang, categories));
 
-  const rawWorldGroups = buildWorldGroups(
-    ordinary.filter((legend) => legend.category !== "predators"),
-    lang
-  );
+  // Same candidate set the world route resolves its ids against — shared so a
+  // legacy world can never exist on one side and 404 on the other.
+  const rawWorldGroups = buildWorldGroups(worldGroupCandidates(legends, premiumSlugs), lang);
 
   // The interleaved "discover" rail is intentionally left as-is — it only
   // ever reflects the legacy sub_category grouping, not explicit Worlds.
@@ -401,11 +401,7 @@ export function buildFeed(
           category: featuredVideo.legends!.category,
           slug: featuredVideo.legends!.slug,
         }),
-        image: youTubeThumbnail(
-          lang === "en" && featuredVideo.youtube_id_en
-            ? featuredVideo.youtube_id_en
-            : featuredVideo.youtube_id
-        ),
+        image: videoPoster(featuredVideo, lang),
         badge: featuredVideo.video_type,
         synopsis:
           pickNullableText(lang, featuredVideo.legends!.quote, featuredVideo.legends!.quote_en) ||
@@ -420,15 +416,15 @@ export function buildFeed(
     hashSalt("documentary-shelf")
   )
     .map((video) => {
-      const thumbId = lang === "en" && video.youtube_id_en ? video.youtube_id_en : video.youtube_id;
+      const poster = videoPoster(video, lang);
       return {
         id: video.id,
         title: pickText(lang, video.title, video.title_en),
         subtitle: pickText(lang, video.legends!.name, video.legends!.name_en),
         badge: video.video_type,
         kicker: categoryLabel(lang, video.legends!.category),
-        image: youTubeThumbnail(thumbId),
-        backdrop: youTubeThumbnail(thumbId),
+        image: poster,
+        backdrop: poster,
         href: legendHref({
           category: video.legends!.category,
           slug: video.legends!.slug,
@@ -493,6 +489,23 @@ export type RawFeed = {
   videos: VideoWithLegend[];
   worlds: WorldRow[];
   legendWorlds: LegendWorldLink[];
+  /**
+   * Sections, carried in the feed payload rather than fetched separately by a
+   * hook.
+   *
+   * They used to arrive from `usePublicCategories()`, which resolves in a
+   * `useEffect` and is therefore empty for the whole server render. Every
+   * derivation that depends on which sections are premium — the world shelf,
+   * the discover rail, the premium rails — was computed on the server as
+   * though no section were premium, and then recomputed differently once the
+   * fetch landed. The visible symptom was a homepage that server-rendered
+   * doorway cards for premium sections; those cards linked to `/world/<id>`
+   * URLs the route correctly refuses to serve, so they 404'd.
+   *
+   * Travelling with the feed means the server render, the hydration pass and
+   * every later revalidation all see the same set.
+   */
+  categories: Category[];
 };
 
 type FeedState = { status: "loading" } | ({ status: "ready" } & RawFeed);
@@ -508,7 +521,10 @@ type FeedState = { status: "loading" } | ({ status: "ready" } & RawFeed);
 // v2: the cached payload gained `legendWorlds` (many-to-many World links) —
 // bumping the key means any stale v1 entry from before this change is
 // simply ignored (cache miss) rather than crashing the new bucketing code.
-const HOME_FEED_CACHE_KEY = "wl:homeFeed:v2";
+// v3: it gained `categories`. A v2 entry has none, which would read back as
+// "no section is premium" — exactly the bug the field was added to fix — so
+// the old key must not be reused.
+const HOME_FEED_CACHE_KEY = "wl:homeFeed:v3";
 
 let homeFeedPromise: Promise<RawFeed> | null = null;
 let homeFeedCache: RawFeed | null = null;
@@ -533,27 +549,29 @@ function writeSessionCache(raw: RawFeed) {
 }
 
 async function fetchRawFeed(): Promise<RawFeed> {
-  const [legendsRes, videosRes, worldsRes, legendWorldsRes] = await Promise.all([
-    supabase
-      .from("legends")
-      .select(CARD_COLUMNS)
-      .order("created_at", { ascending: true })
-      .limit(500),
-    supabase
-      .from("legend_videos")
-      .select(VIDEO_COLUMNS)
-      .order("created_at", { ascending: true })
-      .limit(500),
-    supabase
-      .from("worlds")
-      .select("id,name,name_en,cover_image_url,created_at")
-      .order("created_at", { ascending: true })
-      .limit(100),
-    supabase
-      .from("legend_worlds")
-      .select("legend_id,world_id")
-      .limit(5000),
-  ]);
+  const [legendsRes, videosRes, worldsRes, legendWorldsRes, categories] =
+    await Promise.all([
+      supabase
+        .from("legends")
+        .select(CARD_COLUMNS)
+        .order("created_at", { ascending: true })
+        .limit(500),
+      supabase
+        .from("legend_videos")
+        .select(VIDEO_COLUMNS)
+        .order("created_at", { ascending: true })
+        .limit(500),
+      supabase
+        .from("worlds")
+        .select("id,name,name_en,cover_image_url,created_at")
+        .order("created_at", { ascending: true })
+        .limit(100),
+      supabase
+        .from("legend_worlds")
+        .select("legend_id,world_id")
+        .limit(5000),
+      getCategories(),
+    ]);
   return {
     legends: legendsRes.error ? [] : ((legendsRes.data ?? []) as LegendCardRow[]),
     videos: videosRes.error
@@ -563,6 +581,7 @@ async function fetchRawFeed(): Promise<RawFeed> {
     legendWorlds: legendWorldsRes.error
       ? []
       : ((legendWorldsRes.data ?? []) as LegendWorldLink[]),
+    categories,
   };
 }
 
@@ -663,11 +682,10 @@ export function useHomeFeed(initialData?: RawFeed) {
   const legendWorlds =
     state.status === "ready" ? state.legendWorlds : EMPTY_LEGEND_WORLDS;
 
-  // Sections are database rows, so the premium rails depend on a second
-  // fetch. It resolves independently of the feed: until it lands the homepage
-  // renders exactly as it did before, then the premium rails appear. That is
-  // the right order — the free shelves must never wait on a premium query.
-  const { categories } = usePublicCategories();
+  // Sections travel with the feed (see RawFeed.categories) rather than
+  // arriving from a hook of their own, so which sections are premium is
+  // decided identically on the server and in the browser.
+  const categories = state.status === "ready" ? state.categories : EMPTY_CATEGORIES;
 
   const feed = useMemo(
     () => buildFeed(rawLegends, videos, worlds, legendWorlds, lang, categories),

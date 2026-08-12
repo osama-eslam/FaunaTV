@@ -136,13 +136,52 @@ export const VIDEO_TYPES: VideoType[] = [
   "مقطع",
 ];
 
+/**
+ * What an editor asserts about a film's rights before it is published.
+ *
+ * Free text in the database (see the migration) so an unanticipated basis
+ * needs no schema change; this union is the set the admin panel offers.
+ */
+export type VideoLicenseType =
+  | "owned"
+  | "licensed"
+  | "public_domain"
+  | "creative_commons"
+  | "permission"
+  | "fair_use";
+
+export const VIDEO_LICENSE_TYPES: VideoLicenseType[] = [
+  "owned",
+  "licensed",
+  "public_domain",
+  "creative_commons",
+  "permission",
+  "fair_use",
+];
+
 export type LegendVideoRow = {
   id: string;
   legend_id: string | null;
   title: string;
   video_type: VideoType;
-  youtube_url: string;
-  youtube_id: string;
+  /**
+   * The film's source URL — any platform, or a direct media file.
+   *
+   * This is the field the app reads. `youtube_url`/`youtube_id` below are the
+   * pre-multi-platform columns, still written for YouTube rows and still
+   * nullable-for-everything-else; see lib/videoSource.ts and the migration.
+   */
+  source_url: string | null;
+  source_url_en: string | null;
+  /**
+   * Poster override, for the providers whose thumbnail cannot be derived from
+   * the URL alone (Vimeo, Facebook, a direct .mp4). Null means "derive it, or
+   * fall back to the legend's artwork".
+   */
+  poster_url: string | null;
+  poster_url_en: string | null;
+  youtube_url: string | null;
+  youtube_id: string | null;
   chapters: VideoChaptersData | VideoChapter[];
   display_order: number;
   created_at: string;
@@ -155,6 +194,16 @@ export type LegendVideoRow = {
    */
   youtube_url_en: string | null;
   youtube_id_en: string | null;
+  /**
+   * The editor's assertion that this film is licensed for commercial use or is
+   * public domain. Records a claim for the archive's own rights record — it
+   * grants nothing and gates nothing.
+   */
+  license_cleared: boolean;
+  license_type: VideoLicenseType | string | null;
+  /** Rights holder, licence reference, CC deed URL, or source archive. */
+  license_source: string | null;
+  license_note: string | null;
   /**
    * Spoken-audio language of the film. `'en'` drives the "English audio only"
    * notice, shown in both site languages.

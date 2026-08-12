@@ -7,7 +7,7 @@ import { RefreshIcon } from "@/components/ui/Icon";
 import { useLegendData, type LegendPageData, type RawLegendData } from "@/lib/useLegendData";
 import { useHomeFeed, buildFeed, type HomeFeed, type LegendCardRow, type VideoWithLegend } from "@/lib/useHomeFeed";
 import type { WorldRow, LegendWorldLink } from "@/lib/supabase";
-import { youTubeThumbnail } from "@/lib/youtube";
+import { videoSourceUrl, videoThumbnail } from "@/lib/videoSource";
 import { BRAND_ACCENT } from "@/lib/constants";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -151,7 +151,11 @@ function LegendContent({
           legend={legend}
           hasVideos={videos.length > 0}
           hasChapters={chapters.length > 0}
-          videoPosterUrl={videos[0] ? youTubeThumbnail(videos[0].youtube_id) : null}
+          videoPosterUrl={
+            videos[0]
+              ? videoThumbnail(videoSourceUrl(videos[0]), videos[0].poster_url)
+              : null
+          }
         />
       </div>
 
@@ -172,7 +176,12 @@ function LegendContent({
           <LegendStory descText={legend.desc_text} chapters={chapters} />
           <LegendGallery chapters={chapters} />
           <LegendTimeline timeline={timeline} />
-          <LegendVideoTheatre videos={videos} />
+          {/* The legend's own artwork stands in for any film whose platform
+              exposes no thumbnail (Vimeo, Facebook, a direct .mp4). */}
+          <LegendVideoTheatre
+            videos={videos}
+            fallbackImage={legend.backdrop_image_url || legend.card_image_url}
+          />
         </>
       )}
 

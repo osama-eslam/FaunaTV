@@ -82,16 +82,35 @@ const CONTENT_SECURITY_POLICY = [
   "font-src 'self' data:",
   // ws: is the dev server's hot-reload socket.
   `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS}${isDev ? " ws:" : ""}`,
-  // The hero background clips are same-origin files under /videos.
-  "media-src 'self'",
+  // The hero background clips are same-origin files under /videos, but a
+  // documentary can now be a direct .mp4/.webm/.m3u8 on any host an editor
+  // pastes (see lib/videoSource.ts), and blob: covers media the browser
+  // assembles itself. Same reasoning as `img-src` above: the URL is
+  // admin-supplied and cannot be enumerated in advance.
+  "media-src 'self' blob: https:",
   // Must be explicit: with no frame-src, CSP falls back to `default-src
   // 'self'`, which refuses every cross-origin frame — Chrome then replaces the
-  // documentary player with its "This content is blocked" page. youtube.com is
-  // allowed alongside youtube-nocookie.com because the privacy player hands
-  // off to it for some playback paths.
-  // The AdSense origins are here because every ad unit renders in a
-  // cross-origin iframe; without them the slots stay blank.
-  `frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com ${ADSENSE_FRAME_ORIGINS}`,
+  // player with its "This content is blocked" page.
+  //
+  // Open to `https:` rather than an allowlist, and this is a deliberate
+  // trade. The archive embeds films from whatever platform holds them —
+  // YouTube, Vimeo, Dailymotion, Facebook, archive.org, a video CDN, a
+  // platform that does not exist yet — and a named list means an editor
+  // pastes a valid link, saves it without error, and then finds a blocked
+  // grey box on the live page with nothing in the admin panel explaining why.
+  // That failure is silent, remote from its cause, and needs a developer and
+  // a deploy to fix.
+  //
+  // What it costs: an injected iframe could load an arbitrary https origin.
+  // The exposure is small and bounded — only authenticated admins can write a
+  // video row, `script-src` stays closed so injected markup has no way in,
+  // the site renders no user-supplied HTML, and `frame-ancestors 'none'`
+  // still stops this site being framed by anyone. Narrow this back to a list
+  // if the set of platforms ever stops growing.
+  //
+  // The AdSense origins remain named for the record; `https:` already covers
+  // them.
+  `frame-src 'self' https: ${ADSENSE_FRAME_ORIGINS}`,
   // Explicit rather than inherited from default-src: the site embeds no
   // plugins, and an unset object-src is scored as a gap in its own right.
   "object-src 'none'",

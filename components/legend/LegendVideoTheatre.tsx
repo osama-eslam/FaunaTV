@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { normalizeChapters, type LegendVideoRow } from "@/lib/supabase";
-import { youTubeEmbedUrl, youTubeThumbnail, timestampToSeconds } from "@/lib/youtube";
+import { timestampToSeconds } from "@/lib/youtube";
+import { resolveVideoSource, videoSourceUrl, videoThumbnail } from "@/lib/videoSource";
 import { useReveal } from "@/lib/motionPresets";
 import VideoCard from "@/components/ui/VideoCard";
 import Badge from "@/components/ui/Badge";
@@ -16,6 +17,9 @@ import { useTrackVideoWatch } from "@/lib/auth/useTrackActivity";
 // this is the exact curve behind --ease-cine (same convention already used
 // by AmbientBackdrop.tsx for the same reason).
 const EASE_CINE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+/** Module-level so the store identity is stable across renders. */
+const NO_SUBSCRIBE = () => () => {};
 
 function FullscreenButton({ targetRef }: { targetRef: React.RefObject<HTMLDivElement | null> }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -53,26 +57,65 @@ function FullscreenButton({ targetRef }: { targetRef: React.RefObject<HTMLDivEle
  * Every legend today has at most one video, so the gallery strip below the
  * player only appears once a legend actually has more than one to choose
  * between — with a single video, a picker showing one already-playing card
- * would be dead UI. The player itself (embed, fullscreen toggle, chapter
- * seek) is unchanged functionally from the previous version; only the chrome
- * around it and the selector are restyled — the selector now reuses the same
- * `VideoCard` the homepage's documentary shelf renders, in its button mode.
+ * would be dead UI. The selector reuses the same `VideoCard` the homepage's
+ * documentary shelf renders, in its button mode.
+ *
+ * The player itself is source-agnostic: lib/videoSource.ts turns whatever URL
+ * the editor pasted into either an embed to frame or a media file to play
+ * natively, and this component renders whichever it was handed. Nothing here
+ * knows the name of a single platform.
  */
-export default function LegendVideoTheatre({ videos }: { videos: LegendVideoRow[] }) {
+export default function LegendVideoTheatre({
+  videos,
+  fallbackImage,
+}: {
+  videos: LegendVideoRow[];
+  /** Poster of last resort for platforms that expose no derivable thumbnail. */
+  fallbackImage?: string | null;
+}) {
   const revealRef = useReveal<HTMLElement>();
   const [activeId, setActiveId] = useState(videos[0]?.id ?? null);
   const [startSeconds, setStartSeconds] = useState<number | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLVideoElement>(null);
   const t = useT();
   useTrackVideoWatch(activeId);
 
-  if (videos.length === 0 || !activeId) return null;
+  // Twitch refuses to frame a player unless the embedding hostname is
+  // declared, and only the browser knows it. Read through
+  // useSyncExternalStore so the server snapshot is `undefined` and hydration
+  // matches; the real hostname arrives on the client pass. Nothing subscribes
+  // because a document's hostname cannot change under it.
+  const host = useSyncExternalStore(
+    NO_SUBSCRIBE,
+    () => window.location.hostname,
+    () => undefined
+  );
 
   const active = videos.find((video) => video.id === activeId) ?? videos[0];
+  const activeUrl = videoSourceUrl(active ?? {});
+
+  // A native <video> seeks in place; re-mounting it to apply a start time
+  // would restart the download. Iframes have no such API, so for those the
+  // start time goes into the URL and the frame remounts (see `key` below).
+  useEffect(() => {
+    const element = fileRef.current;
+    if (!element || startSeconds === null) return;
+    element.currentTime = startSeconds;
+    void element.play().catch(() => {
+      // Autoplay policies vary; the seek still happened, which is the point.
+    });
+  }, [startSeconds]);
+
+  if (videos.length === 0 || !activeId || !active) return null;
+
   const chaptersData = normalizeChapters(active.chapters);
-  const embedSrc = `${youTubeEmbedUrl(active.youtube_id)}${
-    startSeconds !== null ? `?start=${startSeconds}&autoplay=1` : ""
-  }`;
+  const source = resolveVideoSource(activeUrl, {
+    startSeconds,
+    autoplay: startSeconds !== null,
+    host,
+  });
+  const poster = videoThumbnail(activeUrl, active.poster_url);
 
   const selectVideo = (id: string) => {
     if (id === activeId) return;
@@ -107,15 +150,41 @@ export default function LegendVideoTheatre({ videos }: { videos: LegendVideoRow[
                 ref={frameRef}
                 className="relative aspect-video w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-black shadow-[0_40px_90px_-20px_rgba(0,0,0,0.9)]"
               >
-                <iframe
-                  key={embedSrc}
-                  src={embedSrc}
-                  title={active.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  loading="lazy"
-                  className="h-full w-full"
-                />
+                {source?.kind === "file" ? (
+                  // A media file we serve to the browser directly. Native
+                  // controls rather than a custom skin: they bring keyboard
+                  // access, captions, picture-in-picture and the platform's
+                  // own accessibility affordances for free.
+                  <video
+                    ref={fileRef}
+                    key={source.url}
+                    src={source.url}
+                    poster={poster ?? undefined}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full bg-black"
+                  />
+                ) : source ? (
+                  <iframe
+                    // Keyed on the URL so a chapter seek — which is encoded in
+                    // that URL for framed players — actually remounts the frame.
+                    key={source.url}
+                    src={source.url}
+                    title={active.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    loading="lazy"
+                    className="h-full w-full"
+                  />
+                ) : (
+                  // Only reachable when a row holds something that is not a
+                  // URL at all. Rendering the frame empty is better than
+                  // rendering a broken embed on top of the legend's page.
+                  <div className="flex h-full w-full items-center justify-center px-6 text-center text-sm text-neutral-500">
+                    {t.legendPage.theatre.unavailable}
+                  </div>
+                )}
                 <FullscreenButton targetRef={frameRef} />
               </div>
 
@@ -149,7 +218,11 @@ export default function LegendVideoTheatre({ videos }: { videos: LegendVideoRow[
                 </div>
               </div>
 
-              {chaptersData.items.length > 0 && (
+              {/* Chapters are seek buttons, so they are only shown where the
+                  player can actually seek. TikTok and Instagram embeds take no
+                  start position; listing timestamps that do nothing when
+                  clicked would be worse than not listing them. */}
+              {chaptersData.items.length > 0 && source?.supportsSeek && (
                 <ul className="mt-5 grid gap-2 sm:grid-cols-2">
                   {chaptersData.items.map((chapter, i) => {
                     const seconds = timestampToSeconds(chapter.time);
@@ -186,13 +259,16 @@ export default function LegendVideoTheatre({ videos }: { videos: LegendVideoRow[
               <div className="flex gap-4 pb-2">
                 {videos.map((video) => {
                   const meta = normalizeChapters(video.chapters);
+                  const image =
+                    videoThumbnail(videoSourceUrl(video), video.poster_url) ??
+                    fallbackImage;
                   return (
                     <VideoCard
                       key={video.id}
                       size="md"
                       title={video.title}
                       badge={video.video_type}
-                      image={youTubeThumbnail(video.youtube_id)}
+                      image={image}
                       duration={meta.duration}
                       isActive={video.id === active.id}
                       onSelect={() => selectVideo(video.id)}

@@ -44,7 +44,7 @@ export const TIMELINE_COLUMNS =
   "id,legend_id,year,title,description,badge,display_order,title_en,description_en,badge_en";
 
 export const LEGEND_VIDEO_COLUMNS =
-  "id,legend_id,title,video_type,youtube_url,youtube_id,chapters,display_order,created_at,title_en,youtube_url_en,youtube_id_en,audio_lang";
+  "id,legend_id,title,video_type,source_url,source_url_en,poster_url,poster_url_en,youtube_url,youtube_id,chapters,display_order,created_at,title_en,youtube_url_en,youtube_id_en,audio_lang,license_cleared,license_type,license_source,license_note";
 
 export const RELATED_COLUMNS =
   "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,card_image_url,backdrop_image_url,is_featured,is_premium";
