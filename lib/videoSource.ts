@@ -374,6 +374,89 @@ export function resolveVideoSource(
   return make("generic", { url: canonical });
 }
 
+/* ------------------------------------------------------------------ */
+/* Wikimedia Commons quality ladder                                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The heights offered in the quality menu, highest first.
+ *
+ * Commons also generates 1440p and 2160p for a 4K source, and they are
+ * deliberately not here: the 1440p rendition of a seven-minute film is 281 MB,
+ * which no direct-file playback can stream. The ladder stops where the file
+ * sizes stop being usable.
+ */
+export const WIKIMEDIA_LADDER_HEIGHTS = [1080, 720, 480, 360, 240] as const;
+
+export type VideoRendition = {
+  height: number;
+  /** "720p" — what the menu shows. */
+  label: string;
+  url: string;
+  /** Byte size, when the probe learned it. Drives the Auto choice. */
+  bytes: number | null;
+};
+
+/**
+ * Commons serves each transcode at a predictable path built from the original
+ * file's own name:
+ *
+ *   original    .../wikipedia/commons/5/5f/NAME.webm
+ *   transcoded  .../wikipedia/commons/transcoded/5/5f/NAME.webm/NAME.webm.480p.vp9.webm
+ *
+ * Given either form this returns the shared prefix, so a height can be swapped
+ * without re-deriving anything. Returns null for any URL that is not a Commons
+ * media file — every other platform keeps its single source.
+ */
+export function wikimediaTranscodePrefix(rawUrl: string | null | undefined): string | null {
+  if (!rawUrl) return null;
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return null;
+  }
+  if (url.hostname.toLowerCase() !== "upload.wikimedia.org") return null;
+
+  const segments = url.pathname.split("/").filter(Boolean);
+  const last = segments[segments.length - 1];
+  if (!last) return null;
+
+  // Already a transcode: strip the ".<height>p.<codec>.<container>" suffix and
+  // the prefix is what remains, directory included.
+  const transcodeMatch = last.match(/^(.+?)\.(\d{3,4})p\.(?:vp9|vp8|h264)\.(?:webm|mp4)$/i);
+  if (transcodeMatch) {
+    segments[segments.length - 1] = transcodeMatch[1];
+    return `${url.origin}/${segments.join("/")}`;
+  }
+
+  // An original file. Commons nests transcodes in a directory named after the
+  // file itself, under a "transcoded" sibling of the hashed path.
+  if (!/\.(webm|ogv|ogg|mp4|mov)$/i.test(last)) return null;
+  const commonsIndex = segments.indexOf("commons");
+  if (commonsIndex === -1 || segments.includes("transcoded")) return null;
+
+  const rebuilt = [
+    ...segments.slice(0, commonsIndex + 1),
+    "transcoded",
+    ...segments.slice(commonsIndex + 1),
+    last,
+  ];
+  return `${url.origin}/${rebuilt.join("/")}`;
+}
+
+/** Every rendition Commons *might* have for this file, before availability is known. */
+export function wikimediaLadderCandidates(rawUrl: string | null | undefined): VideoRendition[] {
+  const prefix = wikimediaTranscodePrefix(rawUrl);
+  if (!prefix) return [];
+  return WIKIMEDIA_LADDER_HEIGHTS.map((height) => ({
+    height,
+    label: `${height}p`,
+    url: `${prefix}.${height}p.vp9.webm`,
+    bytes: null,
+  }));
+}
+
 /**
  * The URL to play for a video row, tolerating rows written before the
  * multi-platform migration.

@@ -158,6 +158,10 @@ const ar = {
       unavailable: "هذا الفيلم غير متاح للعرض حاليًا.",
       fileFailed: "تعذّر تشغيل هذا الملف في متصفحك.",
       openDirect: "فتح الملف مباشرة",
+      quality: "الجودة",
+      qualityAuto: "تلقائي",
+      /** Appended to "تلقائي" once Auto has settled on a rendition. */
+      qualityAutoAt: (label: string) => `تلقائي (${label})`,
     },
     timeline: { eyebrow: "التسلسل الزمني", heading: "محطات لا تُنسى" },
     related: {
@@ -869,6 +873,10 @@ const en = {
       unavailable: "This film is not available to play right now.",
       fileFailed: "This file could not be played in your browser.",
       openDirect: "Open the file directly",
+      quality: "Quality",
+      qualityAuto: "Auto",
+      /** Appended to "Auto" once Auto has settled on a rendition. */
+      qualityAutoAt: (label: string) => `Auto (${label})`,
     },
     timeline: { eyebrow: "Timeline", heading: "Unforgettable Milestones" },
     related: {

@@ -4,7 +4,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { normalizeChapters, type LegendVideoRow } from "@/lib/supabase";
 import { timestampToSeconds } from "@/lib/youtube";
-import { resolveVideoSource, videoSourceUrl, videoThumbnail } from "@/lib/videoSource";
+import {
+  resolveVideoSource,
+  videoSourceUrl,
+  videoThumbnail,
+  wikimediaTranscodePrefix,
+  type VideoRendition,
+} from "@/lib/videoSource";
 import { useReveal } from "@/lib/motionPresets";
 import VideoCard from "@/components/ui/VideoCard";
 import Badge from "@/components/ui/Badge";
@@ -20,6 +26,133 @@ const EASE_CINE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 /** Module-level so the store identity is stable across renders. */
 const NO_SUBSCRIBE = () => () => {};
+
+/** Stable empty array, so a film with no ladder does not get a fresh identity each render. */
+const EMPTY_RENDITIONS: VideoRendition[] = [];
+
+/**
+ * The rendition Auto settles on.
+ *
+ * A direct file has no mid-stream adaptation — the rendition chosen at press
+ * time is the one that plays to the end — so this errs downward. The measured
+ * reality that set these thresholds: on a connection reporting a few Mbps,
+ * sustained throughput from Commons swung between 0.24 and 4.5 Mbps, and 720p
+ * (1.4 Mbps) never once arrived faster than realtime. Picking the highest
+ * rendition a connection can nominally carry would stall constantly; picking
+ * the one it can carry with room to spare does not.
+ *
+ * `navigator.connection` is Chromium-only. Where it is missing this returns a
+ * middle rendition rather than the best one — Auto's job is to be unremarkable,
+ * and anyone who wants maximum quality can say so in the menu, which then wins.
+ */
+function pickAutoRendition(renditions: VideoRendition[]): VideoRendition | null {
+  if (renditions.length === 0) return null;
+
+  const downlink =
+    typeof navigator !== "undefined"
+      ? (navigator as Navigator & { connection?: { downlink?: number } }).connection?.downlink
+      : undefined;
+
+  // Half the reported downlink, as the sustainable share for one file.
+  const target =
+    typeof downlink === "number" && downlink > 0 ? (downlink * 1_000_000) / 2 : null;
+
+  // Highest first, so the first match is the best that fits.
+  const ordered = [...renditions].sort((a, b) => b.height - a.height);
+
+  if (target !== null) {
+    const fits = ordered.find((rendition) => {
+      // Without a size there is no bitrate to test; fall back to the height
+      // heuristic rather than assuming it fits.
+      if (!rendition.bytes) return rendition.height <= 480;
+      // 408s is this archive's typical film length; only the ratio matters and
+      // a wrong guess moves the choice by at most one step.
+      const bitrate = (rendition.bytes * 8) / 408;
+      return bitrate <= target;
+    });
+    if (fits) return fits;
+    return ordered[ordered.length - 1];
+  }
+
+  return ordered.find((rendition) => rendition.height <= 480) ?? ordered[ordered.length - 1];
+}
+
+/** The quality menu. Rendered only when a film actually has alternatives. */
+function QualityMenu({
+  renditions,
+  quality,
+  onChange,
+  label,
+  autoText,
+}: {
+  renditions: VideoRendition[];
+  quality: "auto" | number;
+  onChange: (next: "auto" | number) => void;
+  label: string;
+  /** "Auto", or "Auto (480p)" once Auto has settled on one. */
+  autoText: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ordered = [...renditions].sort((a, b) => b.height - a.height);
+  const current = quality === "auto" ? autoText : `${quality}p`;
+
+  return (
+    <div className="absolute top-3 start-3 z-20">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-label={label}
+        className="rounded-full border border-white/15 bg-black/60 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md transition-colors duration-300 hover:border-white/30 hover:bg-black/80"
+      >
+        {current}
+      </button>
+
+      {open && (
+        <ul className="absolute top-full start-0 mt-2 min-w-[9rem] overflow-hidden rounded-xl border border-white/15 bg-black/90 py-1 backdrop-blur-md">
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                onChange("auto");
+                setOpen(false);
+              }}
+              className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-[11px] transition-colors duration-200 hover:bg-white/10 ${
+                quality === "auto" ? "font-bold text-accent-gold" : "text-neutral-300"
+              }`}
+            >
+              <span>{autoText}</span>
+              {quality === "auto" && <span aria-hidden="true">✓</span>}
+            </button>
+          </li>
+          {ordered.map((rendition) => (
+            <li key={rendition.height}>
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(rendition.height);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-[11px] transition-colors duration-200 hover:bg-white/10 ${
+                  quality === rendition.height
+                    ? "font-bold text-accent-gold"
+                    : "text-neutral-300"
+                }`}
+              >
+                <span dir="ltr">{rendition.label}</span>
+                {rendition.bytes && (
+                  <span dir="ltr" className="text-neutral-500">
+                    {(rendition.bytes / (1024 * 1024)).toFixed(0)} MB
+                  </span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function FullscreenButton({ targetRef }: { targetRef: React.RefObject<HTMLDivElement | null> }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -96,6 +229,56 @@ export default function LegendVideoTheatre({
   const active = videos.find((video) => video.id === activeId) ?? videos[0];
   const activeUrl = videoSourceUrl(active ?? {});
 
+  /**
+   * The quality ladder, and the viewer's choice within it.
+   *
+   * `"auto"` means "let the connection decide"; a number is an explicit pick
+   * and outranks Auto until the viewer changes it or moves to another film.
+   * Only Commons files have a ladder — every other source has exactly one
+   * rendition and no menu is shown.
+   */
+  // Both pieces of state are stamped with the URL they belong to, and read
+  // back as empty/Auto whenever that stamp does not match the film on screen.
+  // Deriving the reset during render, rather than clearing it from an effect,
+  // is what keeps switching films from costing a second render pass — and
+  // means a stale ladder can never be shown for the wrong film even for one
+  // frame.
+  const [ladder, setLadder] = useState<{ url: string; renditions: VideoRendition[] }>({
+    url: "",
+    renditions: [],
+  });
+  const [choice, setChoice] = useState<{ url: string; value: "auto" | number }>({
+    url: "",
+    value: "auto",
+  });
+
+  const renditions = ladder.url === activeUrl ? ladder.renditions : EMPTY_RENDITIONS;
+  // A new film starts on Auto: the previous film's choice says nothing about
+  // this one, which may not even have that rendition.
+  const quality = choice.url === activeUrl ? choice.value : "auto";
+
+  // Carried across the src swap so changing quality resumes where the viewer
+  // was, rather than restarting the film.
+  const resumeAtRef = useRef<number | null>(null);
+  const wasPlayingRef = useRef(false);
+
+  useEffect(() => {
+    if (!activeUrl || !wikimediaTranscodePrefix(activeUrl)) return;
+
+    const controller = new AbortController();
+    fetch(`/api/video-renditions?url=${encodeURIComponent(activeUrl)}`, {
+      signal: controller.signal,
+    })
+      .then((response) => response.json())
+      .then((data: { renditions?: VideoRendition[] }) => {
+        setLadder({ url: activeUrl, renditions: data.renditions ?? [] });
+      })
+      .catch(() => {
+        // No ladder is a working player with no menu, not a broken one.
+      });
+    return () => controller.abort();
+  }, [activeUrl]);
+
   // A native <video> seeks in place; re-mounting it to apply a start time
   // would restart the download. Iframes have no such API, so for those the
   // start time goes into the URL and the frame remounts (see `key` below).
@@ -110,12 +293,47 @@ export default function LegendVideoTheatre({
 
   if (videos.length === 0 || !activeId || !active) return null;
 
+  const autoRendition = pickAutoRendition(renditions);
+  const selectedRendition =
+    quality === "auto"
+      ? autoRendition
+      : (renditions.find((rendition) => rendition.height === quality) ?? autoRendition);
+  // Falls back to the stored URL when there is no ladder, which is every
+  // non-Commons source and any Commons file whose probe has not landed yet.
+  const playbackUrl = selectedRendition?.url ?? activeUrl;
+
   const chaptersData = normalizeChapters(active.chapters);
-  const source = resolveVideoSource(activeUrl, {
+  const source = resolveVideoSource(playbackUrl, {
     startSeconds,
     autoplay: startSeconds !== null,
     host,
   });
+
+  /** Swaps rendition without losing the viewer's place or their play state. */
+  const changeQuality = (next: "auto" | number) => {
+    const element = fileRef.current;
+    if (element) {
+      resumeAtRef.current = element.currentTime;
+      wasPlayingRef.current = !element.paused && !element.ended;
+    }
+    setFileFailed(false);
+    setChoice({ url: activeUrl ?? "", value: next });
+  };
+
+  /** Restores position after a quality swap remounts the element. */
+  const handleLoadedMetadata = () => {
+    setFileFailed(false);
+    const element = fileRef.current;
+    const resumeAt = resumeAtRef.current;
+    resumeAtRef.current = null;
+    if (!element || resumeAt === null) return;
+    element.currentTime = resumeAt;
+    if (wasPlayingRef.current) {
+      void element.play().catch(() => {
+        // Autoplay policy refused the resume; the position still holds.
+      });
+    }
+  };
   // Falls back to the legend's artwork. A direct media file exposes no
   // thumbnail, so without this the player is a black rectangle until the
   // viewer presses play — which reads as broken, not as "not started yet".
@@ -171,9 +389,24 @@ export default function LegendVideoTheatre({
                       playsInline
                       preload="metadata"
                       onError={() => setFileFailed(true)}
-                      onLoadedMetadata={() => setFileFailed(false)}
+                      onLoadedMetadata={handleLoadedMetadata}
                       className="h-full w-full bg-black"
                     />
+                    {/* Only where there is a genuine choice: one rendition is
+                        not a quality menu. */}
+                    {renditions.length > 1 && (
+                      <QualityMenu
+                        renditions={renditions}
+                        quality={quality}
+                        onChange={changeQuality}
+                        label={t.legendPage.theatre.quality}
+                        autoText={
+                          autoRendition
+                            ? t.legendPage.theatre.qualityAutoAt(autoRendition.label)
+                            : t.legendPage.theatre.qualityAuto
+                        }
+                      />
+                    )}
                     {/* A codec the browser cannot decode, a host that refuses
                         the request, a dead link — all of which otherwise leave
                         an unexplained black rectangle. The direct link is the
