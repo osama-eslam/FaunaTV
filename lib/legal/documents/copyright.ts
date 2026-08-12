@@ -9,15 +9,23 @@ import type { LegalDoc } from "../types";
 export const copyright: LegalDoc = {
   slug: "copyright",
   group: "rights",
-  updated: "2026-08-07",
+  updated: "2026-08-12",
   related: ["dmca", "content-removal", "terms-of-use", "editorial-policy"],
   content: {
     ar: {
       title: "سياسة حقوق النشر",
       short: "حقوق النشر",
       summary:
-        "من يملك المحتوى على فاونا تيفي، وما يحق لك فعله به دون إذن، وكيف تطلب ترخيصًا — وكيف نتعامل مع المواد المرخّصة من مصوّرين وباحثين.",
-      keywords: ["حقوق النشر", "الملكية الفكرية", "ترخيص المحتوى", "الاقتباس", "فاونا تيفي"],
+        "من يملك المحتوى على فاونا تيفي، وما يحق لك فعله به دون إذن، وكيف تطلب ترخيصًا — وكيف نتعامل مع الأفلام المعروضة من منصات وأطراف ثالثة والمواد المرخّصة من مصوّرين وباحثين.",
+      keywords: [
+        "حقوق النشر",
+        "الملكية الفكرية",
+        "ترخيص المحتوى",
+        "الاقتباس",
+        "فيديو من طرف ثالث",
+        "الملكية العامة",
+        "فاونا تيفي",
+      ],
       sections: [
         {
           id: "ownership",
@@ -112,8 +120,49 @@ export const copyright: LegalDoc = {
           ],
         },
         {
+          id: "third-party-video",
+          heading: "6. الأفلام والفيديوهات المعروضة من مصادر خارجية",
+          blocks: [
+            {
+              kind: "p",
+              text: "ليست كل الأفلام المعروضة على فاونا تيفي من إنتاجنا. جزء من الأرشيف الوثائقي يُعرض من منصات وأطراف ثالثة — يوتيوب، فيميو، ديلي موشن، أرشيف الإنترنت، وغيرها — أو من ملفات نستضيفها بموجب ترخيص. نوضّح ذلك هنا صراحةً لأن المشاهد يستحق أن يعرف ما الذي يشاهده ومن أين أتى.",
+            },
+            {
+              kind: "definitions",
+              items: [
+                {
+                  term: "العرض المضمّن (Embedding)",
+                  text: "كثير من الأفلام تُعرض داخل مشغّل المنصة الأصلية نفسها. الملف لا يُنسخ ولا يُستضاف عندنا، بل يُشغَّل من خوادم تلك المنصة، ويظل خاضعًا لشروط خدمتها وسياسة خصوصيتها إلى جانب سياساتنا. إن حذف صاحب الفيلم مقطعه من المنصة الأصلية، يختفي من هنا تلقائيًا.",
+                },
+                {
+                  term: "المواد المرخّصة",
+                  text: "مواد حصلنا على ترخيص تجاري لعرضها، أو إذن كتابي من صاحب الحق. نحتفظ لكل عمل بسجل داخلي يبيّن أساس الحق الذي نُشر بموجبه.",
+                },
+                {
+                  term: "الملكية العامة",
+                  text: "أعمال سقطت عنها الحماية أو تنازل أصحابها عنها للعامة. نعرضها مع ذكر مصدرها حيثما كان معلومًا.",
+                },
+                {
+                  term: "المشاع الإبداعي",
+                  text: "أعمال منشورة برخص Creative Commons، تُعرض ضمن شروط الرخصة نفسها — بما فيها شرط النسبة إلى صاحبها.",
+                },
+              ],
+            },
+            {
+              kind: "p",
+              text: "**لا ندّعي ملكية أي من هذه المواد.** حقوق كل فيلم تبقى لصاحبها وحده، ووجوده على هذه المنصة لا يمنحك أي حق فيه: قواعد القسم 3 أعلاه تسري عليه كما تسري على محتوانا، بل أشد — فتحميل فيلم مضمّن أو إعادة رفعه في مكان آخر يمسّ حق طرف ثالث لا نملك التنازل عنه نيابةً عنه.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "إن كنت صاحب فيلم معروض هنا",
+              text: "راسلنا على {{copyright}} وسنزيله أو نصحّح نسبته فورًا، بلا اشتراط إجراء رسمي. المسار الرسمي في [[dmca]] متاح دائمًا إن فضّلته. وإن كان الفيلم معروضًا عبر تضمين من منصة أخرى، فإزالته من تلك المنصة تزيله من هنا أيضًا.",
+            },
+          ],
+        },
+        {
           id: "your-content",
-          heading: "6. المحتوى الذي ترسله أنت",
+          heading: "7. المحتوى الذي ترسله أنت",
           blocks: [
             {
               kind: "p",
@@ -123,7 +172,7 @@ export const copyright: LegalDoc = {
         },
         {
           id: "enforcement",
-          heading: "7. الانتهاك",
+          heading: "8. الانتهاك",
           blocks: [
             {
               kind: "p",
@@ -137,8 +186,16 @@ export const copyright: LegalDoc = {
       title: "Copyright Policy",
       short: "Copyright",
       summary:
-        "Who owns the content on FaunaTV, what you may do with it without asking, how to request a licence — and how we handle material licensed from photographers and researchers.",
-      keywords: ["copyright", "intellectual property", "content licensing", "attribution", "FaunaTV"],
+        "Who owns the content on FaunaTV, what you may do with it without asking, how to request a licence — and how we handle films shown from third-party platforms and material licensed from photographers and researchers.",
+      keywords: [
+        "copyright",
+        "intellectual property",
+        "content licensing",
+        "attribution",
+        "third-party video",
+        "public domain",
+        "FaunaTV",
+      ],
       sections: [
         {
           id: "ownership",
@@ -233,8 +290,49 @@ export const copyright: LegalDoc = {
           ],
         },
         {
+          id: "third-party-video",
+          heading: "6. Films and videos shown from third-party sources",
+          blocks: [
+            {
+              kind: "p",
+              text: "Not every film on FaunaTV is ours. Part of the documentary archive is shown from third-party platforms — YouTube, Vimeo, Dailymotion, the Internet Archive and others — or from files we host under licence. We say so plainly here because a viewer is entitled to know what they are watching and where it came from.",
+            },
+            {
+              kind: "definitions",
+              items: [
+                {
+                  term: "Embedded playback",
+                  text: "Many films play inside the originating platform's own player. The file is neither copied nor hosted by us; it streams from that platform's servers and remains subject to that platform's terms of service and privacy policy alongside ours. If the owner deletes the film there, it disappears from here automatically.",
+                },
+                {
+                  term: "Licensed material",
+                  text: "Material we hold a commercial licence to show, or written permission from the rights holder. We keep an internal per-film record of the basis each work was published under.",
+                },
+                {
+                  term: "Public domain",
+                  text: "Works whose protection has expired or been waived. We show them with their source credited wherever the source is known.",
+                },
+                {
+                  term: "Creative Commons",
+                  text: "Works published under a Creative Commons licence, shown within that licence's own terms — including its attribution requirement.",
+                },
+              ],
+            },
+            {
+              kind: "p",
+              text: "**We claim ownership of none of it.** Each film's rights remain entirely with its owner, and its presence on this platform grants you nothing in it: the rules in section 3 above apply to it as they do to our own work, and more strictly — downloading an embedded film or re-uploading it elsewhere infringes a third party's right, which is not ours to waive on their behalf.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "If a film shown here is yours",
+              text: "Write to {{copyright}} and we will remove it or correct its attribution immediately, with no formal procedure required. The formal route in [[dmca]] remains available if you prefer it. And where a film is shown by embedding from another platform, removing it there removes it from here too.",
+            },
+          ],
+        },
+        {
           id: "your-content",
-          heading: "6. Content you submit",
+          heading: "7. Content you submit",
           blocks: [
             {
               kind: "p",
@@ -244,7 +342,7 @@ export const copyright: LegalDoc = {
         },
         {
           id: "enforcement",
-          heading: "7. Infringement",
+          heading: "8. Infringement",
           blocks: [
             {
               kind: "p",

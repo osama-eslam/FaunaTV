@@ -15,7 +15,7 @@ import type { LegalDoc } from "../types";
 export const cookies: LegalDoc = {
   slug: "cookies",
   group: "privacy",
-  updated: "2026-08-07",
+  updated: "2026-08-12",
   related: ["privacy", "advertising-policy", "data-retention", "trust-center"],
   content: {
     ar: {
@@ -130,7 +130,21 @@ export const cookies: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "تُعرض الأفلام عبر youtube-nocookie.com، وهو نطاق الخصوصية المعزّز من YouTube: لا يضع كوكيز تتبّع حتى تضغط «تشغيل» فعليًا. بعد التشغيل تسري سياسة خصوصية Google على تلك الجلسة.",
+              text: "جزء من الأفلام على المنصة يُعرض مضمّنًا من منصات ثالثة، ولكل منصة سلوكها الخاص مع الكوكيز (راجع القسم الخاص بالمصادر الخارجية في [[copyright]]).",
+            },
+            {
+              kind: "p",
+              text: "أفلام YouTube تُعرض عبر youtube-nocookie.com، وهو نطاق الخصوصية المعزّز من YouTube: لا يضع كوكيز تتبّع حتى تضغط «تشغيل» فعليًا. بعد التشغيل تسري سياسة خصوصية Google على تلك الجلسة.",
+            },
+            {
+              kind: "p",
+              text: "المنصات الأخرى — فيميو، ديلي موشن، فيسبوك، أرشيف الإنترنت وغيرها — لا تتيح جميعها نطاقًا معزّزًا مماثلًا، وقد يضع بعضها كوكيز بمجرد تحميل المشغّل داخل الصفحة، أي قبل أن تضغط «تشغيل». هذه الكوكيز يضعها ذلك الطرف الثالث وتخضع لسياسته وحده، ولا تصل إلينا بياناتها.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "ما الذي يمكنك فعله",
+              text: "المشغّلات لا تُحمَّل إلا على صفحة فيها فيلم فعلًا — لا يُحمَّل أي مشغّل على صفحة لا تحتوي على فيديو. وإن أردت منع ذلك تمامًا، فإعدادات المتصفح الخاصة بكوكيز الطرف الثالث توقفها قبل أن توضع، وهو ما يشرحه القسم التالي.",
             },
           ],
         },
@@ -273,7 +287,21 @@ export const cookies: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "Films are served through youtube-nocookie.com, YouTube's privacy-enhanced domain: it sets no tracking cookie until you actually press play. Once you do, Google's privacy policy governs that session.",
+              text: "Part of the film archive is embedded from third-party platforms, and each platform behaves differently with cookies (see the section on outside sources in [[copyright]]).",
+            },
+            {
+              kind: "p",
+              text: "YouTube films are served through youtube-nocookie.com, YouTube's privacy-enhanced domain: it sets no tracking cookie until you actually press play. Once you do, Google's privacy policy governs that session.",
+            },
+            {
+              kind: "p",
+              text: "Other platforms — Vimeo, Dailymotion, Facebook, the Internet Archive and others — do not all offer an equivalent enhanced domain, and some may set cookies as soon as their player loads in the page, before you press play. Those cookies are set by that third party under its own policy alone, and none of that data reaches us.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "What you can do about it",
+              text: "A player only loads on a page that actually has a film on it — no page without a video loads one. If you want to prevent it entirely, your browser's third-party cookie settings stop them before they are set, which the next section explains.",
             },
           ],
         },

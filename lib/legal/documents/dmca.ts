@@ -13,7 +13,7 @@ import type { LegalDoc } from "../types";
 export const dmca: LegalDoc = {
   slug: "dmca",
   group: "rights",
-  updated: "2026-08-07",
+  updated: "2026-08-12",
   related: ["copyright", "content-removal", "terms", "legal-notices"],
   content: {
     ar: {
@@ -100,6 +100,12 @@ export const dmca: LegalDoc = {
             {
               kind: "p",
               text: "قد نحجب بيانات التواصل الشخصية من النسخة التي نُشاركها، لكن جوهر الادعاء يُشارَك كاملًا — لا يمكن لأحد الردّ على اتهام لا يعرف مضمونه.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "المواد المعروضة من منصات أخرى",
+              text: "جزء من الأفلام على المنصة يُعرض مضمّنًا من منصات ثالثة كيوتيوب وفيميو وغيرهما، ولا يُستضاف على خوادمنا (راجع القسم الخاص بذلك في [[copyright]]). ما نملك فعله في هذه الحالة هو إزالة العرض من صفحاتنا فورًا — وهذا ما نفعله — لكن الملف نفسه يبقى على المنصة المستضيفة، وإزالته نهائيًا تتطلب إشعارًا موجّهًا إليها. سنخبرك في ردّنا بأي الحالتين هي، ونوجّهك إلى الجهة الصحيحة متى عرفناها.",
             },
           ],
         },
@@ -227,6 +233,12 @@ export const dmca: LegalDoc = {
             {
               kind: "p",
               text: "We may redact personal contact details from the copy we share, but the substance of the claim is shared in full — nobody can answer an accusation whose contents they have not seen.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "Material shown from other platforms",
+              text: "Part of the film archive is embedded from third-party platforms such as YouTube and Vimeo and is not hosted on our servers (see the section on this in [[copyright]]). What we can do there is remove the embed from our pages immediately — and we do — but the file itself remains with the hosting platform, and removing it for good needs a notice addressed to them. Our reply will tell you which of the two cases yours is, and point you to the right party wherever we know it.",
             },
           ],
         },

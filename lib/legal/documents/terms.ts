@@ -24,7 +24,7 @@ export const terms: LegalDoc = {
   // Bumped again when section 5.1 gained its cross-reference to the standalone
   // refund policy: the reader is being pointed at terms that now live in two
   // documents, which is a change to what section 5 says.
-  updated: "2026-08-11",
+  updated: "2026-08-12",
   related: ["refunds", "terms-of-use", "acceptable-use", "privacy", "disclaimer"],
   content: {
     ar: {
@@ -201,6 +201,14 @@ export const terms: LegalDoc = {
             {
               kind: "p",
               text: "نمنحك ترخيصًا محدودًا وشخصيًا وغير تجاري وغير قابل للنقل بالوصول إلى المحتوى ومشاهدته للاستخدام الشخصي فقط. تفاصيل ما هو مسموح وما هو ممنوع في [[copyright]].",
+            },
+            {
+              kind: "p",
+              text: "**ليست كل الأفلام من إنتاجنا.** جزء من الأرشيف الوثائقي يُعرض من منصات وأطراف ثالثة — يوتيوب، فيميو، ديلي موشن، أرشيف الإنترنت وغيرها — أو بموجب ترخيص تجاري أو كملكية عامة. حقوق تلك الأعمال تبقى لأصحابها وحدهم، ولا يشملها الترخيص الممنوح لك في الفقرة السابقة إلا بقدر المشاهدة الشخصية. تفصيل ذلك في [[copyright]].",
+            },
+            {
+              kind: "p",
+              text: "حين يُعرض فيلم مضمّنًا من منصة أخرى فإنه يُشغَّل من خوادم تلك المنصة لا من خوادمنا، ويخضع أثناء التشغيل لشروطها وسياسة خصوصيتها إلى جانب شروطنا — بما في ذلك ما قد تضعه من ملفات تعريف ارتباط، وهو ما تشرحه [[cookies]]. ولأن الملف ليس عندنا، قد يختفي فيلم من المنصة إن حذفه صاحبه من مصدره.",
             },
           ],
         },
@@ -505,6 +513,14 @@ export const terms: LegalDoc = {
             {
               kind: "p",
               text: "We grant you a limited, personal, non-commercial, non-transferable licence to access and view the Content for your own use. [[copyright]] sets out precisely what is permitted and what is not.",
+            },
+            {
+              kind: "p",
+              text: "**Not every film is ours.** Part of the documentary archive is shown from third-party platforms — YouTube, Vimeo, Dailymotion, the Internet Archive and others — or under a commercial licence, or as public domain material. Rights in those works remain entirely with their owners, and the licence granted to you above extends to them only as far as personal viewing. [[copyright]] sets this out in detail.",
+            },
+            {
+              kind: "p",
+              text: "Where a film is embedded from another platform it streams from that platform's servers rather than ours, and during playback it is subject to that platform's terms and privacy policy alongside these terms — including any cookies it may set, which [[cookies]] explains. And because the file is not ours, a film may disappear from the platform if its owner deletes it at the source.",
             },
           ],
         },
