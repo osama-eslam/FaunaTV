@@ -135,6 +135,44 @@ const nextConfig: NextConfig = {
   },
 
   images: {
+    /**
+     * Every image is served straight from its source — no resizing, no format
+     * conversion, no /_next/image in front of it.
+     *
+     * Not a preference. The Vercel project exhausted its 5,000 image
+     * transformations, and the optimizer's response to that is not a graceful
+     * fallback: a source it has never transformed before answers
+     *
+     *   HTTP 402  x-vercel-error: OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED
+     *
+     * with a text/plain body where the browser expected image bytes, so the
+     * image renders as a broken box. Artwork uploaded BEFORE the quota ran out
+     * kept working only because its variants were already in Vercel's cache —
+     * and those were already being served `x-vercel-cache: STALE`, i.e. past
+     * their TTL and unrevalidatable, so they would have failed too as they aged
+     * out. Newly uploaded artwork breaks immediately, which is how this
+     * surfaced.
+     *
+     * Why the quota went so fast, for whoever revisits this: Vercel counts
+     * every unique (source, width, quality) triple as its own transformation.
+     * The homepage alone carries 173 <Image> elements and ~15 srcset widths
+     * each — over 2,700 distinct optimizer URLs in one document — and the
+     * ambient layer requests the same artwork a second time at quality 30.
+     *
+     * The trade this accepts: originals go to the browser at full size (the
+     * 5MB upload ceiling in lib/supabase.ts is now also the worst case on the
+     * wire), no WebP/AVIF conversion, and a worse LCP. Supabase egress becomes
+     * the ceiling that Vercel's transformation count used to be.
+     *
+     * To undo: delete this flag. `qualities` and `remotePatterns` below are
+     * kept current for exactly that reason — they are inert while this is true
+     * (an unoptimized image never consults them) and correct the moment it is
+     * removed. Before undoing, cut deviceSizes/imageSizes down to the widths
+     * the `sizes` strings in components/ui/PosterCard.tsx actually ask for, or
+     * the same quota goes the same way.
+     */
+    unoptimized: true,
+
     // Next.js 16 requires every `quality` used in the app to be allowlisted.
     // 30 is the deliberately low-fidelity source behind the ambient layer,
     // which is upscaled and dimmed to ~19% opacity — detail there is wasted
