@@ -45,32 +45,45 @@ const ADSENSE_FRAME_ORIGINS = [
 ].join(" ");
 
 /**
- * The push-ad network behind public/sw.js. That file is only a stub: it sets a
- * zone id and then `importScripts()` the real worker from this origin.
+ * Monetag, the second ad network. Three origins, one per product, and the
+ * network hands out a different host for each — they are not interchangeable
+ * and none of them can be dropped:
  *
- * It needs `script-src` rather than a worker-specific directive because a
- * service worker inherits the CSP of the response that delivered it — the
- * headers below are served on /sw.js too, and `importScripts` is governed by
- * `script-src`. Without this entry the import is refused and the worker dies on
- * its first line, silently, with nothing visible on the page to explain it.
- * `connect-src` covers the XHR the imported worker makes back to its own
- * domain to register the push subscription.
+ * - 3nbf4.com  — imported by public/sw.js (push notifications, zone 11591453)
+ * - nap5k.com  — tag.min.js, In-Page Push (zone 11591688)
+ * - n6wxm.com  — vignette.min.js, Vignette Banner (zone 11591679)
  *
- * One origin, named exactly. If the worker ever logs a CSP violation for a
- * different host of theirs, add that host here rather than widening this to a
- * wildcard: this is a third party running code at the origin's own scope, so
- * the list should stay as short as the network actually requires.
+ * All three go in `script-src`, and the service worker one needs it for a
+ * reason worth spelling out: a service worker inherits the CSP of the response
+ * that delivered it, `headers()` below applies to /sw.js like every other path,
+ * and `importScripts` is governed by `script-src`. Without the entry the import
+ * is refused and the worker dies on its first line, silently, with nothing
+ * visible on the page to explain it.
+ *
+ * `connect-src` covers the XHR each of them makes back to its own domain — the
+ * worker to register the push subscription, the two tags to fetch a creative.
+ * `img-src`, `media-src` and `frame-src` already stand open to `https:` for the
+ * archive's own reasons, so the creatives themselves need nothing further.
+ *
+ * Named hosts rather than a wildcard, and worth keeping that way: this is a
+ * third party executing code at this origin's scope. The cost is that these
+ * hosts are the network's to rotate — if an ad silently stops rendering and the
+ * console shows a CSP refusal for some host not on this list, that rotation is
+ * the first thing to check.
  */
-const PUSH_AD_ORIGIN = "https://3nbf4.com";
+const MONETAG_ORIGINS = [
+  "https://3nbf4.com",
+  "https://nap5k.com",
+  "https://n6wxm.com",
+].join(" ");
 
 /**
  * Content Security Policy.
  *
  * `script-src` lists two third parties, both of them ad networks: Google
- * AdSense, loaded on the page, and the push network imported by the service
- * worker in public/sw.js. Analytics stay first-party — rows written straight
- * to Supabase over XHR (lib/analytics/track.ts) — and web-vitals ships
- * inside the bundle. The
+ * AdSense, and Monetag across its three product origins. Analytics stay
+ * first-party — rows written straight to Supabase over XHR
+ * (lib/analytics/track.ts) — and web-vitals ships inside the bundle. The
  * Supabase origin and cdn.jsdelivr.net that used to sit here were never serving
  * a script — Supabase is an XHR target and belongs in `connect-src`, and
  * nothing on the site has ever loaded from jsdelivr.
@@ -97,12 +110,12 @@ const PUSH_AD_ORIGIN = "https://3nbf4.com";
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS} ${PUSH_AD_ORIGIN}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS} ${MONETAG_ORIGINS}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https:",
   "font-src 'self' data:",
   // ws: is the dev server's hot-reload socket.
-  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS} ${PUSH_AD_ORIGIN}${isDev ? " ws:" : ""}`,
+  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS} ${MONETAG_ORIGINS}${isDev ? " ws:" : ""}`,
   // The hero background clips are same-origin files under /videos, but a
   // documentary can now be a direct .mp4/.webm/.m3u8 on any host an editor
   // pastes (see lib/videoSource.ts), and blob: covers media the browser

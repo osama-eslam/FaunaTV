@@ -21,6 +21,10 @@
   --shadow-cine-md: 0 24px 56px -20px rgba(0, 0, 0, 0.75);
   --shadow-cine-lg: 0 40px 90px -24px rgba(0, 0, 0, 0.85);
   --shadow-cine-glow: 0 0 40px -8px rgba(201, 169, 106, 0.35);
+
+  /* Room reserved at the bottom of the viewport once the In-Page Push box is
+     on screen. Zero until it is — see the `data-in-page-push` block below. */
+  --ad-safe-bottom: 0px;
 }
 
 @theme inline {
@@ -497,4 +501,43 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* In-Page Push safe area                                              */
+/* ------------------------------------------------------------------ */
+
+/*
+   The In-Page Push box is drawn by Monetag, at coordinates Monetag chooses,
+   at a z-index nothing here can outrank. Trying to reposition someone else's
+   fixed overlay is a fight this stylesheet would lose on their next release —
+   and their terms are not friendly to it either.
+
+   So the site moves instead. components/ads/MonetagAds.tsx sets
+   `data-in-page-push="on"` on <html> at the moment it injects the tag, and
+   these rules give the bottom of the viewport back: page content gains enough
+   padding that the footer can always be scrolled clear of the box, and this
+   site's own bottom-anchored chrome lifts above it.
+
+   9rem is measured against Monetag's own box, which runs roughly 100-120px
+   tall with its close control. Generous on purpose: too much space costs a
+   little scroll, too little costs a covered button.
+
+   Nothing here applies until the tag is actually on the page, so a subscriber,
+   a visitor who declined, and every server-rendered page are all untouched.
+*/
+
+html[data-in-page-push="on"] {
+  --ad-safe-bottom: 9rem;
+}
+
+html[data-in-page-push="on"] body {
+  padding-bottom: var(--ad-safe-bottom);
+}
+
+/* Toasts are the one piece of fixed chrome that can share the screen with the
+   box — the consent banner cannot, since the tag only loads once consent has
+   been granted and the banner has gone. */
+html[data-in-page-push="on"] [data-bottom-safe] {
+  bottom: calc(1.5rem + var(--ad-safe-bottom));
 }

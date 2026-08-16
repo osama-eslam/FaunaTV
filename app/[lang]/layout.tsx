@@ -10,6 +10,7 @@ import ErrorTracker from "@/components/analytics/ErrorTracker";
 import ConsentProvider from "@/components/consent/ConsentProvider";
 import ConsentBanner from "@/components/consent/ConsentBanner";
 import AdsLoader from "@/components/ads/AdsLoader";
+import MonetagAds from "@/components/ads/MonetagAds";
 import { dirFor } from "@/lib/i18n/dir";
 import {
   SITE_URL,
@@ -166,6 +167,12 @@ export default async function LangLayout({
             <LanguagePreferenceRedirect lang={lang} />
             <PageTransition>{children}</PageTransition>
             <ConsentBanner />
+            {/* Monetag's two overlay formats and its push service worker.
+                Inside ConsentProvider rather than beside AdsLoader below,
+                because unlike AdSense these have no Consent Mode equivalent
+                and so have to read the decision itself — see the component
+                for why that gate is `granted` and not merely "decided". */}
+            <MonetagAds />
           </LanguageProvider>
         </ConsentProvider>
         {/* Google AdSense loader. Declared once, here in the root layout, so it
