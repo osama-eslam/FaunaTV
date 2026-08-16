@@ -45,11 +45,32 @@ const ADSENSE_FRAME_ORIGINS = [
 ].join(" ");
 
 /**
+ * The push-ad network behind public/sw.js. That file is only a stub: it sets a
+ * zone id and then `importScripts()` the real worker from this origin.
+ *
+ * It needs `script-src` rather than a worker-specific directive because a
+ * service worker inherits the CSP of the response that delivered it — the
+ * headers below are served on /sw.js too, and `importScripts` is governed by
+ * `script-src`. Without this entry the import is refused and the worker dies on
+ * its first line, silently, with nothing visible on the page to explain it.
+ * `connect-src` covers the XHR the imported worker makes back to its own
+ * domain to register the push subscription.
+ *
+ * One origin, named exactly. If the worker ever logs a CSP violation for a
+ * different host of theirs, add that host here rather than widening this to a
+ * wildcard: this is a third party running code at the origin's own scope, so
+ * the list should stay as short as the network actually requires.
+ */
+const PUSH_AD_ORIGIN = "https://3nbf4.com";
+
+/**
  * Content Security Policy.
  *
- * `script-src` lists exactly one third party: Google AdSense. Analytics stay
- * first-party — rows written straight to Supabase over XHR
- * (lib/analytics/track.ts) — and web-vitals ships inside the bundle. The
+ * `script-src` lists two third parties, both of them ad networks: Google
+ * AdSense, loaded on the page, and the push network imported by the service
+ * worker in public/sw.js. Analytics stay first-party — rows written straight
+ * to Supabase over XHR (lib/analytics/track.ts) — and web-vitals ships
+ * inside the bundle. The
  * Supabase origin and cdn.jsdelivr.net that used to sit here were never serving
  * a script — Supabase is an XHR target and belongs in `connect-src`, and
  * nothing on the site has ever loaded from jsdelivr.
@@ -76,12 +97,12 @@ const ADSENSE_FRAME_ORIGINS = [
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS} ${PUSH_AD_ORIGIN}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https:",
   "font-src 'self' data:",
   // ws: is the dev server's hot-reload socket.
-  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS}${isDev ? " ws:" : ""}`,
+  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS} ${PUSH_AD_ORIGIN}${isDev ? " ws:" : ""}`,
   // The hero background clips are same-origin files under /videos, but a
   // documentary can now be a direct .mp4/.webm/.m3u8 on any host an editor
   // pastes (see lib/videoSource.ts), and blob: covers media the browser
