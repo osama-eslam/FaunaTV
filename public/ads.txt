@@ -1,1 +1,29 @@
+# FaunaTV — authorised digital sellers (IAB ads.txt)
+#
+# Served from the domain root. Each line authorises one seller to sell this
+# site's inventory; a network whose line is missing is treated by buyers as
+# unauthorised, which is why an unlisted network shows low fill or none at all
+# rather than an error.
+#
+# Format:  <exchange domain>, <publisher account id>, DIRECT|RESELLER, <TAG-ID>
+# Comments run to end of line with '#'. Order is not significant.
+
+# --- Google AdSense -------------------------------------------------
 google.com, pub-7122533733437182, DIRECT, f08c47fec0942fa0
+
+# --- Monetag --------------------------------------------------------
+# Zones live: 11591688 (In-Page Push), 11591679 (Vignette Banner),
+# 11591453 (push notifications, via public/sw.js).
+#
+# PASTE THE MONETAG LINES BELOW THIS COMMENT.
+#
+# Get them from the Monetag dashboard: Sites → select faunatv.com → ads.txt.
+# Monetag issues several lines at once (their own exchange line plus the
+# resellers they route through) and they carry a publisher id specific to this
+# account — so they cannot be guessed or copied from another site, and all of
+# them have to be pasted, not just the first.
+#
+# Two things to check after pasting:
+#   1. https://faunatv.com/ads.txt serves this file as text/plain.
+#   2. The dashboard flips the site's ads.txt status to verified. That can take
+#      Monetag up to ~24h to re-crawl, and fill stays low until it does.

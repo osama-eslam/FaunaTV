@@ -31,18 +31,29 @@ export function localizeLegend(row: LegendRow, lang: Language): LegendRow {
 }
 
 /**
- * `youtube_url_en`/`youtube_id_en` are manually-supplied (never AI
- * translated) and stay null until an editor uploads the English cut — so the
- * fallback to the Arabic video is exactly the spec's "empty → fallback"
- * rule, just applied to a URL instead of text.
+ * The English cut is manually supplied (never AI translated — a URL is not
+ * text) and stays null until an editor uploads one, so falling back to the
+ * Arabic video is exactly the spec's "empty → fallback" rule applied to a URL.
+ *
+ * `source_url_en` is what decides the swap now that a film can come from any
+ * platform; `youtube_url_en` is still consulted so rows written before the
+ * multi-platform migration keep switching language correctly. The poster
+ * follows the video it belongs to — an English cut showing the Arabic cut's
+ * thumbnail is a worse mismatch than no poster at all.
  */
 export function localizeVideo(row: LegendVideoRow, lang: Language): LegendVideoRow {
-  const useEnglishVideo = lang === "en" && Boolean(row.youtube_url_en?.trim());
+  const englishSource = row.source_url_en?.trim() || row.youtube_url_en?.trim() || "";
+  const useEnglishVideo = lang === "en" && Boolean(englishSource);
+  if (!useEnglishVideo) {
+    return { ...row, title: pickText(lang, row.title, row.title_en) };
+  }
   return {
     ...row,
     title: pickText(lang, row.title, row.title_en),
-    youtube_url: useEnglishVideo ? (row.youtube_url_en as string) : row.youtube_url,
-    youtube_id: useEnglishVideo && row.youtube_id_en ? row.youtube_id_en : row.youtube_id,
+    source_url: englishSource,
+    poster_url: row.poster_url_en,
+    youtube_url: row.youtube_url_en,
+    youtube_id: row.youtube_id_en,
   };
 }
 

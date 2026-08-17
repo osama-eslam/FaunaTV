@@ -12,6 +12,7 @@ import { useProfileData, type ActivityItem } from "@/lib/useProfileData";
 import AuthPageShell from "@/components/auth/AuthPageShell";
 import { LinkButton, Button } from "@/components/ui/Button";
 import Eyebrow from "@/components/ui/Eyebrow";
+import PremiumProfileCard from "@/components/premium/PremiumProfileCard";
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -142,6 +143,11 @@ export default function ProfileScreen() {
             </Button>
           </div>
         </div>
+
+        {/* Premium standing sits directly under the identity card, above the
+            activity stats — it is part of who the account is, not a statistic
+            about it. Server-verified inside the component. */}
+        <PremiumProfileCard />
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <StatTile value={stats.legendsViewed} label={t.profile.stats.legendsViewed} />

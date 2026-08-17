@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useCategories } from "@/lib/useCategories";
 import {
-  LEGEND_CATEGORIES,
   type LegendInsert,
   type LegendRow,
   type LegendStats,
@@ -29,6 +29,7 @@ import {
   AdminField,
   AdminFieldEn,
   AdminInput,
+  AdminPremiumTag,
   AdminSelect,
   AdminTextarea,
   AiGenerateButton,
@@ -42,6 +43,7 @@ import {
   LoadingRows,
   LocalizationBadge,
   LocalizationProgressBar,
+  TierChip,
   ToggleSwitch,
 } from "./fields";
 
@@ -84,6 +86,7 @@ type LegendDraft = {
   backdrop_image_url: string;
   statsText: string;
   is_featured: boolean;
+  is_premium: boolean;
   name_en: string;
   title_en: string;
   sub_category_en: string;
@@ -107,6 +110,9 @@ const emptyDraft: LegendDraft = {
   backdrop_image_url: "",
   statsText: "{}",
   is_featured: true,
+  // New legends are free unless the editor says otherwise. Defaulting to
+  // premium would silently paywall content on the next upload.
+  is_premium: false,
   name_en: "",
   title_en: "",
   sub_category_en: "",
@@ -116,12 +122,26 @@ const emptyDraft: LegendDraft = {
   statsTextEn: "{}",
 };
 
-const CATEGORY_LABELS: Record<LegendInsert["category"], string> = {
+/**
+ * Fallback labels for the four categories that predate `content_categories`.
+ *
+ * The dropdown and the row list read the database through `useCategories()`
+ * now. This map only fills the gap between mount and first response, and
+ * covers a category whose row has been deleted out from under an existing
+ * legend. Do not add to it when adding a section — that is the admin panel's
+ * job, not this file's.
+ */
+const CATEGORY_LABELS: Record<string, string> = {
   predators: "المفترسون",
   battles: "المعارك",
   survival: "الصمود",
   ocean: "المحيطات",
 };
+
+/** Arabic label for a slug, preferring the database row over the fallback. */
+function labelFor(categories: { slug: string; nameAr: string }[], slug: string): string {
+  return categories.find((c) => c.slug === slug)?.nameAr ?? CATEGORY_LABELS[slug] ?? slug;
+}
 
 function draftFromRow(row: LegendRow, worldIds: string[]): LegendDraft {
   return {
@@ -138,6 +158,7 @@ function draftFromRow(row: LegendRow, worldIds: string[]): LegendDraft {
     backdrop_image_url: row.backdrop_image_url ?? "",
     statsText: JSON.stringify(row.stats ?? {}, null, 2),
     is_featured: row.is_featured,
+    is_premium: row.is_premium,
     name_en: row.name_en ?? "",
     title_en: row.title_en ?? "",
     sub_category_en: row.sub_category_en ?? "",
@@ -162,6 +183,11 @@ export default function LegendsTab({
   videos: LegendVideoRow[];
 }) {
   const { rows, loading, loadError, load, create, update, remove } = collection;
+  // Sections, from the database rather than a constant — so a category added
+  // in Supabase appears here without a deploy.
+  const { categories } = useCategories();
+  const selectableCategories = categories.filter((c) => c.isActive !== false);
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<LegendDraft>(emptyDraft);
   const [dirty, setDirty] = useState(false);
@@ -169,6 +195,13 @@ export default function LegendsTab({
   const [statsErrorEn, setStatsErrorEn] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<LegendRow | null>(null);
   const [saving, setSaving] = useState(false);
+  /**
+   * Which tier the list is showing. Purely a view filter — it never touches
+   * what is saved, and the counts are drawn from the unfiltered rows so
+   * switching to a tier with nothing in it still reports an honest zero
+   * rather than hiding the chip.
+   */
+  const [tierFilter, setTierFilter] = useState<"all" | "premium" | "free">("all");
   const { generate: generateLocalization, loading: localizing } = useAiLocalize();
 
   useUnsavedWarning(dirty);
@@ -304,6 +337,7 @@ export default function LegendsTab({
       accent_color: BRAND_ACCENT,
       stats: parsedStats,
       is_featured: draft.is_featured,
+      is_premium: draft.is_premium,
       name_en: draft.name_en.trim() || null,
       title_en: draft.title_en.trim() || null,
       sub_category_en: draft.sub_category_en.trim() || null,
@@ -348,6 +382,25 @@ export default function LegendsTab({
     setStatsErrorEn(false);
   };
 
+  /**
+   * Counted over every row, not the filtered view, so the chips keep reading
+   * as a summary of the whole collection while one of them is active.
+   */
+  const tierCounts = useMemo(
+    () => ({
+      all: rows.length,
+      premium: rows.filter((row) => row.is_premium).length,
+      free: rows.filter((row) => !row.is_premium).length,
+    }),
+    [rows]
+  );
+
+  const visibleRows = useMemo(() => {
+    if (tierFilter === "premium") return rows.filter((row) => row.is_premium);
+    if (tierFilter === "free") return rows.filter((row) => !row.is_premium);
+    return rows;
+  }, [rows, tierFilter]);
+
   const startCreate = () => {
     setEditingId(null);
     setDraft(emptyDraft);
@@ -372,6 +425,32 @@ export default function LegendsTab({
           </h3>
           <GoldButton onClick={startCreate}>+ أسطورة جديدة</GoldButton>
         </div>
+        {/* Tier filter. Premium content is otherwise indistinguishable from
+            free in this list — `is_premium` lives on the edit form, so the
+            only way to audit which items are actually paywalled was to open
+            them one at a time. */}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <TierChip
+            label="الكل"
+            count={tierCounts.all}
+            active={tierFilter === "all"}
+            onClick={() => setTierFilter("all")}
+          />
+          <TierChip
+            label="مميز"
+            count={tierCounts.premium}
+            active={tierFilter === "premium"}
+            onClick={() => setTierFilter("premium")}
+            tone="gold"
+          />
+          <TierChip
+            label="مجاني"
+            count={tierCounts.free}
+            active={tierFilter === "free"}
+            onClick={() => setTierFilter("free")}
+          />
+        </div>
+
         <div className="mt-5 space-y-3">
           {loading ? (
             <LoadingRows />
@@ -379,14 +458,26 @@ export default function LegendsTab({
             <LoadErrorState message={loadError} onRetry={() => void load()} />
           ) : rows.length === 0 ? (
             <EmptyState message="لا توجد أساطير بعد. أنشئ أول أسطورة من النموذج المجاور." />
+          ) : visibleRows.length === 0 ? (
+            <EmptyState
+              message={
+                tierFilter === "premium"
+                  ? "لا يوجد محتوى مميز بعد. فعّل «محتوى مميز» على أي أسطورة لتظهر هنا."
+                  : "كل المحتوى مميز حاليًا — لا توجد أساطير مجانية."
+              }
+            />
           ) : (
-            rows.map((row) => (
+            visibleRows.map((row) => (
               <div
                 key={row.id}
                 className={`flex items-center gap-4 rounded-2xl border p-3 transition-colors duration-300 ${
                   editingId === row.id
                     ? "border-accent-gold/50 bg-accent-gold/5"
-                    : "border-white/10 bg-white/[0.03] hover:border-white/20"
+                    : row.is_premium
+                      ? // Tinted, but well short of the editing state above —
+                        // this marks a tier, it does not mean "selected".
+                        "border-accent-gold/25 bg-accent-gold/[0.04] hover:border-accent-gold/45"
+                      : "border-white/10 bg-white/[0.03] hover:border-white/20"
                 }`}
               >
                 <span
@@ -405,9 +496,10 @@ export default function LegendsTab({
                     {row.name}
                   </p>
                   <p className="truncate text-xs text-neutral-500">
-                    {CATEGORY_LABELS[row.category]} · {row.slug}
+                    {labelFor(categories, row.category)} · {row.slug}
                   </p>
                 </div>
+                {row.is_premium && <AdminPremiumTag />}
                 <IncompleteBadge
                   missing={legendMissingParts(row.id, chapters, videos)}
                 />
@@ -439,18 +531,34 @@ export default function LegendsTab({
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <AdminField label="التصنيف">
+          <AdminField label="القسم">
             <AdminSelect
               value={draft.category}
-              onChange={(e) =>
-                set("category", e.target.value as LegendInsert["category"])
-              }
+              onChange={(e) => {
+                const slug = e.target.value;
+                set("category", slug as LegendInsert["category"]);
+                // Mirror the database trigger so the form shows the truth
+                // before saving rather than after. Only ever turns the flag
+                // ON: moving an item into a premium section marks it premium,
+                // moving it out leaves an editor's explicit choice alone.
+                const picked = selectableCategories.find((c) => c.slug === slug);
+                if (picked?.isPremiumByDefault) set("is_premium", true);
+              }}
             >
-              {LEGEND_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {CATEGORY_LABELS[c]} ({c})
+              {selectableCategories.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.nameAr} ({c.slug}){c.isPremiumByDefault ? " — بريميوم" : ""}
                 </option>
               ))}
+              {/* A legend filed under a retired section keeps showing it,
+                  rather than silently snapping to the first active option
+                  the moment someone opens the form. */}
+              {draft.category &&
+                !selectableCategories.some((c) => c.slug === draft.category) && (
+                  <option value={draft.category}>
+                    {labelFor(categories, draft.category)} ({draft.category}) — غير مفعّل
+                  </option>
+                )}
             </AdminSelect>
           </AdminField>
           <AdminField label="المعرف (Slug)">
@@ -556,6 +664,16 @@ export default function LegendsTab({
             checked={draft.is_featured}
             onChange={(checked) => set("is_featured", checked)}
           />
+          {/* Premium gate. This flag only marks the legend as paid content —
+              access itself is decided server-side by has_legend_access(), so
+              flipping it here can never by itself unlock or leak anything.
+              Wired exactly like is_featured above, which is what keeps the
+              Create and Edit forms identical with no extra branch. */}
+          <ToggleSwitch
+            label="محتوى مميز — يتطلب اشتراكًا أو شراءً لعرض الفصول والفيديوهات"
+            checked={draft.is_premium}
+            onChange={(checked) => set("is_premium", checked)}
+          />
           <div className="grid gap-2 sm:grid-cols-2">
             <AdminField label="الاقتباس السينمائي">
               <AdminTextarea
@@ -649,7 +767,7 @@ export default function LegendsTab({
                 </span>
               )}
               <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-neutral-400">
-                {CATEGORY_LABELS[draft.category]}
+                {labelFor(categories, draft.category)}
               </span>
             </div>
             {draft.card_image_url && (

@@ -5,14 +5,46 @@ import { createBrowserClient } from "@supabase/ssr";
 /* Row types — mirror the EXISTING database schema (do not modify DB) */
 /* ------------------------------------------------------------------ */
 
-export type LegendCategory = "predators" | "battles" | "survival" | "ocean";
+/**
+ * A category slug.
+ *
+ * Was a closed union of four literals until categories became rows in
+ * `content_categories` (supabase/migrations/20260812_content_categories.sql).
+ * It is a plain string now because the set is no longer knowable at compile
+ * time — that is the entire point of the change: a new section is an INSERT,
+ * not a redeploy.
+ *
+ * The alias is kept rather than replaced with bare `string` so the ten call
+ * sites that pass one still say what they mean, and so a future narrowing
+ * (say, a generated union from the database) has one place to land.
+ */
+export type LegendCategory = string;
 
-/** Categories offered in the admin UI ("battles" stays type-valid for legacy rows). */
+/**
+ * Legacy fallback list.
+ *
+ * The admin dropdown and the homepage read `content_categories` through
+ * lib/categories.ts now. This survives only as the offline default in that
+ * module's failure path — do not add to it when adding a section.
+ */
 export const LEGEND_CATEGORIES: LegendCategory[] = [
   "predators",
   "survival",
   "ocean",
 ];
+
+/** One row of `content_categories`. See lib/categories.ts for the app-facing shape. */
+export type ContentCategoryRow = {
+  id: string;
+  name_ar: string;
+  name_en: string;
+  description_ar: string | null;
+  description_en: string | null;
+  default_is_premium: boolean;
+  is_active: boolean;
+  sort_order: number;
+  theme_tint: string | null;
+};
 
 export type LegendStats = Record<string, string>;
 
@@ -31,6 +63,13 @@ export type LegendRow = {
   accent_color: string;
   stats: LegendStats;
   is_featured: boolean;
+  /**
+   * Premium content. The legends row itself stays publicly readable — the
+   * card, badge, title and locked state all need it — but the chapters,
+   * videos and timeline are gated behind an entitlement by RLS. See
+   * supabase/migrations/20260808_premium_entitlements_and_payments.sql.
+   */
+  is_premium: boolean;
   created_at: string;
   /** AI-generated English localization — sits beside the Arabic fields, never overwrites them. */
   name_en: string | null;
@@ -97,13 +136,52 @@ export const VIDEO_TYPES: VideoType[] = [
   "مقطع",
 ];
 
+/**
+ * What an editor asserts about a film's rights before it is published.
+ *
+ * Free text in the database (see the migration) so an unanticipated basis
+ * needs no schema change; this union is the set the admin panel offers.
+ */
+export type VideoLicenseType =
+  | "owned"
+  | "licensed"
+  | "public_domain"
+  | "creative_commons"
+  | "permission"
+  | "fair_use";
+
+export const VIDEO_LICENSE_TYPES: VideoLicenseType[] = [
+  "owned",
+  "licensed",
+  "public_domain",
+  "creative_commons",
+  "permission",
+  "fair_use",
+];
+
 export type LegendVideoRow = {
   id: string;
   legend_id: string | null;
   title: string;
   video_type: VideoType;
-  youtube_url: string;
-  youtube_id: string;
+  /**
+   * The film's source URL — any platform, or a direct media file.
+   *
+   * This is the field the app reads. `youtube_url`/`youtube_id` below are the
+   * pre-multi-platform columns, still written for YouTube rows and still
+   * nullable-for-everything-else; see lib/videoSource.ts and the migration.
+   */
+  source_url: string | null;
+  source_url_en: string | null;
+  /**
+   * Poster override, for the providers whose thumbnail cannot be derived from
+   * the URL alone (Vimeo, Facebook, a direct .mp4). Null means "derive it, or
+   * fall back to the legend's artwork".
+   */
+  poster_url: string | null;
+  poster_url_en: string | null;
+  youtube_url: string | null;
+  youtube_id: string | null;
   chapters: VideoChaptersData | VideoChapter[];
   display_order: number;
   created_at: string;
@@ -116,6 +194,25 @@ export type LegendVideoRow = {
    */
   youtube_url_en: string | null;
   youtube_id_en: string | null;
+  /**
+   * The editor's assertion that this film is licensed for commercial use or is
+   * public domain. Records a claim for the archive's own rights record — it
+   * grants nothing and gates nothing.
+   */
+  license_cleared: boolean;
+  license_type: VideoLicenseType | string | null;
+  /** Rights holder, licence reference, CC deed URL, or source archive. */
+  license_source: string | null;
+  license_note: string | null;
+  /**
+   * Spoken-audio language of the film. `'en'` drives the "English audio only"
+   * notice, shown in both site languages.
+   *
+   * Null means unspecified, and is rendered as no claim at all rather than as
+   * "Arabic": asserting an Arabic track that does not exist is the specific
+   * failure this column exists to prevent, and every row predating it is null.
+   */
+  audio_lang: "ar" | "en" | "both" | null;
 };
 
 export type LegendVideoInsert = Omit<LegendVideoRow, "id" | "created_at">;
@@ -184,7 +281,20 @@ export const supabase: SupabaseClient = createBrowserClient(supabaseUrl, supabas
 /* Storage upload helper                                               */
 /* ------------------------------------------------------------------ */
 
-export const MEDIA_BUCKET = "faunatv-media";
+/**
+ * The storage bucket holding every image on the site.
+ *
+ * The name is pre-rebrand and stays that way deliberately. This was
+ * "faunatv-media" from the FaunaTV rename (2a98294) until it was found that no
+ * such bucket had ever been created — the rename moved the constant and left
+ * storage behind, so every upload since had failed with "Bucket not found".
+ *
+ * Renaming the bucket to match the app was the other option and is the wrong
+ * one: every legend row stores a fully-qualified public URL containing this
+ * segment, so a rename breaks all of them at once. The name is data, not
+ * branding, and no user ever sees it.
+ */
+export const MEDIA_BUCKET = "wild-legends-media";
 
 const ALLOWED_IMAGE_TYPES = [
   "image/png",
@@ -203,8 +313,8 @@ export type UploadResult = {
 };
 
 /**
- * Uploads an image into the existing `faunatv-media` bucket and returns
- * its public URL. Validates type and size before touching the network.
+ * Uploads an image into the MEDIA_BUCKET bucket and returns its public URL.
+ * Validates type and size before touching the network.
  */
 export async function uploadLegendMedia(file: File): Promise<UploadResult> {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
@@ -254,7 +364,7 @@ export function isOwnMediaUrl(url: string): boolean {
 
 /**
  * Fetches an externally-linked image server-side (via /api/import-image) and
- * re-uploads it into `faunatv-media`, returning the same shape as
+ * re-uploads it into MEDIA_BUCKET, returning the same shape as
  * `uploadLegendMedia` so a pasted URL ends up as a first-class stored asset,
  * identical to a direct file upload.
  */

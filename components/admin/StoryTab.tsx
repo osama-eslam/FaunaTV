@@ -40,6 +40,7 @@ import {
   ReorderControls,
   groupRowsByLegend,
   moveWithinGroup,
+  useLatestLegendDefault,
 } from "./shared";
 
 /** Arabic/English field pairs that define a story chapter's localization completeness. */
@@ -92,6 +93,24 @@ export default function StoryTab({
   const [showPreview, setShowPreview] = useState(true);
   const [filterLegendId, setFilterLegendId] = useState("");
   const { generate: generateLocalization, loading: localizing } = useAiLocalize();
+
+  /**
+   * Opens a blank chapter on the legend created most recently, which is almost
+   * always the one being filled in. Still fully editable, "بدون ربط" included.
+   *
+   * Deliberately unrelated to `filterLegendId` above: that one narrows the
+   * list on the left and is a browsing preference, not a statement about what
+   * the next chapter should attach to.
+   */
+  const latestLegendId = useLatestLegendDefault({
+    legends,
+    isCreating: editingId === null,
+    currentValue: draft.legend_id,
+    onApply: (legendId) => setDraft((d) => ({ ...d, legend_id: legendId })),
+  });
+
+  /** A blank draft that keeps the default rather than resetting to no link. */
+  const freshDraft = (): ChapterDraft => ({ ...emptyDraft, legend_id: latestLegendId });
 
   useUnsavedWarning(dirty);
 
@@ -166,7 +185,7 @@ export default function StoryTab({
     setSaving(false);
     if (ok) {
       setDirty(false);
-      if (!editingId) setDraft(emptyDraft);
+      if (!editingId) setDraft(freshDraft());
     }
   };
 
@@ -188,7 +207,7 @@ export default function StoryTab({
 
   const startCreate = () => {
     setEditingId(null);
-    setDraft(emptyDraft);
+    setDraft(freshDraft());
     setDirty(false);
   };
 

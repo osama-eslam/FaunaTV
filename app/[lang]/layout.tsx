@@ -9,6 +9,8 @@ import SiteJsonLd from "@/components/seo/SiteJsonLd";
 import ErrorTracker from "@/components/analytics/ErrorTracker";
 import ConsentProvider from "@/components/consent/ConsentProvider";
 import ConsentBanner from "@/components/consent/ConsentBanner";
+import AdsLoader from "@/components/ads/AdsLoader";
+import MonetagAds from "@/components/ads/MonetagAds";
 import { dirFor } from "@/lib/i18n/dir";
 import {
   SITE_URL,
@@ -136,10 +138,23 @@ export default async function LangLayout({
             `wait_for_update` gives the banner half a second to resolve a
             stored decision before Google acts on the default, which stops a
             returning visitor who already accepted from being served one
-            non-personalised page. */}
-        <Script id="consent-mode-default" strategy="beforeInteractive">
-          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});`}
-        </Script>
+            non-personalised page.
+
+            Written as `dangerouslySetInnerHTML` rather than as children.
+            Both forms are documented for inline scripts, but the children
+            form makes React log "Encountered a script tag while rendering
+            React component" on every client render — React refuses to
+            execute script children it renders on the client, and warns
+            because it cannot tell that this one is only ever injected into
+            the server HTML by `beforeInteractive`. The emitted markup is
+            identical; only the warning goes away. */}
+        <Script
+          id="consent-mode-default"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});`,
+          }}
+        />
 
         {/* The URL segment above is now the single source of truth for
             language, so the old blocking boot script that patched <html> from
@@ -152,6 +167,12 @@ export default async function LangLayout({
             <LanguagePreferenceRedirect lang={lang} />
             <PageTransition>{children}</PageTransition>
             <ConsentBanner />
+            {/* Monetag's two overlay formats and its push service worker.
+                Inside ConsentProvider rather than beside AdsLoader below,
+                because unlike AdSense these have no Consent Mode equivalent
+                and so have to read the decision itself — see the component
+                for why that gate is `granted` and not merely "decided". */}
+            <MonetagAds />
           </LanguageProvider>
         </ConsentProvider>
         {/* Google AdSense loader. Declared once, here in the root layout, so it
@@ -160,13 +181,14 @@ export default async function LangLayout({
             after hydration starts rather than blocking first paint. The
             googlesyndication origins it needs are allowlisted in the CSP in
             next.config.ts; without those entries the browser refuses this
-            script outright. */}
-        <Script
-          async
-          strategy="afterInteractive"
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7122533733437182"
-          crossOrigin="anonymous"
-        />
+            script outright.
+
+            Now wrapped in AdsLoader, which withholds it from readers with an
+            active subscription. Free and signed-out traffic is unaffected —
+            same script, same strategy, same publisher id. This layout stays a
+            Server Component with no session read of its own, so every route it
+            wraps keeps its existing static/ISR behaviour. */}
+        <AdsLoader />
       </body>
     </html>
   );

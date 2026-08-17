@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
 
 /**
@@ -32,6 +33,7 @@ export default function CategoryCard({
       <div className="relative w-full" style={{ aspectRatio: "16 / 10" }}>
         <Image
           src={image}
+          unoptimized={needsUnoptimized(image)}
           alt=""
           fill
           sizes="(min-width: 1280px) 620px, (min-width: 1024px) 560px, (min-width: 768px) 460px, (min-width: 640px) 380px, 300px"

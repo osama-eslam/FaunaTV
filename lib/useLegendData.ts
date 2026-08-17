@@ -79,6 +79,7 @@ export type RelatedRow = Pick<
   | "card_image_url"
   | "backdrop_image_url"
   | "is_featured"
+  | "is_premium"
 >;
 
 const RELATED_LIMIT = 10;
@@ -119,6 +120,7 @@ function buildRelated(
       backdrop: row.backdrop_image_url || row.card_image_url,
       href: legendHref(row),
       featured: row.is_featured,
+      isPremium: row.is_premium,
     };
   });
 }

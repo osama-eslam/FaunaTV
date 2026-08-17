@@ -45,9 +45,43 @@ const ADSENSE_FRAME_ORIGINS = [
 ].join(" ");
 
 /**
+ * Monetag, the second ad network. Three origins, one per product, and the
+ * network hands out a different host for each — they are not interchangeable
+ * and none of them can be dropped:
+ *
+ * - 3nbf4.com  — imported by public/sw.js (push notifications, zone 11591453)
+ * - nap5k.com  — tag.min.js, In-Page Push (zone 11591688)
+ * - n6wxm.com  — vignette.min.js, Vignette Banner (zone 11591679)
+ *
+ * All three go in `script-src`, and the service worker one needs it for a
+ * reason worth spelling out: a service worker inherits the CSP of the response
+ * that delivered it, `headers()` below applies to /sw.js like every other path,
+ * and `importScripts` is governed by `script-src`. Without the entry the import
+ * is refused and the worker dies on its first line, silently, with nothing
+ * visible on the page to explain it.
+ *
+ * `connect-src` covers the XHR each of them makes back to its own domain — the
+ * worker to register the push subscription, the two tags to fetch a creative.
+ * `img-src`, `media-src` and `frame-src` already stand open to `https:` for the
+ * archive's own reasons, so the creatives themselves need nothing further.
+ *
+ * Named hosts rather than a wildcard, and worth keeping that way: this is a
+ * third party executing code at this origin's scope. The cost is that these
+ * hosts are the network's to rotate — if an ad silently stops rendering and the
+ * console shows a CSP refusal for some host not on this list, that rotation is
+ * the first thing to check.
+ */
+const MONETAG_ORIGINS = [
+  "https://3nbf4.com",
+  "https://nap5k.com",
+  "https://n6wxm.com",
+].join(" ");
+
+/**
  * Content Security Policy.
  *
- * `script-src` lists exactly one third party: Google AdSense. Analytics stay
+ * `script-src` lists two third parties, both of them ad networks: Google
+ * AdSense, and Monetag across its three product origins. Analytics stay
  * first-party — rows written straight to Supabase over XHR
  * (lib/analytics/track.ts) — and web-vitals ships inside the bundle. The
  * Supabase origin and cdn.jsdelivr.net that used to sit here were never serving
@@ -76,22 +110,41 @@ const ADSENSE_FRAME_ORIGINS = [
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS} ${MONETAG_ORIGINS}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https:",
   "font-src 'self' data:",
   // ws: is the dev server's hot-reload socket.
-  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS}${isDev ? " ws:" : ""}`,
-  // The hero background clips are same-origin files under /videos.
-  "media-src 'self'",
+  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS} ${MONETAG_ORIGINS}${isDev ? " ws:" : ""}`,
+  // The hero background clips are same-origin files under /videos, but a
+  // documentary can now be a direct .mp4/.webm/.m3u8 on any host an editor
+  // pastes (see lib/videoSource.ts), and blob: covers media the browser
+  // assembles itself. Same reasoning as `img-src` above: the URL is
+  // admin-supplied and cannot be enumerated in advance.
+  "media-src 'self' blob: https:",
   // Must be explicit: with no frame-src, CSP falls back to `default-src
   // 'self'`, which refuses every cross-origin frame — Chrome then replaces the
-  // documentary player with its "This content is blocked" page. youtube.com is
-  // allowed alongside youtube-nocookie.com because the privacy player hands
-  // off to it for some playback paths.
-  // The AdSense origins are here because every ad unit renders in a
-  // cross-origin iframe; without them the slots stay blank.
-  `frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com ${ADSENSE_FRAME_ORIGINS}`,
+  // player with its "This content is blocked" page.
+  //
+  // Open to `https:` rather than an allowlist, and this is a deliberate
+  // trade. The archive embeds films from whatever platform holds them —
+  // YouTube, Vimeo, Dailymotion, Facebook, archive.org, a video CDN, a
+  // platform that does not exist yet — and a named list means an editor
+  // pastes a valid link, saves it without error, and then finds a blocked
+  // grey box on the live page with nothing in the admin panel explaining why.
+  // That failure is silent, remote from its cause, and needs a developer and
+  // a deploy to fix.
+  //
+  // What it costs: an injected iframe could load an arbitrary https origin.
+  // The exposure is small and bounded — only authenticated admins can write a
+  // video row, `script-src` stays closed so injected markup has no way in,
+  // the site renders no user-supplied HTML, and `frame-ancestors 'none'`
+  // still stops this site being framed by anyone. Narrow this back to a list
+  // if the set of platforms ever stops growing.
+  //
+  // The AdSense origins remain named for the record; `https:` already covers
+  // them.
+  `frame-src 'self' https: ${ADSENSE_FRAME_ORIGINS}`,
   // Explicit rather than inherited from default-src: the site embeds no
   // plugins, and an unset object-src is scored as a gap in its own right.
   "object-src 'none'",
@@ -116,6 +169,44 @@ const nextConfig: NextConfig = {
   },
 
   images: {
+    /**
+     * Every image is served straight from its source — no resizing, no format
+     * conversion, no /_next/image in front of it.
+     *
+     * Not a preference. The Vercel project exhausted its 5,000 image
+     * transformations, and the optimizer's response to that is not a graceful
+     * fallback: a source it has never transformed before answers
+     *
+     *   HTTP 402  x-vercel-error: OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED
+     *
+     * with a text/plain body where the browser expected image bytes, so the
+     * image renders as a broken box. Artwork uploaded BEFORE the quota ran out
+     * kept working only because its variants were already in Vercel's cache —
+     * and those were already being served `x-vercel-cache: STALE`, i.e. past
+     * their TTL and unrevalidatable, so they would have failed too as they aged
+     * out. Newly uploaded artwork breaks immediately, which is how this
+     * surfaced.
+     *
+     * Why the quota went so fast, for whoever revisits this: Vercel counts
+     * every unique (source, width, quality) triple as its own transformation.
+     * The homepage alone carries 173 <Image> elements and ~15 srcset widths
+     * each — over 2,700 distinct optimizer URLs in one document — and the
+     * ambient layer requests the same artwork a second time at quality 30.
+     *
+     * The trade this accepts: originals go to the browser at full size (the
+     * 5MB upload ceiling in lib/supabase.ts is now also the worst case on the
+     * wire), no WebP/AVIF conversion, and a worse LCP. Supabase egress becomes
+     * the ceiling that Vercel's transformation count used to be.
+     *
+     * To undo: delete this flag. `qualities` and `remotePatterns` below are
+     * kept current for exactly that reason — they are inert while this is true
+     * (an unoptimized image never consults them) and correct the moment it is
+     * removed. Before undoing, cut deviceSizes/imageSizes down to the widths
+     * the `sizes` strings in components/ui/PosterCard.tsx actually ask for, or
+     * the same quota goes the same way.
+     */
+    unoptimized: true,
+
     // Next.js 16 requires every `quality` used in the app to be allowlisted.
     // 30 is the deliberately low-fidelity source behind the ambient layer,
     // which is upscaled and dimmed to ~19% opacity — detail there is wasted

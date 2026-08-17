@@ -21,6 +21,17 @@ const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+/**
+ * Must stay identical to MEDIA_BUCKET in lib/supabase.ts — see the note there
+ * for why the bucket keeps its pre-rebrand name. Duplicated rather than
+ * imported because that module instantiates the browser client at import time.
+ *
+ * This probe named a bucket that did not exist from the rename until now, so
+ * the Command Center's storage light has been reporting "down" continuously —
+ * correctly, as it turns out, just not for the reason it appeared to give.
+ */
+const MEDIA_BUCKET = "wild-legends-media";
+
 type CheckResult = { status: "operational" | "degraded" | "down"; latencyMs: number | null };
 
 async function timed(fn: () => Promise<void>): Promise<{ ok: boolean; latencyMs: number }> {
@@ -68,7 +79,7 @@ export async function GET() {
       if (!res.ok) throw new Error(`auth health check failed: ${res.status}`);
     }),
     timed(async () => {
-      const { error } = await supabase.storage.from("faunatv-media").list("", { limit: 1 });
+      const { error } = await supabase.storage.from(MEDIA_BUCKET).list("", { limit: 1 });
       if (error) throw error;
     }),
   ]);

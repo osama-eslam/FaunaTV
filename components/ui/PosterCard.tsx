@@ -2,9 +2,11 @@
 
 import { memo } from "react";
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
 import { useAmbient } from "@/components/sections/AmbientBackdrop";
 import type { ShelfCardData } from "@/lib/useHomeFeed";
+import PremiumBadge from "@/components/premium/PremiumBadge";
 
 export type CardVariant = "icon" | "collection" | "compact" | "feature";
 
@@ -63,6 +65,13 @@ function PosterCardComponent({
   const frame = FRAME[variant];
   const glow = GLOW[variant];
   const isIcon = variant === "icon";
+  // Premium is a property of the legend, not of the viewer — `isPremium` comes
+  // straight off the row, so a subscriber sees the same gilded frame a
+  // signed-out visitor does. The treatment is an upgrade of the existing card
+  // (warmer resting border, a hairline gold inlay, a deeper glow), never a
+  // different card: a premium legend still has to sit in the same shelf as its
+  // free neighbours without breaking the rhythm.
+  const isPremium = item.isPremium;
   // "feature" (the World page's grid) gets the same generous text treatment
   // as "icon" (the legendary-characters shelf) — both are the largest cards
   // on the site and read best with the bigger heading/padding.
@@ -85,12 +94,18 @@ function PosterCardComponent({
     >
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute ${glow} animate-glow-breathe opacity-25`}
+        className={`pointer-events-none absolute ${glow} animate-glow-breathe ${
+          isPremium ? "opacity-[0.55]" : "opacity-25"
+        }`}
       />
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute ${glow} opacity-0 transition-all duration-700 ease-[var(--ease-cine)] ${
-          isIcon ? "group-hover:opacity-80" : "group-hover:opacity-60"
+          isPremium
+            ? "group-hover:opacity-95"
+            : isIcon
+              ? "group-hover:opacity-80"
+              : "group-hover:opacity-60"
         }`}
       />
 
@@ -99,13 +114,15 @@ function PosterCardComponent({
       <article
         style={{ aspectRatio: "2 / 3" }}
         className={`relative overflow-hidden border bg-surface transition-[transform,border-color,box-shadow] duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1.5 ${
-          isIcon
-            ? "rounded-[20px] border-white/[0.09] shadow-[0_22px_48px_-22px_rgba(0,0,0,0.75)] group-hover:border-accent-gold/55 group-hover:shadow-[0_40px_84px_-28px_rgba(0,0,0,0.85),0_0_60px_-24px_rgba(201,169,106,0.3)]"
-            : `rounded-[18px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.7)] group-hover:shadow-[0_34px_70px_-26px_rgba(0,0,0,0.8)] ${
-                isLarge
-                  ? "border-white/[0.08] group-hover:border-accent-gold/45"
-                  : "border-white/[0.06] group-hover:border-accent-gold/30"
-              }`
+          isPremium
+            ? `${isIcon ? "rounded-[20px]" : "rounded-[18px]"} border-accent-gold/45 shadow-[0_22px_50px_-22px_rgba(0,0,0,0.8),0_0_40px_-18px_rgba(201,169,106,0.6)] group-hover:border-accent-gold/75 group-hover:shadow-[0_40px_84px_-28px_rgba(0,0,0,0.88),0_0_70px_-20px_rgba(201,169,106,0.55)]`
+            : isIcon
+              ? "rounded-[20px] border-white/[0.09] shadow-[0_22px_48px_-22px_rgba(0,0,0,0.75)] group-hover:border-accent-gold/55 group-hover:shadow-[0_40px_84px_-28px_rgba(0,0,0,0.85),0_0_60px_-24px_rgba(201,169,106,0.3)]"
+              : `rounded-[18px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.7)] group-hover:shadow-[0_34px_70px_-26px_rgba(0,0,0,0.8)] ${
+                  isLarge
+                    ? "border-white/[0.08] group-hover:border-accent-gold/45"
+                    : "border-white/[0.06] group-hover:border-accent-gold/30"
+                }`
         }`}
       >
         <div
@@ -115,6 +132,7 @@ function PosterCardComponent({
 
         <Image
           src={item.image}
+          unoptimized={needsUnoptimized(item.image)}
           alt={item.title}
           fill
           sizes={frame.sizes}
@@ -133,9 +151,28 @@ function PosterCardComponent({
           />
         </div>
 
-        {/* A single, slow light sweep on hover — the one flourish reserved
-            for the legendary-characters card, never repeated elsewhere. */}
-        {isIcon && (
+        {/* A hairline gold inlay, inset just within the border, reading as the
+            mount of a framed print. Drawn above the gradients so the falloff
+            does not swallow it at the bottom edge, and `inset-px` so it never
+            fights the border itself for the same pixel. */}
+        {isPremium && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-px z-10 border border-accent-gold/[0.32] transition-colors duration-700 ease-[var(--ease-cine)] group-hover:border-accent-gold/55 ${
+              isIcon ? "rounded-[19px]" : "rounded-[17px]"
+            }`}
+          />
+        )}
+
+        {/* Premium marker. Sits in the top corner, which is the only area of
+            the frame the title block never occupies, so it adds information
+            without changing the card's existing composition. */}
+        {isPremium && <PremiumBadge size={isIcon ? "md" : "sm"} legendId={item.id} />}
+
+        {/* A single, slow light sweep on hover. Reserved for the
+            legendary-characters card and for premium legends — the two things
+            on the site that are meant to feel like objects rather than links. */}
+        {(isIcon || isPremium) && (
           <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
             <div className="absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent opacity-0 transition-[transform,opacity] duration-[1200ms] ease-[var(--ease-cine)] group-hover:translate-x-[420%] group-hover:opacity-100" />
           </div>

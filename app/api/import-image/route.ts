@@ -1,78 +1,32 @@
-import { lookup } from "node:dns/promises";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isBlockedHost } from "@/lib/net/ssrf";
 
 /**
  * Lets the admin panel's image fields accept an external URL exactly like a
  * direct upload: fetches the remote image server-side (avoids the browser
  * CORS restriction a client-side fetch would hit), then re-uploads the bytes
- * into the same `faunatv-media` bucket `uploadLegendMedia` uses — so the
+ * into the same bucket `uploadLegendMedia` uses — so the
  * saved value is always our own storage URL, whether the admin picked a file
  * or pasted a link.
  *
  * Authenticated via the caller's real cookie-based Supabase session (same
  * mechanism app/super-admin/page.tsx uses) rather than a throwaway anonymous
  * client — no service-role key involved. This is what lets the storage RLS
- * policy (bucket_id = 'faunatv-media' and is_active_admin()) actually
+ * policy (bucket_id = MEDIA_BUCKET and is_active_admin()) actually
  * see who's calling and pass for a real admin on its own merits.
  */
 
 export const runtime = "nodejs";
 
-const MEDIA_BUCKET = "faunatv-media";
+/**
+ * Must stay identical to MEDIA_BUCKET in lib/supabase.ts — see the note there
+ * for why the bucket keeps its pre-rebrand name. Duplicated rather than
+ * imported because that module instantiates the browser client at import time.
+ */
+const MEDIA_BUCKET = "wild-legends-media";
 const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/avif"];
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
-
-/** True for any address that isn't a normal public internet destination. */
-function isBlockedAddress(address: string): boolean {
-  const host = address.toLowerCase().replace(/^\[|\]$/g, "");
-
-  // An IPv4-mapped IPv6 address (::ffff:169.254.169.254) reaches exactly the
-  // same host as the bare IPv4 form, so unwrap it before testing.
-  const mapped = host.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
-  const candidate = mapped ? mapped[1] : host;
-
-  const ipv4 = candidate.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (ipv4) {
-    const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
-    if (a === 0 || a === 10 || a === 127) return true;
-    if (a === 169 && b === 254) return true; // link-local, incl. cloud metadata
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 100 && b >= 64 && b <= 127) return true; // carrier-grade NAT
-    if (a === 198 && (b === 18 || b === 19)) return true; // benchmarking range
-    if (a >= 224) return true; // multicast + reserved
-    return false;
-  }
-
-  if (candidate === "::" || candidate === "::1") return true;
-  if (/^f[cd]/.test(candidate)) return true; // unique local, fc00::/7
-  if (/^fe[89ab]/.test(candidate)) return true; // link-local, fe80::/10
-  return false;
-}
-
-/**
- * A hostname is only safe if the address it actually resolves to is safe.
- * Testing the literal text alone let `metadata.example.com` through even when
- * it pointed straight at 169.254.169.254. A failed lookup counts as blocked:
- * the fetch would fail anyway, so refusing is the safe default.
- *
- * This narrows SSRF rather than eliminating it — a name that resolves
- * differently here than it does inside fetch (DNS rebinding) still slips
- * past. Acceptable because the endpoint is already behind an admin check.
- */
-async function isBlockedHost(hostname: string): Promise<boolean> {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (host === "localhost" || host.endsWith(".localhost")) return true;
-  if (isBlockedAddress(host)) return true;
-
-  try {
-    const resolved = await lookup(host, { all: true });
-    return resolved.some((entry) => isBlockedAddress(entry.address));
-  } catch {
-    return true;
-  }
-}
 
 export async function POST(request: Request) {
   const supabase = await createSupabaseServerClient();

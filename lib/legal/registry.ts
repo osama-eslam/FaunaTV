@@ -3,6 +3,8 @@ import type { LegalDoc, LegalGroup } from "./types";
 
 import { terms } from "./documents/terms";
 import { termsOfUse } from "./documents/termsOfUse";
+import { premiumScope } from "./documents/premiumScope";
+import { refunds } from "./documents/refunds";
 import { acceptableUse } from "./documents/acceptableUse";
 import { communityGuidelines } from "./documents/communityGuidelines";
 import { privacy } from "./documents/privacy";
@@ -27,6 +29,15 @@ import { aiPolicy } from "./documents/aiPolicy";
 export const DOCUMENTS: readonly LegalDoc[] = [
   terms,
   termsOfUse,
+  // Directly after the two contract documents: it is a term of the deal —
+  // what the subscription fee actually buys — and the signup and checkout
+  // consent gates link to it by this slug.
+  premiumScope,
+  // Beside the scope document, and for the same reason: it is a term of the
+  // deal. It is also linked directly from the footer of every page and from
+  // the contact page, because a payment provider requires the refund and
+  // cancellation terms to be reachable in one click from anywhere on the site.
+  refunds,
   acceptableUse,
   communityGuidelines,
   privacy,

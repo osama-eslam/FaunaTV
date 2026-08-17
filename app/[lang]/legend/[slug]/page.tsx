@@ -8,6 +8,7 @@ import {
   getHomeFeedForHydration,
 } from "@/lib/seo/fetchForMetadata";
 import { buildLegendMetadata } from "@/lib/seo/legendMetadata";
+import { resolveLegendGate } from "@/lib/premium/legendGate";
 import { resolveRouteLang } from "@/lib/seo/site";
 
 export async function generateMetadata({
@@ -37,10 +38,23 @@ export default async function LegendPage({
   // for it — and it leaves a dead URL indexed and competing with live pages.
   if (!data || !pageData) notFound();
 
+  // Premium access is decided here, on the server, and only for a legend that
+  // actually is premium — a free legend costs no round trip. The same
+  // has_legend_access() function backs the RLS policies that withheld the
+  // chapters, so the lock the reader sees and the rows the database returned
+  // can never disagree. Shared with /ocean/[id], which renders the identical
+  // screen and must reach the identical decision.
+  const gate = await resolveLegendGate(pageData);
+
   return (
     <>
       <LegendJsonLd legend={data.legend} videos={data.videos} world={data.world} lang={lang} />
-      <LegendScreen slug={slug} initialData={pageData} initialFeedData={feedData} />
+      <LegendScreen
+        slug={slug}
+        initialData={gate.pageData}
+        initialFeedData={feedData}
+        access={gate.access}
+      />
     </>
   );
 }

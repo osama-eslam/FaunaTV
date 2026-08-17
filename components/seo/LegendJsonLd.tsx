@@ -2,13 +2,8 @@ import type { LegendRow, LegendVideoRow, WorldRow } from "@/lib/supabase";
 import { localizeLegend, localizeVideo, localizeWorld } from "@/lib/i18n/localize";
 import { categoryLabel, getStrings } from "@/lib/i18n/strings";
 import { normalizeChapters } from "@/lib/supabase";
-import {
-  isValidTimestamp,
-  timestampToSeconds,
-  youTubeEmbedUrl,
-  youTubeThumbnail,
-  youTubeWatchUrl,
-} from "@/lib/youtube";
+import { isValidTimestamp, timestampToSeconds } from "@/lib/youtube";
+import { resolveVideoSource, videoSourceUrl, videoThumbnail } from "@/lib/videoSource";
 import { legendBasePath } from "@/lib/seo/legendMetadata";
 import { SITE_URL, localizedUrl, describe, type MetadataLang } from "@/lib/seo/site";
 import JsonLd from "./JsonLd";
@@ -80,21 +75,37 @@ export default function LegendJsonLd({
     articleSection: categoryLabel(lang, legend.category),
   };
 
-  const videoObjects = videos.map((video) => {
+  // Built from the resolved source rather than from a YouTube id, so a film
+  // hosted anywhere still gets correct structured data. A video whose URL
+  // resolves to nothing is dropped entirely: a VideoObject with no embedUrl
+  // and no contentUrl is a structured-data error, not a partial record.
+  const videoObjects = videos.flatMap((video) => {
+    const url = videoSourceUrl(video);
+    const source = resolveVideoSource(url);
+    if (!source) return [];
+
     const { duration } = normalizeChapters(video.chapters);
-    return {
-      "@context": "https://schema.org",
-      "@type": "VideoObject",
-      name: video.title,
-      description: describe(lang, legend.quote, legend.desc_text, video.title),
-      thumbnailUrl: youTubeThumbnail(video.youtube_id),
-      uploadDate: video.created_at,
-      duration: isoDuration(duration),
-      embedUrl: youTubeEmbedUrl(video.youtube_id),
-      contentUrl: youTubeWatchUrl(video.youtube_id),
-      publisher: { "@id": organizationId },
-      inLanguage: lang,
-    };
+    // Google requires a thumbnail; the legend's own artwork stands in for the
+    // platforms that expose none.
+    const thumbnailUrl =
+      videoThumbnail(url, video.poster_url) || legend.backdrop_image_url || legend.card_image_url;
+
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: video.title,
+        description: describe(lang, legend.quote, legend.desc_text, video.title),
+        thumbnailUrl,
+        uploadDate: video.created_at,
+        duration: isoDuration(duration),
+        // A direct media file is its own content URL and has no embed page.
+        embedUrl: source.kind === "iframe" ? source.url : undefined,
+        contentUrl: source.kind === "file" ? source.url : source.watchUrl,
+        publisher: { "@id": organizationId },
+        inLanguage: lang,
+      },
+    ];
   });
 
   /**

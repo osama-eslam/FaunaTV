@@ -270,19 +270,28 @@ export default function WorldMultiSelect({
                   <LocalizationBadge
                     status={getLocalizationStatus(worldLocalizationPairs(world))}
                   />
-                  {checked && (
-                    <button
-                      type="button"
-                      aria-label={`تعديل صورة غلاف ${world.name}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        startEditCover(world);
-                      }}
-                      className="shrink-0 rounded px-1.5 py-0.5 text-xs text-neutral-400 transition-colors duration-200 hover:text-accent-gold"
-                    >
-                      ✎
-                    </button>
-                  )}
+                  {/* Offered for every world, not only the selected ones.
+                      Gating this on `checked` meant a world's English name
+                      could only be reached by first attaching that world to
+                      whichever legend happened to be open — editing content
+                      to reach a form. Worlds created here and never attached
+                      were unreachable outright, so their `name_en` stayed
+                      null and `pickText` in useHomeFeed.ts fell back to the
+                      Arabic name on /en forever, with no way in the app to
+                      fix it. The row is a checkbox and the pencil stops the
+                      click from reaching it, so selection is unaffected. */}
+                  <button
+                    type="button"
+                    aria-label={`تعديل «${world.name}»`}
+                    title={`تعديل «${world.name}»`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      startEditCover(world);
+                    }}
+                    className="shrink-0 rounded px-1.5 py-0.5 text-xs text-neutral-400 transition-colors duration-200 hover:text-accent-gold"
+                  >
+                    ✎
+                  </button>
                 </div>
               );
             })}

@@ -133,10 +133,31 @@ export const getCachedRelatedLegends = unstable_cache(
 );
 
 /**
- * Fetch a single world by ID.
+ * `worlds.id` is a uuid column, so Postgres rejects anything else with
+ * "invalid input syntax for type uuid" — an error, not an empty result.
+ *
+ * That distinction crashed every legacy world page. `/world/<id>` serves two
+ * kinds of id: the uuid of a `worlds` row, and the slugified Arabic
+ * `sub_category` of a legacy grouping (see lib/worldGrouping.ts). Handing the
+ * latter to the query below threw, the throw escaped the route, and the reader
+ * got the global error screen instead of the world — on eight of the twelve
+ * cards the homepage links to.
+ *
+ * Checking the shape here rather than at the call site keeps the guarantee
+ * where the constraint is: this function may only ever be asked about ids the
+ * column can actually hold.
+ */
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Fetch a single world by ID. Returns null for any id that is not a uuid —
+ * such an id names no `worlds` row, which is a miss, not a failure.
  */
 export const getCachedWorld = unstable_cache(
   async (id: string) => {
+    if (!UUID_PATTERN.test(id)) return null;
+
     const { data, error } = await supabase
       .from("worlds")
       .select("*")

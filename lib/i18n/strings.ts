@@ -60,6 +60,22 @@ const ar = {
      */
     legalHeading: "الشفافية",
     legalNavAria: "روابط قانونية",
+    /**
+     * الأربع صفحات التي يشترط مزوّد الدفع بلوغها من فوتر أي صفحة بنقرة واحدة:
+     * من نحن، واتصل بنا، وسياسة الخصوصية، وسياسة الاسترداد والإلغاء.
+     *
+     * مفصولة عن روابط «الشفافية» أدناه عمدًا لا تكرارًا لها: صفّ واحد قصير
+     * يضم الأربعة معًا هو ما يبحث عنه المراجع، وإذابتها داخل قائمة من اثني
+     * عشر رابطًا قانونيًا تجعل العثور عليها مسألة حظ.
+     */
+    companyHeading: "عن الموقع",
+    companyNavAria: "روابط الموقع الأساسية",
+    companyLinks: [
+      { href: "/about", label: "من نحن" },
+      { href: "/contact", label: "اتصل بنا" },
+      { href: "/legal/privacy", label: "سياسة الخصوصية" },
+      { href: "/legal/refunds", label: "سياسة الاسترداد والإلغاء" },
+    ],
     legalLinks: [
       { href: "/legal", label: "مركز الثقة" },
       { href: "/legal/terms", label: "الشروط والأحكام" },
@@ -139,6 +155,13 @@ const ar = {
       eyebrow: "الأرشيف الوثائقي",
       enterFullscreen: "ملء الشاشة",
       exitFullscreen: "إنهاء ملء الشاشة",
+      unavailable: "هذا الفيلم غير متاح للعرض حاليًا.",
+      fileFailed: "تعذّر تشغيل هذا الملف في متصفحك.",
+      openDirect: "فتح الملف مباشرة",
+      quality: "الجودة",
+      qualityAuto: "تلقائي",
+      /** Appended to "تلقائي" once Auto has settled on a rendition. */
+      qualityAutoAt: (label: string) => `تلقائي (${label})`,
     },
     timeline: { eyebrow: "التسلسل الزمني", heading: "محطات لا تُنسى" },
     related: {
@@ -205,6 +228,72 @@ const ar = {
      */
     filterCount: { one: "وثيقة واحدة", other: "{n} وثيقة" },
   },
+
+  /**
+   * صفحة «من نحن».
+   *
+   * صفحة مستقلة لا وثيقة قانونية: مركز الثقة يشرح ما نلتزم به، وهذه تشرح من
+   * نحن ولماذا يوجد هذا الأرشيف أصلًا — وهو سؤال يسبق أي سياسة. وبوابات الدفع
+   * تطلبها صراحةً ضمن صفحات التاجر الأساسية.
+   *
+   * كل جملة هنا وصف لما يفعله الموقع فعلًا. لا أرقام موظفين ولا تواريخ تأسيس
+   * ولا شراكات — وهي بالضبط الادعاءات التي تُراجَع أولًا ولا يمكننا إثباتها.
+   */
+  aboutPage: {
+    eyebrow: "من نحن",
+    title: "أرشيف يوثّق أساطير البرية",
+    lede: "فاونا تيفي أرشيف رقمي عربي يوثّق سير أشهر حيوانات البرية بالاسم والتاريخ والمصدر — لا ملخّصات عامة عن الأنواع، بل قصص أفراد بعينهم عاشوا وتركوا أثرًا مسجّلًا.",
+    sections: [
+      {
+        title: "ما الذي نصنعه",
+        body: "لكل أسطورة في الأرشيف صفحة كاملة: قصة مكتوبة فصلًا بفصل، وخط زمني للأحداث بتواريخها، وبطاقة حقائق موجزة، وما تيسّر من أفلام وثائقية مرتبطة بها. الهدف أن تخرج من الصفحة وأنت تعرف القصة كاملة، لا مقدّمتها.",
+      },
+      {
+        title: "كيف نعدّ المحتوى",
+        body: "نجمع المادة من التوثيق المنشور والتقارير الميدانية والأفلام الوثائقية، ثم نكتبها بالعربية والإنجليزية. حين نستعين بالذكاء الاصطناعي في الترجمة أو التحرير نقولها صراحةً في سياسة الذكاء الاصطناعي، ويظل القرار التحريري الأخير بشريًا.",
+      },
+      {
+        title: "المجاني والمميز",
+        body: "معظم الأرشيف مجاني ومموّل بالإعلانات. وبعض الأساطير محتوى مميز: فصولها الكاملة وخطها الزمني وأفلامها تُفتح باشتراك بريميوم. والخدمات المتاحة خياران لا ثالث لهما: الخطة المجانية، أو اشتراك زمني محدد أسبوعي أو شهري — دفعة واحدة لمدة معلومة، بلا تجديد تلقائي وبلا حفظ لبيانات بطاقتك، ودون أي خيار لشراء أسطورة أو محتوى فردي.",
+      },
+      {
+        title: "أين نعمل",
+        body: "نعمل من الإسكندرية في جمهورية مصر العربية، ونتعامل بالجنيه المصري عبر Paymob. الموقع متاح بالعربية والإنجليزية، والأسعار تُعرض بالعملة التي سيتم الخصم بها فعليًا.",
+      },
+    ],
+    ctaTitle: "لديك سؤال أو ملاحظة؟",
+    ctaBody: "صفحة التواصل فيها عنواننا ورقم هاتفنا وعناوين البريد المخصّصة لكل نوع من الطلبات، مع زمن الرد المُعلن لكل منها.",
+    ctaPrimary: "تواصل معنا",
+    ctaSecondary: "استكشف الأرشيف",
+  },
+
+  /**
+   * صفحة «اتصل بنا».
+   *
+   * العنوان والهاتف والبريد كلها من lib/legal/entity.ts، فلا تُكتب هنا حرفيًا:
+   * تغيير رقم في مكان واحد يجب أن يغيّره في الصفحة والفوتر والمستندات معًا.
+   */
+  contactPage: {
+    eyebrow: "اتصل بنا",
+    title: "تواصل معنا مباشرة",
+    subtitle:
+      "كل طلب له عنوان مخصّص وزمن ردّ معلن. وإن لم تكن متأكدًا إلى أين ترسل، راسلنا على العنوان العام وسنحوّله إلى الفريق المختص.",
+    addressLabel: "العنوان",
+    phoneLabel: "رقم الهاتف",
+    phoneNote: "مسبوقًا بكود الدولة (+20).",
+    emailLabel: "البريد الإلكتروني",
+    emailNote: "العنوان العام لكل ما لا يندرج تحت فئة بعينها.",
+    callAria: "اتصل بنا هاتفيًا",
+    mapLabel: "مقر العمل",
+    responseTitle: "متى نردّ",
+    responseBody:
+      "نلتزم بأزمنة ردّ معلنة لكل نوع من الطلبات، وهي مذكورة بجانب كل عنوان في القائمة أدناه. أيام العمل هي أيام العمل الرسمية في جمهورية مصر العربية.",
+    billingTitle: "استفسارات الدفع والاسترداد",
+    billingBody:
+      "لأي سؤال عن عملية دفع أو اشتراك أو طلب استرداد، راسلنا على عنوان الفوترة وأرفق معرّف العملية إن وُجد. شروط الاسترداد كاملةً في سياسة الاسترداد والإلغاء.",
+    billingCta: "سياسة الاسترداد والإلغاء",
+  },
+
   /** Cookie consent banner and preferences dialog. */
   consent: {
     bannerAria: "إشعار ملفات الارتباط",
@@ -234,7 +323,344 @@ const ar = {
     statusGranted: "الإعلانات المخصّصة مفعّلة",
     statusDenied: "الإعلانات المخصّصة موقوفة",
   },
+  /** Premium content, subscriptions and checkout. */
+  premium: {
+    badge: "مميز",
+    badgeAria: "محتوى مميز — يتطلب اشتراكًا",
+    badgeAriaUnlocked: "محتوى مميز — مفتوح في حسابك",
+    unlockedOnAccount: "هذا المحتوى المميز مفتوح في حسابك",
+    // Stated in Arabic, about an English soundtrack. The alternative — leaving
+    // it unsaid — lets an Arabic reader assume a dubbed track exists.
+    audioEnglishOnly: "الصوت متاح باللغة الإنجليزية فقط",
+    audioEnglishOnlyAria: "هذا الفيلم صوته بالإنجليزية فقط",
+    lockedTitle: "هذا المحتوى مميز",
+    lockedBody:
+      "الفصول الكاملة والأفلام الوثائقية لهذه الأسطورة متاحة لمشتركي بريميوم.",
+    subscribeCta: "اشترك في بريميوم",
+    signInFirst: "سجّل الدخول للمتابعة",
+    profileFree: "حساب مجاني",
+    profilePremium: "عضو بريميوم",
+    planLabel: "الخطة",
+    // The plans are one-off charges: activate_payment adds a period to
+    // expires_at and nothing ever re-bills. "يتجدد" would promise an automatic
+    // renewal the system does not perform, so the label states the fact —
+    // the date access runs until.
+    renewsOn: "الوصول حتى",
+    expiresOn: "ينتهي في",
+    processing: "جارٍ تحويلك إلى صفحة الدفع...",
+    chargedNotice: (amount: string) => `سيتم خصم ${amount}`,
+    fallbackNotice: (amount: string) =>
+      `عملتك المحلية غير مدعومة لدى مزوّد الدفع، وسيتم الخصم بمبلغ ${amount}.`,
+    errorGeneric: "تعذّر بدء عملية الدفع. حاول مرة أخرى.",
+    retry: "إعادة المحاولة",
+    pageEyebrow: "عضوية بريميوم",
+    pageTitle: "الأرشيف كاملًا، بلا حواجز",
+    pageSubtitle:
+      "افتح كل الفصول الكاملة والأفلام الوثائقية والخطوط الزمنية الموثّقة في أرشيف فاونا تيفي — بدفعة واحدة، بلا تجديد تلقائي، وبلا إعلانات.",
+    benefitsTitle: "ما الذي تحصل عليه",
+    perWeek: "أسبوعيًا",
+    perMonth: "شهريًا",
+    perYear: "سنويًا",
+    selectPlan: "اختر هذه الخطة",
+    selectedPlan: "الخطة المختارة",
+    checkoutCta: "المتابعة إلى الدفع",
+    checkoutLoading: "جارٍ التحضير...",
+    plansUnavailable: "تعذّر تحميل الخطط حاليًا. حاول تحديث الصفحة.",
+    usdNote: (usd: string) => `السعر الأساسي ${usd}`,
+    resultTitle: {
+      paid: "تم الدفع بنجاح",
+      pending: "جارٍ تأكيد الدفع",
+      failed: "لم تكتمل عملية الدفع",
+      cancelled: "أُلغيت عملية الدفع",
+    },
+    resultBody: {
+      paid: "تم تفعيل وصولك. يمكنك الآن قراءة كل المحتوى المميز.",
+      pending:
+        "استلمنا عمليتك وننتظر تأكيد مزوّد الدفع. لا حاجة لدفع مرة أخرى — ستُفعّل خلال دقائق.",
+      failed: "لم يتم خصم أي مبلغ. يمكنك المحاولة مرة أخرى أو استخدام وسيلة دفع أخرى.",
+      cancelled: "لم يتم خصم أي مبلغ. يمكنك العودة واختيار خطة متى شئت.",
+    },
+    backToArchive: "العودة إلى الأرشيف",
+    viewProfile: "عرض ملفي الشخصي",
+    refreshStatus: "تحديث الحالة",
+    resultNotFound: "لم نعثر على هذه العملية.",
+
+    // ---- الحاجز المميز ----
+    lockedBodyFor: (name: string) =>
+      `الفصول الكاملة والخط الزمني والأفلام الوثائقية الخاصة بـ«${name}» محفوظة لأعضاء بريميوم.`,
+    lockedBenefits: [
+      "كل الفصول الروائية كاملة",
+      "الأفلام الوثائقية بجودتها الكاملة",
+      "الخط الزمني الموثّق بالتفصيل",
+      "تصفّح بلا إعلانات",
+    ],
+    unlockCta: "افتح بريميوم",
+    /**
+     * تُعرض أسفل زر الحاجز، في الموضع الذي كان يحمل سعر شراء الأسطورة وحدها.
+     * تنص صراحةً على أن المعروض اشتراك زمني لا شراء لمحتوى منفرد — وهي الجملة
+     * التي تجعل الصفحة متسقة مع سياسة الاسترداد والإلغاء.
+     */
+    subscriptionOnlyNote:
+      "الوصول متاح باشتراك أسبوعي أو شهري فقط. لا يوجد خيار لشراء أسطورة أو محتوى فردي.",
+
+    // ---- خدمة بريميوم (قسم المجموعة) ----
+    navLabel: "بريميوم",
+    collectionEyebrow: "خدمة بريميوم",
+    collectionTitle: "المجموعة المميزة",
+    collectionSubtitle:
+      "مجموعة مختارة من أعمق ما في الأرشيف: فصول كاملة، وخطوط زمنية موثّقة، وأفلام وثائقية بجودتها الكاملة.",
+    collectionCount: (n: number) =>
+      n === 1
+        ? "أسطورة مميزة واحدة"
+        : n === 2
+          ? "أسطورتان مميزتان"
+          : `${n.toLocaleString("ar-EG")} أسطورة مميزة`,
+    collectionEmpty: "لم تُضَف أساطير مميزة بعد. تابعنا قريبًا.",
+    viewCollection: "استعرض المجموعة المميزة",
+    alsoInSections: "تجد هذه الأساطير أيضًا في أقسامها الأصلية داخل الأرشيف.",
+    collectionLeadEyebrow: "واجهة المجموعة",
+    collectionAllLabel: "المجموعة كاملة",
+    collectionIncludes: {
+      chapters: "فصول كاملة",
+      timelines: "خطوط زمنية موثّقة",
+      films: "أفلام وثائقية",
+    },
+
+    // ---- الخطط والعروض ----
+    wasPrice: (amount: string) => `بدلًا من ${amount}`,
+    // Arabic-Indic digits, matching the prices these badges sit beside —
+    // Intl formats the money that way under ar-EG, and a Western-digit
+    // percentage next to an Arabic-Indic figure reads as a rendering bug.
+    savePercent: (percent: number) => `وفّر ${percent.toLocaleString("ar-EG")}٪`,
+    bestValue: "الأفضل قيمة",
+
+    /**
+     * ما تشمله كل خطة، مكتوبًا داخل بطاقتها.
+     *
+     * مفهرَسة بمدة الفوترة لا بمعرّف الخطة: المعرّفات صفوف في قاعدة البيانات
+     * يمكن تغييرها من لوحة التحكم، أما المدة فهي عمود مقيّد بثلاث قيم فقط،
+     * ومصفوفة كاملة عليها لا يمكن أن تترك خطة بلا مميزات معروضة.
+     *
+     * الوعود هنا مقصورة على ما ينفّذه الكود فعلًا: دفعة واحدة، بلا تجديد
+     * تلقائي، وبلا خصم متكرر — لأن activate_payment يضيف مدة إلى تاريخ
+     * الانتهاء ولا يعيد الخصم أبدًا.
+     */
+    planFeatures: {
+      week: [
+        "كل ما في الخطة المجانية، بلا استثناء",
+        "الفصول الروائية الكاملة لكل أسطورة مميزة",
+        "الأفلام الوثائقية بجودتها الكاملة وبلا فواصل",
+        "الخطوط الزمنية الموثّقة حدثًا بحدث",
+        "تصفّح بلا إعلانات على الموقع كله",
+        "دفعة واحدة لسبعة أيام — بلا تجديد تلقائي",
+      ],
+      month: [
+        "كل ما في الخطة الأسبوعية، بلا استثناء",
+        "ثلاثون يومًا من الوصول الكامل بتكلفة يومية أقل",
+        "كل ما يُضاف إلى الأرشيف خلال مدة اشتراكك",
+        "تصفّح بلا إعلانات على الموقع كله",
+        "دفعة واحدة لثلاثين يومًا — بلا تجديد تلقائي",
+      ],
+      // مدة غير معروضة حاليًا (أُلغيت الخطة السنوية)، وتبقى هنا لأن العمود في
+      // قاعدة البيانات ما زال يقبلها — خطة تُفعَّل غدًا يجب ألا تظهر ببطاقة
+      // خالية من المميزات.
+      year: [
+        "كل ما في الخطة الشهرية، بلا استثناء",
+        "سنة كاملة من الوصول بأقل تكلفة يومية",
+        "كل ما يُضاف إلى الأرشيف خلال مدة اشتراكك",
+        "تصفّح بلا إعلانات على الموقع كله",
+        "دفعة واحدة لسنة كاملة — بلا تجديد تلقائي",
+      ],
+    },
+
+    /**
+     * الخطة المجانية.
+     *
+     * بطاقة معروضة لا خطة تُشترى: لا يقابلها صفّ في subscription_plans ولا
+     * يمكن الدفع مقابلها، فهي ليست زرًّا في مجموعة الاختيار وإنما وصف لما
+     * يحصل عليه الزائر الآن دون أن يدفع شيئًا.
+     */
+    freePlanName: "الخطة المجانية",
+    freePlanPrice: "مجانًا",
+    freePlanInterval: "دائمًا",
+    freePlanBilled: "بلا بطاقة وبلا أي خصم",
+    freePlanNote: "لا تحتاج إلى بيانات دفع، ولا تنتهي.",
+    freePlanCta: "ابدأ التصفّح",
+    freePlanCurrent: "خطتك الحالية",
+    freePlanFeatures: [
+      "تصفّح المكتبة الأساسية كاملة",
+      "أدوات الاكتشاف: البحث، والفئات، وعوالم البرية",
+      "بطاقات الأساطير ومقدّمات قصصها",
+      "الفيديوهات والخطوط الزمنية غير المميزة",
+      "حساب مجاني وحفظ لغتك المفضّلة",
+      "المحتوى المجاني مموّل بالإعلانات",
+    ],
+    planFeaturesHeading: "تشمل هذه الخطة",
+
+    secureNote:
+      "الدفع يتم عبر صفحة Paymob الآمنة. بيانات بطاقتك لا تمر عبر خوادمنا في أي مرحلة.",
+    leavingNote: "ستنتقل إلى صفحة الدفع الآمنة، ثم تعود إلى هنا تلقائيًا.",
+
+    // ---- تجربة نجاح الدفع ----
+    successEyebrow: "أهلًا بك في بريميوم",
+    successHeadline: "أصبحت عضوًا في بريميوم",
+    successBody: "لديك الآن وصول كامل إلى مجموعتنا المميزة، وتجربة قراءة بلا إعلانات.",
+    statusActive: "اشتراك نشط",
+    exploreCollection: "استكشف المجموعة المميزة",
+    subscriptionLabel: "الاشتراك",
+
+    // ---- حالة الحساب ----
+    profilePremiumBody: "وصول كامل لكل المحتوى المميز، وتجربة بلا إعلانات.",
+    profileFreeBody:
+      "اشترك في بريميوم للوصول إلى الفصول الكاملة والأفلام الوثائقية، وتصفّح بلا إعلانات.",
+    /**
+     * «مفتوحة» لا «مشتراة».
+     *
+     * لم يعد شراء أسطورة منفردة معروضًا، لكن هذا العدّاد لا يزال يظهر لمن
+     * اشترى قبل سحب الخيار ولمن منحه مسؤول وصولًا. الصياغة الجديدة صحيحة في
+     * الحالتين ولا توحي بوجود خيار شراء قائم.
+     */
+    profileUnlockedLegends: (n: number) =>
+      n === 1
+        ? "أسطورة واحدة مفتوحة في حسابك"
+        : n === 2
+          ? "أسطورتان مفتوحتان في حسابك"
+          : `${n.toLocaleString("ar-EG")} أساطير مفتوحة في حسابك`,
+    adFreeLabel: "بلا إعلانات",
+
+    // ---- صفحة العضوية: البطل السينمائي ----
+    heroKicker: "خدمة بريميوم",
+    heroTitleLead: "القصة كاملة.",
+    heroTitleAccent: "كما وقعت تمامًا.",
+    heroLede:
+      "خلف كل أسطورة في هذا الأرشيف عمل طويل: فصول مكتوبة بالكامل، وخط زمني موثّق حدثًا بحدث، وأفلام وثائقية بجودتها الأصلية. بريميوم يفتح ذلك كله.",
+    heroPrimaryCta: "اختر خطتك",
+
+    // ---- ما الذي يميّز بريميوم ----
+    valueEyebrow: "لماذا بريميوم",
+    valueTitle: "أربعة أشياء تتغيّر فور اشتراكك",
+    values: [
+      {
+        title: "الفصول الكاملة",
+        body: "النص الروائي الكامل لكل أسطورة مميزة، لا المقدّمة وحدها — مكتوب ومحرّر فصلًا بفصل.",
+      },
+      {
+        title: "الخط الزمني الموثّق",
+        body: "تسلسل الأحداث الحقيقية بتواريخها ومصادرها، وهو الجزء الذي يحوّل الحكاية إلى سجل.",
+      },
+      {
+        title: "الأفلام بجودتها الكاملة",
+        body: "كل فيلم وثائقي مرتبط بالأسطورة، بلا اقتطاع وبلا فواصل إعلانية.",
+      },
+      {
+        title: "قراءة بلا إعلانات",
+        body: "تختفي كل الإعلانات من الموقع طوال مدة عضويتك — على كل صفحة، لا على الصفحات المميزة وحدها.",
+      },
+    ],
+
+    // ---- قسم الأسعار ----
+    pricingEyebrow: "الخطط",
+    pricingTitle: "ادفع مرة واحدة. اقرأ كل شيء.",
+    pricingSubtitle:
+      "كل خطة تفتح الأرشيف المميز بالكامل — الفرق هو المدة وحدها. الأسعار معروضة بعملة الخصم الفعلية.",
+    perMonthEquivalent: (amount: string) => `ما يعادل ${amount} شهريًا`,
+    saveVsPlan: (percent: number, planName: string) =>
+      `أوفر بنسبة ${percent.toLocaleString("ar-EG")}٪ من خطة ${planName}`,
+    billedOnce: {
+      week: "دفعة واحدة لأسبوع كامل",
+      month: "دفعة واحدة لشهر كامل",
+      year: "دفعة واحدة لسنة كاملة",
+    },
+    planCta: "اختر هذه الخطة",
+    planActive: "خطتك النشطة",
+    currentPlanIs: (planName: string) => `أنت مشترك حاليًا في خطة ${planName}`,
+    // Paying again extends the current expiry rather than replacing it, which
+    // is what activate_payment actually does — the label must not imply the
+    // reader is about to buy something they already have.
+    extendCta: "تمديد اشتراكك",
+
+    // ---- شريط الطمأنة ----
+    trust: [
+      {
+        title: "دفع آمن عبر Paymob",
+        body: "الدفع يتم على صفحة Paymob المعتمدة. بيانات بطاقتك لا تمر عبر خوادمنا ولا تُخزّن لدينا.",
+      },
+      {
+        title: "بلا تجديد تلقائي",
+        body: "دفعة واحدة لمدة محددة. لا نحفظ بطاقتك ولا يُخصم منك شيء بعدها دون طلبك.",
+      },
+      {
+        title: "تفعيل فوري",
+        body: "بمجرد تأكيد الدفع يُفتح المحتوى المميز على حسابك مباشرة.",
+      },
+    ],
+
+    // ---- الأسئلة الشائعة ----
+    faqTitle: "أسئلة قبل الاشتراك",
+    faq: [
+      {
+        q: "هل يتجدد الاشتراك تلقائيًا؟",
+        a: "لا. كل خطة دفعة واحدة تفتح المحتوى للمدة المذكورة ثم تنتهي. لا نحتفظ ببيانات بطاقتك ولا يُخصم منك أي مبلغ بعد ذلك إلا إذا اشتريت خطة جديدة بنفسك.",
+      },
+      {
+        q: "ماذا يحدث عند انتهاء المدة؟",
+        a: "يعود حسابك إلى الوضع المجاني: يبقى الأرشيف المجاني كما هو، ويعود المحتوى المميز مغلقًا حتى تشترك مرة أخرى. لا يُحذف حسابك ولا سجل قراءتك.",
+      },
+      {
+        q: "هل أستطيع شراء أسطورة أو محتوى منفرد؟",
+        a: "لا. الخدمات المتاحة هي اشتراكات زمنية محددة (أسبوعية وشهرية) تفتح المحتوى المميز بالكامل، ولا يوجد خيار لشراء أسطورة أو محتوى فردي. وإلى جانبهما تظل الخطة المجانية متاحة دائمًا بلا أي بيانات دفع.",
+      },
+      {
+        q: "بأي عملة سيتم الخصم؟",
+        a: "المبلغ المعروض على البطاقة هو المبلغ الذي سيُخصم فعليًا وبالعملة نفسها. نحسبه على الخادم من السعر الأساسي بالدولار وسعر الصرف الحالي، ونعرضه لك قبل الانتقال إلى صفحة الدفع.",
+      },
+      {
+        q: "هل تختفي الإعلانات فعلًا؟",
+        a: "نعم، على مستوى الموقع كله طوال مدة عضويتك — وليس على الصفحات المميزة فقط.",
+      },
+    ],
+  },
   heroStats: { legends: "أسطورة", documentaries: "فيلم وثائقي", worlds: "عالمًا" },
+
+  /**
+   * نص الموافقة المعروض قبل إنشاء الحساب وقبل إتمام الدفع.
+   *
+   * الجملة الختامية (suffix) ليست حشوًا: هي التوصيف الجوهري لما يُباع، ووجودها
+   * داخل عبارة الموافقة نفسها — لا خلف رابط فقط — هو ما يجعل الإقرار بها
+   * قائمًا. عناوين المستندات هنا مكرّرة عن lib/legal/documents لأن استيراد
+   * السجلّ في مكوّن عميل يجرّ نصوص السياسات كلها إلى حزمة المتصفح.
+   */
+  /**
+   * The category landing pages at /category/[slug]. Labels only — every
+   * category *name* and description comes from `content_categories`, so
+   * adding a section never touches this block.
+   */
+  categoryPage: {
+    eyebrow: "قسم",
+    premiumEyebrow: "قسم بريميوم",
+    itemCount: (n: number) => (n === 1 ? "عنصر واحد" : `${n.toLocaleString("ar-EG")} عنصرًا`),
+    emptyTitle: "لا يوجد محتوى في هذا القسم بعد",
+    emptyBody: "نعمل على إضافة المحتوى. عُد قريبًا.",
+    backToHome: "العودة للرئيسية",
+    seeAll: "عرض الكل",
+    lockedNote: "محتوى هذا القسم متاح لأعضاء بريميوم.",
+  },
+
+  legalConsent: {
+    registerLead: "بإنشاء الحساب، أوافق على",
+    checkoutLead: "قبل إتمام الدفع، أوافق على",
+    docs: {
+      terms: "شروط الاستخدام",
+      privacy: "سياسة الخصوصية",
+      premiumScope: "نطاق اشتراك بريميوم",
+    },
+    separator: "، ",
+    lastSeparator: "، و",
+    suffix:
+      "، وأقرّ بأن اشتراك بريميوم هو اشتراك في خدمة فاونا تيفي ولا يُعدّ شراءً لأي مقطع فيديو أو فيلم وثائقي تابع لطرف ثالث، ولا ينقل إليّ أي ملكية أو حق نشر فيه.",
+    required: "يلزم إقرارك بالموافقة قبل المتابعة.",
+  },
+
   categories: {
     predators: "الشخصيات الأسطورية",
     survival: "قصص النجاة",
@@ -362,6 +788,15 @@ const en = {
     copyright: "All rights reserved. Made with passion to document the greatness of the wild.",
     backToTop: "Back to top",
     legalHeading: "Transparency",
+    /** The four pages a payment provider requires in the footer. See the Arabic note. */
+    companyHeading: "About FaunaTV",
+    companyNavAria: "Primary site links",
+    companyLinks: [
+      { href: "/about", label: "About Us" },
+      { href: "/contact", label: "Contact Us" },
+      { href: "/legal/privacy", label: "Privacy Policy" },
+      { href: "/legal/refunds", label: "Refund & Cancellation Policy" },
+    ],
     legalNavAria: "Legal links",
     legalLinks: [
       { href: "/legal", label: "Trust Center" },
@@ -442,6 +877,13 @@ const en = {
       eyebrow: "Documentary Archive",
       enterFullscreen: "Fullscreen",
       exitFullscreen: "Exit Fullscreen",
+      unavailable: "This film is not available to play right now.",
+      fileFailed: "This file could not be played in your browser.",
+      openDirect: "Open the file directly",
+      quality: "Quality",
+      qualityAuto: "Auto",
+      /** Appended to "Auto" once Auto has settled on a rendition. */
+      qualityAutoAt: (label: string) => `Auto (${label})`,
     },
     timeline: { eyebrow: "Timeline", heading: "Unforgettable Milestones" },
     related: {
@@ -498,6 +940,58 @@ const en = {
     filterNoResults: "No policy matches your search. Try another term, or write to us directly.",
     filterCount: { one: "1 document", other: "{n} documents" },
   },
+
+  /** About Us — a standalone page, not a policy. See the Arabic note. */
+  aboutPage: {
+    eyebrow: "About us",
+    title: "An archive that documents wild legends",
+    lede: "FaunaTV is a bilingual digital archive documenting the lives of the wild's best-known animals by name, date and source — not general summaries of a species, but the stories of particular individuals who lived and left a recorded trace.",
+    sections: [
+      {
+        title: "What we make",
+        body: "Every legend in the archive gets a full page: a story written chapter by chapter, a timeline of events with their dates, a concise fact card, and whatever documentary film relates to it. The aim is that you leave the page knowing the whole story, not its opening.",
+      },
+      {
+        title: "How the content is made",
+        body: "We work from published documentation, field reporting and documentary film, then write it in both Arabic and English. Where AI assists with translation or editing we say so plainly in our AI policy, and the final editorial decision stays human.",
+      },
+      {
+        title: "Free and Premium",
+        body: "Most of the archive is free and funded by advertising. Some legends are premium: their complete chapters, timeline and films unlock with a Premium subscription. There are two options and no third — the Free plan, or a fixed-period weekly or monthly subscription: a single payment for a stated period, with no automatic renewal, no card details stored with us, and no option to buy an individual legend or item.",
+      },
+      {
+        title: "Where we operate",
+        body: "We work from Alexandria, in the Arab Republic of Egypt, and settle in Egyptian pounds through Paymob. The site is published in Arabic and English, and prices are shown in the currency you will actually be charged in.",
+      },
+    ],
+    ctaTitle: "A question, or something to tell us?",
+    ctaBody: "The contact page carries our address, our phone number, and the mailbox for each category of request — each with the response time we commit to.",
+    ctaPrimary: "Contact us",
+    ctaSecondary: "Explore the archive",
+  },
+
+  /** Contact Us. Address, phone and email all come from lib/legal/entity.ts. */
+  contactPage: {
+    eyebrow: "Contact us",
+    title: "Reach us directly",
+    subtitle:
+      "Every kind of request has its own address and a published response time. If you are not sure where to write, use the general address and we will route it to the right team.",
+    addressLabel: "Address",
+    phoneLabel: "Phone",
+    phoneNote: "Dial with the country code (+20).",
+    emailLabel: "Email",
+    emailNote: "The general address, for anything that does not fall into a specific category.",
+    callAria: "Call us",
+    mapLabel: "Place of business",
+    responseTitle: "When we reply",
+    responseBody:
+      "We commit to a published response time for each kind of request; it is stated beside every address in the list below. Business days are the official working days of the Arab Republic of Egypt.",
+    billingTitle: "Payment and refund enquiries",
+    billingBody:
+      "For anything about a payment, a subscription or a refund request, write to the billing address and include the transaction reference if you have one. The full terms are in the Refund & Cancellation Policy.",
+    billingCta: "Refund & Cancellation Policy",
+  },
+
   consent: {
     bannerAria: "Cookie notice",
     bannerTitle: "Advertising and cookies",
@@ -526,7 +1020,287 @@ const en = {
     statusGranted: "Personalised ads enabled",
     statusDenied: "Personalised ads off",
   },
+  premium: {
+    badge: "PREMIUM",
+    badgeAria: "Premium content — requires a subscription",
+    badgeAriaUnlocked: "Premium content — unlocked on your account",
+    unlockedOnAccount: "This premium content is unlocked on your account",
+    audioEnglishOnly: "English audio only",
+    audioEnglishOnlyAria: "This film has English audio only",
+    lockedTitle: "This content is Premium",
+    lockedBody:
+      "The full chapters and documentary films for this legend are available to Premium subscribers.",
+    subscribeCta: "Subscribe to Premium",
+    signInFirst: "Sign in to continue",
+    profileFree: "Free account",
+    profilePremium: "Premium member",
+    planLabel: "Plan",
+    // Not "renews on": these are one-off charges, and nothing re-bills. See
+    // the note on the Arabic string.
+    renewsOn: "Access until",
+    expiresOn: "Expires on",
+    processing: "Taking you to the payment page…",
+    chargedNotice: (amount: string) => `You will be charged ${amount}`,
+    fallbackNotice: (amount: string) =>
+      `Your local currency is not supported by the payment provider, so you will be charged ${amount}.`,
+    errorGeneric: "We could not start the payment. Please try again.",
+    retry: "Try again",
+    pageEyebrow: "Premium membership",
+    pageTitle: "The whole archive, unlocked",
+    pageSubtitle:
+      "Unlock every full chapter, documentary film and sourced timeline in the FaunaTV archive — one payment, no automatic renewal, and no advertising.",
+    benefitsTitle: "What you get",
+    perWeek: "per week",
+    perMonth: "per month",
+    perYear: "per year",
+    selectPlan: "Choose this plan",
+    selectedPlan: "Selected",
+    checkoutCta: "Continue to payment",
+    checkoutLoading: "Preparing…",
+    plansUnavailable: "Plans could not be loaded right now. Please refresh the page.",
+    usdNote: (usd: string) => `Base price ${usd}`,
+    resultTitle: {
+      paid: "Payment successful",
+      pending: "Confirming your payment",
+      failed: "Payment did not complete",
+      cancelled: "Payment cancelled",
+    },
+    resultBody: {
+      paid: "Your access is active. You can now read all premium content.",
+      pending:
+        "We have your payment and are waiting for the provider to confirm it. There is no need to pay again — it will activate within a few minutes.",
+      failed: "You have not been charged. You can try again, or use a different payment method.",
+      cancelled: "You have not been charged. You can come back and choose a plan whenever you like.",
+    },
+    backToArchive: "Back to the archive",
+    viewProfile: "View my profile",
+    refreshStatus: "Refresh status",
+    resultNotFound: "We could not find that transaction.",
+
+    // ---- Paywall ----
+    lockedBodyFor: (name: string) =>
+      `The complete chapters, the sourced timeline and the documentary films for ${name} are kept for Premium members.`,
+    lockedBenefits: [
+      "Every narrative chapter in full",
+      "Documentary films at full quality",
+      "The detailed, sourced timeline",
+      "Reading with no advertising",
+    ],
+    unlockCta: "Unlock Premium",
+    /** Sits where the single-legend price used to. See the Arabic note. */
+    subscriptionOnlyNote:
+      "Access is available on a weekly or monthly subscription only. There is no option to buy an individual legend or item.",
+
+    // ---- Premium Service (the collection surface) ----
+    navLabel: "Premium",
+    collectionEyebrow: "Premium Service",
+    collectionTitle: "The Premium Collection",
+    collectionSubtitle:
+      "A curated selection of the archive's deepest work: complete chapters, sourced timelines, and documentary films at full quality.",
+    collectionCount: (n: number) => (n === 1 ? "1 premium legend" : `${n} premium legends`),
+    collectionEmpty: "No premium legends have been published yet. Check back soon.",
+    viewCollection: "Browse the Premium Collection",
+    alsoInSections: "These legends also remain in their own sections throughout the archive.",
+    collectionLeadEyebrow: "The Centrepiece",
+    collectionAllLabel: "The Full Collection",
+    collectionIncludes: {
+      chapters: "Complete chapters",
+      timelines: "Sourced timelines",
+      films: "Documentary films",
+    },
+
+    // ---- Plans and offers ----
+    wasPrice: (amount: string) => `Was ${amount}`,
+    savePercent: (percent: number) => `Save ${percent}%`,
+    bestValue: "Best value",
+
+    /** What each plan contains, printed inside its own card. See the Arabic note. */
+    planFeatures: {
+      week: [
+        "Everything in the Free plan, in full",
+        "Every complete narrative chapter, for every premium legend",
+        "All documentary films at full quality, uninterrupted",
+        "The sourced timelines, event by event",
+        "No advertising anywhere on the site",
+        "One payment for seven days — no automatic renewal",
+      ],
+      month: [
+        "Everything in the Weekly plan, in full",
+        "Thirty days of full access at a lower cost per day",
+        "Everything added to the archive while your access runs",
+        "No advertising anywhere on the site",
+        "One payment for thirty days — no automatic renewal",
+      ],
+      // Not currently offered (the yearly plan was withdrawn); kept because the
+      // database column still accepts the interval. See the Arabic note.
+      year: [
+        "Everything in the Monthly plan, in full",
+        "A full year of access at the lowest cost per day",
+        "Everything added to the archive while your access runs",
+        "No advertising anywhere on the site",
+        "One payment for a full year — no automatic renewal",
+      ],
+    },
+
+    /** The Free plan card. Displayed, never sold — see the Arabic note. */
+    freePlanName: "Free plan",
+    freePlanPrice: "Free",
+    freePlanInterval: "always",
+    freePlanBilled: "No card, no charge",
+    freePlanNote: "No payment details needed, and it does not expire.",
+    freePlanCta: "Start browsing",
+    freePlanCurrent: "Your current plan",
+    freePlanFeatures: [
+      "Browse the whole core library",
+      "The discovery tools: search, categories and the wild worlds",
+      "Legend cards and the opening of every story",
+      "All non-premium videos and timelines",
+      "A free account, and your language preference remembered",
+      "Free content is funded by advertising",
+    ],
+    planFeaturesHeading: "This plan includes",
+
+    secureNote:
+      "Payment is taken on Paymob's secure page. Your card details never pass through our servers.",
+    leavingNote: "You'll continue to the secure payment page, then return here automatically.",
+
+    // ---- Payment success experience ----
+    successEyebrow: "Welcome to Premium",
+    successHeadline: "You're a Premium member",
+    successBody:
+      "You now have full access to our exclusive Premium collection, and reading with no advertising.",
+    statusActive: "Active subscription",
+    exploreCollection: "Explore the Premium Collection",
+    subscriptionLabel: "Subscription",
+
+    // ---- Account status ----
+    profilePremiumBody: "Full access to all premium content, and an ad-free experience.",
+    profileFreeBody:
+      "Subscribe to Premium for the complete chapters and documentary films, and reading with no advertising.",
+    /** "Unlocked", not "purchased". See the Arabic note. */
+    profileUnlockedLegends: (n: number) =>
+      n === 1
+        ? "1 legend unlocked on your account"
+        : `${n} legends unlocked on your account`,
+    adFreeLabel: "Ad-free",
+
+    // ---- Membership page: cinematic hero ----
+    heroKicker: "Premium Service",
+    heroTitleLead: "The whole story.",
+    heroTitleAccent: "Exactly as it happened.",
+    heroLede:
+      "Behind every legend in this archive is the long work: chapters written out in full, a timeline sourced event by event, and the documentary films at their original quality. Premium opens all of it.",
+    heroPrimaryCta: "Choose your plan",
+
+    // ---- What Premium changes ----
+    valueEyebrow: "Why Premium",
+    valueTitle: "Four things change the moment you join",
+    values: [
+      {
+        title: "The complete chapters",
+        body: "The full narrative text for every premium legend, not just the opening — written and edited chapter by chapter.",
+      },
+      {
+        title: "The sourced timeline",
+        body: "Real events in sequence, with dates and sources. It is the part that turns a story into a record.",
+      },
+      {
+        title: "Films at full quality",
+        body: "Every documentary film tied to the legend, uncut and with no advertising breaks.",
+      },
+      {
+        title: "Reading without ads",
+        body: "Advertising disappears across the entire site for the length of your membership — every page, not only the premium ones.",
+      },
+    ],
+
+    // ---- Pricing section ----
+    pricingEyebrow: "Plans",
+    pricingTitle: "Pay once. Read everything.",
+    pricingSubtitle:
+      "Every plan unlocks the whole premium archive — the only difference is how long for. Prices are shown in the currency you will actually be charged in.",
+    perMonthEquivalent: (amount: string) => `Works out at ${amount} a month`,
+    saveVsPlan: (percent: number, planName: string) => `${percent}% cheaper than ${planName}`,
+    billedOnce: {
+      week: "One payment, a full week",
+      month: "One payment, a full month",
+      year: "One payment, a full year",
+    },
+    planCta: "Choose this plan",
+    planActive: "Your active plan",
+    currentPlanIs: (planName: string) => `You are currently on the ${planName} plan`,
+    // See the note on the Arabic string: this adds time, it does not restart.
+    extendCta: "Extend your membership",
+
+    // ---- Reassurance ----
+    trust: [
+      {
+        title: "Secure payment via Paymob",
+        body: "Payment is taken on Paymob's own certified page. Your card details never pass through our servers and are never stored by us.",
+      },
+      {
+        title: "No automatic renewal",
+        body: "One payment for a fixed period. We do not keep your card, and nothing is charged afterwards unless you ask for it.",
+      },
+      {
+        title: "Activated immediately",
+        body: "As soon as the payment is confirmed, premium content opens on your account.",
+      },
+    ],
+
+    // ---- FAQ ----
+    faqTitle: "Before you subscribe",
+    faq: [
+      {
+        q: "Does the subscription renew automatically?",
+        a: "No. Each plan is a single payment that opens the content for the period stated, then ends. We do not store your card details, and nothing further is charged unless you choose to buy another plan yourself.",
+      },
+      {
+        q: "What happens when the period ends?",
+        a: "Your account returns to the free tier: the free archive stays exactly as it is, and premium content closes again until you subscribe once more. Nothing about your account or your reading history is deleted.",
+      },
+      {
+        q: "Can I buy a single legend or item?",
+        a: "No. What we offer is fixed-period subscriptions — weekly and monthly — which unlock the whole premium archive, and there is no option to buy an individual legend or item. Alongside them, the Free plan remains available at all times with no payment details at all.",
+      },
+      {
+        q: "Which currency am I charged in?",
+        a: "The amount shown on the card is the amount actually taken, in that same currency. We calculate it on the server from the USD base price and the current exchange rate, and show it to you before you continue to payment.",
+      },
+      {
+        q: "Do the ads really go away?",
+        a: "Yes — across the whole site for the length of your membership, not only on premium pages.",
+      },
+    ],
+  },
   heroStats: { legends: "legends", documentaries: "documentary films", worlds: "worlds" },
+
+  categoryPage: {
+    eyebrow: "Section",
+    premiumEyebrow: "Premium section",
+    itemCount: (n: number) => (n === 1 ? "1 item" : `${n.toLocaleString("en-US")} items`),
+    emptyTitle: "Nothing in this section yet",
+    emptyBody: "We're adding content. Check back soon.",
+    backToHome: "Back to home",
+    seeAll: "See all",
+    lockedNote: "This section's content is available to Premium members.",
+  },
+
+  legalConsent: {
+    registerLead: "By creating an account, I agree to the",
+    checkoutLead: "Before completing payment, I agree to the",
+    docs: {
+      terms: "Terms of Use",
+      privacy: "Privacy Policy",
+      premiumScope: "Scope of the Premium Subscription",
+    },
+    separator: ", ",
+    lastSeparator: " and the ",
+    suffix:
+      ", and I acknowledge that Premium is a subscription to the FaunaTV service and is not a purchase of any third-party video or documentary, and transfers to me no ownership or copyright in it.",
+    required: "You must accept the terms before continuing.",
+  },
+
   categories: {
     predators: "Legendary Characters",
     survival: "Survival Stories",
@@ -617,6 +1391,20 @@ export function getStrings(lang: Language): UiStrings {
   return DICTIONARY[lang];
 }
 
+/**
+ * Label for one of the four categories that predate `content_categories`.
+ *
+ * Categories are database rows now, so this dictionary is no longer the
+ * authority — lib/categories.ts is, and callers that can reach it should use
+ * `categoryName` / `categoryNameBySlug` instead. This survives for the
+ * synchronous call sites that hold only a slug and cannot await a fetch, and
+ * for the offline fallback path.
+ *
+ * An unknown slug returns the slug rather than `undefined`: a card reading
+ * "one-vs-one" is a legible bug; a blank label looks like broken layout and
+ * hides its own cause.
+ */
 export function categoryLabel(lang: Language, category: LegendCategory): string {
-  return DICTIONARY[lang].categories[category];
+  const known: Record<string, string> = DICTIONARY[lang].categories;
+  return known[category] ?? category;
 }

@@ -41,6 +41,32 @@ export const LEGAL_EMAILS = {
 export type LegalEmailKey = keyof typeof LEGAL_EMAILS;
 
 /**
+ * The address a reader — or a payment provider reviewing this merchant — can
+ * actually reach the operator at.
+ *
+ * Deliberately separate from `OPERATOR.address` below. That field means
+ * *registered office*: the address on a companies-register entry, which does
+ * not exist yet and must not be invented. This is the operating location and
+ * the published contact line, which do exist. Conflating the two would put a
+ * registered office in the legal documents for an entity that has not been
+ * incorporated.
+ *
+ * `phoneDial` is the E.164 form for `tel:` hrefs; `phone` is how it is printed.
+ * Both are kept because the two differ in every locale that groups digits, and
+ * a `tel:` link built from the display string is the standard way a phone
+ * number stops being tappable.
+ */
+export const CONTACT = {
+  city: { ar: "الإسكندرية", en: "Alexandria" },
+  country: { ar: "جمهورية مصر العربية", en: "Egypt" },
+  address: { ar: "الإسكندرية، جمهورية مصر العربية", en: "Alexandria, Egypt" },
+  phone: "+20 122 475 4934",
+  phoneDial: "+201224754934",
+  /** The general address, published as the primary route in and on the footer. */
+  email: LEGAL_EMAILS.contact,
+} as const;
+
+/**
  * Published response commitments. These are promises in a legal document, so
  * they live beside the addresses they qualify rather than being retyped —
  * a support page claiming 48 hours while the contract says five days is the

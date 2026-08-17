@@ -248,6 +248,68 @@ export function IncompleteBadge({
   );
 }
 
+/**
+ * Marks a row as paywalled in an admin list.
+ *
+ * Gold rather than the red of IncompleteBadge because this is a tier, not a
+ * problem — the two sit side by side and must not read as the same class of
+ * signal. Deliberately not the public `PremiumBadge`: that one asks the server
+ * whether the *viewer* has access and swaps a lock for a tick accordingly,
+ * which is meaningless here. An admin needs one fact — is this item premium —
+ * and it must be true of the row regardless of who is signed in.
+ */
+export function AdminPremiumTag({ className = "" }: { className?: string }) {
+  return (
+    <span
+      title="محتوى مميز — يتطلب اشتراكًا"
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-gold/40 bg-accent-gold/10 px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap text-accent-gold ${className}`}
+    >
+      ♛ مميز
+    </span>
+  );
+}
+
+/**
+ * One tier filter chip. The count is rendered even when zero, so an empty
+ * tier is visibly empty rather than absent — a missing chip reads as a bug.
+ */
+export function TierChip({
+  label,
+  count,
+  active,
+  onClick,
+  tone = "neutral",
+}: {
+  label: string;
+  count: number;
+  active: boolean;
+  onClick: () => void;
+  tone?: "neutral" | "gold";
+}) {
+  const activeClass =
+    tone === "gold"
+      ? "border-accent-gold/60 bg-accent-gold/15 text-accent-gold"
+      : "border-white/30 bg-white/10 text-foreground";
+  const idleClass =
+    tone === "gold"
+      ? "border-accent-gold/25 text-accent-gold/70 hover:border-accent-gold/45 hover:text-accent-gold"
+      : "border-white/10 text-neutral-400 hover:border-white/25 hover:text-foreground";
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-bold transition-colors duration-300 ${
+        active ? activeClass : idleClass
+      }`}
+    >
+      {label}
+      <span className="tabular-nums opacity-70">{count}</span>
+    </button>
+  );
+}
+
 /** Collection-wide "N / total · X%" summary shown at the top of each admin tab. */
 export function LocalizationProgressBar({
   filled,

@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -106,6 +107,7 @@ export default function WorldScreen({
           {heroImage && (
             <Image
               src={heroImage}
+              unoptimized={needsUnoptimized(heroImage)}
               alt=""
               fill
               priority

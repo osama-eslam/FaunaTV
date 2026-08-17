@@ -3,14 +3,17 @@
 import { useMemo, useState } from "react";
 import {
   VIDEO_TYPES,
+  VIDEO_LICENSE_TYPES,
   normalizeChapters,
   type LegendRow,
   type LegendVideoInsert,
   type LegendVideoRow,
   type VideoChapter,
+  type VideoLicenseType,
   type VideoType,
 } from "@/lib/supabase";
-import { extractYouTubeId, isValidTimestamp, youTubeThumbnail } from "@/lib/youtube";
+import { extractYouTubeId, isValidTimestamp } from "@/lib/youtube";
+import { resolveVideoSource, videoThumbnail } from "@/lib/videoSource";
 import {
   useUnsavedWarning,
   type AdminCollection,
@@ -36,23 +39,169 @@ import {
   LoadingRows,
   LocalizationBadge,
   LocalizationProgressBar,
+  ToggleSwitch,
 } from "./fields";
-import { LegendSelect, ReorderControls, legendNameOf, moveItem } from "./shared";
+import ImageUploadField from "./ImageUploadField";
+import {
+  LegendSelect,
+  ReorderControls,
+  legendNameOf,
+  moveItem,
+  useLatestLegendDefault,
+} from "./shared";
 
 /** Arabic/English field pair that defines a video's localization completeness. */
 function videoLocalizationPairs(row: LegendVideoRow) {
   return [[row.title, row.title_en]] as const;
 }
 
+/** Above this, a single-rendition direct file stalls for most viewers. */
+const LARGE_FILE_BYTES = 50 * 1024 * 1024;
+
+type ProbeResult =
+  | { state: "loading" }
+  | { state: "error"; message: string }
+  | { state: "ok"; bytes: number | null; contentType: string; acceptsRanges: boolean };
+
+function formatMb(bytes: number): string {
+  return bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/**
+ * Weighs a direct media file before it is published.
+ *
+ * A direct file has no adaptive streaming — the browser pulls the one
+ * rendition that exists. A 147 MB 1080p source is a perfectly valid link that
+ * plays terribly, and nothing about the URL says so. This is the only place
+ * that fact can be surfaced while it is still cheap to act on.
+ */
+function FileWeightNotice({ probe }: { probe: ProbeResult }) {
+  if (probe.state === "loading") {
+    return <p className="mt-2 text-[11px] text-neutral-500">جارٍ فحص حجم الملف…</p>;
+  }
+  if (probe.state === "error") {
+    return <p className="mt-2 text-[11px] text-amber-300/90">{probe.message}</p>;
+  }
+
+  const heavy = probe.bytes !== null && probe.bytes > LARGE_FILE_BYTES;
+  return (
+    <div
+      className={`mt-2 rounded-xl border p-2.5 text-[11px] leading-relaxed ${
+        heavy
+          ? "border-amber-400/30 bg-amber-500/[0.06] text-amber-200"
+          : "border-white/10 bg-black/30 text-neutral-400"
+      }`}
+    >
+      <p>
+        نوع الملف: <b dir="ltr">{probe.contentType || "غير معروف"}</b>
+        {probe.bytes !== null && (
+          <>
+            {" · "}الحجم: <b dir="ltr">{formatMb(probe.bytes)}</b>
+          </>
+        )}
+      </p>
+      {heavy && (
+        <p className="mt-1">
+          هذا الملف كبير. الملفات المباشرة لا تملك جودات متعددة، فالمتصفح يحمّل هذه النسخة
+          وحدها — وستتقطّع لدى معظم المشاهدين. استخدم نسخة أصغر (‎480p أو ‎720p) إن توفّرت،
+          أو ارفع الفيلم على منصة بث.
+        </p>
+      )}
+      {!probe.acceptsRanges && (
+        <p className="mt-1">
+          هذا الخادم لا يدعم طلبات النطاق، ولن يستطيع المشاهد التنقّل داخل الفيلم دون إعادة
+          تحميله من البداية.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * What the site will actually do with the pasted link, shown before saving.
+ *
+ * The editor's real question is "did this work?", and the honest answer has
+ * three parts: which platform was recognised, whether it will play framed or
+ * as a file, and whether chapter timestamps will do anything. Showing the
+ * resolver's own output means the preview cannot drift from the live page —
+ * it is the same function the theatre calls.
+ */
+function SourcePreview({
+  source,
+  poster,
+}: {
+  source: NonNullable<ReturnType<typeof resolveVideoSource>>;
+  poster: string | null;
+}) {
+  const unrecognised = source.provider === "generic";
+  return (
+    <div
+      className={`mt-3 flex items-start gap-4 rounded-2xl border p-3 ${
+        unrecognised ? "border-amber-400/30 bg-amber-500/[0.05]" : "border-white/10 bg-black/40"
+      }`}
+    >
+      <span className="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black/60">
+        {poster ? (
+          /* A plain <img>: the preview must render any host, and next/image
+             refuses the ones missing from remotePatterns. */
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={poster} alt="معاينة الفيديو" className="h-full w-full object-cover" />
+        ) : (
+          <span className="text-[10px] text-neutral-600">لا يوجد غلاف</span>
+        )}
+      </span>
+      <div className="min-w-0 text-xs text-neutral-400">
+        <p>
+          المنصة:{" "}
+          <b dir="ltr" className={unrecognised ? "text-amber-300" : "text-accent-gold"}>
+            {source.label}
+          </b>
+        </p>
+        <p className="mt-1">
+          {source.kind === "file" ? "سيُشغَّل كملف فيديو مباشر." : "سيُعرض داخل مشغّل المنصة."}
+          {source.supportsSeek
+            ? " الانتقال إلى الفصول مدعوم."
+            : " الانتقال إلى الفصول غير مدعوم على هذه المنصة، ولن تظهر قائمة الفصول."}
+        </p>
+        {unrecognised && (
+          <p className="mt-1 text-amber-300/90">
+            لم نتعرّف على هذه المنصة. سنعرض الرابط كما هو — احفظ ثم تحقّق من الصفحة، فبعض
+            المواقع تمنع العرض داخل إطار.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Arabic labels for the rights basis an editor can assert. */
+const LICENSE_TYPE_LABELS: Record<VideoLicenseType, string> = {
+  owned: "إنتاج خاص بنا — نملك الحقوق كاملة",
+  licensed: "مرخّص تجاريًا — لدينا ترخيص بيع/عرض",
+  public_domain: "ملكية عامة (Public Domain)",
+  creative_commons: "المشاع الإبداعي (Creative Commons)",
+  permission: "إذن كتابي من صاحب الحق",
+  fair_use: "استخدام مشروع/عادل — مقتطف قصير مع نسبة",
+};
+
 type VideoDraft = {
   legend_id: string;
   title: string;
   title_en: string;
   video_type: VideoType;
-  youtube_url: string;
-  youtube_url_en: string;
+  source_url: string;
+  source_url_en: string;
+  poster_url: string;
+  poster_url_en: string;
   duration: string;
+  audio_lang: "" | "ar" | "en" | "both";
   chapters: VideoChapter[];
+  license_cleared: boolean;
+  license_type: "" | VideoLicenseType;
+  license_source: string;
+  license_note: string;
 };
 
 const emptyDraft: VideoDraft = {
@@ -60,10 +209,19 @@ const emptyDraft: VideoDraft = {
   title: "",
   title_en: "",
   video_type: "وثائقي",
-  youtube_url: "",
-  youtube_url_en: "",
+  audio_lang: "",
+  source_url: "",
+  source_url_en: "",
+  poster_url: "",
+  poster_url_en: "",
   duration: "",
   chapters: [],
+  // Off by default, deliberately: the rights assertion has to be a decision
+  // somebody makes about this specific film, never a box that arrives ticked.
+  license_cleared: false,
+  license_type: "",
+  license_source: "",
+  license_note: "",
 };
 
 export default function VideosTab({
@@ -83,6 +241,20 @@ export default function VideosTab({
   const { generate: generateLocalization, loading: localizing } = useAiLocalize();
 
   useUnsavedWarning(dirty);
+
+  /**
+   * Opens a blank video on the legend created most recently, which is almost
+   * always the one being filled in. Still fully editable, "بدون ربط" included.
+   */
+  const latestLegendId = useLatestLegendDefault({
+    legends,
+    isCreating: editingId === null,
+    currentValue: draft.legend_id,
+    onApply: (legendId) => setDraft((d) => ({ ...d, legend_id: legendId })),
+  });
+
+  /** A blank draft that keeps the default rather than resetting to no link. */
+  const freshDraft = (): VideoDraft => ({ ...emptyDraft, legend_id: latestLegendId });
 
   const set = <K extends keyof VideoDraft>(key: K, value: VideoDraft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -109,41 +281,97 @@ export default function VideosTab({
     setDirty(true);
   };
 
-  const youtubeId = useMemo(
-    () => extractYouTubeId(draft.youtube_url),
-    [draft.youtube_url]
+  // The resolver is what the public site will use, so previewing through it
+  // means the editor sees exactly what a reader will get — including which
+  // platform was detected and whether chapter seeking will work.
+  const source = useMemo(() => resolveVideoSource(draft.source_url), [draft.source_url]);
+  const sourceEn = useMemo(
+    () => resolveVideoSource(draft.source_url_en),
+    [draft.source_url_en]
   );
-  const youtubeIdEn = useMemo(
-    () => extractYouTubeId(draft.youtube_url_en),
-    [draft.youtube_url_en]
-  );
+  const previewPoster = videoThumbnail(draft.source_url, draft.poster_url);
+
+  /**
+   * Probed on blur rather than per keystroke: a half-typed URL is not a URL,
+   * and probing one would fire a request per character. Only direct files are
+   * probed — a platform embed's weight is the platform's problem, not ours.
+   */
+  const [probe, setProbe] = useState<ProbeResult | null>(null);
+  const probeFile = async () => {
+    const url = draft.source_url.trim();
+    const resolved = resolveVideoSource(url);
+    if (!url || resolved?.kind !== "file") {
+      setProbe(null);
+      return;
+    }
+    setProbe({ state: "loading" });
+    try {
+      const res = await fetch("/api/video-probe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setProbe({ state: "error", message: data.error ?? "تعذر فحص الملف." });
+        return;
+      }
+      setProbe({
+        state: "ok",
+        bytes: data.bytes ?? null,
+        contentType: data.contentType ?? "",
+        acceptsRanges: Boolean(data.acceptsRanges),
+      });
+    } catch {
+      setProbe({ state: "error", message: "تعذر فحص الملف." });
+    }
+  };
+  const previewPosterEn = videoThumbnail(draft.source_url_en, draft.poster_url_en);
 
   const chaptersValid = draft.chapters.every(
     (c) => isValidTimestamp(c.time) && c.label.trim()
   );
   const durationValid = !draft.duration.trim() || isValidTimestamp(draft.duration);
-  // The English video is optional — only block save if a URL was entered but no ID could be extracted from it.
-  const englishVideoValid = !draft.youtube_url_en.trim() || Boolean(youtubeIdEn);
+  // The English cut is optional — only block save when something was typed
+  // that is not a URL at all.
+  const englishVideoValid = !draft.source_url_en.trim() || Boolean(sourceEn);
+  // A rights basis has to accompany the assertion; a bare "yes, it's cleared"
+  // with nothing recorded is not a record of anything.
+  const licenseValid = !draft.license_cleared || Boolean(draft.license_type);
   const canSave = Boolean(
-    draft.title.trim() &&
-      youtubeId &&
-      chaptersValid &&
-      durationValid &&
-      englishVideoValid
+    draft.title.trim() && source && chaptersValid && durationValid && englishVideoValid && licenseValid
   );
 
   const save = async () => {
-    if (!canSave || !youtubeId || saving || localizing) return;
+    if (!canSave || !source || saving || localizing) return;
     setSaving(true);
+    const sourceUrl = draft.source_url.trim();
+    const sourceUrlEn = draft.source_url_en.trim();
     const values: LegendVideoInsert = {
       legend_id: draft.legend_id || null,
       title: draft.title.trim(),
       title_en: draft.title_en.trim() || null,
       video_type: draft.video_type,
-      youtube_url: draft.youtube_url.trim(),
-      youtube_id: youtubeId,
-      youtube_url_en: draft.youtube_url_en.trim() || null,
-      youtube_id_en: youtubeIdEn,
+      source_url: sourceUrl,
+      source_url_en: sourceUrlEn || null,
+      poster_url: draft.poster_url.trim() || null,
+      poster_url_en: draft.poster_url_en.trim() || null,
+      // The pre-multi-platform columns, still written so a YouTube row stays
+      // readable by anything that predates `source_url`, and left null for
+      // every other platform rather than filled with a lie.
+      youtube_url: source.provider === "youtube" ? sourceUrl : null,
+      youtube_id: extractYouTubeId(sourceUrl),
+      youtube_url_en: sourceEn?.provider === "youtube" ? sourceUrlEn : null,
+      youtube_id_en: sourceUrlEn ? extractYouTubeId(sourceUrlEn) : null,
+      license_cleared: draft.license_cleared,
+      // Cleared fields when the switch is off, so a rescinded assertion does
+      // not leave its justification behind looking current.
+      license_type: draft.license_cleared ? draft.license_type || null : null,
+      license_source: draft.license_cleared ? draft.license_source.trim() || null : null,
+      license_note: draft.license_cleared ? draft.license_note.trim() || null : null,
+      // Empty string means "not stated", which is stored as null and rendered
+      // as no claim — never as an assertion that an Arabic track exists.
+      audio_lang: draft.audio_lang || null,
       // Duration lives inside the chapters jsonb envelope (schema has no duration column).
       // Shared between AR/EN for now — see chapters_en note in the migration file.
       chapters: {
@@ -163,7 +391,7 @@ export default function VideosTab({
     setSaving(false);
     if (ok) {
       setDirty(false);
-      if (!editingId) setDraft(emptyDraft);
+      if (!editingId) setDraft(freshDraft());
     }
   };
 
@@ -175,17 +403,26 @@ export default function VideosTab({
       title: row.title,
       title_en: row.title_en ?? "",
       video_type: row.video_type,
-      youtube_url: row.youtube_url,
-      youtube_url_en: row.youtube_url_en ?? "",
+      audio_lang: row.audio_lang ?? "",
+      // Falls back to the YouTube column for rows written before the
+      // multi-platform migration backfilled `source_url`.
+      source_url: row.source_url ?? row.youtube_url ?? "",
+      source_url_en: row.source_url_en ?? row.youtube_url_en ?? "",
+      poster_url: row.poster_url ?? "",
+      poster_url_en: row.poster_url_en ?? "",
       duration: meta.duration ?? "",
       chapters: meta.items,
+      license_cleared: row.license_cleared ?? false,
+      license_type: (row.license_type as VideoLicenseType) ?? "",
+      license_source: row.license_source ?? "",
+      license_note: row.license_note ?? "",
     });
     setDirty(false);
   };
 
   const startCreate = () => {
     setEditingId(null);
-    setDraft(emptyDraft);
+    setDraft(freshDraft());
     setDirty(false);
   };
 
@@ -237,12 +474,15 @@ export default function VideosTab({
                   }
                 />
                 <span className="h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black/40">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={youTubeThumbnail(row.youtube_id)}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
+                  {(() => {
+                    const thumb = videoThumbnail(
+                      row.source_url ?? row.youtube_url,
+                      row.poster_url
+                    );
+                    if (!thumb) return null;
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    return <img src={thumb} alt="" className="h-full w-full object-cover" />;
+                  })()}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-foreground">
@@ -253,6 +493,22 @@ export default function VideosTab({
                     {normalizeChapters(row.chapters).items.length} فصول
                   </p>
                 </div>
+                {/* Which films still have no rights basis recorded is the one
+                    thing worth surfacing on every row — it is the backlog. */}
+                <span
+                  title={
+                    row.license_cleared
+                      ? "الحقوق مُقرّة"
+                      : "لم يُسجَّل أساس الحقوق لهذا الفيلم بعد"
+                  }
+                  className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                    row.license_cleared
+                      ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300"
+                      : "border-amber-400/30 bg-amber-500/10 text-amber-300"
+                  }`}
+                >
+                  {row.license_cleared ? "مُرخّص" : "بلا إقرار"}
+                </span>
                 <LocalizationBadge
                   status={getLocalizationStatus(videoLocalizationPairs(row))}
                 />
@@ -306,6 +562,23 @@ export default function VideosTab({
                 ))}
               </AdminSelect>
             </AdminField>
+
+            {/* Left unset by default. "غير محدد" stores null, which renders as
+                no claim at all — the site never tells a reader an Arabic track
+                exists unless someone chose to say so. */}
+            <AdminField label="لغة الصوت">
+              <AdminSelect
+                value={draft.audio_lang}
+                onChange={(e) =>
+                  set("audio_lang", e.target.value as VideoDraft["audio_lang"])
+                }
+              >
+                <option value="">غير محدد</option>
+                <option value="ar">عربي</option>
+                <option value="en">إنجليزي فقط — يظهر تنبيه للمشاهد</option>
+                <option value="both">عربي وإنجليزي</option>
+              </AdminSelect>
+            </AdminField>
           </div>
 
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-violet-400/20 bg-violet-500/5 p-4">
@@ -357,42 +630,46 @@ export default function VideosTab({
             </AdminField>
           </div>
           <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-            <p className="mb-3 text-xs font-bold text-neutral-300">الفيديو العربي</p>
-            <AdminField label="رابط YouTube">
+            <p className="mb-1 text-xs font-bold text-neutral-300">الفيديو العربي</p>
+            <p className="mb-3 text-[11px] leading-relaxed text-neutral-500">
+              أي منصة أو أي رابط: يوتيوب، فيميو، ديلي موشن، فيسبوك، إنستغرام، تيك توك،
+              أرشيف الإنترنت، Bunny، Cloudflare — أو رابط مباشر لملف
+              <span dir="ltr"> (.mp4 / .webm / .m3u8)</span>. نتعرّف على المنصة تلقائيًا،
+              وأي منصة غير معروفة تُعرض كما هي.
+            </p>
+            <AdminField label="رابط الفيديو">
               <AdminInput
                 dir="ltr"
-                value={draft.youtube_url}
-                onChange={(e) => set("youtube_url", e.target.value)}
-                placeholder="https://www.youtube.com/watch?v=..."
+                value={draft.source_url}
+                onChange={(e) => {
+                  set("source_url", e.target.value);
+                  setProbe(null);
+                }}
+                onBlur={() => void probeFile()}
+                placeholder="https://... أو https://cdn.example.com/film.mp4"
               />
-              {draft.youtube_url && !youtubeId && (
+              {draft.source_url.trim() && !source && (
                 <p className="mt-1 text-xs font-semibold text-red-400">
-                  تعذر استخراج معرف الفيديو من هذا الرابط.
+                  هذا ليس رابطًا صالحًا.
                 </p>
               )}
             </AdminField>
 
-            {youtubeId && (
-              <div className="mt-3 flex items-center gap-4 rounded-2xl border border-white/10 bg-black/40 p-3">
-                <span className="h-20 w-32 shrink-0 overflow-hidden rounded-lg">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={youTubeThumbnail(youtubeId)}
-                    alt="معاينة الفيديو"
-                    className="h-full w-full object-cover"
-                  />
-                </span>
-                <div className="text-xs text-neutral-400">
-                  <p>
-                    معرف الفيديو:{" "}
-                    <b dir="ltr" className="text-accent-gold">
-                      {youtubeId}
-                    </b>
-                  </p>
-                  <p className="mt-1">تم الاستخراج تلقائيًا من الرابط.</p>
-                </div>
-              </div>
-            )}
+            {source && <SourcePreview source={source} poster={previewPoster} />}
+            {source?.kind === "file" && probe && <FileWeightNotice probe={probe} />}
+
+            <div className="mt-3">
+              <ImageUploadField
+                label="صورة الغلاف (اختياري)"
+                value={draft.poster_url}
+                onChange={(url) => set("poster_url", url)}
+              />
+              <p className="mt-1 text-[11px] text-neutral-500">
+                {source?.thumbnail
+                  ? "تُستخرج الصورة تلقائيًا من المنصة — املأ هذا الحقل فقط إن أردت غلافًا مختلفًا."
+                  : "هذه المنصة لا توفّر صورة غلاف. بدون غلاف ستُستخدم صورة الأسطورة."}
+              </p>
+            </div>
           </div>
 
           <div className="rounded-2xl border border-violet-400/20 bg-violet-500/5 p-4">
@@ -405,39 +682,101 @@ export default function VideosTab({
                 — optional, provided manually
               </span>
             </p>
-            <AdminFieldEn label="YouTube URL">
+            <AdminFieldEn label="Video URL (any platform or direct file)">
               <AdminInput
                 dir="ltr"
-                value={draft.youtube_url_en}
-                onChange={(e) => set("youtube_url_en", e.target.value)}
-                placeholder="https://www.youtube.com/watch?v=..."
+                value={draft.source_url_en}
+                onChange={(e) => set("source_url_en", e.target.value)}
+                placeholder="https://..."
               />
-              {draft.youtube_url_en && !youtubeIdEn && (
+              {draft.source_url_en.trim() && !sourceEn && (
                 <p className="mt-1 text-xs font-semibold text-red-400">
-                  Could not extract a video ID from this link.
+                  This is not a valid URL.
                 </p>
               )}
             </AdminFieldEn>
 
-            {youtubeIdEn && (
-              <div className="mt-3 flex items-center gap-4 rounded-2xl border border-white/10 bg-black/40 p-3">
-                <span className="h-20 w-32 shrink-0 overflow-hidden rounded-lg">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={youTubeThumbnail(youtubeIdEn)}
-                    alt="English video preview"
-                    className="h-full w-full object-cover"
+            {sourceEn && <SourcePreview source={sourceEn} poster={previewPosterEn} />}
+
+            {sourceEn && (
+              <div className="mt-3">
+                <ImageUploadField
+                  label="Cover image (optional)"
+                  value={draft.poster_url_en}
+                  onChange={(url) => set("poster_url_en", url)}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* ---------------------------------------------------------------
+              Rights declaration.
+
+              Recording the basis per film is what makes it possible to answer
+              a rights holder, a payment processor or a platform review about
+              one specific film rather than about the archive in general.
+
+              The switch changes no permission and unlocks nothing — it writes
+              down a claim, and the fields below say what the claim rests on.
+              --------------------------------------------------------------- */}
+          <div
+            className={`rounded-2xl border p-4 transition-colors duration-300 ${
+              draft.license_cleared
+                ? "border-emerald-400/30 bg-emerald-500/[0.06]"
+                : "border-amber-400/25 bg-amber-500/[0.05]"
+            }`}
+          >
+            <p className="mb-1 text-xs font-bold text-neutral-200">حقوق النشر والترخيص</p>
+            <p className="mb-3 text-[11px] leading-relaxed text-neutral-400">
+              فعّل هذا المفتاح إذا كان لديك ترخيص بيع/عرض تجاري لهذا الفيلم، أو كان
+              الفيلم ملكية عامة. هذا إقرار منك يُحفظ مع الفيلم في السجل — لا يفتح
+              محتوى ولا يغيّر أي صلاحية.
+            </p>
+
+            <ToggleSwitch
+              label="لديّ ترخيص تجاري لهذا الفيلم أو أنه ملكية عامة"
+              checked={draft.license_cleared}
+              onChange={(checked) => set("license_cleared", checked)}
+            />
+
+            {draft.license_cleared && (
+              <div className="mt-4 space-y-3">
+                <AdminField label="أساس الحق">
+                  <AdminSelect
+                    value={draft.license_type}
+                    onChange={(e) =>
+                      set("license_type", e.target.value as VideoDraft["license_type"])
+                    }
+                  >
+                    <option value="">— اختر الأساس —</option>
+                    {VIDEO_LICENSE_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {LICENSE_TYPE_LABELS[type]}
+                      </option>
+                    ))}
+                  </AdminSelect>
+                  {!draft.license_type && (
+                    <p className="mt-1 text-xs font-semibold text-amber-400">
+                      اختر الأساس قبل الحفظ — إقرار بلا أساس ليس سجلًا.
+                    </p>
+                  )}
+                </AdminField>
+
+                <AdminField label="صاحب الحق أو مرجع الترخيص">
+                  <AdminInput
+                    value={draft.license_source}
+                    onChange={(e) => set("license_source", e.target.value)}
+                    placeholder="اسم المالك، رقم الترخيص، رابط رخصة المشاع الإبداعي، أو الأرشيف المصدر"
                   />
-                </span>
-                <div className="text-xs text-neutral-400">
-                  <p>
-                    Video ID:{" "}
-                    <b dir="ltr" className="text-accent-gold">
-                      {youtubeIdEn}
-                    </b>
-                  </p>
-                  <p className="mt-1">Extracted automatically from the link.</p>
-                </div>
+                </AdminField>
+
+                <AdminField label="ملاحظات (نطاق الترخيص، مدته، صيغة النسبة المطلوبة)">
+                  <AdminInput
+                    value={draft.license_note}
+                    onChange={(e) => set("license_note", e.target.value)}
+                    placeholder="اختياري"
+                  />
+                </AdminField>
               </div>
             )}
           </div>

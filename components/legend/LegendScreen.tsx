@@ -7,13 +7,16 @@ import { RefreshIcon } from "@/components/ui/Icon";
 import { useLegendData, type LegendPageData, type RawLegendData } from "@/lib/useLegendData";
 import { useHomeFeed, buildFeed, type HomeFeed, type LegendCardRow, type VideoWithLegend } from "@/lib/useHomeFeed";
 import type { WorldRow, LegendWorldLink } from "@/lib/supabase";
-import { youTubeThumbnail } from "@/lib/youtube";
+import { videoSourceUrl, videoThumbnail } from "@/lib/videoSource";
 import { BRAND_ACCENT } from "@/lib/constants";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import LegendHero from "./LegendHero";
 import LegendQuickFacts from "./LegendQuickFacts";
+import PremiumLock from "@/components/premium/PremiumLock";
+import PremiumUnlockedBar from "@/components/premium/PremiumUnlockedBar";
+import type { PremiumAccess } from "@/lib/premium/types";
 import LegendStory from "./LegendStory";
 import LegendGallery from "./LegendGallery";
 import LegendTimeline from "./LegendTimeline";
@@ -117,7 +120,15 @@ function HorizonSeam() {
   );
 }
 
-function LegendContent({ data, nav }: { data: LegendPageData; nav: NavData }) {
+function LegendContent({
+  data,
+  nav,
+  access,
+}: {
+  data: LegendPageData;
+  nav: NavData;
+  access: PremiumAccess;
+}) {
   const { legend, videos, chapters, timeline, related } = data;
   useTrackLegendView(legend.id);
   const worldBanner = legend.sub_category
@@ -140,17 +151,39 @@ function LegendContent({ data, nav }: { data: LegendPageData; nav: NavData }) {
           legend={legend}
           hasVideos={videos.length > 0}
           hasChapters={chapters.length > 0}
-          videoPosterUrl={videos[0] ? youTubeThumbnail(videos[0].youtube_id) : null}
+          videoPosterUrl={
+            videos[0]
+              ? videoThumbnail(videoSourceUrl(videos[0]), videos[0].poster_url)
+              : null
+          }
         />
       </div>
 
       <LegendQuickFacts legend={legend} />
       <HorizonSeam />
 
-      <LegendStory descText={legend.desc_text} chapters={chapters} />
-      <LegendGallery chapters={chapters} />
-      <LegendTimeline timeline={timeline} />
-      <LegendVideoTheatre videos={videos} />
+      {/* Locked premium legend. By this point RLS has already withheld the
+          chapters, timeline and videos, so those arrays are empty — the lock
+          stands in for four empty sections rather than hiding populated ones.
+          Removing this component would produce a bare page, not a leak. */}
+      {legend.is_premium && !access.hasAccess ? (
+        <PremiumLock legend={legend} />
+      ) : (
+        <>
+          {/* Premium identity survives being unlocked. The legend is still
+              premium content; only this reader's relationship to it changed. */}
+          {legend.is_premium && <PremiumUnlockedBar />}
+          <LegendStory descText={legend.desc_text} chapters={chapters} />
+          <LegendGallery chapters={chapters} />
+          <LegendTimeline timeline={timeline} />
+          {/* The legend's own artwork stands in for any film whose platform
+              exposes no thumbnail (Vimeo, Facebook, a direct .mp4). */}
+          <LegendVideoTheatre
+            videos={videos}
+            fallbackImage={legend.backdrop_image_url || legend.card_image_url}
+          />
+        </>
+      )}
 
       <Suspense fallback={<div className="py-16 md:py-24" />}>
         <LegendRelated items={related} />
@@ -167,8 +200,13 @@ export default function LegendScreen({
   slug,
   initialData,
   initialFeedData,
+  // Defaults to permissive because a free legend never consults it, and a
+  // premium one has RLS behind it regardless of what is passed here.
+  access = { hasAccess: true },
 }: {
   slug: string;
+  /** Premium access decision, computed on the server. */
+  access?: PremiumAccess;
   /** Complete server-fetched page payload — see lib/seo/fetchForMetadata.ts. */
   initialData?: RawLegendData;
   initialFeedData?: {
@@ -211,5 +249,5 @@ export default function LegendScreen({
   if (state.status === "empty")
     return <StatusScreen title={t.legendPage.notFoundTitle} message={t.legendPage.notFoundMessage} nav={nav} />;
 
-  return <LegendContent data={state.data} nav={nav} />;
+  return <LegendContent data={state.data} nav={nav} access={access} />;
 }

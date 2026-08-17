@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 import Image from "next/image";
+import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
 import Badge from "./Badge";
 import { PlayIcon } from "./Icon";
@@ -11,7 +12,13 @@ type VideoCardBase = {
   title: string;
   subtitle?: string;
   badge?: string;
-  image: string;
+  /**
+   * Optional because not every platform exposes a derivable thumbnail (Vimeo,
+   * Facebook, a direct .mp4) and a caller may have no artwork to fall back on.
+   * The card then draws its own surface — `<Image src="">` renders a broken
+   * image and warns, which is a worse answer than no image.
+   */
+  image?: string | null;
   duration?: string | null;
   isActive?: boolean;
   size?: "md" | "lg";
@@ -53,14 +60,22 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
         aria-hidden="true"
       />
 
-      <Image
-        src={image}
-        alt={title}
-        fill
-        sizes="(min-width: 640px) 376px, 312px"
-        loading="lazy"
-        className="object-cover transition-transform duration-[1400ms] ease-[var(--ease-cine)] group-hover:scale-[1.045]"
-      />
+      {image ? (
+        <Image
+          src={image}
+          unoptimized={needsUnoptimized(image)}
+          alt={title}
+          fill
+          sizes="(min-width: 640px) 376px, 312px"
+          loading="lazy"
+          className="object-cover transition-transform duration-[1400ms] ease-[var(--ease-cine)] group-hover:scale-[1.045]"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(201,169,106,0.14),transparent_65%)]"
+        />
+      )}
 
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute inset-0 bg-gradient-to-b from-black/18 via-transparent to-transparent" />
