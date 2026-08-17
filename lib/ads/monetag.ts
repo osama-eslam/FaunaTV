@@ -81,7 +81,7 @@ export const REQUIRE_CONSENT: boolean = false;
  * that a real visitor would meet an overlay while still reading the first
  * screen, which is the behaviour that makes people leave.
  */
-const FAST_TIMERS: boolean = true;
+const FAST_TIMERS: boolean = false;
 
 /* ------------------------------------------------------------------ */
 /* Timing                                                              */
