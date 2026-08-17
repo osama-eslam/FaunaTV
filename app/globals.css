@@ -404,6 +404,19 @@ html {
   animation: poster-float 6.5s ease-in-out infinite;
 }
 
+/* Lets a PosterCard take the width of its container instead of holding the
+   fixed width its variant carries. Used by the Premium collection grid, where
+   the column count is driven by the viewport rather than by the card.
+
+   Plain CSS rather than a Tailwind utility on purpose: `w-full` and
+   `w-[210px]` are both single-class width utilities, so which one wins depends
+   on their order in the generated stylesheet rather than on anything visible
+   at the call site. A descendant selector is 0,1,1 against their 0,1,0 and
+   settles it outright, with no `!important` and no ordering assumption. */
+.poster-fluid > a {
+  width: 100%;
+}
+
 /* Ambient layer vignette — keeps hovered artwork from reaching the edges. */
 .ambient-vignette {
   background: radial-gradient(

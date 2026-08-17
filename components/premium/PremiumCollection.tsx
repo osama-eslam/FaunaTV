@@ -112,13 +112,19 @@ export default function PremiumCollection({ legends }: { legends: LegendCardRow[
             </div>
           )}
 
-          {/* A grid rather than the old flex-wrap. PosterCard carries its own
-              fixed width, so the cell is only there to align the rows — hence
-              `justify-items-center`. Five columns at the widest breakpoint,
-              against the previous three, is most of what stops this reading as
-              a stack. */}
+          {/* A grid rather than the old flex-wrap, with the cards made fluid by
+              `poster-fluid` (globals.css).
+
+              The fluid part is not decoration. PosterCard's `collection` size
+              is a fixed `w-[210px] sm:w-[244px] shrink-0`, and this grid asks
+              for more columns than that width fits at every single breakpoint —
+              2×210 needs 440px of a 360px phone's 312 usable, and 5×244 needs
+              1380 of an xl screen's 1200. The cards overflowed their cells and
+              ran into each other. Letting them take the cell width instead
+              fixes it at every size at once, rather than hand-tuning a column
+              count per breakpoint and hoping the next screen size agrees. */}
           <div
-            className={`grid grid-cols-2 justify-items-center gap-x-5 gap-y-11 sm:grid-cols-3 sm:gap-x-7 sm:gap-y-14 lg:grid-cols-4 xl:grid-cols-5 ${
+            className={`grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4 lg:gap-x-7 xl:grid-cols-5 xl:gap-x-8 ${
               lead ? "mt-9" : "mt-12"
             }`}
           >
@@ -127,7 +133,7 @@ export default function PremiumCollection({ legends }: { legends: LegendCardRow[
               return (
                 <div
                   key={item.id}
-                  className="reveal-stagger reveal-in w-full max-w-[244px]"
+                  className="reveal-stagger reveal-in poster-fluid w-full"
                   style={{ "--stagger-index": Math.min(index, 12) } as CSSProperties}
                 >
                   {/* The catalogue number. Small, muted, and outside the poster

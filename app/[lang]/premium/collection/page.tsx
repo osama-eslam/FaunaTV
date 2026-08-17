@@ -96,8 +96,19 @@ export default async function PremiumCollectionPage({
 
   return (
     <LegalPageShell initialFeedData={feed}>
-      <PremiumAtmosphere />
+      {/* Inside <main>, not beside it, and that placement is the whole reason
+          this layer is visible at all.
+
+          LegalPageShell's root is `relative … bg-background`. `relative` with
+          no z-index creates no stacking context, so a `-z-10` child sitting
+          next to <main> painted *behind* that opaque background and could
+          never be seen. <main> below carries `relative z-10` — a real stacking
+          context — so a negative-z child of it paints behind the page's
+          content while the context as a whole still sits above the shell's
+          background. It also keeps the layer out of the Footer, which has no
+          z-index of its own to defend itself with. */}
       <main className="relative z-10 flex-1">
+        <PremiumAtmosphere />
         <PremiumSectionHeader
           eyebrow={t.premium.collectionEyebrow}
           title={t.premium.collectionTitle}

@@ -61,7 +61,12 @@ export default function PremiumAtmosphere() {
       {WASHES.map((wash) => (
         <div
           key={`${wash.box}-${wash.tint}`}
-          className={`animate-float-drift absolute rounded-full blur-[100px] ${wash.box}`}
+          // Lighter blur on phones. A 100px blur over four elements each the
+          // size of most of the viewport is one of the more expensive things a
+          // mobile GPU can be asked to composite every frame, and at phone
+          // dimensions 60px already reads as an edgeless wash — the extra
+          // radius buys nothing visible and costs frames.
+          className={`animate-float-drift absolute rounded-full blur-[60px] sm:blur-[100px] ${wash.box}`}
           style={{
             background: `radial-gradient(circle at 50% 50%, rgb(${wash.tint} / ${wash.peak}) 0%, rgb(${wash.tint} / 0) 68%)`,
             animationDuration: `${wash.seconds}s`,
