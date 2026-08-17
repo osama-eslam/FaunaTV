@@ -14,6 +14,7 @@ import {
   vignetteAllowedAt,
   IN_PAGE_PUSH,
   IN_PAGE_PUSH_AFTER_MS,
+  REQUIRE_CONSENT,
   VIGNETTE,
   VIGNETTE_AFTER_MS,
   VIGNETTE_AFTER_PAGEVIEWS,
@@ -27,17 +28,18 @@ import {
  * the same reasons: a subscriber sees no ads, and a script that has executed
  * cannot be withdrawn, so the only reliable suppression is to never inject it.
  *
- * The third gate is new and is the one AdSense does not need. AdSense runs
- * under Google Consent Mode, which lets it serve without cookies until the
- * visitor accepts — that is the mechanism that makes it lawful to show an
- * AdSense unit to an undecided EU visitor, and it is documented as such in the
- * Cookie Policy. Monetag has no equivalent signal: its tags either run and set
- * what they set, or do not run. So the honest mapping of the promise the Cookie
- * Policy already makes — "when you accept, we load the advertising scripts" —
- * is that these three load on `granted` and on nothing less.
+ * There was a third gate, and it is currently off. It is the one AdSense does
+ * not need: AdSense runs under Google Consent Mode, which lets it serve without
+ * cookies until the visitor accepts, whereas Monetag has no equivalent signal —
+ * its tags either run and set what they set, or do not run. So consent-gating
+ * Monetag meant loading it on `granted` and on nothing less, which in practice
+ * meant loading it for the minority who press Accept.
  *
- * That gate costs reach. It is still the right default, and it is one constant
- * away from being loosened if the traffic mix ever justifies revisiting it.
+ * `REQUIRE_CONSENT` in lib/ads/monetag.ts now turns that gate off, and the
+ * three formats load for every non-subscriber. The reach that buys, and the
+ * disclosure debt it creates in the Cookie Policy, are both written up at that
+ * constant. Setting it back to `true` restores the old behaviour and needs no
+ * edit in this file.
  */
 
 /**
@@ -102,14 +104,27 @@ export default function MonetagAds() {
   const granted = consent?.consent?.advertising === "granted";
 
   /**
-   * Both gates have to have *answered*, not merely be falsy. `premiumReady` is
+   * The advertising permission, and whether it has been established yet.
+   *
+   * Both collapse to a constant `true` while `REQUIRE_CONSENT` is off, which is
+   * the point: with the gate disabled there is nothing to wait for, so the
+   * readiness half has to go too. Waiting on `consentReady` anyway would leave
+   * the whole thing hostage to a provider that is no longer consulted — and
+   * `useConsent()` returns null outside a ConsentProvider, so `consentReady`
+   * would then be false forever and no ad would ever load.
+   */
+  const consentOk = REQUIRE_CONSENT ? granted : true;
+  const consentSettled = REQUIRE_CONSENT ? consentReady : true;
+
+  /**
+   * The gates have to have *answered*, not merely be falsy. `premiumReady` is
    * false while auth settles and `consentReady` is false until the browser has
    * been read; treating either of those beats as "no subscription, no consent"
    * is what would flash an interstitial at a subscriber on every hard
    * navigation.
    */
-  const settled = premiumReady && consentReady;
-  const eligible = settled && granted && !isPremium && !adsSuppressedOn(pathname);
+  const settled = premiumReady && consentSettled;
+  const eligible = settled && consentOk && !isPremium && !adsSuppressedOn(pathname);
 
   // Counted for every route, including the suppressed ones. The visitor moving
   // through a suppressed page has still moved through a page, and the vignette
@@ -124,21 +139,25 @@ export default function MonetagAds() {
    *
    * The unregister branch is the important half. A service worker outlives the
    * page that registered it, so a reader who subscribes — or who withdraws
-   * consent from the footer — would otherwise keep receiving push ads from a
-   * worker no page is willing to register any more. Route suppression is
-   * deliberately not consulted: the worker is a site-wide object, and tearing
-   * it down and rebuilding it as someone walks past /login would be churn with
-   * no one served by it.
+   * consent from the footer, while `REQUIRE_CONSENT` is on — would otherwise
+   * keep receiving push ads from a worker no page is willing to register any
+   * more. Route suppression is deliberately not consulted: the worker is a
+   * site-wide object, and tearing it down and rebuilding it as someone walks
+   * past /login would be churn with no one served by it.
+   *
+   * With the consent gate off, subscribing is the only thing that takes the
+   * worker down again. Withdrawing advertising consent no longer does, because
+   * granting it was never what put the worker there.
    */
   useEffect(() => {
     if (!settled) return;
 
-    if (isPremium || !granted) {
+    if (isPremium || !consentOk) {
       void unregisterPushWorker();
       return;
     }
     void registerPushWorker();
-  }, [settled, isPremium, granted]);
+  }, [settled, isPremium, consentOk]);
 
   /**
    * In-Page Push, fifteen seconds in.

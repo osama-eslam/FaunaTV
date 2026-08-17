@@ -46,6 +46,44 @@ export const VIGNETTE: MonetagTag = {
 export const PUSH_WORKER_URL = "/sw.js";
 
 /* ------------------------------------------------------------------ */
+/* Switches                                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Whether the three Monetag products wait for an explicit
+ * `advertising: "granted"` before loading.
+ *
+ * **Currently false.** The formats load for every non-subscriber regardless of
+ * what the cookie banner has or has not been told.
+ *
+ * This is the constant the header comment in components/ads/MonetagAds.tsx
+ * always described, now flipped. Setting it back to `true` restores the
+ * consent-gated behaviour with no other edit anywhere.
+ *
+ * What flipping it costs, recorded here because the reason is not visible from
+ * the call site: Monetag has no Consent Mode equivalent — its tags either run
+ * and set what they set, or do not run — so with this false, a third-party
+ * network establishes storage on an EU/UK visitor's device before that visitor
+ * has accepted anything. The Cookie Policy (lib/legal/documents/cookies.ts,
+ * section 4) currently describes only AdSense and only under "your consent
+ * required", so it does not yet describe what this site actually does. That
+ * document needs a Monetag entry for as long as this stays false.
+ */
+export const REQUIRE_CONSENT: boolean = false;
+
+/**
+ * Short delays for testing, so a format can be seen without sitting on a page
+ * for a minute and a half.
+ *
+ * **Set this back to false before this is considered shipped.** The production
+ * numbers are the right-hand side of each pair below and are the ones the
+ * reasoning in this file is written about; the testing numbers are short enough
+ * that a real visitor would meet an overlay while still reading the first
+ * screen, which is the behaviour that makes people leave.
+ */
+const FAST_TIMERS: boolean = true;
+
+/* ------------------------------------------------------------------ */
 /* Timing                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -55,11 +93,18 @@ export const PUSH_WORKER_URL = "/sw.js";
  * where a visitor has committed to reading; a second page view says the same
  * thing faster and more reliably, so whoever gets there first wins.
  */
-export const VIGNETTE_AFTER_MS = 90_000;
+export const VIGNETTE_AFTER_MS = FAST_TIMERS ? 8_000 : 90_000;
 export const VIGNETTE_AFTER_PAGEVIEWS = 2;
 
-/** Half an hour between vignettes for the same visitor. */
-export const VIGNETTE_MIN_GAP_MS = 30 * 60 * 1000;
+/**
+ * Half an hour between vignettes for the same visitor.
+ *
+ * Shortened for testing too, and it has to be: at the production value the
+ * first vignette is followed by thirty minutes of nothing, which is
+ * indistinguishable from the thing being broken. Clearing `wl:ads:vignette`
+ * from localStorage resets the cap by hand.
+ */
+export const VIGNETTE_MIN_GAP_MS = FAST_TIMERS ? 60_000 : 30 * 60 * 1000;
 
 /**
  * In-Page Push waits fifteen seconds after mount. Short enough to catch almost
@@ -68,7 +113,7 @@ export const VIGNETTE_MIN_GAP_MS = 30 * 60 * 1000;
  * Contentful Paint measurement that a third-party script landing early would
  * otherwise spoil.
  */
-export const IN_PAGE_PUSH_AFTER_MS = 15_000;
+export const IN_PAGE_PUSH_AFTER_MS = FAST_TIMERS ? 3_000 : 15_000;
 
 /* ------------------------------------------------------------------ */
 /* Script injection                                                    */
