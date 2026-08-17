@@ -55,17 +55,17 @@ export default function PremiumCollection({ legends }: { legends: LegendCardRow[
   }
 
   /**
-   * The centrepiece is an editorially flagged legend when there is one, and the
-   * first row otherwise. `is_featured` is already the admin panel's word for
-   * "this one leads", so this surface honours it rather than inventing a second
-   * notion of prominence that an editor would have no way to control.
+   * The centrepiece is simply the first row, because the order arriving here has
+   * already been rotated by the page (lib/premium/rotation.ts). Choosing here
+   * as well would fight that — the grid would rotate while the top of the page
+   * stayed pinned to the same legend.
+   *
+   * This replaces an earlier preference for `is_featured`. Rotation and a fixed
+   * editorial pick are the same slot, and rotation is what this surface is now
+   * asked to do; `is_featured` still leads its own shelves everywhere else.
    */
-  const leadIndex = legends.length >= MIN_FOR_LEAD
-    ? Math.max(0, legends.findIndex((row) => row.is_featured))
-    : -1;
-
-  const lead = leadIndex >= 0 ? legends[leadIndex] : null;
-  const rest = leadIndex >= 0 ? legends.filter((_, i) => i !== leadIndex) : legends;
+  const lead = legends.length >= MIN_FOR_LEAD ? legends[0] : null;
+  const rest = lead ? legends.slice(1) : legends;
 
   const included = [
     t.premium.collectionIncludes.chapters,

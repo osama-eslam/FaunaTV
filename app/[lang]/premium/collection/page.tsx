@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import LegalPageShell from "@/components/legal/LegalPageShell";
+import PremiumAtmosphere from "@/components/premium/PremiumAtmosphere";
 import PremiumCollection from "@/components/premium/PremiumCollection";
 import PremiumSectionHeader from "@/components/premium/PremiumSectionHeader";
+import { rotationSeed, shuffled } from "@/lib/premium/rotation";
 import { LinkButton } from "@/components/ui/Button";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
@@ -29,6 +31,22 @@ import {
  * additional query, and no chance of this list disagreeing with the shelves on
  * the home page.
  */
+
+/**
+ * Regenerate every half minute.
+ *
+ * This is what makes the rotation in lib/premium/rotation.ts visible. Without
+ * it the page is prerendered once at build and the "random" arrangement is
+ * random exactly once, then frozen until the next deploy — the same centrepiece
+ * for every visitor for as long as the deploy lives.
+ *
+ * Thirty seconds rather than per-request: the arrangement changes often enough
+ * that returning to the page shows something new, while one Supabase read still
+ * serves everyone who arrives inside the window. `force-dynamic` would rotate
+ * for literally every visit and cost a full feed query each time, which is a
+ * poor trade for a marketing surface whose content changes weekly at most.
+ */
+export const revalidate = 30;
 
 export async function generateMetadata({
   params,
@@ -68,10 +86,17 @@ export default async function PremiumCollectionPage({
   const t = getStrings(lang);
 
   const feed = await getHomeFeedForHydration();
-  const premiumLegends = feed.legends.filter((legend) => legend.is_premium);
+  // Rotated here rather than inside the client component, so the HTML that ships
+  // is already the arrangement the visitor sees — no post-hydration reshuffle,
+  // and the hero's `priority` preload points at the image actually rendered.
+  const premiumLegends = shuffled(
+    feed.legends.filter((legend) => legend.is_premium),
+    rotationSeed()
+  );
 
   return (
     <LegalPageShell initialFeedData={feed}>
+      <PremiumAtmosphere />
       <main className="relative z-10 flex-1">
         <PremiumSectionHeader
           eyebrow={t.premium.collectionEyebrow}
