@@ -418,6 +418,13 @@ const ar = {
     collectionEmpty: "لم تُضَف أساطير مميزة بعد. تابعنا قريبًا.",
     viewCollection: "استعرض المجموعة المميزة",
     alsoInSections: "تجد هذه الأساطير أيضًا في أقسامها الأصلية داخل الأرشيف.",
+    collectionLeadEyebrow: "واجهة المجموعة",
+    collectionAllLabel: "المجموعة كاملة",
+    collectionIncludes: {
+      chapters: "فصول كاملة",
+      timelines: "خطوط زمنية موثّقة",
+      films: "أفلام وثائقية",
+    },
 
     // ---- الخطط والعروض ----
     wasPrice: (amount: string) => `بدلًا من ${amount}`,
@@ -1094,6 +1101,13 @@ const en = {
     collectionEmpty: "No premium legends have been published yet. Check back soon.",
     viewCollection: "Browse the Premium Collection",
     alsoInSections: "These legends also remain in their own sections throughout the archive.",
+    collectionLeadEyebrow: "The Centrepiece",
+    collectionAllLabel: "The Full Collection",
+    collectionIncludes: {
+      chapters: "Complete chapters",
+      timelines: "Sourced timelines",
+      films: "Documentary films",
+    },
 
     // ---- Plans and offers ----
     wasPrice: (amount: string) => `Was ${amount}`,
