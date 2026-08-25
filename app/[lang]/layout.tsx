@@ -11,6 +11,7 @@ import ConsentProvider from "@/components/consent/ConsentProvider";
 import ConsentBanner from "@/components/consent/ConsentBanner";
 import AdsLoader from "@/components/ads/AdsLoader";
 import MonetagAds from "@/components/ads/MonetagAds";
+import { IN_PAGE_PUSH, VIGNETTE } from "@/lib/ads/monetag";
 import { dirFor } from "@/lib/i18n/dir";
 import {
   SITE_URL,
@@ -122,8 +123,68 @@ export default async function LangLayout({
       lang={lang}
       dir={dirFor(lang)}
       data-scroll-behavior="smooth"
+      data-in-page-push="on"
       className={`${tajawal.variable} ${readexPro.variable} h-full antialiased`}
     >
+      <head>
+        {/* Monetag's two display tags, as literal <script> elements inside
+            <head> of the server-rendered HTML.
+
+            This placement is a requirement, not a preference. Monetag support
+            state it directly — the tag belongs "between <head> and </head>
+            tags" — and their verification crawler reads the raw HTML response,
+            never the DOM a browser builds after running JavaScript. Anything
+            injected by client code is invisible to it.
+
+            Two earlier arrangements both failed that test and are worth naming
+            so neither is reintroduced:
+
+            1. `document.createElement('script')` from an effect in
+               components/ads/MonetagAds.tsx. Correct in a browser, absent from
+               View Source, so the crawler saw nothing.
+
+            2. `<Script strategy="beforeInteractive">`. The Next.js docs say
+               such scripts are "injected into the initial HTML from the
+               server" and land in the head — in the App Router that is not
+               what reaches the wire. next/script emits
+
+                 <script>(self.__next_s=self.__next_s||[]).push([src,{…}])</script>
+
+               into <body>, and Next's own runtime creates the real element
+               later in the browser (see the `appDir` branch of
+               next/dist/client/script.js: "Before interactive scripts need to
+               be loaded by Next.js' runtime instead of native <script> tags").
+               The crawler gets a JSON array, not a script src. Verified
+               against this site's live HTML, where the beforeInteractive
+               Consent Mode block below sits in <body> in exactly that form.
+
+            A plain React-rendered <script> has neither problem: React writes
+            it into the SSR stream verbatim, so it is in View Source, in <head>,
+            on every prerendered page. `data-cfasync="false"` and `async` are
+            part of Monetag's own published snippet and are kept as they issue
+            it.
+
+            The cost, recorded because it is invisible from here: a tag in the
+            static shell cannot be conditional. The premium check and the route
+            suppression list that used to gate these two formats are gone —
+            this layout is a Server Component with no session read, deliberately
+            (see AdsLoader below), and giving it one would opt the entire site
+            out of static generation. Both tags now load for every visitor on
+            every page. Restoring either gate means giving up the head
+            placement, i.e. giving up the thing Monetag asked for. */}
+        <script
+          async
+          data-cfasync="false"
+          src={IN_PAGE_PUSH.src}
+          data-zone={IN_PAGE_PUSH.zone}
+        />
+        <script
+          async
+          data-cfasync="false"
+          src={VIGNETTE.src}
+          data-zone={VIGNETTE.zone}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-background font-sans">
         {/* Google Consent Mode v2 defaults.
 
@@ -167,11 +228,13 @@ export default async function LangLayout({
             <LanguagePreferenceRedirect lang={lang} />
             <PageTransition>{children}</PageTransition>
             <ConsentBanner />
-            {/* Monetag's two overlay formats and its push service worker.
-                Inside ConsentProvider rather than beside AdsLoader below,
-                because unlike AdSense these have no Consent Mode equivalent
-                and so have to read the decision itself — see the component
-                for why that gate is `granted` and not merely "decided". */}
+            {/* All that is left of the Monetag client manager: the push
+                service worker. The two display tags moved to <head> above,
+                where the network requires them; this registers and — for a
+                subscriber — unregisters public/sw.js, which is the one Monetag
+                product that genuinely cannot be a static tag, because a
+                service worker outlives the page and has to be torn down
+                explicitly when someone subscribes. */}
             <MonetagAds />
           </LanguageProvider>
         </ConsentProvider>

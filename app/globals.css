@@ -526,9 +526,11 @@ html {
    fixed overlay is a fight this stylesheet would lose on their next release —
    and their terms are not friendly to it either.
 
-   So the site moves instead. components/ads/MonetagAds.tsx sets
-   `data-in-page-push="on"` on <html> at the moment it injects the tag, and
-   these rules give the bottom of the viewport back: page content gains enough
+   So the site moves instead. app/[lang]/layout.tsx sets
+   `data-in-page-push="on"` on <html> in the static shell — the tag is a
+   literal <script> in <head> now and loads on every page, so there is no
+   longer a moment of injection to hook. These rules give the bottom of the
+   viewport back: page content gains enough
    padding that the footer can always be scrolled clear of the box, and this
    site's own bottom-anchored chrome lifts above it.
 
@@ -536,8 +538,9 @@ html {
    tall with its close control. Generous on purpose: too much space costs a
    little scroll, too little costs a covered button.
 
-   Nothing here applies until the tag is actually on the page, so a subscriber,
-   a visitor who declined, and every server-rendered page are all untouched.
+   Reserved unconditionally now, including for subscribers and for visitors who
+   declined. That is the trade the head placement forced: the space costs a
+   little scroll, a covered button costs more.
 */
 
 html[data-in-page-push="on"] {
@@ -549,8 +552,8 @@ html[data-in-page-push="on"] body {
 }
 
 /* Toasts are the one piece of fixed chrome that can share the screen with the
-   box — the consent banner cannot, since the tag only loads once consent has
-   been granted and the banner has gone. */
+   box. The consent banner can now collide with it — the tag no longer waits for
+   consent — which is one more reason the cookie policy needs updating. */
 html[data-in-page-push="on"] [data-bottom-safe] {
   bottom: calc(1.5rem + var(--ad-safe-bottom));
 }
