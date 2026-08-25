@@ -5,32 +5,29 @@ import { useConsent } from "@/components/consent/ConsentProvider";
 import { usePremiumStatus } from "@/lib/premium/usePremiumStatus";
 import {
   registerPushWorker,
+  releaseHeldTags,
   unregisterPushWorker,
   REQUIRE_CONSENT,
 } from "@/lib/ads/monetag";
 
 /**
- * The Monetag push service worker, registered and unregistered symmetrically.
- * Renders nothing.
+ * The Monetag gate. Renders nothing.
  *
- * This file used to be the whole Monetag manager: it injected tag.min.js and
- * vignette.min.js from effects, on dwell timers, behind a premium check and a
- * suppressed-route list. All of that is gone, and the reason is in the head of
- * app/[lang]/layout.tsx — Monetag requires those two tags to be literal
- * <script> elements between <head> and </head> in the server HTML, because
- * their crawler reads the raw response and never runs JavaScript. A tag in the
- * static shell cannot be conditional, so the gates went with it.
+ * Two jobs, and they answer to the same question from opposite sides.
  *
- * What survives here is the one product that has to stay client-side. A
- * service worker outlives the page that registered it: a reader who subscribes
- * would otherwise keep receiving push ads from a worker no page is willing to
- * register any more. Declining to register on later visits does not undo an
- * existing registration — only unregistering does — so this has to run, and it
- * has to run on both edges.
+ * The display tags are already in the document — real <script> elements in
+ * <head>, which is what Monetag require and what their crawler reads. The
+ * inline guard above them removed them before they could execute, so nothing
+ * has run yet. This component is what puts them back, and it does so only once
+ * the server has said the visitor is not a subscriber. A subscriber's browser
+ * therefore never executes the tags at all: there is no ad to hide, no flash to
+ * cover, and nothing that has to be unwound. See lib/ads/monetag.ts.
  *
- * Route suppression is deliberately not consulted, as before: the worker is a
- * site-wide object, and tearing it down and rebuilding it as someone walks
- * past /login would be churn with no one served by it.
+ * The push service worker runs the other way round. It has no tag in the HTML,
+ * so the default is off and registering is the positive act — but a worker
+ * outlives the page that registered it, so declining to register on later
+ * visits does not undo an existing registration. Only unregistering does, which
+ * is why that half has to run on both edges.
  */
 export default function MonetagAds() {
   const { ready: premiumReady, status } = usePremiumStatus();
@@ -48,19 +45,53 @@ export default function MonetagAds() {
    * readiness half has to go too. Waiting on `consentReady` anyway would leave
    * this hostage to a provider that is no longer consulted — and `useConsent()`
    * returns null outside a ConsentProvider, so `consentReady` would then be
-   * false forever and the worker would never register.
+   * false forever and nothing would ever load.
    */
   const consentOk = REQUIRE_CONSENT ? granted : true;
   const consentSettled = REQUIRE_CONSENT ? consentReady : true;
 
   /**
    * The gates have to have *answered*, not merely be falsy. `premiumReady` is
-   * false while auth settles; treating that beat as "no subscription" is what
-   * would register the worker for a subscriber on every hard navigation, only
-   * to unregister it a moment later.
+   * false while auth settles, and treating that beat as "no subscription" is
+   * exactly what would release the tags to a subscriber on every hard
+   * navigation — the one mistake this whole arrangement exists to prevent.
+   *
+   * A signed-out visitor is not made to wait for a round trip: being signed out
+   * is already a complete answer and usePremiumStatus reports `ready` for it
+   * during render, so most traffic releases on the first commit after
+   * hydration.
    */
   const settled = premiumReady && consentSettled;
 
+  /**
+   * Release, once.
+   *
+   * There is no path back. `releaseHeldTags()` empties the held list and
+   * refuses a second append, which matters for the case this cannot otherwise
+   * handle: someone who subscribes in this tab. Their ads were released before
+   * they paid and an executed tag cannot be recalled, so they keep whatever is
+   * on screen until the next page load — which will hold the tags and never
+   * release them. Refunding a stale impression is not worth a forced reload.
+   */
+  useEffect(() => {
+    if (!settled || isPremium || !consentOk) return;
+
+    if (releaseHeldTags() > 0) {
+      // Lifts this site's bottom-anchored chrome clear of the In-Page Push box.
+      // Set here rather than in the static shell so a subscriber is not given
+      // 9rem of reserved space for an ad that is never coming. The rules are in
+      // app/globals.css.
+      document.documentElement.dataset.inPagePush = "on";
+    }
+  }, [settled, isPremium, consentOk]);
+
+  /**
+   * The push worker, registered and unregistered symmetrically.
+   *
+   * Route suppression is deliberately not consulted: the worker is a site-wide
+   * object, and tearing it down and rebuilding it as someone walks past /login
+   * would be churn with no one served by it.
+   */
   useEffect(() => {
     if (!settled) return;
 

@@ -11,7 +11,12 @@ import ConsentProvider from "@/components/consent/ConsentProvider";
 import ConsentBanner from "@/components/consent/ConsentBanner";
 import AdsLoader from "@/components/ads/AdsLoader";
 import MonetagAds from "@/components/ads/MonetagAds";
-import { IN_PAGE_PUSH, VIGNETTE } from "@/lib/ads/monetag";
+import {
+  HEAD_GUARD_SOURCE,
+  IN_PAGE_PUSH,
+  TAG_MARKER,
+  VIGNETTE,
+} from "@/lib/ads/monetag";
 import { dirFor } from "@/lib/i18n/dir";
 import {
   SITE_URL,
@@ -123,7 +128,6 @@ export default async function LangLayout({
       lang={lang}
       dir={dirFor(lang)}
       data-scroll-behavior="smooth"
-      data-in-page-push="on"
       className={`${tajawal.variable} ${readexPro.variable} h-full antialiased`}
     >
       <head>
@@ -160,27 +164,41 @@ export default async function LangLayout({
 
             A plain React-rendered <script> has neither problem: React writes
             it into the SSR stream verbatim, so it is in View Source, in <head>,
-            on every prerendered page. `data-cfasync="false"` and `async` are
-            part of Monetag's own published snippet and are kept as they issue
-            it.
+            on every prerendered page. `data-cfasync="false"` is part of
+            Monetag's own published snippet and is kept as they issue it.
 
-            The cost, recorded because it is invisible from here: a tag in the
-            static shell cannot be conditional. The premium check and the route
-            suppression list that used to gate these two formats are gone —
-            this layout is a Server Component with no session read, deliberately
-            (see AdsLoader below), and giving it one would opt the entire site
-            out of static generation. Both tags now load for every visitor on
-            every page. Restoring either gate means giving up the head
-            placement, i.e. giving up the thing Monetag asked for. */}
+            `defer` rather than the snippet's `async`, and this one is not
+            cosmetic: React 19 hoists <script async src> into the head in its
+            own order, which put both tags ABOVE the guard below — and a guard
+            that runs after the tag it is meant to hold silently fails, because
+            removing an element whose fetch has resolved does not stop it
+            executing. `defer` is not hoisted, so the order written here is the
+            order served. Do not change it back without reading the module
+            header in lib/ads/monetag.ts.
+
+            The guard below them is what keeps this compatible with paying for
+            the site not to have ads. A tag in a static shell cannot be
+            conditional — this layout is a Server Component with no session
+            read, deliberately (see AdsLoader below), and giving it one would
+            opt every route out of static generation. So the tags ship
+            unconditionally and are held instead: the guard removes them as the
+            parser inserts them, and components/ads/MonetagAds.tsx puts them
+            back once the server has confirmed the visitor is not a subscriber.
+            The crawler reads the response and sees the tags; a subscriber's
+            browser never executes them. lib/ads/monetag.ts has the mechanism
+            and the evidence that it cannot lose the race. */}
+        <script dangerouslySetInnerHTML={{ __html: HEAD_GUARD_SOURCE }} />
         <script
-          async
+          defer
           data-cfasync="false"
+          data-ad-network={TAG_MARKER}
           src={IN_PAGE_PUSH.src}
           data-zone={IN_PAGE_PUSH.zone}
         />
         <script
-          async
+          defer
           data-cfasync="false"
+          data-ad-network={TAG_MARKER}
           src={VIGNETTE.src}
           data-zone={VIGNETTE.zone}
         />
