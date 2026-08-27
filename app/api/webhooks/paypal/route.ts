@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient, hasServiceRole } from "@/lib/supabase/service";
 import { getOrder, verifyWebhookSignature } from "@/lib/paypal/client";
+import { isPlanId } from "@/lib/premium/countries";
 import type { SubscriptionPlanRow } from "@/lib/premium/types";
 
 /**
@@ -134,19 +135,27 @@ async function creditCapture(
   const capturedMinor = Math.round(Number(amount?.value ?? "0") * 100);
   const currency = typeof amount?.currency_code === "string" ? amount.currency_code : "USD";
 
-  let userId = typeof resource.custom_id === "string" ? resource.custom_id : null;
+  // custom_id carries "<userId>:<planId>". Matching a plan by its price used
+  // to work when there was one worldwide price; with three tiers the same
+  // figure can belong to two plans, so the plan has to be named rather than
+  // inferred.
+  let customId = typeof resource.custom_id === "string" ? resource.custom_id : null;
 
   // The order id sits behind an `up` link in the capture resource. When
   // custom_id is absent the order is the only place left to find the buyer.
   const orderId = readOrderId(resource);
 
-  if (!userId && orderId) {
+  if (!customId && orderId) {
     const order = await getOrder(orderId);
-    userId = order.purchase_units?.[0]?.custom_id ?? null;
+    customId = order.purchase_units?.[0]?.custom_id ?? null;
   }
 
-  if (!userId) {
-    console.error(`[paypal/webhook] could not resolve a user for capture ${captureId}`);
+  const [userId, boughtPlanId] = (customId ?? "").split(":");
+
+  if (!userId || !isPlanId(boughtPlanId)) {
+    console.error(
+      `[paypal/webhook] could not resolve a user and plan for capture ${captureId}`
+    );
     // Acknowledged: retrying will not make PayPal answer differently.
     return NextResponse.json({ received: true, matched: false });
   }
@@ -154,15 +163,13 @@ async function creditCapture(
   const { data: planRow } = await service
     .from("subscription_plans")
     .select("*")
-    .eq("price_usd_minor", capturedMinor)
-    .eq("is_active", true)
+    .eq("id", boughtPlanId)
     .maybeSingle();
 
   const plan = planRow as SubscriptionPlanRow | null;
   if (!plan) {
     console.error(
-      `[paypal/webhook] captured ${capturedMinor} ${currency} matches no active plan ` +
-        `(capture ${captureId})`
+      `[paypal/webhook] capture ${captureId} names plan "${boughtPlanId}", which is missing`
     );
     return NextResponse.json({ received: true, matched: false });
   }
@@ -174,7 +181,7 @@ async function creditCapture(
     // The same key the capture route uses, so whichever of the two runs second
     // is a no-op rather than a second period of free access.
     p_reference: `capture:${captureId}`,
-    p_amount_usd_minor: plan.price_usd_minor,
+    p_amount_usd_minor: capturedMinor > 0 ? capturedMinor : plan.price_usd_minor,
     p_charged_amount_minor: capturedMinor > 0 ? capturedMinor : plan.price_usd_minor,
     p_charged_currency: currency,
   });

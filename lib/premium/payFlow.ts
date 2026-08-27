@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseReadOnlyServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient, hasServiceRole } from "@/lib/supabase/service";
 import { isPlanId, resolveGeoPrice, type GeoPrice, type PlanId } from "./geoPricing";
+import type { PaymentMethod } from "./countries";
 import { isPayDebug } from "./payDebug";
 import type { SubscriptionPlanRow } from "./types";
 
@@ -165,7 +166,12 @@ export async function preparePayment(
   // customer who posts directly to `/api/pay/wallet` is refused here, before an
   // order exists — which is what makes "wallets are Egypt-only" a property of
   // the system and not a claim about the interface.
-  if (!price.methods.includes(method)) {
+  // The central config names methods per gateway, so a Paymob card and a
+  // PayPal card are distinguishable — which matters, because outside the
+  // Middle East the first is refused and the second is the only option.
+  const required: PaymentMethod = method === "wallet" ? "paymob_wallet" : "paymob_card";
+
+  if (!price.methods.includes(required)) {
     return {
       error: fail(
         403,

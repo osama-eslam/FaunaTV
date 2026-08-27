@@ -87,8 +87,18 @@ import type { BillingInterval } from "@/lib/premium/types";
  * stop for an action the label already performs.
  */
 
-type PaymentMethod = "card" | "wallet";
+/**
+ * Mirrors the names in lib/premium/countries.ts.
+ *
+ * `paymob_card` and `paypal` are both "a card", and keeping them distinct is
+ * what lets the server say "cards, but only through PayPal" for a reader in
+ * France without this component having to know why.
+ */
+type PaymentMethod = "paymob_card" | "paymob_wallet" | "paypal";
 type Gateway = "paymob" | "paypal";
+
+/** The Paymob-specific choice this component still presents: card or wallet. */
+type PaymobMethod = "card" | "wallet";
 
 /** One plan card, exactly as `/api/pay/pricing` returns it. */
 export type PlanCardData = {
@@ -117,8 +127,9 @@ type PricingResponse = {
   region: "EG" | "INTL";
   country: string | null;
   currency: string;
-  methods: PaymentMethod[];
-  /** Which gateways this region may use. Server-decided. */
+  /** Every method this country may use, named per gateway. Server-decided. */
+  paymentMethods: PaymentMethod[];
+  /** The gateways behind them, de-duplicated. Server-decided. */
   gateways: Gateway[];
   plans: PlanCardData[];
 };
@@ -208,7 +219,7 @@ export default function PremiumPlans({
   const [pricingFailed, setPricingFailed] = useState(false);
 
   const [selected, setSelected] = useState<string>("");
-  const [method, setMethod] = useState<PaymentMethod>("card");
+  const [method, setMethod] = useState<PaymobMethod>("card");
   const [gateway, setGateway] = useState<Gateway>("paymob");
   const [walletNumber, setWalletNumber] = useState("");
   const [walletError, setWalletError] = useState<string | null>(null);
@@ -265,7 +276,11 @@ export default function PremiumPlans({
         // Egyptian visitor who picks the wallet and then loads the page from
         // abroad would otherwise sit on a hidden selection and post to an
         // endpoint that answers 403.
-        setMethod((current) => (data.methods.includes(current) ? current : "card"));
+        setMethod((current) =>
+          data.paymentMethods.includes(current === "wallet" ? "paymob_wallet" : "paymob_card")
+            ? current
+            : "card"
+        );
 
         // Same rule for the gateway. An Egyptian visitor who chose Paymob and
         // then loads the page from abroad would otherwise sit on a hidden
@@ -304,9 +319,17 @@ export default function PremiumPlans({
   }, [returnedPaid, refresh]);
 
   const plans = pricing?.plans ?? [];
-  const allowedMethods = pricing?.methods ?? [];
+  const paymentMethods = pricing?.paymentMethods ?? [];
   const allowedGateways = pricing?.gateways ?? [];
   const usingPaypal = gateway === "paypal" && allowedGateways.includes("paypal");
+
+  // The Paymob half, translated into the card/wallet choice this component
+  // renders. Derived from the server list rather than from the country, so
+  // this file contains no country test at all.
+  const allowedMethods: PaymobMethod[] = [
+    ...(paymentMethods.includes("paymob_card") ? (["card"] as const) : []),
+    ...(paymentMethods.includes("paymob_wallet") ? (["wallet"] as const) : []),
+  ];
   const walletAllowed = allowedMethods.includes("wallet");
 
   const activePlanId = premium.subscription?.planId ?? null;

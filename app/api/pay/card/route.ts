@@ -78,7 +78,7 @@ export async function POST(request: Request) {
           display: price.display,
           currency: price.currency,
           minor: price.amountMinor,
-          region: price.region,
+          tier: price.tier,
           isFallback: price.isFallback,
           requestedCurrency: price.requestedCurrency,
         },

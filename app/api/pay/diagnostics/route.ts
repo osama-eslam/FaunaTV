@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { paymobAuthToken, PaymobLegacyError } from "@/lib/paymob/legacy";
-import { detectCountry, regionForCountry, resolveGeoPriceList } from "@/lib/premium/geoPricing";
+import { countryProfile, detectCountry, resolveGeoPriceList } from "@/lib/premium/geoPricing";
 import { paymobSupportedCurrencies } from "@/lib/premium/currency";
 import { hasServiceRole } from "@/lib/supabase/service";
 import {
@@ -63,7 +63,10 @@ export async function GET(request: Request) {
     // runtime" mismatch visible.
     vercelEnv: process.env.VERCEL_ENV ?? null,
     detectedCountry: country,
-    region: regionForCountry(country),
+    // The whole country decision in one object, which is the point of the
+    // central config: an operator sees the tier, the currency and the methods
+    // that were actually derived, not three separate lookups to reconcile.
+    profile: countryProfile(country),
     supportedCurrencies: paymobSupportedCurrencies(),
   };
 

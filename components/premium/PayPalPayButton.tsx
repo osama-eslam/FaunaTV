@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
+import { PayPalScriptProvider, PayPalButtons, FUNDING } from "@paypal/react-paypal-js";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
 
@@ -120,6 +120,15 @@ export default function PayPalPayButton({
           clientId,
           intent: "capture",
           currency: "USD",
+          // Card fields only. Requested explicitly: pay by Visa/Mastercard
+          // without signing into a PayPal account. PayPal still processes
+          // the card — this only removes the wallet-login route to it.
+          //
+          // The cost is real and worth knowing: a customer who *has* a
+          // PayPal balance can no longer spend it here, and outside the
+          // Middle East PayPal is the only gateway, so for them this is the
+          // only route. Reversing it is deleting `fundingSource` below.
+          "disable-funding": "paylater,venmo",
           locale: lang === "en" ? "en_US" : "ar_EG",
         }}
       >
@@ -127,6 +136,9 @@ export default function PayPalPayButton({
           // Remounts the SDK button when the selected plan changes; without it
           // the button keeps the plan it was first rendered with.
           key={`${planId}-${lang}`}
+          // Renders the black "Debit or Credit Card" button alone, instead of
+          // the PayPal wallet button above it.
+          fundingSource={FUNDING.CARD}
           style={{ layout: "vertical", shape: "pill", label: "pay", height: 48 }}
           disabled={disabled || working}
           createOrder={createOrder}

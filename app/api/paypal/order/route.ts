@@ -7,8 +7,7 @@ import {
   createOrder,
   PayPalError,
 } from "@/lib/paypal/client";
-import { isGatewayAllowed } from "@/lib/premium/gateways";
-import { isPlanId } from "@/lib/premium/geoPricing";
+import { isPlanId, resolveGeoPrice, visitorProfile } from "@/lib/premium/geoPricing";
 import type { SubscriptionPlanRow } from "@/lib/premium/types";
 
 /**
@@ -67,7 +66,11 @@ export async function POST(request: Request) {
   if (!user) return fail(401, "unauthenticated", "Please sign in before continuing to payment.");
   if (!hasServiceRole()) return fail(503, "not_configured", "Payments are unavailable.");
 
-  if (!(await isGatewayAllowed("paypal"))) {
+  // Egypt is served by Paymob alone, so PayPal is refused there as firmly as
+  // Paymob is refused in France. Hiding a button is a suggestion; this is the
+  // check that makes the rule true.
+  const profile = await visitorProfile();
+  if (!profile.paymentMethods.includes("paypal")) {
     return fail(403, "gateway_unavailable", "PayPal is not available in your region.");
   }
 
@@ -109,25 +112,30 @@ export async function POST(request: Request) {
       );
     }
 
-    // Whose payment is this? Answered by PayPal, not by the caller.
-    if (capture.custom_id !== user.id) {
-      console.warn(
-        `[paypal/order] ${orderId} belongs to ${capture.custom_id ?? "nobody"}, not the caller`
-      );
+    // Whose payment is this, and what did it buy? Both answered by PayPal —
+    // custom_id is a field only this server ever writes.
+    const [buyerId, boughtPlanId] = (capture.custom_id ?? "").split(":");
+
+    if (buyerId !== user.id) {
+      console.warn(`[paypal/order] ${orderId} belongs to ${buyerId || "nobody"}, not the caller`);
       // Same answer as "no such order", so this cannot be used to probe.
       return fail(404, "not_found", "We could not find that payment.");
     }
 
-    // Which plan does the captured amount correspond to? Matched against the
-    // database rather than trusted from the request, so an order created for a
-    // cheap plan cannot be redeemed as an expensive one.
+    if (!isPlanId(boughtPlanId)) {
+      console.error(`[paypal/order] ${orderId} carries no usable plan id`);
+      return fail(500, "plan_mismatch", "We could not confirm this payment. Please contact support.");
+    }
+
+    // What PayPal actually took, recorded as-is. Prices vary by tier, so there
+    // is no single expected figure to compare against — the plan comes from
+    // custom_id and the amount is whatever was captured.
     const capturedMinor = Math.round(Number(capture.amount?.value ?? "0") * 100);
 
     const { data: planRow } = await service
       .from("subscription_plans")
       .select("*")
-      .eq("price_usd_minor", capturedMinor)
-      .eq("is_active", true)
+      .eq("id", boughtPlanId)
       .maybeSingle();
 
     const plan = planRow as SubscriptionPlanRow | null;
@@ -135,9 +143,7 @@ export async function POST(request: Request) {
       // The money is taken and we cannot tell what it bought. Loud, and left
       // for a human — refunding or granting automatically would both be worse
       // than a support case with the capture id in the log.
-      console.error(
-        `[paypal/order] captured ${capturedMinor} on ${orderId} matches no active plan`
-      );
+      console.error(`[paypal/order] ${orderId} names plan "${boughtPlanId}", which is missing`);
       return fail(500, "plan_mismatch", "We could not confirm this payment. Please contact support.");
     }
 
@@ -148,8 +154,10 @@ export async function POST(request: Request) {
       // The capture id: unique per payment, and the idempotency key that makes
       // this credit exactly once however many times it is called.
       p_reference: `capture:${capture.id ?? orderId}`,
-      p_amount_usd_minor: plan.price_usd_minor,
-      p_charged_amount_minor: capturedMinor,
+      // Both are USD cents: PayPal bills the tier price in USD, so the
+      // reference figure and the charged figure are the same number.
+      p_amount_usd_minor: capturedMinor > 0 ? capturedMinor : plan.price_usd_minor,
+      p_charged_amount_minor: capturedMinor > 0 ? capturedMinor : plan.price_usd_minor,
       p_charged_currency: capture.amount?.currency_code ?? "USD",
     });
 
@@ -179,12 +187,21 @@ export async function POST(request: Request) {
   const plan = planRow as SubscriptionPlanRow | null;
   if (!plan) return fail(404, "plan_not_found", "That plan is no longer available.");
 
+  // The amount comes from the reader's pricing tier, not from
+  // subscription_plans.price_usd_minor. That column is one figure for the
+  // whole world; the tier table is what decides what this reader actually
+  // pays, and PayPal must be told the same number the page quoted them.
+  const price = await resolveGeoPrice(body.plan, "en", { country: profile.country });
+
   try {
     const order = await createOrder({
-      amountUsdMinor: plan.price_usd_minor,
-      // Rides on the purchase unit and comes back on the capture and on every
-      // webhook. The only link between a PayPal payment and a row in auth.users.
-      customId: user.id,
+      amountUsdMinor: price.amountUsdMinor,
+      // Both ids, because the capture needs both and PayPal gives exactly one
+      // field to carry them. The user id is what stops an order id being a
+      // bearer token; the plan id says how much time was bought, and reading
+      // it back from PayPal rather than from the request is what stops a
+      // cheap order being redeemed as an expensive plan.
+      customId: `${user.id}:${plan.id}`,
       description: `FaunaTV Premium — ${plan.name_en}`,
     });
 

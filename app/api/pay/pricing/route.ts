@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseReadOnlyServerClient } from "@/lib/supabase/server";
-import { resolveGeoPriceList } from "@/lib/premium/geoPricing";
+import { countryProfile, detectCountry, resolveGeoPriceList } from "@/lib/premium/geoPricing";
 import { formatMoney, minorUnits } from "@/lib/premium/currency";
-import { gatewaysForCountry } from "@/lib/premium/gateways";
 import type { BillingInterval, SubscriptionPlanRow } from "@/lib/premium/types";
 
 /**
@@ -101,6 +100,9 @@ export async function GET(request: Request) {
 
     const first = priced[0] ?? null;
 
+    // The country decision, resolved once for the whole response.
+    const profile = countryProfile(first?.country ?? (await detectCountry()));
+
     // ---- Comparisons between the prices on offer ---------------------
     //
     // All derived on the server, from the figures actually being charged, and
@@ -127,19 +129,17 @@ export async function GET(request: Request) {
 
     return NextResponse.json(
       {
-        region: first?.region ?? "INTL",
-        country: first?.country ?? null,
-        currency: first?.currency ?? "USD",
-        // Identical across plans within a region; hoisted so the UI does not
-        // have to pick one plan's copy arbitrarily.
-        methods: first?.methods ?? ["card"],
-        /**
-         * Which gateways this visitor may be offered. Arab world gets both;
-         * everywhere else gets PayPal alone, because Paymob is an Egyptian
-         * acquirer that cannot settle a foreign card. Server-decided from the
-         * same edge geo header as the price tier.
-         */
-        gateways: gatewaysForCountry(first?.country ?? null),
+        // One object, derived once, from the one config. Everything below is
+        // read off it rather than recomputed per field.
+        country: profile.country,
+        region: profile.region,
+        tier: profile.tier,
+        /** What prices are shown in. May differ from what is charged. */
+        displayCurrency: profile.displayCurrency,
+        /** What the charge is actually denominated in, once settlement is considered. */
+        currency: first?.currency ?? profile.displayCurrency,
+        paymentMethods: profile.paymentMethods,
+        gateways: profile.gateways,
         plans: priced.map((price) => {
           const plan = byId.get(price.planId)!;
           const days = intervalDays(plan);
@@ -200,7 +200,12 @@ export async function GET(request: Request) {
     // An empty list, not a 500: the page renders its "temporarily unavailable"
     // state rather than an error boundary over the whole route.
     return NextResponse.json(
-      { region: "INTL", country: null, currency: "USD", methods: ["card"], plans: [] },
+      {
+        ...countryProfile(null),
+        currency: "USD",
+        methods: [],
+        plans: [],
+      },
       { status: 200, headers: { "Cache-Control": "no-store" } }
     );
   }
