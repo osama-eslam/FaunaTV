@@ -55,6 +55,8 @@ export type PreparedPayment = {
   service: SupabaseClient;
   userId: string;
   email: string | undefined;
+  /** The customer's own display name, for Paymob billing_data. May be absent. */
+  customerName: string | undefined;
   lang: "ar" | "en";
   planId: PlanId;
   price: GeoPrice;
@@ -208,6 +210,13 @@ export async function preparePayment(
       service,
       userId: user.id,
       email: user.email,
+      // Written at registration into auth user_metadata (see RegisterScreen).
+      // Absent for accounts created before that field existed, which is why
+      // the Paymob client falls back to the brand rather than to a blank.
+      customerName:
+        typeof user.user_metadata?.full_name === "string"
+          ? user.user_metadata.full_name
+          : undefined,
       lang,
       planId,
       price,

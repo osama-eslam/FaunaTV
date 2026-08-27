@@ -69,7 +69,7 @@ export async function POST(request: Request) {
   const prepared = await preparePayment(body, "wallet");
   if ("error" in prepared) return prepared.error;
 
-  const { service, email, lang, price, itemName, transactionId } = prepared.ok;
+  const { service, email, customerName, lang, price, itemName, transactionId } = prepared.ok;
 
   try {
     const { paymobOrderId, paymentToken } = await startLegacyPayment({
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
       // The wallet number doubles as the billing phone. It is the one piece of
       // customer input that reaches Paymob, and it has already been through
       // `normaliseEgyptianWalletNumber`.
-      billing: { email, phone: walletNumber },
+      billing: { email, fullName: customerName, phone: walletNumber },
       country: price.country ?? "EG",
     });
 

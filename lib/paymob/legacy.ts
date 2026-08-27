@@ -224,10 +224,35 @@ async function paymobPost<T>(
 
 export type LegacyBilling = {
   email?: string;
-  firstName?: string;
-  lastName?: string;
+  /** The customer's own name, as one string. Split below. */
+  fullName?: string;
   phone?: string;
 };
+
+/**
+ * The name shown on Paymob's checkout when we do not know the customer's.
+ *
+ * A caveat worth stating plainly, because it is easy to expect more of this
+ * than it delivers: `billing_data` describes the **payer**, not the merchant.
+ * The "who am I paying" name on Paymob's screen comes from the Paymob account
+ * profile, not from anything sent here. Setting this stops a blank or
+ * placeholder payer name; it does not rename the merchant.
+ */
+const BRAND_FIRST_NAME = "FaunaTV";
+const BRAND_LAST_NAME = "Premium";
+
+/**
+ * Splits a display name into the two fields Paymob demands.
+ *
+ * Either a real name of at least two parts, or the brand — deliberately no
+ * hybrid. A single-token name would otherwise produce "Ahmed Premium", which
+ * is a person who does not exist, printed on a payment record.
+ */
+function splitName(fullName: string | undefined): { first: string; last: string } {
+  const parts = fullName?.trim().split(/\s+/).filter(Boolean) ?? [];
+  if (parts.length < 2) return { first: BRAND_FIRST_NAME, last: BRAND_LAST_NAME };
+  return { first: parts[0], last: parts.slice(1).join(" ") };
+}
 
 /**
  * Paymob rejects `payment_keys` outright if any billing field is blank — every
@@ -242,10 +267,14 @@ function billingData(billing: LegacyBilling, country: string): Record<string, st
     return trimmed && trimmed.length > 0 ? trimmed : "NA";
   };
 
+  const { first, last } = splitName(billing.fullName);
+
   return {
     email: fill(billing.email),
-    first_name: fill(billing.firstName),
-    last_name: fill(billing.lastName),
+    // Never "NA": a blank payer name renders as a placeholder on the checkout
+    // screen, which reads to a customer as a half-built payment page.
+    first_name: first,
+    last_name: last,
     phone_number: fill(billing.phone),
     // Genuinely unknown, and genuinely not needed for a digital subscription.
     apartment: "NA",
@@ -370,11 +399,20 @@ export async function createLegacyPaymentKey(params: {
 // Card — the iframe URL
 // ====================================================================
 
-/** The hosted card form for a payment token. */
-export function cardIframeUrl(paymentToken: string): string {
-  return `${PAYMOB_BASE}/api/acceptance/iframes/${requireIframeId()}?payment_token=${encodeURIComponent(
-    paymentToken
-  )}`;
+/**
+ * The hosted card form for a payment token.
+ *
+ * `lang` renders Paymob's own form in the reader's language. Without it the
+ * form defaults to English, so an Arabic reader who has been on an Arabic site
+ * throughout reaches the one screen that takes their money in another
+ * language — which is exactly where confidence is most expensive to lose.
+ */
+export function cardIframeUrl(paymentToken: string, lang: "ar" | "en" = "ar"): string {
+  return (
+    `${PAYMOB_BASE}/api/acceptance/iframes/${requireIframeId()}` +
+    `?payment_token=${encodeURIComponent(paymentToken)}` +
+    `&lang=${lang}`
+  );
 }
 
 // ====================================================================

@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const prepared = await preparePayment(body, "card");
   if ("error" in prepared) return prepared.error;
 
-  const { service, email, lang, price, itemName, transactionId } = prepared.ok;
+  const { service, email, customerName, lang, price, itemName, transactionId } = prepared.ok;
 
   try {
     const { paymobOrderId, paymentToken } = await startLegacyPayment({
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       // is the only link between a notification and a buyer.
       merchantOrderId: transactionId,
       itemName,
-      billing: { email },
+      billing: { email, fullName: customerName },
       country: price.country ?? "",
     });
 
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        iframeUrl: cardIframeUrl(paymentToken),
+        iframeUrl: cardIframeUrl(paymentToken, lang),
         transactionId,
         /**
          * Where the customer ends up afterwards.

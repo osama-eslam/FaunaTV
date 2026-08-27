@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { Button, LinkButton } from "@/components/ui/Button";
 import LegalConsent from "@/components/legal/LegalConsent";
@@ -18,6 +19,7 @@ import { useAuth } from "@/lib/auth/useAuth";
 import { usePremiumStatus } from "@/lib/premium/usePremiumStatus";
 import { useRecoverPayments } from "@/lib/premium/useRecoverPayments";
 import { normaliseEgyptianWalletNumber } from "@/lib/premium/walletNumber";
+import PaymobCardModal from "./PaymobCardModal";
 import type { BillingInterval } from "@/lib/premium/types";
 
 /**
@@ -185,6 +187,7 @@ export default function PremiumPlans({
   const t = useT();
   const { lang } = useLanguage();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, loading: authLoading } = useAuth();
 
   // Membership state, decided by the server. This page is where someone whose
@@ -205,6 +208,21 @@ export default function PremiumPlans({
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  /**
+   * The open card dialog, or null.
+   *
+   * Held here rather than inside the dialog so closing it is a single state
+   * change and the iframe is genuinely unmounted. A hidden iframe left in the
+   * document keeps a live payment session alive behind a page the customer
+   * believes they have left.
+   */
+  const [cardPayment, setCardPayment] = useState<{
+    iframeUrl: string;
+    transactionId: string;
+    amountLabel: string;
+  } | null>(null);
 
   // Acceptance of the Terms, Privacy Policy and Premium subscription scope,
   // taken again here rather than relied on from registration. The scope
@@ -250,6 +268,26 @@ export default function PremiumPlans({
 
     return () => controller.abort();
   }, [lang]);
+
+  /**
+   * Returning from a wallet payment.
+   *
+   * `/api/pay/callback` has already reconciled against Paymob by the time it
+   * redirects here, so this only has to re-read membership and say so. It is
+   * deliberately not the thing that decides the payment succeeded — the
+   * parameter is on a URL the customer could have typed, and everything it
+   * changes is what this page says about state the server already holds.
+   */
+  const paymentStatus = searchParams.get("status");
+  const returnedPaid = paymentStatus === "success";
+
+  // The effect re-reads membership and nothing else. Deriving the message from
+  // the URL rather than copying it into state keeps this to one render: state
+  // set synchronously inside an effect is a cascading render, and the value is
+  // a pure function of a parameter that is already here.
+  useEffect(() => {
+    if (returnedPaid) void refresh();
+  }, [returnedPaid, refresh]);
 
   const plans = pricing?.plans ?? [];
   const allowedMethods = pricing?.methods ?? [];
@@ -337,6 +375,7 @@ export default function PremiumPlans({
       const body = (await response.json()) as {
         iframeUrl?: string;
         redirectUrl?: string;
+        transactionId?: string;
         message?: string;
         error?: string;
       };
@@ -353,17 +392,34 @@ export default function PremiumPlans({
         return;
       }
 
-      const target = wallet ? body.redirectUrl : body.iframeUrl;
-      if (!target) {
+      // A wallet payment has to leave: the PIN is approved on Paymob's own
+      // page (or in the wallet app), and there is nothing to embed. Leaving
+      // `busy` set keeps the button disabled while the browser unloads.
+      if (wallet) {
+        if (!body.redirectUrl) {
+          setError(t.premium.errorGeneric);
+          setBusy(false);
+          return;
+        }
+        window.location.href = body.redirectUrl;
+        return;
+      }
+
+      // A card payment stays here. The customer never leaves the site: the
+      // form opens in a dialog over this page, and settlement is established
+      // by polling the server rather than by watching the frame.
+      if (!body.iframeUrl || !body.transactionId) {
         setError(t.premium.errorGeneric);
         setBusy(false);
         return;
       }
 
-      // Both destinations are Paymob's and both are a full navigation, not an
-      // embed — leaving `busy` set keeps the button disabled while the browser
-      // unloads.
-      window.location.href = target;
+      setCardPayment({
+        iframeUrl: body.iframeUrl,
+        transactionId: body.transactionId,
+        amountLabel: active.priceDisplay,
+      });
+      setBusy(false);
     } catch {
       setError(t.premium.errorGeneric);
       setBusy(false);
@@ -380,6 +436,32 @@ export default function PremiumPlans({
     walletAllowed,
     walletNumber,
   ]);
+
+  /**
+   * Settlement confirmed by the server. Close the dialog, re-read membership
+   * so the page reflects it, and put ?status=success on the URL — which is
+   * both what the brief asks for and what makes a reload land on a confirmed
+   * state rather than back on the price list.
+   */
+  const handlePaid = useCallback(() => {
+    setCardPayment(null);
+    setNotice(t.premium.paySuccessNote);
+    void refresh();
+    router.replace(withLang("/premium?status=success", lang), { scroll: false });
+  }, [lang, refresh, router, t]);
+
+  /**
+   * Closing abandons the attempt; it does not cancel the payment. A card
+   * authorised a moment before the customer clicked away is still authorised,
+   * and the webhook will still activate it — so the note says so instead of
+   * implying a close button can undo a charge. One last check catches the
+   * customer who paid and closed the dialog before the poll came round.
+   */
+  const handleCloseCard = useCallback(() => {
+    setCardPayment(null);
+    setNotice(t.premium.payClosedNote);
+    void refresh();
+  }, [refresh, t]);
 
   if (pricingFailed) {
     return (
@@ -756,6 +838,15 @@ export default function PremiumPlans({
         </p>
       )}
 
+      {(notice ?? (returnedPaid ? t.premium.paySuccessNote : null)) && (
+        <p
+          role="status"
+          className="mt-4 rounded-xl border border-emerald-300/30 bg-emerald-300/[0.06] px-4 py-3 text-[13.5px] text-emerald-200"
+        >
+          {notice ?? t.premium.paySuccessNote}
+        </p>
+      )}
+
       {error && (
         <p
           role="alert"
@@ -818,6 +909,18 @@ export default function PremiumPlans({
         <ShieldIcon className="mt-[2px] h-3.5 w-3.5 shrink-0 text-neutral-600" />
         {t.premium.secureNote}
       </p>
+
+      {/* The card form, over this page rather than instead of it. Mounted only
+          while a payment is in progress so the iframe is torn down on close. */}
+      {cardPayment && (
+        <PaymobCardModal
+          iframeUrl={cardPayment.iframeUrl}
+          transactionId={cardPayment.transactionId}
+          amountLabel={cardPayment.amountLabel}
+          onClose={handleCloseCard}
+          onPaid={handlePaid}
+        />
+      )}
     </div>
   );
 }

@@ -516,6 +516,14 @@ const ar = {
       "ستنتقل إلى صفحة تأكيد الدفع، وتُدخل الرقم السري لمحفظتك لإتمام العملية.",
     pricesLoading: "جارٍ تحميل الأسعار...",
 
+    // ---- نافذة الدفع بالبطاقة ----
+    payTitle: "إتمام الدفع",
+    payClose: "إغلاق نافذة الدفع",
+    payLoading: "جارٍ فتح صفحة الدفع الآمنة...",
+    payClosedNote:
+      "أُغلقت نافذة الدفع. إن كنت قد أتممت العملية بالفعل، سيُفعَّل اشتراكك خلال لحظات.",
+    paySuccessNote: "تم الدفع بنجاح، وجارٍ تفعيل اشتراكك...",
+
     // ---- تجربة نجاح الدفع ----
     successEyebrow: "أهلًا بك في بريميوم",
     successHeadline: "أصبحت عضوًا في بريميوم",
@@ -1208,6 +1216,14 @@ const en = {
     walletRedirectNote:
       "You'll continue to a confirmation page and approve the payment with your wallet PIN.",
     pricesLoading: "Loading prices…",
+
+    // ---- Card payment dialog ----
+    payTitle: "Complete payment",
+    payClose: "Close the payment window",
+    payLoading: "Opening the secure payment form…",
+    payClosedNote:
+      "The payment window was closed. If you already completed the payment, your subscription will activate shortly.",
+    paySuccessNote: "Payment received — activating your subscription…",
 
     // ---- Payment success experience ----
     successEyebrow: "Welcome to Premium",
