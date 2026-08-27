@@ -221,36 +221,131 @@ export async function paypalFetch<T>(
 }
 
 // ====================================================================
-// Subscriptions
+// Orders (one-off payments)
 // ====================================================================
 
-export type PayPalSubscription = {
-  id: string;
-  plan_id: string;
-  status: string;
-  /** Present once PayPal has a payer on file. */
-  subscriber?: { email_address?: string; payer_id?: string };
-  billing_info?: {
-    next_billing_time?: string;
-    last_payment?: { amount?: { value?: string; currency_code?: string }; time?: string };
-  };
-  /** Our own user id, passed through at creation. See custom_id below. */
+export type PayPalAmount = { value?: string; currency_code?: string };
+
+export type PayPalCapture = {
+  id?: string;
+  status?: string;
+  amount?: PayPalAmount;
   custom_id?: string;
 };
 
+export type PayPalOrder = {
+  id: string;
+  status?: string;
+  purchase_units?: Array<{
+    custom_id?: string;
+    amount?: PayPalAmount;
+    payments?: { captures?: PayPalCapture[] };
+  }>;
+};
+
 /**
- * What PayPal holds against a subscription id.
+ * Creates an order for a fixed amount.
  *
- * This is the call that makes the browser's word unnecessary. `onApprove` hands
- * us a subscription id, which is a claim; this turns it into a fact, including
- * *which of our users* it belongs to — `custom_id` is set at creation time and
- * is echoed back here.
+ * Everything that decides what is charged is assembled here, on the server,
+ * from the plan row: the browser sends a plan id and receives an order id, and
+ * at no point holds a figure PayPal would honour.
+ *
+ * `customId` is our own user id. It rides on the purchase unit, comes back on
+ * the capture and on every webhook, and is the only link between a PayPal
+ * payment and a row in auth.users — which is what stops an order id from being
+ * a bearer token that anyone who learned one could redeem.
  */
-export async function getSubscription(subscriptionId: string): Promise<PayPalSubscription> {
-  return await paypalFetch<PayPalSubscription>(
-    `/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`,
+export async function createOrder(params: {
+  amountUsdMinor: number;
+  customId: string;
+  description: string;
+  /** Our own reference, echoed back by PayPal. */
+  invoiceId?: string;
+}): Promise<PayPalOrder> {
+  if (!Number.isInteger(params.amountUsdMinor) || params.amountUsdMinor <= 0) {
+    throw new PayPalError(
+      `Refusing to create an order for amount ${params.amountUsdMinor}`,
+      "We could not start this payment. Please try again."
+    );
+  }
+
+  return await paypalFetch<PayPalOrder>("/v2/checkout/orders", {
+    method: "POST",
+    body: {
+      intent: "CAPTURE",
+      purchase_units: [
+        {
+          // PayPal caps this at 127 characters and rejects a longer one.
+          description: params.description.slice(0, 127),
+          custom_id: params.customId,
+          ...(params.invoiceId ? { invoice_id: params.invoiceId } : {}),
+          amount: {
+            currency_code: "USD",
+            value: (params.amountUsdMinor / 100).toFixed(2),
+          },
+        },
+      ],
+      payment_source: {
+        paypal: {
+          experience_context: {
+            // Nothing is shipped, so PayPal should not ask for an address.
+            shipping_preference: "NO_SHIPPING",
+            // "Pay Now" rather than "Continue": the amount is already final,
+            // and a review step the customer cannot change anything on is a
+            // step that only loses people.
+            user_action: "PAY_NOW",
+            brand_name: "FaunaTV",
+          },
+        },
+      },
+    },
+    requestId: params.invoiceId,
+  });
+}
+
+/**
+ * Captures an approved order — the point at which money actually moves.
+ *
+ * `PayPal-Request-Id` is deliberately the order id: a double-clicked button or
+ * a retried request is answered from the first capture rather than charging
+ * twice. PayPal treats a repeat capture of an already-captured order as an
+ * error, and this turns that error into the original success.
+ */
+export async function captureOrder(orderId: string): Promise<PayPalOrder> {
+  return await paypalFetch<PayPalOrder>(
+    `/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`,
+    { method: "POST", body: {}, requestId: `capture-${orderId}` }
+  );
+}
+
+/** What PayPal currently holds against an order id. Used by the webhook. */
+export async function getOrder(orderId: string): Promise<PayPalOrder> {
+  return await paypalFetch<PayPalOrder>(
+    `/v2/checkout/orders/${encodeURIComponent(orderId)}`,
     { method: "GET" }
   );
+}
+
+/**
+ * The completed capture on an order, or null.
+ *
+ * Reads through the nesting PayPal wraps a capture in, and refuses anything
+ * that is not COMPLETED — an order can be approved, or captured and declined,
+ * and neither is money received.
+ */
+export function completedCapture(order: PayPalOrder): PayPalCapture | null {
+  const unit = order.purchase_units?.[0];
+  const capture = unit?.payments?.captures?.find(
+    (entry) => entry.status?.toUpperCase() === "COMPLETED"
+  );
+  if (!capture) return null;
+
+  return {
+    ...capture,
+    // custom_id lives on the capture for some flows and on the purchase unit
+    // for others. Reading both is what keeps the buyer resolvable either way.
+    custom_id: capture.custom_id ?? unit?.custom_id,
+  };
 }
 
 // ====================================================================

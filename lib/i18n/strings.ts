@@ -529,10 +529,10 @@ const ar = {
     gatewayPaymob: "بطاقة أو محفظة محلية",
     gatewayPaymobHint: "فيزا، ماستركارد، ميزة، وفودافون كاش",
     gatewayPaypal: "PayPal",
-    gatewayPaypalHint: "حساب PayPal أو بطاقة دولية — اشتراك متجدد",
+    gatewayPaypalHint: "حساب PayPal أو بطاقة دولية",
     paypalPending:
-      "استلمنا موافقتك، وجارٍ تأكيد الاشتراك مع PayPal. سيُفعَّل خلال دقائق.",
-    paypalRenewNote: "اشتراك متجدد تلقائيًا، ويمكنك إلغاؤه في أي وقت من حساب PayPal.",
+      "استلمنا موافقتك، وجارٍ تأكيد الدفعة مع PayPal. سيُفعَّل اشتراكك خلال دقائق.",
+    paypalRenewNote: "دفعة واحدة، بلا تجديد تلقائي ولا خصم لاحق.",
 
     // ---- تجربة نجاح الدفع ----
     successEyebrow: "أهلًا بك في بريميوم",
@@ -1240,10 +1240,10 @@ const en = {
     gatewayPaymob: "Card or local wallet",
     gatewayPaymobHint: "Visa, MasterCard, Meeza and Vodafone Cash",
     gatewayPaypal: "PayPal",
-    gatewayPaypalHint: "PayPal account or international card — renews automatically",
+    gatewayPaypalHint: "PayPal account or international card",
     paypalPending:
-      "We have your approval and are confirming the subscription with PayPal. It will activate within a few minutes.",
-    paypalRenewNote: "Renews automatically. You can cancel any time from your PayPal account.",
+      "We have your approval and are confirming the payment with PayPal. Your access will activate within a few minutes.",
+    paypalRenewNote: "A single payment. Nothing renews, and nothing is charged again.",
 
     // ---- Payment success experience ----
     successEyebrow: "Welcome to Premium",

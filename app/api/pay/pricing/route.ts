@@ -159,8 +159,6 @@ export async function GET(request: Request) {
             amountMinor: price.amountMinor,
             isFallback: price.isFallback,
             requestedCurrency: price.requestedCurrency,
-            /** Null until the PayPal plan is created — see POST /api/paypal/plans. */
-            paypalPlanId: plan.paypal_plan_id ?? null,
             /** The USD figure PayPal bills, which is never the regional tier. */
             usdDisplay: formatMoney(price.amountUsdMinor, "USD", lang),
             /** Lowest normalised cost per day among the plans on offer. */

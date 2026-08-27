@@ -20,7 +20,7 @@ import { usePremiumStatus } from "@/lib/premium/usePremiumStatus";
 import { useRecoverPayments } from "@/lib/premium/useRecoverPayments";
 import { normaliseEgyptianWalletNumber } from "@/lib/premium/walletNumber";
 import PaymobCardModal from "./PaymobCardModal";
-import PayPalSubscribeButton from "./PayPalSubscribeButton";
+import PayPalPayButton from "./PayPalPayButton";
 import type { BillingInterval } from "@/lib/premium/types";
 
 /**
@@ -109,8 +109,6 @@ export type PlanCardData = {
   /** True when the tier currency could not be settled and the charge was re-denominated. */
   isFallback: boolean;
   requestedCurrency: string | null;
-  /** Null until the PayPal plan exists. A plan without one cannot be sold via PayPal. */
-  paypalPlanId: string | null;
   /** The USD figure PayPal bills, which is never the regional tier. */
   usdDisplay: string;
 };
@@ -974,15 +972,9 @@ export default function PremiumPlans({
             >
               {t.premium.signInFirst}
             </Button>
-          ) : active && !active.paypalPlanId ? (
-            // The plan exists here but not on PayPal yet. Saying so beats a
-            // button that fails the moment it is pressed.
-            <p className="rounded-xl border border-white/12 bg-white/[0.02] px-4 py-3 text-[13px] text-neutral-400">
-              {t.premium.plansUnavailable}
-            </p>
           ) : (
             <>
-              <PayPalSubscribeButton
+              <PayPalPayButton
                 planId={selected}
                 disabled={!consented || !active}
                 onPaid={handlePaid}

@@ -1,41 +1,43 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient, hasServiceRole } from "@/lib/supabase/service";
-import { getSubscription, verifyWebhookSignature } from "@/lib/paypal/client";
+import { getOrder, verifyWebhookSignature } from "@/lib/paypal/client";
 import type { SubscriptionPlanRow } from "@/lib/premium/types";
 
 /**
- * PayPal subscription notifications.
+ * PayPal payment notifications.
  *
  * A public URL that grants paid access, written on the assumption that anyone
  * can call it with anything. The same three rules as the Paymob webhook:
  *
- *  - **Nothing is trusted before the signature verifies.** Not the user, not
+ *  - **Nothing is trusted before the signature verifies.** Not the buyer, not
  *    the amount, not the event type.
- *  - **The buyer is never taken from the payload's word alone.** It comes from
- *    `custom_id`, which we set when the subscription was created, and which is
- *    re-read from PayPal rather than from the notification whenever the event
- *    does not carry it.
+ *  - **The buyer is never taken from the caller's word.** It comes from
+ *    `custom_id`, which we set when the order was created and which PayPal
+ *    echoes back.
  *  - **Replays return 200.** PayPal retries anything that is not a 2xx, so
- *    answering an already-processed event with an error produces a retry loop
- *    that ends only when PayPal gives up. A replay is a success that changes
- *    nothing — enforced by a unique index on the reference, not by hoping.
+ *    answering an already-processed event with an error produces a retry loop.
+ *    A replay is a success that changes nothing — enforced by a unique index on
+ *    the capture reference, not by hoping.
+ *
+ * ------------------------------------------------------------------
+ * This is the safety net, not the main path
+ * ------------------------------------------------------------------
+ * `/api/paypal/order?capture` already captures and activates while the customer
+ * is watching, which is what makes the subscription live before the page
+ * re-renders. This exists for the case that flow cannot cover: the customer who
+ * approves the payment and closes the tab before the capture call returns.
+ * Both funnel into the same idempotent `activate_paypal_cycle`, so whichever
+ * arrives second changes nothing.
  *
  * ------------------------------------------------------------------
  * Events handled
  * ------------------------------------------------------------------
- *   BILLING.SUBSCRIPTION.ACTIVATED  — mandate created; credit the first cycle
- *   PAYMENT.SALE.COMPLETED          — a cycle was billed; credit it
- *   BILLING.SUBSCRIPTION.CANCELLED  — stop renewing, keep paid time
+ *   PAYMENT.CAPTURE.COMPLETED — money received; credit the period
+ *   PAYMENT.CAPTURE.REFUNDED  — record it; access is not revoked automatically
  *
- * PAYMENT.SALE.COMPLETED is the one that matters long-term: it is the only
- * event that arrives for the second and every subsequent month, and it is what
- * makes a subscription actually recur rather than lapse after one period.
- *
- * SUSPENDED and PAYMENT.FAILED are deliberately not acted on. PayPal retries a
- * failed payment for days before giving up, and revoking access on the first
- * failure would cut off a customer whose card simply needed re-authorising.
- * Access lapses on its own when `expires_at` passes, which is the correct and
- * least destructive behaviour.
+ * The subscription lifecycle events this file used to handle are gone with the
+ * Subscriptions integration. A one-off payment has no mandate to activate,
+ * suspend or cancel.
  */
 
 export const runtime = "nodejs";
@@ -61,7 +63,7 @@ export async function POST(request: Request) {
   // Checked after verification so an unauthenticated probe learns nothing
   // about how the server is provisioned. 500, not 503, so PayPal keeps
   // retrying once the configuration is fixed rather than treating a real
-  // payment as acknowledged.
+  // payment as acknowledged and never sending it again.
   if (!hasServiceRole()) {
     console.error("[paypal/webhook] SUPABASE_SERVICE_ROLE_KEY is not configured");
     return NextResponse.json({ error: "not_configured" }, { status: 500 });
@@ -80,60 +82,23 @@ export async function POST(request: Request) {
 
   try {
     switch (type) {
-      case "BILLING.SUBSCRIPTION.ACTIVATED":
-        return await creditCycle(service, {
-          subscriptionId: String(resource.id ?? ""),
-          // The activation event carries no sale. Keyed to match what
-          // /api/paypal/subscription writes, so whichever of the two arrives
-          // second is a no-op rather than a second month of free access.
-          reference: `sub:${String(resource.id ?? "")}:initial`,
-          userId: typeof resource.custom_id === "string" ? resource.custom_id : null,
-          paypalPlanId: typeof resource.plan_id === "string" ? resource.plan_id : null,
-          amount: readAmount(resource.billing_info),
-        });
+      case "PAYMENT.CAPTURE.COMPLETED":
+        return await creditCapture(service, resource);
 
-      case "PAYMENT.SALE.COMPLETED": {
-        const subscriptionId =
-          typeof resource.billing_agreement_id === "string"
-            ? resource.billing_agreement_id
-            : "";
+      case "PAYMENT.CAPTURE.REFUNDED":
+      case "PAYMENT.CAPTURE.REVERSED": {
+        const captureId = String(resource.id ?? "");
+        if (!captureId) return NextResponse.json({ received: true, matched: false });
 
-        // A sale that is not against a subscription is not ours to handle.
-        if (!subscriptionId) {
-          return NextResponse.json({ received: true, ignored: "not_a_subscription_sale" });
-        }
+        await service
+          .from("payment_transactions")
+          .update({ status: "refunded", updated_at: new Date().toISOString() })
+          .eq("paypal_reference", `capture:${captureId}`);
 
-        const amount = resource.amount as Record<string, unknown> | undefined;
-
-        return await creditCycle(service, {
-          subscriptionId,
-          // The sale id: unique per cycle, which is exactly what makes each
-          // month credit once and only once.
-          reference: `sale:${String(resource.id ?? "")}`,
-          userId: typeof resource.custom_id === "string" ? resource.custom_id : null,
-          paypalPlanId: null,
-          amount: {
-            value: typeof amount?.total === "string" ? amount.total : null,
-            currency: typeof amount?.currency === "string" ? amount.currency : null,
-          },
-        });
-      }
-
-      case "BILLING.SUBSCRIPTION.CANCELLED":
-      case "BILLING.SUBSCRIPTION.EXPIRED": {
-        const subscriptionId = String(resource.id ?? "");
-        if (!subscriptionId) return NextResponse.json({ received: true, matched: false });
-
-        const { error } = await service.rpc("cancel_paypal_subscription", {
-          p_subscription_id: subscriptionId,
-        });
-        if (error) {
-          console.error("[paypal/webhook] cancellation failed", error);
-          return NextResponse.json({ error: "cancel_failed" }, { status: 500 });
-        }
-        // Access is intentionally not revoked. The customer keeps what they
-        // paid for; the row lapses when its time runs out.
-        return NextResponse.json({ received: true, status: "cancelled" });
+        // Access is deliberately not revoked. Whether a refund withdraws access
+        // is a commercial decision, and making it silently here would be the
+        // wrong default — it is surfaced in the admin screen instead.
+        return NextResponse.json({ received: true, status: "refunded" });
       }
 
       default:
@@ -147,86 +112,71 @@ export async function POST(request: Request) {
   }
 }
 
-/** Pulls the last payment amount out of a subscription's billing_info, if present. */
-function readAmount(billingInfo: unknown): { value: string | null; currency: string | null } {
-  const info = billingInfo as
-    | { last_payment?: { amount?: { value?: string; currency_code?: string } } }
-    | undefined;
-  return {
-    value: info?.last_payment?.amount?.value ?? null,
-    currency: info?.last_payment?.amount?.currency_code ?? null,
-  };
-}
-
 /**
- * Records one billing cycle and extends access.
+ * Credits one completed capture.
  *
- * `userId` and `paypalPlanId` are both optional because PayPal's events are
- * inconsistent about carrying them — PAYMENT.SALE.COMPLETED in particular often
- * has neither. Whatever is missing is fetched from PayPal by subscription id,
- * which is the authoritative source and, crucially, not something the caller
- * supplied.
+ * `custom_id` is read from the event where PayPal includes it, and fetched from
+ * the order when it does not. Either way it comes from PayPal rather than from
+ * the request, which is the property that matters — the notification is signed,
+ * but the buyer is still established from a field only we ever set.
  */
-async function creditCycle(
+async function creditCapture(
   service: ReturnType<typeof createSupabaseServiceClient>,
-  input: {
-    subscriptionId: string;
-    reference: string;
-    userId: string | null;
-    paypalPlanId: string | null;
-    amount: { value: string | null; currency: string | null };
-  }
+  resource: Record<string, unknown>
 ): Promise<NextResponse> {
-  if (!input.subscriptionId) {
-    console.error("[paypal/webhook] event carried no subscription id");
+  const captureId = String(resource.id ?? "");
+  if (!captureId) {
+    console.error("[paypal/webhook] capture event carried no id");
     return NextResponse.json({ received: true, matched: false });
   }
 
-  let userId = input.userId;
-  let paypalPlanId = input.paypalPlanId;
+  const amount = resource.amount as Record<string, unknown> | undefined;
+  const capturedMinor = Math.round(Number(amount?.value ?? "0") * 100);
+  const currency = typeof amount?.currency_code === "string" ? amount.currency_code : "USD";
 
-  if (!userId || !paypalPlanId) {
-    const subscription = await getSubscription(input.subscriptionId);
-    userId = userId ?? subscription.custom_id ?? null;
-    paypalPlanId = paypalPlanId ?? subscription.plan_id ?? null;
+  let userId = typeof resource.custom_id === "string" ? resource.custom_id : null;
+
+  // The order id sits behind an `up` link in the capture resource. When
+  // custom_id is absent the order is the only place left to find the buyer.
+  const orderId = readOrderId(resource);
+
+  if (!userId && orderId) {
+    const order = await getOrder(orderId);
+    userId = order.purchase_units?.[0]?.custom_id ?? null;
   }
 
-  if (!userId || !paypalPlanId) {
-    console.error(
-      `[paypal/webhook] could not resolve user/plan for subscription ${input.subscriptionId}`
-    );
-    // Acknowledged: retrying will not make PayPal tell us something different.
+  if (!userId) {
+    console.error(`[paypal/webhook] could not resolve a user for capture ${captureId}`);
+    // Acknowledged: retrying will not make PayPal answer differently.
     return NextResponse.json({ received: true, matched: false });
   }
 
   const { data: planRow } = await service
     .from("subscription_plans")
     .select("*")
-    .eq("paypal_plan_id", paypalPlanId)
+    .eq("price_usd_minor", capturedMinor)
+    .eq("is_active", true)
     .maybeSingle();
 
   const plan = planRow as SubscriptionPlanRow | null;
   if (!plan) {
-    console.error(`[paypal/webhook] no local plan for PayPal plan ${paypalPlanId}`);
+    console.error(
+      `[paypal/webhook] captured ${capturedMinor} ${currency} matches no active plan ` +
+        `(capture ${captureId})`
+    );
     return NextResponse.json({ received: true, matched: false });
   }
-
-  // What PayPal says was charged, falling back to the plan's list price when
-  // the event did not carry an amount. Both are integers of minor units.
-  const chargedMinor =
-    input.amount.value !== null
-      ? Math.round(Number(input.amount.value) * 100)
-      : plan.price_usd_minor;
 
   const { data: activated, error } = await service.rpc("activate_paypal_cycle", {
     p_user_id: userId,
     p_plan_id: plan.id,
-    p_subscription_id: input.subscriptionId,
-    p_reference: input.reference,
+    p_subscription_id: orderId ?? captureId,
+    // The same key the capture route uses, so whichever of the two runs second
+    // is a no-op rather than a second period of free access.
+    p_reference: `capture:${captureId}`,
     p_amount_usd_minor: plan.price_usd_minor,
-    p_charged_amount_minor:
-      Number.isFinite(chargedMinor) && chargedMinor > 0 ? chargedMinor : plan.price_usd_minor,
-    p_charged_currency: input.amount.currency ?? "USD",
+    p_charged_amount_minor: capturedMinor > 0 ? capturedMinor : plan.price_usd_minor,
+    p_charged_currency: currency,
   });
 
   if (error) {
@@ -237,9 +187,18 @@ async function creditCycle(
   return NextResponse.json({
     received: true,
     status: "paid",
-    // false means this was a replay of a cycle already credited.
+    // false means this capture was already credited.
     activated: activated === true,
   });
+}
+
+/** The order id, from the `up` link PayPal attaches to a capture resource. */
+function readOrderId(resource: Record<string, unknown>): string | null {
+  const links = resource.links as Array<{ rel?: string; href?: string }> | undefined;
+  const up = links?.find((link) => link.rel === "up")?.href;
+  if (!up) return null;
+  const match = up.match(/\/checkout\/orders\/([^/?#]+)/);
+  return match?.[1] ?? null;
 }
 
 /** PayPal probes the URL with a GET when you save it in the dashboard. */

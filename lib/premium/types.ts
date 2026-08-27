@@ -40,8 +40,10 @@ export type SubscriptionPlanRow = {
    */
   compare_at_usd_minor: number | null;
   /**
-   * PayPal billing plan id (P-xxxxxxxx), or null before one is created.
-   * Live and sandbox ids are different objects on different systems.
+   * LEGACY. Billing plan ids from the withdrawn PayPal Subscriptions
+   * integration. Nothing reads this any more — PayPal payments are one-off
+   * Orders whose amount travels on the order itself. Kept because the plans it
+   * names still exist on the PayPal account and cannot be deleted there.
    */
   paypal_plan_id: string | null;
   is_active: boolean;
