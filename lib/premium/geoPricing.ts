@@ -1,6 +1,11 @@
 import "server-only";
 
-import { formatMoney, isPaymobSupportedCurrency, minorUnits } from "./currency";
+import {
+  currencyForCountry,
+  formatMoney,
+  isPaymobSupportedCurrency,
+  minorUnits,
+} from "./currency";
 import { getRate, visitorCountry } from "./pricing";
 
 /**
@@ -14,11 +19,23 @@ import { getRate, visitorCountry } from "./pricing";
  * worldwide price list, and it is what the hosted `/api/premium/checkout` flow
  * uses.
  *
- * This module answers a different question. Egypt is not priced by converting
- * the international price — 20 EGP is roughly $0.40, not $1 — it is a
- * deliberately separate, market-rate tier. So the amounts here are **published
- * figures per region, not conversions**, and no exchange rate touches them.
- * FX appears in exactly one place below, as a fallback, and is flagged as such.
+ * This module answers a different question, because the price list is not one
+ * list. It resolves in three steps:
+ *
+ *   1. **Egypt is a published tier.** 20 / 80 EGP, written down here, and never
+ *      converted from anything — 20 EGP is roughly $0.40, not $1, so deriving
+ *      it from the international price at any exchange rate would be wrong by
+ *      more than a factor of two. No FX touches this path.
+ *
+ *   2. **Everywhere else is converted into the visitor's own currency**, from
+ *      the international list price ($1 / $3), at a cached live rate and
+ *      rounded to a recognisable price point. A Saudi reader is quoted SAR and
+ *      a German reader EUR; only a country with no mapped currency stays in
+ *      USD, which is the list currency and therefore no conversion at all.
+ *
+ *   3. **A currency the merchant account cannot settle is substituted**, and
+ *      the substitution is reported so the interface can say so. Showing one
+ *      currency and charging another is the one outcome forbidden outright.
  *
  * ------------------------------------------------------------------
  * The browser never picks a region
@@ -198,6 +215,19 @@ export async function resolveGeoPrice(
   const amountUsdMinor = USD_LIST_PRICE[planId];
   const listMinor = tier.prices[planId];
 
+  // ---- The visitor's own currency -------------------------------------
+  //
+  // Egypt is a published tier and is never converted — 20 EGP is not $1 at
+  // any rate. Everywhere else the international list price is converted into
+  // whatever the visitor's country actually spends, so a Saudi reader sees
+  // SAR and a German reader sees EUR rather than both being quoted dollars.
+  //
+  // An unmapped country falls through to USD, which is correct rather than
+  // degraded: the international tier is denominated in USD, so that is the
+  // price with no conversion applied at all.
+  const localCurrency =
+    region === "EG" ? tier.currency : currencyForCountry(country) ?? tier.currency;
+
   // ---- Can this merchant account settle the tier's currency? ----------
   //
   // An `egy_*` Paymob account is provisioned for EGP and will reject a USD
@@ -223,49 +253,85 @@ export async function resolveGeoPrice(
     requestedCurrency: null,
   });
 
-  if (isPaymobSupportedCurrency(tier.currency)) return asListed();
+  // A published tier in a currency this account can settle: charge it verbatim.
+  if (localCurrency === tier.currency && isPaymobSupportedCurrency(tier.currency)) {
+    return asListed();
+  }
 
-  // ---- Fallback: convert the list price into a settleable currency -----
+  // ---- Convert into the currency that will actually be charged ---------
   //
-  // Only reachable for the international tier on an EGP-only account. This is
-  // the one place a live exchange rate enters this module, and it is a
-  // degraded path, not the design: the correct fix is enabling USD on the
-  // Paymob account, or setting PAYMOB_SUPPORTED_CURRENCIES to match what it
-  // really supports.
-  const fallbackCurrency = (
-    process.env.PAYMOB_FALLBACK_CURRENCY ?? "EGP"
-  ).toUpperCase();
+  // Two different situations land here, and they are kept distinct because
+  // only one of them is a degradation:
+  //
+  //   * the visitor's own currency, which is the *intended* outcome for every
+  //     country outside Egypt that does not spend dollars;
+  //   * a substitute currency, when Paymob cannot settle theirs — a genuine
+  //     fallback, and the UI is told to say so.
+  //
+  // The order matters: their own currency is tried first, and only a merchant
+  // account that cannot take it pushes the charge onto the fallback.
+  const fallbackCurrency = (process.env.PAYMOB_FALLBACK_CURRENCY ?? "EGP").toUpperCase();
 
-  const rate = await getRate(fallbackCurrency);
-  const units = minorUnits(fallbackCurrency);
+  const chargeCurrency = isPaymobSupportedCurrency(localCurrency)
+    ? localCurrency
+    : fallbackCurrency;
+  const isFallback = chargeCurrency !== localCurrency;
 
-  // No rate available at all. Charging the Egyptian tier figure would be
-  // wrong (it is a different, cheaper product tier), so the honest fallback is
-  // the international tier's own currency — and if Paymob rejects it, the
-  // route surfaces a clear provider error rather than taking the wrong money.
+  // Egypt never reaches this branch, so the base is always the USD list price.
+  const rate = await getRate(chargeCurrency);
+
+  // No rate for the charge currency at all. Quoting the tier's own figure is
+  // the only honest option left: it needs no conversion and so cannot be
+  // wrong, and if Paymob rejects the currency the route surfaces a clear
+  // provider error rather than taking an amount nobody computed correctly.
   if (!rate) return asListed();
 
-  // Rounded *up* to a whole major unit: a converted price is a quoted price,
-  // and "EGP 48.73" reads as a bug where "EGP 49" reads as the charge it is.
-  // Up rather than nearest so the rounding itself never undercuts the tier.
-  const convertedMajor = Math.ceil((amountUsdMinor / 100) * rate.rate);
-  const chargedMinor = Math.max(1, convertedMajor * units);
+  const chargedMinor = Math.max(
+    1,
+    Math.round(roundToPricePoint((amountUsdMinor / 100) * rate.rate, chargeCurrency) *
+      minorUnits(chargeCurrency))
+  );
 
   return {
     planId,
     country,
     region,
-    currency: fallbackCurrency,
+    currency: chargeCurrency,
     amountMinor: chargedMinor,
     amountUsdMinor,
     fxRate: rate.rate,
     fxSource: rate.source,
     fxFetchedAt: rate.fetchedAt,
-    display: formatMoney(chargedMinor, fallbackCurrency, lang),
+    display: formatMoney(chargedMinor, chargeCurrency, lang),
     methods: METHODS[region],
-    isFallback: true,
-    requestedCurrency: tier.currency,
+    isFallback,
+    // Only meaningful as "what we would have charged you in" — null whenever
+    // the visitor is getting their own currency, which is the normal case.
+    requestedCurrency: isFallback ? localCurrency : null,
   };
+}
+
+/**
+ * Rounds a converted amount to a price point a human would recognise.
+ *
+ * A raw conversion of $3 produces something like 147.8331 EGP, and showing
+ * that reads as a bug. Rounding is always *up* to the next sensible step so
+ * the merchant is never short-changed by the rounding itself, and the step
+ * scales with magnitude so 150 EGP and 4,850 JPY both land somewhere clean.
+ *
+ * Zero-decimal currencies (JPY) round to whole units and three-decimal ones
+ * (KWD) keep their precision, because `minorUnits()` — not a hard-coded 100 —
+ * decides what a sub-unit is.
+ */
+function roundToPricePoint(amountMajor: number, currency: string): number {
+  const units = minorUnits(currency);
+
+  // Small amounts keep their sub-units: at $1.29 the cents carry real
+  // information, and rounding up to $2 would be a 55% price rise.
+  if (amountMajor < 10) return Math.ceil(amountMajor * units) / units;
+
+  const step = amountMajor < 100 ? 1 : amountMajor < 1000 ? 5 : 50;
+  return Math.ceil(amountMajor / step) * step;
 }
 
 /** Both plans for the visitor's region, in the order they should be shown. */

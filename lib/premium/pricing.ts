@@ -56,11 +56,46 @@ type CachedRate = { rate: number; source: string; fetchedAt: string };
 export async function visitorCountry(): Promise<string | null> {
   try {
     const h = await headers();
-    return h.get("x-vercel-ip-country") ?? null;
+    for (const header of GEO_HEADERS) {
+      const value = h.get(header)?.trim().toUpperCase();
+      // "XX" is Cloudflare for "unknown", "T1" for a Tor exit node. Both mean
+      // "no country", and treating either as one would put a real visitor on
+      // a price list for a country that does not exist.
+      if (value && value.length === 2 && value !== "XX" && value !== "T1") {
+        return value;
+      }
+    }
+    return null;
   } catch {
     return null;
   }
 }
+
+/**
+ * Geo headers, in the order they may be trusted.
+ *
+ * **`cf-ipcountry` comes first, and that ordering is load-bearing.** This site
+ * is served through Cloudflare in front of Vercel, which means Vercel's edge
+ * sees *Cloudflare's* address, not the visitor's — so
+ * `x-vercel-ip-country` reports the country of whichever Cloudflare datacentre
+ * proxied the request. A visitor in Cairo routed through Paris is reported as
+ * FR, and is then quoted the wrong country's price list. Verified against
+ * production: the response carries `Server: cloudflare` and
+ * `x-vercel-id: cdg1::…` (Paris) for a request that did not originate there.
+ *
+ * `x-vercel-ip-country` is kept as the fallback rather than removed, because
+ * it is correct whenever Cloudflare is not in front — a preview deployment on
+ * a `.vercel.app` domain, for instance, where `cf-ipcountry` is absent
+ * entirely.
+ *
+ * Note that neither header is client-controllable in this deployment: both are
+ * set by the edge and overwrite anything a caller sends. That is what makes it
+ * safe to price from them.
+ */
+const GEO_HEADERS = [
+  "cf-ipcountry",
+  "x-vercel-ip-country",
+] as const;
 
 /**
  * Fetches USD→currency from the provider.
