@@ -3,6 +3,7 @@ import { payWithWallet, PaymobLegacyError, startLegacyPayment } from "@/lib/paym
 import { fail, markFailed, markProcessing, preparePayment, type PayBody } from "@/lib/premium/payFlow";
 import { normaliseEgyptianWalletNumber } from "@/lib/premium/walletNumber";
 import { checkoutRedirectUrl } from "@/lib/premium/urls";
+import { isPayDebug } from "@/lib/premium/payDebug";
 
 /**
  * Mobile wallet payment — Vodafone Cash, Etisalat Cash, Orange Money, WE Pay.
@@ -116,7 +117,14 @@ export async function POST(request: Request) {
     return fail(
       502,
       "provider_error",
-      isPaymob ? error.userMessage : "We could not start this payment. Please try again."
+      isPaymob ? error.userMessage : "We could not start this payment. Please try again.",
+      // The exact provider response, but only to a caller holding
+      // PAYMENTS_DEBUG_TOKEN. Always in the server log regardless.
+      (await isPayDebug(request))
+        ? isPaymob
+          ? `[${error.status ?? "no-status"}] ${error.message}`
+          : String(error)
+        : undefined
     );
   }
 }

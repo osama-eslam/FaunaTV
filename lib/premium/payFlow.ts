@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseReadOnlyServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient, hasServiceRole } from "@/lib/supabase/service";
 import { isPlanId, resolveGeoPrice, type GeoPrice, type PlanId } from "./geoPricing";
+import { isPayDebug } from "./payDebug";
 import type { SubscriptionPlanRow } from "./types";
 
 /**
@@ -34,9 +35,20 @@ import type { SubscriptionPlanRow } from "./types";
  * finds something to activate.
  */
 
-/** A user-safe failure. Internal detail is logged, never returned. */
-export function fail(status: number, code: string, message: string) {
-  return NextResponse.json({ error: code, message }, { status });
+/**
+ * A user-safe failure.
+ *
+ * `detail` is the internal explanation. It is attached to the response ONLY
+ * when the caller proved it holds PAYMENTS_DEBUG_TOKEN — see lib/premium/payDebug.ts
+ * — and is otherwise dropped, because Paymob error bodies quote back
+ * integration ids and account identifiers that have no business in a
+ * customer's browser. It is written to the server log either way.
+ */
+export function fail(status: number, code: string, message: string, detail?: string) {
+  return NextResponse.json(
+    { error: code, message, ...(detail ? { detail } : {}) },
+    { status }
+  );
 }
 
 export type PreparedPayment = {
@@ -88,12 +100,17 @@ export async function preparePayment(
 
   // ---- Configuration ------------------------------------------------
   if (!hasServiceRole()) {
-    console.error("[pay] SUPABASE_SERVICE_ROLE_KEY is not configured");
+    console.error(
+      "[pay] SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL is not configured"
+    );
     return {
       error: fail(
         503,
         "not_configured",
-        "Payments are not available right now. Please try again later."
+        "Payments are not available right now. Please try again later.",
+        (await isPayDebug())
+          ? "SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL is missing from this environment"
+          : undefined
       ),
     };
   }
