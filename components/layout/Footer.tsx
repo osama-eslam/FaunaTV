@@ -129,12 +129,12 @@ export default function Footer({
                 </li>
                 {sections.map((section) => (
                   <li key={section.id}>
-                    <a
+                    <Link
                       href={`/#${section.id}`}
                       className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
                     >
                       {section.title}
-                    </a>
+                    </Link>
                   </li>
                 ))}
                 <li>
@@ -154,7 +154,7 @@ export default function Footer({
                 <ul className="mt-4 space-y-3">
                   {worlds.map((world) => (
                     <li key={world.id}>
-                      <a
+                      <Link
                         href={world.href}
                         className="group flex items-baseline gap-2 text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
                       >
@@ -162,7 +162,7 @@ export default function Footer({
                         <span className="shrink-0 text-[11px] text-neutral-500 transition-colors duration-300 group-hover:text-accent-gold/60">
                           {world.count}
                         </span>
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -175,12 +175,12 @@ export default function Footer({
                 <ul className="mt-4 space-y-3">
                   {topLegends.map((legend) => (
                     <li key={legend.id}>
-                      <a
+                      <Link
                         href={legendHref(legend)}
                         className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
                       >
                         {legend.name}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>

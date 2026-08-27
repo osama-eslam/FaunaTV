@@ -1,4 +1,4 @@
-import type { LegendCategory } from "@/lib/supabase";
+import type { LegendCategory, VideoType } from "@/lib/supabase";
 import type { Language } from "./language";
 
 /**
@@ -501,6 +501,21 @@ const ar = {
       "الدفع يتم عبر صفحة Paymob الآمنة. بيانات بطاقتك لا تمر عبر خوادمنا في أي مرحلة.",
     leavingNote: "ستنتقل إلى صفحة الدفع الآمنة، ثم تعود إلى هنا تلقائيًا.",
 
+    // ---- طرق الدفع ----
+    // المحفظة الإلكترونية تظهر داخل مصر فقط، ومصدر هذا القرار هو الخادم
+    // (/api/pay/pricing) وليس المتصفح.
+    paymentMethodHeading: "طريقة الدفع",
+    methodCard: "بطاقة بنكية",
+    methodCardHint: "فيزا، ماستركارد، ميزة",
+    methodWallet: "محفظة إلكترونية",
+    methodWalletHint: "فودافون كاش، اتصالات كاش، أورنج موني، وي باي",
+    walletNumberLabel: "رقم المحفظة",
+    walletNumberHint: "رقم الموبايل المرتبط بمحفظتك",
+    walletNumberInvalid: "أدخل رقم موبايل مصري صحيح، مثل 01012345678",
+    walletRedirectNote:
+      "ستنتقل إلى صفحة تأكيد الدفع، وتُدخل الرقم السري لمحفظتك لإتمام العملية.",
+    pricesLoading: "جارٍ تحميل الأسعار...",
+
     // ---- تجربة نجاح الدفع ----
     successEyebrow: "أهلًا بك في بريميوم",
     successHeadline: "أصبحت عضوًا في بريميوم",
@@ -667,6 +682,21 @@ const ar = {
     ocean: "أعماق المحيط",
     battles: "معارك الحياة البرية",
   } satisfies Record<LegendCategory, string>,
+
+  /**
+   * Display labels for `legend_videos.video_type`. The column stores the
+   * Arabic term itself (see VIDEO_TYPES in lib/supabase.ts), so the Arabic
+   * cut maps each value to itself and English is the side that does the real
+   * work. Without it the raw column value reached the card badge directly,
+   * and every documentary card on the English site read "وثائقي".
+   */
+  videoTypes: {
+    "وثائقي": "وثائقي",
+    "معركة": "معركة",
+    "صيد": "صيد",
+    "قصة": "قصة",
+    "مقطع": "مقطع",
+  } satisfies Record<VideoType, string>,
   auth: {
     login: {
       title: "تسجيل الدخول",
@@ -1164,6 +1194,21 @@ const en = {
       "Payment is taken on Paymob's secure page. Your card details never pass through our servers.",
     leavingNote: "You'll continue to the secure payment page, then return here automatically.",
 
+    // ---- Payment methods ----
+    // The wallet option appears inside Egypt only, and that decision is made by
+    // the server (/api/pay/pricing), never by the browser.
+    paymentMethodHeading: "Payment method",
+    methodCard: "Card",
+    methodCardHint: "Visa, MasterCard, Meeza",
+    methodWallet: "Mobile wallet",
+    methodWalletHint: "Vodafone Cash, Etisalat Cash, Orange Money, WE Pay",
+    walletNumberLabel: "Wallet number",
+    walletNumberHint: "The mobile number linked to your wallet",
+    walletNumberInvalid: "Enter a valid Egyptian mobile number, for example 01012345678",
+    walletRedirectNote:
+      "You'll continue to a confirmation page and approve the payment with your wallet PIN.",
+    pricesLoading: "Loading prices…",
+
     // ---- Payment success experience ----
     successEyebrow: "Welcome to Premium",
     successHeadline: "You're a Premium member",
@@ -1307,6 +1352,21 @@ const en = {
     ocean: "Ocean Depths",
     battles: "Battles of the Wild",
   } satisfies Record<LegendCategory, string>,
+
+  /**
+   * Display labels for `legend_videos.video_type`. The column stores the
+   * Arabic term itself (see VIDEO_TYPES in lib/supabase.ts), so the Arabic
+   * cut maps each value to itself and English is the side that does the real
+   * work. Without it the raw column value reached the card badge directly,
+   * and every documentary card on the English site read "وثائقي".
+   */
+  videoTypes: {
+    "وثائقي": "Documentary",
+    "معركة": "Battle",
+    "صيد": "Hunt",
+    "قصة": "Story",
+    "مقطع": "Clip",
+  } satisfies Record<VideoType, string>,
   auth: {
     login: {
       title: "Log In",
@@ -1407,4 +1467,17 @@ export function getStrings(lang: Language): UiStrings {
 export function categoryLabel(lang: Language, category: LegendCategory): string {
   const known: Record<string, string> = DICTIONARY[lang].categories;
   return known[category] ?? category;
+}
+
+/**
+ * Label for a film's `video_type`.
+ *
+ * The column is free text in the database, so an unrecognised value falls
+ * through to itself for the same reason `categoryLabel` does: a badge reading
+ * the raw term is a legible bug, a blank badge is broken-looking layout that
+ * hides its own cause.
+ */
+export function videoTypeLabel(lang: Language, videoType: string): string {
+  const known: Record<string, string> = DICTIONARY[lang].videoTypes;
+  return known[videoType] ?? videoType;
 }

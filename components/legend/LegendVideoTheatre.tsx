@@ -477,7 +477,7 @@ export default function LegendVideoTheatre({
                       {chaptersData.duration}
                     </span>
                   )}
-                  <Badge>{active.video_type}</Badge>
+                  <Badge>{t.videoTypes[active.video_type]}</Badge>
                 </div>
               </div>
 
@@ -530,7 +530,7 @@ export default function LegendVideoTheatre({
                       key={video.id}
                       size="md"
                       title={video.title}
-                      badge={video.video_type}
+                      badge={t.videoTypes[video.video_type]}
                       image={image}
                       duration={meta.duration}
                       isActive={video.id === active.id}

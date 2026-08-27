@@ -13,7 +13,7 @@ import { hashSalt, seededPick, shuffleTail } from "@/lib/randomize";
 import { CARD_COLUMNS_PUBLIC } from "@/lib/legendColumns";
 import { toCard, legendHref, type ShelfCardData, type LegendCardRow } from "@/lib/cardProjection";
 import { useLanguage, type Language } from "@/lib/i18n/language";
-import { categoryLabel, getStrings } from "@/lib/i18n/strings";
+import { categoryLabel, getStrings, videoTypeLabel } from "@/lib/i18n/strings";
 import { getCategories, type Category } from "@/lib/categories";
 import { pickNullableText, pickText } from "@/lib/i18n/pick";
 import {
@@ -402,7 +402,7 @@ export function buildFeed(
           slug: featuredVideo.legends!.slug,
         }),
         image: videoPoster(featuredVideo, lang),
-        badge: featuredVideo.video_type,
+        badge: videoTypeLabel(lang, featuredVideo.video_type),
         synopsis:
           pickNullableText(lang, featuredVideo.legends!.quote, featuredVideo.legends!.quote_en) ||
           pickNullableText(lang, featuredVideo.legends!.desc_text, featuredVideo.legends!.desc_text_en) ||
@@ -421,7 +421,7 @@ export function buildFeed(
         id: video.id,
         title: pickText(lang, video.title, video.title_en),
         subtitle: pickText(lang, video.legends!.name, video.legends!.name_en),
-        badge: video.video_type,
+        badge: videoTypeLabel(lang, video.video_type),
         kicker: categoryLabel(lang, video.legends!.category),
         image: poster,
         backdrop: poster,
