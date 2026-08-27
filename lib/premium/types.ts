@@ -39,6 +39,11 @@ export type SubscriptionPlanRow = {
    * figure can never be lower than the one actually charged.
    */
   compare_at_usd_minor: number | null;
+  /**
+   * PayPal billing plan id (P-xxxxxxxx), or null before one is created.
+   * Live and sandbox ids are different objects on different systems.
+   */
+  paypal_plan_id: string | null;
   is_active: boolean;
   sort_order: number;
   created_at: string;

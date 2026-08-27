@@ -20,6 +20,7 @@ import { usePremiumStatus } from "@/lib/premium/usePremiumStatus";
 import { useRecoverPayments } from "@/lib/premium/useRecoverPayments";
 import { normaliseEgyptianWalletNumber } from "@/lib/premium/walletNumber";
 import PaymobCardModal from "./PaymobCardModal";
+import PayPalSubscribeButton from "./PayPalSubscribeButton";
 import type { BillingInterval } from "@/lib/premium/types";
 
 /**
@@ -87,6 +88,7 @@ import type { BillingInterval } from "@/lib/premium/types";
  */
 
 type PaymentMethod = "card" | "wallet";
+type Gateway = "paymob" | "paypal";
 
 /** One plan card, exactly as `/api/pay/pricing` returns it. */
 export type PlanCardData = {
@@ -107,6 +109,10 @@ export type PlanCardData = {
   /** True when the tier currency could not be settled and the charge was re-denominated. */
   isFallback: boolean;
   requestedCurrency: string | null;
+  /** Null until the PayPal plan exists. A plan without one cannot be sold via PayPal. */
+  paypalPlanId: string | null;
+  /** The USD figure PayPal bills, which is never the regional tier. */
+  usdDisplay: string;
 };
 
 type PricingResponse = {
@@ -114,6 +120,8 @@ type PricingResponse = {
   country: string | null;
   currency: string;
   methods: PaymentMethod[];
+  /** Which gateways this region may use. Server-decided. */
+  gateways: Gateway[];
   plans: PlanCardData[];
 };
 
@@ -203,6 +211,7 @@ export default function PremiumPlans({
 
   const [selected, setSelected] = useState<string>("");
   const [method, setMethod] = useState<PaymentMethod>("card");
+  const [gateway, setGateway] = useState<Gateway>("paymob");
   const [walletNumber, setWalletNumber] = useState("");
   const [walletError, setWalletError] = useState<string | null>(null);
 
@@ -259,6 +268,13 @@ export default function PremiumPlans({
         // abroad would otherwise sit on a hidden selection and post to an
         // endpoint that answers 403.
         setMethod((current) => (data.methods.includes(current) ? current : "card"));
+
+        // Same rule for the gateway. An Egyptian visitor who chose Paymob and
+        // then loads the page from abroad would otherwise sit on a hidden
+        // selection whose endpoints answer 403.
+        setGateway((current) =>
+          data.gateways.includes(current) ? current : (data.gateways[0] ?? "paypal")
+        );
       })
       .catch((cause) => {
         if (controller.signal.aborted) return;
@@ -291,6 +307,8 @@ export default function PremiumPlans({
 
   const plans = pricing?.plans ?? [];
   const allowedMethods = pricing?.methods ?? [];
+  const allowedGateways = pricing?.gateways ?? [];
+  const usingPaypal = gateway === "paypal" && allowedGateways.includes("paypal");
   const walletAllowed = allowedMethods.includes("wallet");
 
   const activePlanId = premium.subscription?.planId ?? null;
@@ -644,14 +662,16 @@ export default function PremiumPlans({
                   {/* ---- Price block ---- */}
                   <span className="mt-5 flex flex-wrap items-baseline gap-x-2">
                     <span className="font-heading text-[38px] leading-none font-black text-accent-gold">
-                      {plan.priceDisplay}
+                      {/* The headline is whatever this reader will actually be
+                          charged, which the chosen gateway decides. */}
+                      {usingPaypal ? plan.usdDisplay : plan.priceDisplay}
                     </span>
                     <span className="text-[12.5px] text-neutral-400">
                       {intervalLabel[plan.interval]}
                     </span>
                   </span>
 
-                  {plan.perMonthDisplay && (
+                  {!usingPaypal && plan.perMonthDisplay && (
                     <span className="mt-3 block text-[12.5px] font-semibold text-neutral-300">
                       {t.premium.perMonthEquivalent(plan.perMonthDisplay)}
                     </span>
@@ -705,13 +725,68 @@ export default function PremiumPlans({
         </div>
       </fieldset>
 
+      {/* ---- Gateway ---------------------------------------------------
+          Rendered only where there is a genuine choice. Outside the Arab
+          world the server offers PayPal alone, and drawing a one-option
+          chooser would tell that reader they have a decision to make about
+          something that was never on offer. */}
+      {allowedGateways.length > 1 && (
+        <fieldset className="mt-10 border-0 p-0">
+          <legend className="text-[10px] font-bold tracking-[0.2em] text-neutral-500 uppercase">
+            {t.premium.gatewayHeading}
+          </legend>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {allowedGateways.map((option) => {
+              const isSelected = option === gateway;
+              return (
+                <label key={option} className="group relative block cursor-pointer focus-within:outline-none">
+                  <input
+                    type="radio"
+                    name="payment-gateway"
+                    value={option}
+                    checked={isSelected}
+                    onChange={() => {
+                      setGateway(option);
+                      setError(null);
+                    }}
+                    className="peer sr-only"
+                  />
+                  <span
+                    className={`flex items-start gap-3 rounded-[18px] border p-4 transition-all duration-300 peer-focus-visible:ring-2 peer-focus-visible:ring-accent-gold/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background ${
+                      isSelected
+                        ? "border-accent-gold/55 bg-accent-gold/[0.07]"
+                        : "border-white/10 bg-white/[0.02] hover:border-accent-gold/30"
+                    }`}
+                  >
+                    <span className="block">
+                      <span className={`block text-[13.5px] font-bold ${isSelected ? "text-white" : "text-neutral-300"}`}>
+                        {option === "paypal" ? t.premium.gatewayPaypal : t.premium.gatewayPaymob}
+                      </span>
+                      <span className="mt-1 block text-[11.5px] leading-relaxed text-neutral-500">
+                        {option === "paypal"
+                          ? t.premium.gatewayPaypalHint
+                          : t.premium.gatewayPaymobHint}
+                      </span>
+                    </span>
+                    {isSelected && (
+                      <CheckIcon className="ms-auto mt-[2px] h-3.5 w-3.5 shrink-0 text-accent-gold" />
+                    )}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
       {/* ---- Payment method ------------------------------------------
           Rendered only when there is more than one to choose between. A single
           radio in a group of one is not a choice, and drawing it as though it
           were tells an international reader they have a decision to make about
           something that was never on offer. When only cards are available the
           method is simply stated below, beside the charge. */}
-      {allowedMethods.length > 1 && (
+      {!usingPaypal && allowedMethods.length > 1 && (
         <fieldset className="mt-10 border-0 p-0">
           <legend className="text-[10px] font-bold tracking-[0.2em] text-neutral-500 uppercase">
             {t.premium.paymentMethodHeading}
@@ -780,7 +855,7 @@ export default function PremiumPlans({
           second condition alone would be enough today, but the field is the one
           piece of this page that must never appear outside Egypt, so it does
           not depend on a single boolean staying correct. */}
-      {walletAllowed && method === "wallet" && (
+      {!usingPaypal && walletAllowed && method === "wallet" && (
         <div className="mt-5 rounded-[18px] border border-white/[0.08] bg-white/[0.02] px-5 py-4">
           <label
             htmlFor="wallet-number"
@@ -830,11 +905,21 @@ export default function PremiumPlans({
           we never display one currency and charge another — when the tier
           currency cannot be processed, the substitution is spelled out rather
           than applied silently. */}
+      {/* The exact charge, and it depends on the gateway.
+
+          PayPal bills the plan’s USD list price — a PayPal plan’s currency
+          is fixed when the plan is created and no regional tier applies to
+          it. Paymob bills the regional figure. Showing the Paymob price
+          above a PayPal button would be quoting one currency and charging
+          another, which is the one thing this codebase refuses to do, so the
+          line switches with the gateway rather than being written once. */}
       {active && (
         <p className="mt-8 text-[14.5px] leading-relaxed text-neutral-200">
-          {active.isFallback
-            ? t.premium.fallbackNotice(active.priceDisplay)
-            : t.premium.chargedNotice(active.priceDisplay)}
+          {usingPaypal
+            ? t.premium.chargedNotice(active.usdDisplay)
+            : active.isFallback
+              ? t.premium.fallbackNotice(active.priceDisplay)
+              : t.premium.chargedNotice(active.priceDisplay)}
         </p>
       )}
 
@@ -872,6 +957,44 @@ export default function PremiumPlans({
         />
       </div>
 
+      {/* ---- PayPal ---------------------------------------------------
+          The SDK renders its own button, so ours is replaced rather than
+          sitting beside it — two pay buttons is two ways to be charged, and
+          only one of them would work. Consent is still required first: the
+          overlay keeps the SDK button unclickable until the box is ticked,
+          because PayPal’s button cannot be intercepted by our own handler. */}
+      {usingPaypal ? (
+        <div className="mt-6">
+          {!user ? (
+            <Button
+              variant="accent"
+              onClick={startCheckout}
+              disabled={authLoading}
+              className="w-full sm:w-auto"
+            >
+              {t.premium.signInFirst}
+            </Button>
+          ) : active && !active.paypalPlanId ? (
+            // The plan exists here but not on PayPal yet. Saying so beats a
+            // button that fails the moment it is pressed.
+            <p className="rounded-xl border border-white/12 bg-white/[0.02] px-4 py-3 text-[13px] text-neutral-400">
+              {t.premium.plansUnavailable}
+            </p>
+          ) : (
+            <>
+              <PayPalSubscribeButton
+                planId={selected}
+                disabled={!consented || !active}
+                onPaid={handlePaid}
+                onError={setError}
+              />
+              <p className="mt-3 text-[12px] leading-relaxed text-neutral-500">
+                {t.premium.paypalRenewNote}
+              </p>
+            </>
+          )}
+        </div>
+      ) : (
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <Button
           variant="accent"
@@ -897,6 +1020,7 @@ export default function PremiumPlans({
           </span>
         )}
       </div>
+      )}
 
       {/* Sets the expectation *before* the redirect, so arriving on Paymob's
           domain reads as the next step of a flow rather than as having been

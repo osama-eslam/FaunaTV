@@ -524,6 +524,16 @@ const ar = {
       "أُغلقت نافذة الدفع. إن كنت قد أتممت العملية بالفعل، سيُفعَّل اشتراكك خلال لحظات.",
     paySuccessNote: "تم الدفع بنجاح، وجارٍ تفعيل اشتراكك...",
 
+    // ---- بوابات الدفع ----
+    gatewayHeading: "ادفع عن طريق",
+    gatewayPaymob: "بطاقة أو محفظة محلية",
+    gatewayPaymobHint: "فيزا، ماستركارد، ميزة، وفودافون كاش",
+    gatewayPaypal: "PayPal",
+    gatewayPaypalHint: "حساب PayPal أو بطاقة دولية — اشتراك متجدد",
+    paypalPending:
+      "استلمنا موافقتك، وجارٍ تأكيد الاشتراك مع PayPal. سيُفعَّل خلال دقائق.",
+    paypalRenewNote: "اشتراك متجدد تلقائيًا، ويمكنك إلغاؤه في أي وقت من حساب PayPal.",
+
     // ---- تجربة نجاح الدفع ----
     successEyebrow: "أهلًا بك في بريميوم",
     successHeadline: "أصبحت عضوًا في بريميوم",
@@ -1224,6 +1234,16 @@ const en = {
     payClosedNote:
       "The payment window was closed. If you already completed the payment, your subscription will activate shortly.",
     paySuccessNote: "Payment received — activating your subscription…",
+
+    // ---- Payment gateways ----
+    gatewayHeading: "Pay with",
+    gatewayPaymob: "Card or local wallet",
+    gatewayPaymobHint: "Visa, MasterCard, Meeza and Vodafone Cash",
+    gatewayPaypal: "PayPal",
+    gatewayPaypalHint: "PayPal account or international card — renews automatically",
+    paypalPending:
+      "We have your approval and are confirming the subscription with PayPal. It will activate within a few minutes.",
+    paypalRenewNote: "Renews automatically. You can cancel any time from your PayPal account.",
 
     // ---- Payment success experience ----
     successEyebrow: "Welcome to Premium",

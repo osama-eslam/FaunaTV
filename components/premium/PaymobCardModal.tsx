@@ -72,7 +72,13 @@ export default function PaymobCardModal({
   // restarted interval would reset the elapsed-time budget on every render.
   const settledRef = useRef(false);
   const onPaidRef = useRef(onPaid);
-  onPaidRef.current = onPaid;
+
+  // Kept current in an effect rather than assigned during render: a ref
+  // written while rendering is a mutation React has not committed yet, and in
+  // a concurrent render it can be discarded or applied twice.
+  useEffect(() => {
+    onPaidRef.current = onPaid;
+  }, [onPaid]);
 
   /**
    * Asks the server whether this transaction has settled.

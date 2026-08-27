@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseReadOnlyServerClient } from "@/lib/supabase/server";
 import { resolveGeoPriceList } from "@/lib/premium/geoPricing";
 import { formatMoney, minorUnits } from "@/lib/premium/currency";
+import { gatewaysForCountry } from "@/lib/premium/gateways";
 import type { BillingInterval, SubscriptionPlanRow } from "@/lib/premium/types";
 
 /**
@@ -132,6 +133,13 @@ export async function GET(request: Request) {
         // Identical across plans within a region; hoisted so the UI does not
         // have to pick one plan's copy arbitrarily.
         methods: first?.methods ?? ["card"],
+        /**
+         * Which gateways this visitor may be offered. Arab world gets both;
+         * everywhere else gets PayPal alone, because Paymob is an Egyptian
+         * acquirer that cannot settle a foreign card. Server-decided from the
+         * same edge geo header as the price tier.
+         */
+        gateways: gatewaysForCountry(first?.country ?? null),
         plans: priced.map((price) => {
           const plan = byId.get(price.planId)!;
           const days = intervalDays(plan);
@@ -151,6 +159,10 @@ export async function GET(request: Request) {
             amountMinor: price.amountMinor,
             isFallback: price.isFallback,
             requestedCurrency: price.requestedCurrency,
+            /** Null until the PayPal plan is created — see POST /api/paypal/plans. */
+            paypalPlanId: plan.paypal_plan_id ?? null,
+            /** The USD figure PayPal bills, which is never the regional tier. */
+            usdDisplay: formatMoney(price.amountUsdMinor, "USD", lang),
             /** Lowest normalised cost per day among the plans on offer. */
             isBestValue: price.planId === cheapestId,
             /**
