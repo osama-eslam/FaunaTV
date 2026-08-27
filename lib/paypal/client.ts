@@ -128,6 +128,52 @@ function invalidateToken(): void {
 // Transport
 // ====================================================================
 
+/**
+ * Turns a PayPal error body into a line that names the actual problem.
+ *
+ * PayPal's top-level `message` for a rejected payload is always the same
+ * sentence — *"Request is not well-formed, syntactically incorrect, or violates
+ * schema"* — which says only that something is wrong, never what. The useful
+ * part is the `details` array underneath it, where each entry carries the
+ * offending `field`, an `issue` code, and often the allowed values.
+ *
+ * Logging the raw body would include it, but the body is long enough that the
+ * details are usually the part that gets truncated away — which is exactly how
+ * a one-line schema mistake turns into an afternoon. Flattening the details
+ * first puts the answer at the front.
+ */
+function describePayPalError(raw: string): string {
+  try {
+    const body = JSON.parse(raw) as {
+      name?: string;
+      message?: string;
+      details?: Array<{ field?: string; issue?: string; description?: string; value?: unknown }>;
+      debug_id?: string;
+    };
+
+    const details = (body.details ?? [])
+      .map((detail) => {
+        const field = detail.field ? `${detail.field}: ` : "";
+        const value = detail.value !== undefined ? ` (sent: ${JSON.stringify(detail.value)})` : "";
+        return `${field}${detail.issue ?? ""} ${detail.description ?? ""}${value}`.trim();
+      })
+      .filter(Boolean);
+
+    const parts = [
+      body.name ?? "",
+      body.message ?? "",
+      // debug_id is what PayPal support asks for first.
+      body.debug_id ? `debug_id=${body.debug_id}` : "",
+      ...details,
+    ].filter(Boolean);
+
+    return parts.join(" | ").slice(0, 900);
+  } catch {
+    // Not JSON — an HTML error page from a proxy, most likely.
+    return raw.slice(0, 600);
+  }
+}
+
 export async function paypalFetch<T>(
   path: string,
   init: {
@@ -161,9 +207,9 @@ export async function paypalFetch<T>(
 
   if (!response.ok) {
     if (response.status === 401) invalidateToken();
-    const detail = await response.text().catch(() => "");
+    const raw = await response.text().catch(() => "");
     throw new PayPalError(
-      `PayPal ${path} failed (${response.status}): ${detail.slice(0, 600)}`,
+      `PayPal ${path} failed (${response.status}): ${describePayPalError(raw)}`,
       "We could not complete this request. Please try again.",
       response.status
     );

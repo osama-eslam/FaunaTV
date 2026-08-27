@@ -29,6 +29,36 @@ import type { BillingInterval, SubscriptionPlanRow } from "@/lib/premium/types";
 
 const PRODUCT_NAME = "FaunaTV Premium";
 
+/**
+ * PayPal's product category for this catalogue.
+ *
+ * `category` is an **enum**, not free text, and PayPal rejects anything outside
+ * it with a flat `INVALID_REQUEST / "violates schema"` that names no field. An
+ * earlier version of this file sent `ONLINE_GAMING_OR_STREAMING`, which reads
+ * like a plausible member of that enum and is not one — that was the 400.
+ *
+ * `DIGITAL_MEDIA_BOOKS_MOVIES_MUSIC` is a real member and the closest fit for a
+ * documentary archive. `ENTERTAINMENT_AND_MEDIA` and `ONLINE_SERVICES` are also
+ * valid if a different classification is ever wanted; the override exists so
+ * that is a configuration change rather than a deploy.
+ *
+ * The field is optional in PayPal's schema — omitting it entirely is also valid
+ * and is what the override does when set to an empty string.
+ */
+const PRODUCT_CATEGORY = "DIGITAL_MEDIA_BOOKS_MOVIES_MUSIC";
+
+/** PayPal's own limits, applied before sending rather than discovered by a 400. */
+const PRODUCT_NAME_MAX = 127;
+const PRODUCT_DESCRIPTION_MAX = 256;
+const PLAN_NAME_MAX = 127;
+/** Plan descriptions are capped at 127, unlike a product's 256. Easy to miss. */
+const PLAN_DESCRIPTION_MAX = 127;
+
+function clamp(value: string, max: number): string {
+  const trimmed = value.trim();
+  return trimmed.length <= max ? trimmed : trimmed.slice(0, max - 1).trimEnd() + "…";
+}
+
 /** PayPal's cadence vocabulary for ours. */
 const INTERVAL_UNIT: Record<BillingInterval, string> = {
   week: "WEEK",
@@ -48,19 +78,44 @@ type PayPalPlan = { id: string; status?: string };
  */
 async function ensureProduct(): Promise<string> {
   const configured = process.env.PAYPAL_PRODUCT_ID?.trim();
-  if (configured) return configured;
+  if (configured) {
+    // PayPal specifies this format exactly (`^PROD-[A-Z0-9]*$`, 22 characters).
+    // Checking here turns a mistyped variable into a sentence that says so,
+    // rather than into a 400 on the *next* call that names no field.
+    if (!/^PROD-[A-Z0-9]{1,32}$/.test(configured)) {
+      throw new Error(
+        `PAYPAL_PRODUCT_ID is "${configured}", which is not a PayPal product id ` +
+          `(expected PROD-XXXXXXXXXXXXXXXX). Clear it to create a new product, or ` +
+          `correct it from PayPal Dashboard -> Catalog.`
+      );
+    }
+    return configured;
+  }
+
+  // `category` is optional in PayPal's schema. An empty override omits it
+  // entirely, which is the safe escape hatch if the enum ever changes again.
+  const category = (process.env.PAYPAL_PRODUCT_CATEGORY ?? PRODUCT_CATEGORY).trim();
 
   const product = await paypalFetch<PayPalProduct>("/v1/catalogs/products", {
     method: "POST",
     body: {
-      name: PRODUCT_NAME,
-      description: "Full access to the FaunaTV premium archive",
+      name: clamp(PRODUCT_NAME, PRODUCT_NAME_MAX),
+      description: clamp(
+        "Full access to the FaunaTV premium archive",
+        PRODUCT_DESCRIPTION_MAX
+      ),
+      // PHYSICAL | DIGITAL | SERVICE. A streaming subscription is DIGITAL.
       type: "DIGITAL",
-      category: "ONLINE_GAMING_OR_STREAMING",
+      ...(category ? { category } : {}),
     },
     // Makes a retried request return the original product rather than a second
     // one. PayPal deduplicates on this value for 72 hours.
-    requestId: `faunatv-product-v1`,
+    //
+    // Bumped to v2 alongside the payload fix: PayPal keys deduplication on this
+    // string, and reusing v1 — which is associated with the rejected body —
+    // risks the corrected request being answered from that cached failure
+    // rather than being evaluated afresh.
+    requestId: "faunatv-product-v2",
   });
 
   return product.id;
@@ -117,8 +172,9 @@ export async function syncPayPalPlans(): Promise<PlanSyncResult[]> {
       method: "POST",
       body: {
         product_id: productId,
-        name: `${PRODUCT_NAME} — ${plan.name_en}`,
-        description: plan.description_en ?? plan.name_en,
+        name: clamp(`${PRODUCT_NAME} — ${plan.name_en}`, PLAN_NAME_MAX),
+        // 127, not the 256 a product description allows.
+        description: clamp(plan.description_en ?? plan.name_en, PLAN_DESCRIPTION_MAX),
         status: "ACTIVE",
         billing_cycles: [
           {
@@ -150,7 +206,9 @@ export async function syncPayPalPlans(): Promise<PlanSyncResult[]> {
         },
       },
       // Ties the request to our plan id, so a retry cannot create a duplicate.
-      requestId: `faunatv-plan-${plan.id}-v1`,
+      // Bumped with the product id for the same reason: PayPal caches a
+      // response against this key, and the v1 attempts never reached this call.
+      requestId: `faunatv-plan-${plan.id}-v2`,
     });
 
     const { error: updateError } = await service
