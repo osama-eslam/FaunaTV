@@ -1,46 +1,73 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, LinkButton } from "@/components/ui/Button";
 import LegalConsent from "@/components/legal/LegalConsent";
-import { CrownIcon, CheckIcon, ShieldIcon } from "@/components/ui/Icon";
+import {
+  CardIcon,
+  CheckIcon,
+  CrownIcon,
+  ShieldIcon,
+  WalletIcon,
+} from "@/components/ui/Icon";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
 import { withLang } from "@/lib/i18n/href";
 import { useAuth } from "@/lib/auth/useAuth";
 import { usePremiumStatus } from "@/lib/premium/usePremiumStatus";
 import { useRecoverPayments } from "@/lib/premium/useRecoverPayments";
+import { normaliseEgyptianWalletNumber } from "@/lib/premium/walletNumber";
 import type { BillingInterval } from "@/lib/premium/types";
 
 /**
- * Plan selection and checkout.
- *
- * Everything price-related arrives already resolved from the server — the
- * display string, the currency, the reference price, the per-month
- * equivalence, and whether it is a fallback. This component never calculates
- * an amount and never sends one: the request body carries a plan id and
- * nothing else that matters. That is the same guarantee the checkout route
- * enforces from the other side.
+ * Plan selection, payment-method selection, and checkout.
  *
  * ------------------------------------------------------------------
- * The three figures on a card are three different claims
+ * Where the prices come from, and why that changed
  * ------------------------------------------------------------------
- * They are kept visually and structurally distinct because they carry
- * different weight, and conflating them is how a pricing page becomes
- * misleading:
+ * This component used to be handed finished price cards by the server, built
+ * from `subscription_plans.price_usd_minor` converted at a live exchange rate.
+ * It now reads **`GET /api/pay/pricing`**, which returns the *regional tier*
+ * for this visitor — 20/80 EGP inside Egypt, $1/$3 everywhere else — as
+ * published figures rather than conversions.
  *
- *   `compareAtDisplay` — a struck-through former price. A regulated factual
- *      claim, so it renders *only* when an administrator configured one in the
- *      database. There is no code path here that can invent it.
+ * What has *not* changed is the guarantee. Everything price-related still
+ * arrives already resolved, formatted and decided by the server. This component
+ * never calculates an amount and never sends one: the request body carries a
+ * plan id, a method, and (in Egypt) a wallet number. `/api/pay/card` and
+ * `/api/pay/wallet` re-derive the amount from the same tier table on their own
+ * side, so a tampered body changes nothing about what is charged.
+ *
+ * ------------------------------------------------------------------
+ * Why the payment methods are a server answer too
+ * ------------------------------------------------------------------
+ * `allowedMethods` comes from the same response. Mobile wallets are Egypt-only
+ * — Vodafone Cash and its peers settle against Egyptian mobile numbers, and
+ * there is nothing a US customer could type into that field that would work —
+ * so the wallet option is rendered *only* when the server lists it.
+ *
+ * The list is not a hint this component may second-guess in either direction.
+ * It cannot show a method the server withheld, and `/api/pay/wallet` answers
+ * 403 to anyone who posts to it from outside Egypt regardless of what was
+ * rendered. The interface is the weakest of the three enforcement points, which
+ * is exactly why it is not the only one.
+ *
+ * ------------------------------------------------------------------
+ * The figures on a card are distinct claims
+ * ------------------------------------------------------------------
+ *   `perMonthDisplay` — the same price normalised to a month. Not a saving,
+ *      just the figure in a unit comparable across plans.
  *
  *   `savingsVsBaseline` — "cheaper than the weekly plan". Arithmetic over two
- *      prices the merchant charges right now, so it is always true by
- *      construction, and it is deliberately worded as a comparison rather than
- *      as a discount.
+ *      prices charged right now, so true by construction, and worded as a
+ *      comparison rather than as a discount.
  *
- *   `perMonthDisplay` — the same price normalised to a month. Not a saving at
- *      all, just the figure in a unit that can be compared across plans.
+ * There is deliberately no struck-through "was" price any more. The regional
+ * tiers have no former price to state, and a reference price is a regulated
+ * factual claim — so rather than carry rendering for a figure nothing can
+ * legitimately produce, it is gone. Reinstating it means giving the tier table
+ * a real, administered reference price first.
  *
  * ------------------------------------------------------------------
  * Why real radio inputs
@@ -52,42 +79,40 @@ import type { BillingInterval } from "@/lib/premium/types";
  * A visually-hidden native input in a `<label>` gets grouping, arrow keys,
  * focus and announcement from the platform, for free and correctly.
  *
- * The per-card "Choose this plan" affordance is therefore rendered as a
- * `<span>`, not a nested `<button>` — a button inside a label is both invalid
- * and a second tab stop for an action the label already performs.
+ * The per-card "Choose this plan" affordance is therefore a `<span>`, not a
+ * nested `<button>` — a button inside a label is both invalid and a second tab
+ * stop for an action the label already performs.
  */
 
+type PaymentMethod = "card" | "wallet";
+
+/** One plan card, exactly as `/api/pay/pricing` returns it. */
 export type PlanCardData = {
   id: string;
   name: string;
   description: string | null;
   interval: BillingInterval;
-  /** Localised, formatted, resolved server-side. */
+  /** Localised, formatted, resolved server-side. The figure that will be charged. */
   priceDisplay: string;
-  /** Struck-through reference price, in the same currency. Null = no offer. */
-  compareAtDisplay: string | null;
-  /** Whole-percent saving against the reference price. Null = no offer. */
-  savingsPercent: number | null;
-  /** Lowest normalised cost per day among the active plans. */
+  currency: string;
+  amountMinor: number;
+  /** Lowest normalised cost per day among the plans on offer. */
   isBestValue: boolean;
   /** This plan's cost expressed per month. Null when it would restate the price. */
   perMonthDisplay: string | null;
   /** Truthful comparison against the costliest plan. Null when there is none. */
   savingsVsBaseline: { percent: number; baselineName: string } | null;
-  /** The canonical USD price, shown as context beneath the local one. */
-  usdDisplay: string;
+  /** True when the tier currency could not be settled and the charge was re-denominated. */
   isFallback: boolean;
   requestedCurrency: string | null;
-  /**
-   * What this plan contains, listed inside its own card.
-   *
-   * Chosen on the server from the plan's billing interval, so a card can never
-   * render without a feature list and a plan added in the admin panel gets the
-   * right one without a deploy. Marketing copy rather than database content:
-   * it describes access the code already grants, so it lives in the string
-   * table beside the rest of the page.
-   */
-  features: string[];
+};
+
+type PricingResponse = {
+  region: "EG" | "INTL";
+  country: string | null;
+  currency: string;
+  methods: PaymentMethod[];
+  plans: PlanCardData[];
 };
 
 /**
@@ -97,10 +122,9 @@ export type PlanCardData = {
  * card's whole body sits inside the `<label>` that acts as its radio, and a
  * `<label>`'s content model is phrasing content — a `<ul>` there is invalid
  * markup, which browsers recover from by moving it out of the label and
- * silently breaking the click target for the plan. The ARIA roles give a
- * screen reader the same list semantics without that risk, and the free card
- * (which is not a label) uses the identical component so all three cards
- * announce alike.
+ * silently breaking the click target for the plan. The ARIA roles give a screen
+ * reader the same list semantics without that risk, and the free card (which is
+ * not a label) uses the identical component so all three cards announce alike.
  */
 function PlanFeatures({
   heading,
@@ -132,12 +156,30 @@ function PlanFeatures({
   );
 }
 
+/** Placeholder cards while the region and its prices are being resolved. */
+function PlanSkeleton({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+    >
+      <span className="sr-only">{label}</span>
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          aria-hidden="true"
+          className="h-[420px] animate-pulse rounded-[24px] border border-white/[0.07] bg-white/[0.02]"
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function PremiumPlans({
-  plans,
   /** Present when the visitor arrived from a specific locked legend. */
   legendId,
 }: {
-  plans: PlanCardData[];
   legendId?: string;
 }) {
   const t = useT();
@@ -152,6 +194,67 @@ export default function PremiumPlans({
   const { ready: premiumReady, status: premium, refresh } = usePremiumStatus();
   useRecoverPayments(premiumReady && !premium.isPremium, refresh);
 
+  // ---- Regional pricing -----------------------------------------------
+  const [pricing, setPricing] = useState<PricingResponse | null>(null);
+  const [pricingFailed, setPricingFailed] = useState(false);
+
+  const [selected, setSelected] = useState<string>("");
+  const [method, setMethod] = useState<PaymentMethod>("card");
+  const [walletNumber, setWalletNumber] = useState("");
+  const [walletError, setWalletError] = useState<string | null>(null);
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Acceptance of the Terms, Privacy Policy and Premium subscription scope,
+  // taken again here rather than relied on from registration. The scope
+  // document is the one that says what the money buys, so the moment it has to
+  // be agreed is the moment money changes hands — and an account created before
+  // that document existed carries no acceptance of it at all.
+  const [consented, setConsented] = useState(false);
+  const [consentTouched, setConsentTouched] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    // `no-store` on both sides. The response varies by the visitor's country,
+    // and a cached Egyptian price list served to an international visitor would
+    // be a discount handed out by infrastructure.
+    fetch(`/api/pay/pricing?lang=${lang}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+      .then((data: PricingResponse) => {
+        setPricing(data);
+        setPricingFailed(data.plans.length === 0);
+
+        // Default to the best-value plan — chosen from real price data rather
+        // than by hard-coding an index into the list.
+        setSelected(
+          (current) =>
+            current || data.plans.find((p) => p.isBestValue)?.id || data.plans[0]?.id || ""
+        );
+
+        // Never leave a method selected that this region is not offered. An
+        // Egyptian visitor who picks the wallet and then loads the page from
+        // abroad would otherwise sit on a hidden selection and post to an
+        // endpoint that answers 403.
+        setMethod((current) => (data.methods.includes(current) ? current : "card"));
+      })
+      .catch((cause) => {
+        if (controller.signal.aborted) return;
+        console.error("[premium] could not load pricing", cause);
+        setPricingFailed(true);
+      });
+
+    return () => controller.abort();
+  }, [lang]);
+
+  const plans = pricing?.plans ?? [];
+  const allowedMethods = pricing?.methods ?? [];
+  const walletAllowed = allowedMethods.includes("wallet");
+
   const activePlanId = premium.subscription?.planId ?? null;
   const activePlanName = premium.subscription
     ? (lang === "en" ? premium.subscription.planNameEn : premium.subscription.planNameAr) ?? null
@@ -164,23 +267,6 @@ export default function PremiumPlans({
       }).format(new Date(premium.subscription.expiresAt))
     : null;
 
-  const [selected, setSelected] = useState<string>(
-    // Prefer the best-value plan as the default selection — it is the one a
-    // reader is most likely to want, and it is chosen from real price data
-    // rather than by hard-coding an index into the list.
-    plans.find((p) => p.isBestValue)?.id ?? plans[0]?.id ?? ""
-  );
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Acceptance of the Terms, Privacy Policy and Premium subscription scope,
-  // taken again here rather than relied on from registration. The scope
-  // document is the one that says what the money buys, so the moment it has
-  // to be agreed is the moment money changes hands — and an account created
-  // before that document existed carries no acceptance of it at all.
-  const [consented, setConsented] = useState(false);
-  const [consentTouched, setConsentTouched] = useState(false);
-
   const intervalLabel: Record<BillingInterval, string> = {
     week: t.premium.perWeek,
     month: t.premium.perMonth,
@@ -189,8 +275,9 @@ export default function PremiumPlans({
 
   const active = plans.find((p) => p.id === selected) ?? null;
 
-  async function startCheckout() {
+  const startCheckout = useCallback(async () => {
     setError(null);
+    setWalletError(null);
 
     // Before anything else, including the sign-in detour: consent is a
     // precondition of the whole transaction, not a step inside it.
@@ -200,9 +287,9 @@ export default function PremiumPlans({
     }
 
     // Not signed in: send them through the existing auth flow and bring them
-    // back here afterwards, rather than failing the request at the server.
-    // The parameter is `redirect` because that is what LoginScreen already
-    // reads (and what lib/auth/safeRedirect.ts validates) — inventing a second
+    // back here afterwards, rather than failing the request at the server. The
+    // parameter is `redirect` because that is what LoginScreen already reads
+    // (and what lib/auth/safeRedirect.ts validates) — inventing a second
     // convention here would silently drop the return journey.
     if (!user) {
       const back = withLang(legendId ? `/premium?legend=${legendId}` : "/premium", lang);
@@ -210,35 +297,91 @@ export default function PremiumPlans({
       return;
     }
 
+    if (!active) return;
+
+    const wallet = method === "wallet";
+
+    // Checked here so a typo costs no round trip and produces no abandoned
+    // transaction row. The identical rule runs again in `/api/pay/wallet` —
+    // this one is a convenience, that one is the check that counts.
+    let normalisedWallet: string | null = null;
+    if (wallet) {
+      // Defence in depth against a stale selection: if the server did not offer
+      // the wallet, do not post to it at all.
+      if (!walletAllowed) {
+        setMethod("card");
+        return;
+      }
+      normalisedWallet = normaliseEgyptianWalletNumber(walletNumber);
+      if (!normalisedWallet) {
+        setWalletError(t.premium.walletNumberInvalid);
+        return;
+      }
+    }
+
     setBusy(true);
     try {
-      const response = await fetch("/api/premium/checkout", {
+      const response = await fetch(wallet ? "/api/pay/wallet" : "/api/pay/card", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "subscription", planId: selected, lang }),
+        // A plan id, a language, and (for a wallet) a phone number. No amount,
+        // no currency, no country — the server derives all three, and would
+        // ignore them here if they were sent.
+        body: JSON.stringify({
+          plan: active.id,
+          lang,
+          ...(wallet ? { walletNumber: normalisedWallet } : {}),
+        }),
       });
 
       const body = (await response.json()) as {
-        checkoutUrl?: string;
+        iframeUrl?: string;
+        redirectUrl?: string;
         message?: string;
+        error?: string;
       };
 
-      if (!response.ok || !body.checkoutUrl) {
-        setError(body.message ?? t.premium.errorGeneric);
+      if (!response.ok) {
+        // A wallet number the server rejected belongs beside the field, not in
+        // the page-level error line.
+        if (body.error === "invalid_wallet_number") {
+          setWalletError(body.message ?? t.premium.walletNumberInvalid);
+        } else {
+          setError(body.message ?? t.premium.errorGeneric);
+        }
         setBusy(false);
         return;
       }
 
-      // Paymob's hosted checkout is a full navigation, not an embed — leaving
-      // `busy` set keeps the button disabled while the browser unloads.
-      window.location.href = body.checkoutUrl;
+      const target = wallet ? body.redirectUrl : body.iframeUrl;
+      if (!target) {
+        setError(t.premium.errorGeneric);
+        setBusy(false);
+        return;
+      }
+
+      // Both destinations are Paymob's and both are a full navigation, not an
+      // embed — leaving `busy` set keeps the button disabled while the browser
+      // unloads.
+      window.location.href = target;
     } catch {
       setError(t.premium.errorGeneric);
       setBusy(false);
     }
-  }
+  }, [
+    active,
+    consented,
+    lang,
+    legendId,
+    method,
+    router,
+    t,
+    user,
+    walletAllowed,
+    walletNumber,
+  ]);
 
-  if (plans.length === 0) {
+  if (pricingFailed) {
     return (
       <p className="rounded-2xl border border-dashed border-white/12 bg-white/[0.02] px-6 py-10 text-center text-sm text-neutral-400">
         {t.premium.plansUnavailable}
@@ -246,13 +389,17 @@ export default function PremiumPlans({
     );
   }
 
+  if (!pricing) {
+    return <PlanSkeleton label={t.premium.pricesLoading} />;
+  }
+
   return (
     <div>
       {/* ---- Current membership ------------------------------------- */}
-      {/* Rendered only once the server has answered, and only from its
-          answer. Someone who is already a member should not be sold to as
-          though they were not — and should be told plainly that paying again
-          extends their access rather than replacing it, which is exactly what
+      {/* Rendered only once the server has answered, and only from its answer.
+          Someone who is already a member should not be sold to as though they
+          were not — and should be told plainly that paying again extends their
+          access rather than replacing it, which is exactly what
           activate_payment does. */}
       {premiumReady && premium.isPremium && (
         <div className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[20px] border border-accent-gold/35 bg-gradient-to-b from-accent-gold/[0.1] to-transparent px-6 py-5">
@@ -276,19 +423,19 @@ export default function PremiumPlans({
 
         <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {/* ---- The free tier -----------------------------------------
-              A card, not a choice. There is no `subscription_plans` row
-              behind it and no amount to charge, so making it a fourth radio
-              would put an option in the group that checkout would reject —
-              and would imply the reader has to select something before they
-              can read anything, which is the opposite of what it says.
+              A card, not a choice. There is no plan behind it and no amount to
+              charge, so making it a fourth radio would put an option in the
+              group that checkout would reject — and would imply the reader has
+              to select something before they can read anything, which is the
+              opposite of what it says.
 
               It is listed first because it is where every reader already is:
               the two paid cards only mean something next to what is free. */}
           <div className="relative flex h-full flex-col overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.02] p-6 md:p-7">
             <span className="flex min-h-[24px] flex-wrap items-center gap-2">
-              {/* Shown only once the server has answered, and only to someone
-                  it says is not a member — a subscriber must not be told the
-                  free tier is their current plan. */}
+              {/* Shown only once the server has answered, and only to someone it
+                  says is not a member — a subscriber must not be told the free
+                  tier is their current plan. */}
               {premiumReady && !premium.isPremium && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-2.5 py-[3px] text-[9.5px] font-bold tracking-[0.14em] text-neutral-300">
                   <CheckIcon className="h-3 w-3" />
@@ -313,8 +460,8 @@ export default function PremiumPlans({
               </span>
             </span>
 
-            {/* Occupies the same slot as the paid cards' per-month/USD block,
-                so all three price blocks sit on one line across the row. */}
+            {/* Occupies the same slot as the paid cards' per-month block, so all
+                three price blocks sit on one line across the row. */}
             <span className="mt-3 block text-[11.5px] text-neutral-500">
               {t.premium.freePlanNote}
             </span>
@@ -361,8 +508,8 @@ export default function PremiumPlans({
                 />
 
                 {/* The gilded halo behind a selected card. Separate from the
-                    card so it can bleed outside the border without the
-                    card's own overflow clipping it. */}
+                    card so it can bleed outside the border without the card's
+                    own overflow clipping it. */}
                 <span
                   aria-hidden="true"
                   className={`pointer-events-none absolute -inset-2 rounded-[30px] bg-accent-gold/[0.14] blur-2xl transition-opacity duration-700 ease-[var(--ease-cine)] ${
@@ -378,8 +525,8 @@ export default function PremiumPlans({
                   }`}
                 >
                   {/* Hairline along the top edge, the same mount the premium
-                      poster frame uses, so a plan card and a premium legend
-                      card are recognisably the same material. */}
+                      poster frame uses, so a plan card and a premium legend card
+                      are recognisably the same material. */}
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-gold to-transparent transition-opacity duration-500 ${
@@ -403,13 +550,6 @@ export default function PremiumPlans({
                         {t.premium.bestValue}
                       </span>
                     )}
-                    {/* Rendered only when the server sent a real, configured
-                        offer — never derived in the browser. */}
-                    {plan.savingsPercent !== null && (
-                      <span className="inline-flex items-center rounded-full border border-emerald-300/35 bg-emerald-300/[0.08] px-2.5 py-[3px] text-[9.5px] font-bold tracking-[0.12em] text-emerald-200">
-                        {t.premium.savePercent(plan.savingsPercent)}
-                      </span>
-                    )}
                   </span>
 
                   <span className="mt-5 font-heading text-[19px] font-black text-white">
@@ -420,17 +560,7 @@ export default function PremiumPlans({
                   </span>
 
                   {/* ---- Price block ---- */}
-                  {plan.compareAtDisplay && (
-                    <span className="mt-5 text-[12.5px] text-neutral-500 line-through">
-                      {plan.compareAtDisplay}
-                    </span>
-                  )}
-
-                  <span
-                    className={`flex flex-wrap items-baseline gap-x-2 ${
-                      plan.compareAtDisplay ? "mt-1" : "mt-5"
-                    }`}
-                  >
+                  <span className="mt-5 flex flex-wrap items-baseline gap-x-2">
                     <span className="font-heading text-[38px] leading-none font-black text-accent-gold">
                       {plan.priceDisplay}
                     </span>
@@ -439,29 +569,14 @@ export default function PremiumPlans({
                     </span>
                   </span>
 
-                  {/* The canonical USD figure used to sit under this, so a
-                      converted local price was never the only number shown.
-                      TEMPORARILY HIDDEN at the owner's request — display only,
-                      and nothing behind it changed: `usdDisplay` is still
-                      resolved on the server and still travels on every card,
-                      `t.premium.usdNote` is still in both string tables, and
-                      the charge is unaffected. Restoring it is uncommenting
-                      the line below, not rebuilding anything.
-
-                        <span className="block text-[11.5px] text-neutral-500">
-                          {t.premium.usdNote(plan.usdDisplay)}
-                        </span>
-
-                      The price the reader sees is now the charge currency
-                      alone, which is the figure their statement will show. */}
                   {plan.perMonthDisplay && (
                     <span className="mt-3 block text-[12.5px] font-semibold text-neutral-300">
                       {t.premium.perMonthEquivalent(plan.perMonthDisplay)}
                     </span>
                   )}
 
-                  {/* A comparison between two live prices, worded as one. Not
-                      a discount, and never presented as a former price. */}
+                  {/* A comparison between two live prices, worded as one. Not a
+                      discount, and never presented as a former price. */}
                   {plan.savingsVsBaseline && (
                     <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-lg border border-emerald-300/25 bg-emerald-300/[0.06] px-2.5 py-1.5 text-[11.5px] font-semibold text-emerald-200">
                       <CheckIcon className="h-3 w-3 shrink-0" />
@@ -480,11 +595,11 @@ export default function PremiumPlans({
 
                   {/* What this plan buys, on the card that sells it. `flex-1`
                       lives on the list so the CTA is pinned to the bottom of
-                      every card regardless of how many lines each list runs
-                      to — the three buttons stay on one line across the row. */}
+                      every card regardless of how many lines each list runs to
+                      — the three buttons stay on one line across the row. */}
                   <PlanFeatures
                     heading={t.premium.planFeaturesHeading}
-                    features={plan.features}
+                    features={t.premium.planFeatures[plan.interval]}
                     tone="gold"
                   />
 
@@ -508,16 +623,133 @@ export default function PremiumPlans({
         </div>
       </fieldset>
 
-      {/* The shared "every plan includes" panel that used to sit here is gone:
-          each card now states its own contents, and a second list repeating
-          them below reads as though the cards were incomplete. */}
+      {/* ---- Payment method ------------------------------------------
+          Rendered only when there is more than one to choose between. A single
+          radio in a group of one is not a choice, and drawing it as though it
+          were tells an international reader they have a decision to make about
+          something that was never on offer. When only cards are available the
+          method is simply stated below, beside the charge. */}
+      {allowedMethods.length > 1 && (
+        <fieldset className="mt-10 border-0 p-0">
+          <legend className="text-[10px] font-bold tracking-[0.2em] text-neutral-500 uppercase">
+            {t.premium.paymentMethodHeading}
+          </legend>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {allowedMethods.map((option) => {
+              const isSelected = option === method;
+              const Icon = option === "wallet" ? WalletIcon : CardIcon;
+
+              return (
+                <label
+                  key={option}
+                  className="group relative block cursor-pointer focus-within:outline-none"
+                >
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    value={option}
+                    checked={isSelected}
+                    onChange={() => {
+                      setMethod(option);
+                      setWalletError(null);
+                    }}
+                    className="peer sr-only"
+                  />
+                  <span
+                    className={`flex items-start gap-3 rounded-[18px] border p-4 transition-all duration-300 peer-focus-visible:ring-2 peer-focus-visible:ring-accent-gold/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background ${
+                      isSelected
+                        ? "border-accent-gold/55 bg-accent-gold/[0.07]"
+                        : "border-white/10 bg-white/[0.02] hover:border-accent-gold/30"
+                    }`}
+                  >
+                    <Icon
+                      className={`mt-[2px] h-4 w-4 shrink-0 ${
+                        isSelected ? "text-accent-gold" : "text-neutral-500"
+                      }`}
+                    />
+                    <span className="block">
+                      <span
+                        className={`block text-[13.5px] font-bold ${
+                          isSelected ? "text-white" : "text-neutral-300"
+                        }`}
+                      >
+                        {option === "wallet" ? t.premium.methodWallet : t.premium.methodCard}
+                      </span>
+                      <span className="mt-1 block text-[11.5px] leading-relaxed text-neutral-500">
+                        {option === "wallet"
+                          ? t.premium.methodWalletHint
+                          : t.premium.methodCardHint}
+                      </span>
+                    </span>
+                    {isSelected && (
+                      <CheckIcon className="ms-auto mt-[2px] h-3.5 w-3.5 shrink-0 text-accent-gold" />
+                    )}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
+      {/* ---- Wallet number -------------------------------------------
+          Gated on `walletAllowed` as well as on the current selection. The
+          second condition alone would be enough today, but the field is the one
+          piece of this page that must never appear outside Egypt, so it does
+          not depend on a single boolean staying correct. */}
+      {walletAllowed && method === "wallet" && (
+        <div className="mt-5 rounded-[18px] border border-white/[0.08] bg-white/[0.02] px-5 py-4">
+          <label
+            htmlFor="wallet-number"
+            className="block text-[12.5px] font-bold text-neutral-200"
+          >
+            {t.premium.walletNumberLabel}
+          </label>
+          <input
+            id="wallet-number"
+            name="wallet-number"
+            // `tel` rather than `number`: a leading zero is significant here and
+            // a numeric input would happily strip it, and this brings up the
+            // phone keypad on a handset.
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
+            dir="ltr"
+            placeholder="01012345678"
+            maxLength={16}
+            value={walletNumber}
+            onChange={(event) => {
+              setWalletNumber(event.target.value);
+              if (walletError) setWalletError(null);
+            }}
+            aria-invalid={walletError ? true : undefined}
+            aria-describedby={walletError ? "wallet-number-error" : "wallet-number-hint"}
+            className={`mt-2.5 w-full rounded-xl border bg-black/30 px-4 py-2.5 text-[14px] text-white transition-colors placeholder:text-neutral-600 focus:outline-none focus:ring-2 focus:ring-accent-gold/60 ${
+              walletError ? "border-red-400/60" : "border-white/12"
+            }`}
+          />
+          {walletError ? (
+            <p id="wallet-number-error" role="alert" className="mt-2 text-[12px] text-red-300">
+              {walletError}
+            </p>
+          ) : (
+            <p id="wallet-number-hint" className="mt-2 text-[12px] text-neutral-500">
+              {t.premium.walletNumberHint}
+            </p>
+          )}
+          <p className="mt-3 text-[12px] leading-relaxed text-neutral-500">
+            {t.premium.walletRedirectNote}
+          </p>
+        </div>
+      )}
 
       {/* The exact charge, stated before the button. Required by the rule that
-          we never display one currency and charge another — when the local
+          we never display one currency and charge another — when the tier
           currency cannot be processed, the substitution is spelled out rather
           than applied silently. */}
       {active && (
-        <p className="mt-10 text-[14.5px] leading-relaxed text-neutral-200">
+        <p className="mt-8 text-[14.5px] leading-relaxed text-neutral-200">
           {active.isFallback
             ? t.premium.fallbackNotice(active.priceDisplay)
             : t.premium.chargedNotice(active.priceDisplay)}
@@ -534,8 +766,8 @@ export default function PremiumPlans({
       )}
 
       {/* Sits directly above the pay button, after the exact charge has been
-          stated — so the last two things read before paying are the amount
-          and what the amount is for. */}
+          stated — so the last two things read before paying are the amount and
+          what the amount is for. */}
       <div className="mt-6 rounded-[18px] border border-white/[0.08] bg-white/[0.02] px-5 py-4">
         <LegalConsent
           context="checkout"
@@ -561,10 +793,10 @@ export default function PremiumPlans({
             : !user
               ? t.premium.signInFirst
               : premiumReady && premium.isPremium
-                // Paying again extends the existing subscription — see
-                // activate_payment, which adds the period to the current
-                // expiry rather than starting over. The label says so.
-                ? t.premium.extendCta
+                ? // Paying again extends the existing subscription — see
+                  // activate_payment, which adds the period to the current
+                  // expiry rather than starting over. The label says so.
+                  t.premium.extendCta
                 : t.premium.checkoutCta}
         </Button>
 

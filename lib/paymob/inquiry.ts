@@ -36,6 +36,8 @@ import "server-only";
  * table, and Paymob answers about that order or about nothing.
  */
 
+import { paymobAuthToken } from "./legacy";
+
 const PAYMOB_BASE = "https://accept.paymob.com";
 
 /** What Paymob says about a payment. Every field comes from Paymob, none from a browser. */
@@ -54,40 +56,21 @@ export type PaymobTransactionFacts = {
 };
 
 /**
- * Paymob's legacy auth tokens last an hour. Cached in module scope with a
- * deliberately short margin — a checkout that fails because a token expired
- * mid-request is exactly the class of problem this module exists to remove.
+ * The auth token, or null.
+ *
+ * Minting and caching live in `lib/paymob/legacy.ts`, which the card and wallet
+ * flows also use — one token cache for the whole legacy integration rather than
+ * one per module.
+ *
+ * The `null` is the difference that matters here. Every other caller is
+ * mid-checkout and must fail loudly; this module's whole contract is "we do not
+ * know", so a credentials problem has to degrade into that rather than throw.
  */
-let cachedToken: { token: string; expiresAt: number } | null = null;
-const TOKEN_TTL_MS = 45 * 60 * 1000;
-
 async function authToken(): Promise<string | null> {
-  if (cachedToken && cachedToken.expiresAt > Date.now()) return cachedToken.token;
-
-  const apiKey = process.env.PAYMOB_API_KEY;
-  if (!apiKey) {
-    console.error("[paymob] PAYMOB_API_KEY is not configured — inquiry unavailable");
-    return null;
-  }
-
   try {
-    const response = await fetch(`${PAYMOB_BASE}/api/auth/tokens`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ api_key: apiKey }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) {
-      console.error(`[paymob] auth/tokens failed with ${response.status}`);
-      return null;
-    }
-    const body = (await response.json()) as { token?: string };
-    if (!body.token) return null;
-
-    cachedToken = { token: body.token, expiresAt: Date.now() + TOKEN_TTL_MS };
-    return body.token;
-  } catch {
+    return await paymobAuthToken();
+  } catch (error) {
+    console.error("[paymob] inquiry could not obtain an auth token", error);
     return null;
   }
 }

@@ -235,6 +235,28 @@ export function AlertIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
+/** Bank card. Marks the card option in the payment-method chooser. */
+export function CardIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">
+      <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+      <path d="M2.5 10h19" strokeLinecap="round" />
+      <path d="M6 15h3.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** A handset with a coin — the mobile-wallet option (Vodafone Cash and peers). */
+export function WalletIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">
+      <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+      <path d="M10.5 18.5h3" strokeLinecap="round" />
+      <circle cx="12" cy="10" r="2.75" />
+    </svg>
+  );
+}
+
 export function ShieldIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import LegalPageShell from "@/components/legal/LegalPageShell";
-import PremiumPlans, { type PlanCardData } from "@/components/premium/PremiumPlans";
+import PremiumPlans from "@/components/premium/PremiumPlans";
 import PremiumHero, { type HeroPoster } from "@/components/premium/PremiumHero";
 import PremiumValues from "@/components/premium/PremiumValues";
 import PremiumTrust from "@/components/premium/PremiumTrust";
@@ -8,8 +8,6 @@ import PremiumFaq from "@/components/premium/PremiumFaq";
 import { LinkButton } from "@/components/ui/Button";
 import { getStrings } from "@/lib/i18n/strings";
 import { pickText } from "@/lib/i18n/pick";
-import { getPricedPlans } from "@/lib/premium/plans";
-import { formatMoney } from "@/lib/premium/currency";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import {
   SITE_NAME,
@@ -86,51 +84,7 @@ export default async function PremiumPage({
   const { legend } = await searchParams;
   const t = getStrings(lang);
 
-  const [{ plans }, feed] = await Promise.all([
-    getPricedPlans(lang),
-    getHomeFeedForHydration(),
-  ]);
-
-  const cards: PlanCardData[] = plans.map(
-    ({
-      plan,
-      price,
-      compareAt,
-      savingsPercent,
-      isBestValue,
-      perMonthDisplay,
-      savingsVsBaseline,
-    }) => ({
-      id: plan.id,
-      name: lang === "en" ? plan.name_en : plan.name_ar,
-      description: lang === "en" ? plan.description_en : plan.description_ar,
-      interval: plan.billing_interval,
-      priceDisplay: price.display,
-      // Both null unless an offer is configured in the database. Nothing in
-      // this file synthesises a "was" figure.
-      compareAtDisplay: compareAt?.display ?? null,
-      savingsPercent,
-      isBestValue,
-      perMonthDisplay,
-      savingsVsBaseline: savingsVsBaseline
-        ? {
-            percent: savingsVsBaseline.percent,
-            baselineName:
-              lang === "en"
-                ? savingsVsBaseline.baseline.name_en
-                : savingsVsBaseline.baseline.name_ar,
-          }
-        : null,
-      usdDisplay: formatMoney(price.usdMinor, "USD", lang),
-      isFallback: price.isFallback,
-      requestedCurrency: price.requestedCurrency,
-      // Keyed by the interval rather than by the plan id: ids are database
-      // rows an administrator can add, intervals are a three-value check
-      // constraint, so this lookup cannot miss and leave a card with no
-      // feature list.
-      features: t.premium.planFeatures[plan.billing_interval],
-    })
-  );
+  const feed = await getHomeFeedForHydration();
 
   // Real covers from the rows the shell already loaded, so the hero can never
   // show artwork for something the collection does not contain.
@@ -206,7 +160,7 @@ export default async function PremiumPage({
             </div>
 
             <div className="mt-14">
-              <PremiumPlans plans={cards} legendId={legend} />
+              <PremiumPlans legendId={legend} />
             </div>
 
             <div className="mt-14">
