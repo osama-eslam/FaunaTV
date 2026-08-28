@@ -15,6 +15,7 @@ import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import LegendHero from "./LegendHero";
 import LegendQuickFacts from "./LegendQuickFacts";
 import PremiumLock from "@/components/premium/PremiumLock";
+import AccessCodeOwnerPanel from "@/components/premium/AccessCodeOwnerPanel";
 import PremiumUnlockedBar from "@/components/premium/PremiumUnlockedBar";
 import type { PremiumAccess } from "@/lib/premium/types";
 import LegendStory from "./LegendStory";
@@ -124,10 +125,12 @@ function LegendContent({
   data,
   nav,
   access,
+  isOwner,
 }: {
   data: LegendPageData;
   nav: NavData;
   access: PremiumAccess;
+  isOwner: boolean;
 }) {
   const { legend, videos, chapters, timeline, related } = data;
   useTrackLegendView(legend.id);
@@ -166,6 +169,12 @@ function LegendContent({
           chapters, timeline and videos, so those arrays are empty — the lock
           stands in for four empty sections rather than hiding populated ones.
           Removing this component would produce a bare page, not a leak. */}
+      {/* The owner's code generator. Rendering is gated here for tidiness;
+          the protection is that /api/access-codes re-checks the session on
+          every call and answers 404 to everyone else, so forcing this to
+          render in devtools yields a form whose buttons all fail. */}
+      {legend.is_premium && isOwner && <AccessCodeOwnerPanel legendId={legend.id} />}
+
       {legend.is_premium && !access.hasAccess ? (
         <PremiumLock legend={legend} />
       ) : (
@@ -203,8 +212,13 @@ export default function LegendScreen({
   // Defaults to permissive because a free legend never consults it, and a
   // premium one has RLS behind it regardless of what is passed here.
   access = { hasAccess: true },
+  // Resolved on the server from the session. Defaults to false so any
+  // route that forgets to pass it shows nothing rather than everything.
+  isOwner = false,
 }: {
   slug: string;
+  /** True only for the platform owner. Gates the code generator below. */
+  isOwner?: boolean;
   /** Premium access decision, computed on the server. */
   access?: PremiumAccess;
   /** Complete server-fetched page payload — see lib/seo/fetchForMetadata.ts. */
@@ -249,5 +263,5 @@ export default function LegendScreen({
   if (state.status === "empty")
     return <StatusScreen title={t.legendPage.notFoundTitle} message={t.legendPage.notFoundMessage} nav={nav} />;
 
-  return <LegendContent data={state.data} nav={nav} access={access} />;
+  return <LegendContent data={state.data} nav={nav} access={access} isOwner={isOwner} />;
 }

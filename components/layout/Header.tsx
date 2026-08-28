@@ -5,6 +5,7 @@ import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
 import SearchOverlay from "./SearchOverlay";
 import LanguageSwitcher from "./LanguageSwitcher";
+import Wordmark from "./Wordmark";
 import Logo from "@/components/ui/Logo";
 import { SearchIcon, MenuIcon, CloseIcon, UserIcon, CrownIcon } from "@/components/ui/Icon";
 import { getSiteSections, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";
@@ -81,9 +82,10 @@ export default function Header({
               size={48}
               className="shadow-[0_0_10px_rgba(201,169,106,0.35)] transition-[transform,box-shadow] duration-500 ease-[var(--ease-cine)] group-hover:scale-110 group-hover:shadow-[0_0_16px_rgba(201,169,106,0.6)]"
             />
-            <span className="font-heading text-[17px] font-black tracking-[-0.01em] text-white transition-colors duration-300 group-hover:text-accent-gold">
-              {t.brand}
-            </span>
+            <Wordmark
+              label={t.brand}
+              className="text-[15px] text-white transition-colors duration-300 group-hover:text-accent-gold"
+            />
           </Link>
 
           <nav className="hidden min-w-0 items-center gap-0.5 md:flex" aria-label={t.header.mainNavAria}>
@@ -213,7 +215,7 @@ function MobileNav({
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2.5">
             <Logo size={36} />
-            <span className="font-heading text-[15px] font-black text-accent-gold">{t.brand}</span>
+            <Wordmark label={t.brand} className="text-[13px] text-accent-gold" />
           </span>
           <button
             type="button"

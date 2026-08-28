@@ -395,6 +395,39 @@ const ar = {
       "تصفّح بلا إعلانات",
     ],
     unlockCta: "افتح بريميوم",
+
+    // ---- أكواد الوصول الترويجية ----
+    codeHaveOne: "لديّ كود وصول",
+    codeLabel: "أدخل كود الوصول",
+    codeSubmit: "تفعيل",
+    codeChecking: "جارٍ التحقق...",
+    codeAccepted: "تم تفعيل الكود. الأسطورة مفتوحة لك الآن.",
+    codeInvalid: "هذا الكود غير صالح.",
+    codeAlreadyUsed: "سبق أن استخدمت هذا الكود بحسابك.",
+    codeExhausted: "استُنفد هذا الكود بالكامل.",
+    codeTooManyTries: "محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.",
+    codeSignInFirst: "سجّل الدخول أولًا لاستخدام الكود.",
+
+    // ---- لوحة توليد الأكواد (المالك فقط) ----
+    ownerCodesTitle: "أكواد الوصول لهذه الأسطورة",
+    ownerCodesNote:
+      "الكود يفتح هذه الأسطورة وحدها، لمدة محددة، ومرة واحدة لكل حساب. إيقاف الكود يمنع الاستخدامات الجديدة ولا يسحب وصولًا مُنح بالفعل.",
+    ownerDuration: "مدة الوصول",
+    ownerDurationOption: (hours: number) => `${hours / 24} يوم`,
+    ownerUses: "عدد الاستخدامات",
+    ownerGenerate: "توليد كود",
+    ownerGenerating: "جارٍ التوليد...",
+    ownerLoading: "جارٍ التحميل...",
+    ownerNoCodes: "لا توجد أكواد بعد.",
+    ownerCopy: "انسخ الكود",
+    ownerCopied: "نُسخ",
+    ownerOn: "فعّال",
+    ownerOff: "موقوف",
+    ownerSpent: "مُستنفد",
+    ownerDeactivate: "إيقاف",
+    ownerReactivate: "تفعيل",
+    ownerCodeMeta: (hours: number, used: number, max: number) =>
+      `${hours} ساعة · استُخدم ${used} من ${max}`,
     /**
      * تُعرض أسفل زر الحاجز، في الموضع الذي كان يحمل سعر شراء الأسطورة وحدها.
      * تنص صراحةً على أن المعروض اشتراك زمني لا شراء لمحتوى منفرد — وهي الجملة
@@ -1135,6 +1168,39 @@ const en = {
       "Reading with no advertising",
     ],
     unlockCta: "Unlock Premium",
+
+    // ---- Promotional access codes ----
+    codeHaveOne: "I have an access code",
+    codeLabel: "Enter your access code",
+    codeSubmit: "Redeem",
+    codeChecking: "Checking…",
+    codeAccepted: "Code accepted. This legend is now open to you.",
+    codeInvalid: "That code is not valid.",
+    codeAlreadyUsed: "You have already used this code on your account.",
+    codeExhausted: "This code has been fully used.",
+    codeTooManyTries: "Too many attempts. Please wait a little and try again.",
+    codeSignInFirst: "Please sign in first to use a code.",
+
+    // ---- Code generator (owner only) ----
+    ownerCodesTitle: "Access codes for this legend",
+    ownerCodesNote:
+      "A code opens this legend only, for a fixed period, once per account. Switching a code off stops new redemptions and never withdraws access already granted.",
+    ownerDuration: "Access duration",
+    ownerDurationOption: (hours: number) => `${hours / 24} day${hours / 24 > 1 ? "s" : ""}`,
+    ownerUses: "Number of uses",
+    ownerGenerate: "Generate code",
+    ownerGenerating: "Generating…",
+    ownerLoading: "Loading…",
+    ownerNoCodes: "No codes yet.",
+    ownerCopy: "Copy code",
+    ownerCopied: "Copied",
+    ownerOn: "Active",
+    ownerOff: "Off",
+    ownerSpent: "Used up",
+    ownerDeactivate: "Switch off",
+    ownerReactivate: "Switch on",
+    ownerCodeMeta: (hours: number, used: number, max: number) =>
+      `${hours}h · ${used} of ${max} used`,
     /** Sits where the single-legend price used to. See the Arabic note. */
     subscriptionOnlyNote:
       "Access is available on a weekly or monthly subscription only. There is no option to buy an individual legend or item.",

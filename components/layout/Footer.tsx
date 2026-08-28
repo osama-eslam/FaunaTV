@@ -5,6 +5,7 @@ import { useReveal } from "@/lib/motionPresets";
 import { Button } from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Eyebrow from "@/components/ui/Eyebrow";
+import Wordmark from "./Wordmark";
 import Logo from "@/components/ui/Logo";
 import {
   ArrowIcon,
@@ -68,9 +69,10 @@ export default function Footer({
           <div>
             <div className="flex items-center gap-3">
               <Logo size={56} className="shadow-[0_0_16px_rgba(201,169,106,0.35)]" />
-              <p className="font-heading text-3xl font-black text-accent-gold [text-shadow:0_0_24px_rgba(201,169,106,0.45)]">
-                {t.brand}
-              </p>
+              <Wordmark
+                label={t.brand}
+                className="text-2xl text-white [text-shadow:0_0_24px_rgba(201,169,106,0.35)]"
+              />
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-400">
               {t.footer.tagline}

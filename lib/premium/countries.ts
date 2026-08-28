@@ -263,18 +263,39 @@ export function paymentRegionForCountry(country: string | null | undefined): Pay
  * acquirer that rejects a foreign card outright, so the button would not merely
  * be unhelpful in Paris — it would fail.
  */
+/**
+ * Paymob card acceptance, switched off.
+ *
+ * The Visa/Mastercard rail through Paymob is not clearing at the acquirer —
+ * every card attempt is declined with "Invalid credentials" from MIGS, which
+ * is a bank-side provisioning problem and not something this code can fix.
+ * Offering a button that always fails is worse than offering none.
+ *
+ * So the method is withheld here, and **nowhere else changes**:
+ * `/api/pay/card`, the iframe modal, the webhook and the whole legacy client
+ * are untouched and still tested. Re-enabling is flipping this one constant
+ * back to true once Paymob confirms the MIGS credentials are live.
+ *
+ * Wallets are unaffected — they run on a different rail (UIG) and work.
+ */
+const PAYMOB_CARD_ENABLED = false;
+
 export function paymentMethodsForCountry(
   country: string | null | undefined
 ): readonly PaymentMethod[] {
+  const card: readonly PaymentMethod[] = PAYMOB_CARD_ENABLED ? ["paymob_card"] : [];
+
   switch (paymentRegionForCountry(country)) {
     case "egypt":
-      // PayPal is offered in Egypt too. Paymob stays first because it is the
-      // better rail here — it settles EGP directly, takes Meeza, and takes
-      // the wallets — while PayPal bills the USD tier price and is there for
-      // customers who hold a card their Egyptian bank will not clear locally.
-      return ["paymob_card", "paymob_wallet", "paypal"];
+      // The only market with a local rail that works: the Paymob wallets
+      // (Vodafone Cash and its peers), plus PayPal.
+      return [...card, "paymob_wallet", "paypal"];
     case "middle_east":
-      return ["paymob_card", "paypal"];
+      // With Paymob cards down there is nothing local left to offer here,
+      // so the Middle East outside Egypt gets what everyone else gets. The
+      // branch is kept rather than merged: it is the line that comes back
+      // to life the moment PAYMOB_CARD_ENABLED flips.
+      return [...card, "paypal"];
     default:
       return ["paypal"];
   }

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { needsUnoptimized } from "@/lib/imageSource";
 import { LinkButton } from "@/components/ui/Button";
+import AccessCodeRedeem from "./AccessCodeRedeem";
 import { CrownIcon, LockIcon, CheckIcon } from "@/components/ui/Icon";
 import { useT } from "@/lib/i18n/useT";
 import type { LegendRow } from "@/lib/supabase";
@@ -144,6 +145,11 @@ export default function PremiumLock({ legend }: { legend: LegendRow }) {
             >
               {t.premium.unlockCta}
             </LinkButton>
+
+            {/* Quieter than the subscribe button on purpose: most readers
+                have no code, and a field competing with the primary action
+                costs more subscriptions than it redeems. */}
+            <AccessCodeRedeem />
           </div>
 
           <p className="mt-4 text-[13px] text-neutral-400">{t.premium.subscriptionOnlyNote}</p>

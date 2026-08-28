@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { createSupabaseReadOnlyServerClient } from "@/lib/supabase/server";
+import { isPrimarySuperAdmin } from "@/lib/superAdmin/allowlist";
 import LegendScreen from "@/components/legend/LegendScreen";
 import LegendJsonLd from "@/components/seo/LegendJsonLd";
 import {
@@ -42,6 +44,17 @@ export default async function OceanLegendPage({
   // same guard in ../../legend/[slug]/page.tsx.
   if (!data || !pageData) notFound();
 
+  // Is this the platform owner? Resolved from the verified session, on the
+  // server, so the code generator is never sent to anyone else. The API it
+  // talks to re-checks the same address on every call, which is where the
+  // actual protection lives.
+  const ownerCheck = await createSupabaseReadOnlyServerClient();
+  const {
+    data: { user: viewer },
+  } = await ownerCheck.auth.getUser();
+  const isOwner = isPrimarySuperAdmin(viewer?.email);
+
+
   // The same premium gate /legend/[slug] applies. It was missing here, and
   // because LegendScreen defaults `access` to permissive, an ocean-category
   // premium legend rendered four empty sections where the paywall belongs —
@@ -53,6 +66,7 @@ export default async function OceanLegendPage({
     <>
       <LegendJsonLd legend={data.legend} videos={data.videos} world={data.world} lang={lang} />
       <LegendScreen
+        isOwner={isOwner}
         slug={id}
         initialData={gate.pageData}
         initialFeedData={feedData}

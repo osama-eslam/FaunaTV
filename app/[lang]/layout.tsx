@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Tajawal, Readex_Pro } from "next/font/google";
+import { Tajawal, Readex_Pro, Michroma } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import PageTransition from "@/components/layout/PageTransition";
@@ -36,6 +36,24 @@ const tajawal = Tajawal({
   variable: "--font-heading",
   subsets: ["arabic", "latin"],
   weight: ["700", "800", "900"],
+});
+
+/**
+ * The wordmark face — the logo only, never body or headings.
+ *
+ * Michroma is a wide geometric techno sans, which is the family the supplied
+ * FAUNATV artwork belongs to: monoline strokes of even weight, squared
+ * counters, and flat angled cuts on the apex of the A.
+ *
+ * **Latin only.** It ships no Arabic glyphs, which is why it is scoped to the
+ * wordmark and not attached to `--font-heading`. Putting it there would make
+ * every Arabic heading on the site fall back to a system font.
+ */
+const michroma = Michroma({
+  variable: "--font-wordmark",
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
 });
 
 const readexPro = Readex_Pro({
@@ -128,7 +146,7 @@ export default async function LangLayout({
       lang={lang}
       dir={dirFor(lang)}
       data-scroll-behavior="smooth"
-      className={`${tajawal.variable} ${readexPro.variable} h-full antialiased`}
+      className={`${tajawal.variable} ${readexPro.variable} ${michroma.variable} h-full antialiased`}
     >
       <head>
         {/* Monetag's two display tags, as literal <script> elements inside

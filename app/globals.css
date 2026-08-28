@@ -36,6 +36,7 @@
   --color-surface: var(--surface);
   --font-sans: var(--font-body);
   --font-heading: var(--font-heading);
+  --font-wordmark: var(--font-wordmark);
   --ease-cine: var(--ease-cine);
   --shadow-cine-sm: var(--shadow-cine-sm);
   --shadow-cine-md: var(--shadow-cine-md);

@@ -123,11 +123,6 @@ export default async function PremiumPage({
           </LinkButton>
         </PremiumHero>
 
-        <PremiumValues
-          eyebrow={t.premium.valueEyebrow}
-          title={t.premium.valueTitle}
-          values={t.premium.values}
-        />
 
         {/* ---- Plans ------------------------------------------------- */}
         <section
@@ -169,6 +164,11 @@ export default async function PremiumPage({
           </div>
         </section>
 
+        <PremiumValues
+          eyebrow={t.premium.valueEyebrow}
+          title={t.premium.valueTitle}
+          values={t.premium.values}
+        />
         {/* ---- FAQ + the catalogue this buys -------------------------- */}
         <div className="mx-auto w-full max-w-4xl px-6 pb-28 md:px-10">
           <PremiumFaq title={t.premium.faqTitle} items={t.premium.faq} />
