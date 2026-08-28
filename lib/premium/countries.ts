@@ -249,7 +249,7 @@ export function paymentRegionForCountry(country: string | null | undefined): Pay
  *
  * The whole payment rule, in one place:
  *
- *   Egypt            cards and wallets through Paymob
+ *   Egypt            Paymob cards and wallets, plus PayPal
  *   Middle East      Paymob cards, plus PayPal
  *   everywhere else  PayPal only
  *
@@ -268,7 +268,11 @@ export function paymentMethodsForCountry(
 ): readonly PaymentMethod[] {
   switch (paymentRegionForCountry(country)) {
     case "egypt":
-      return ["paymob_card", "paymob_wallet"];
+      // PayPal is offered in Egypt too. Paymob stays first because it is the
+      // better rail here — it settles EGP directly, takes Meeza, and takes
+      // the wallets — while PayPal bills the USD tier price and is there for
+      // customers who hold a card their Egyptian bank will not clear locally.
+      return ["paymob_card", "paymob_wallet", "paypal"];
     case "middle_east":
       return ["paymob_card", "paypal"];
     default:
