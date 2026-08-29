@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { PostListResponse } from "@kc-cms/blog";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import PostCard from "@/components/blog/PostCard";
 import Pagination from "@/components/blog/Pagination";
@@ -16,30 +15,30 @@ import {
   OG_LOCALE_ALTERNATE,
   resolveRouteLang,
 } from "@/lib/seo/site";
-import { blog, BLOG_BASE_PATH, PAGE_SIZE } from "./lib/blog";
+import { getPosts, PAGE_SIZE, type PostList } from "./lib/blog";
 
 /**
  * The blog index.
  *
- * Lives under app/[lang]/ like every other page on the public site — that is
- * where the root layout is, and next.config.ts rewrites the unprefixed
- * `/blog` onto `/ar/blog` internally, so the address bar still reads `/blog`.
- * A tree at app/blog would have no root layout at all and would never be
- * reached through that rewrite.
+ * Lives under app/[lang]/ like every other page: that is where the root layout
+ * is, and next.config.ts rewrites the unprefixed `/blog` onto `/ar/blog`
+ * internally, so the address bar still reads `/blog`.
  *
- * The articles themselves come from the CMS in whatever language they were
- * written in; only the chrome around them follows `lang`.
+ * Articles are per-language rows in the blog's own Supabase project, so this
+ * listing shows Arabic articles on /blog and English ones on /en/blog. The two
+ * are different articles, not two renderings of one.
  */
 
 /**
- * Read the CMS on every request — see BLOG_REVALIDATE in ./lib/blog.
+ * Read on every request — see BLOG_REVALIDATE in ./lib/blog.
  *
- * Written as a literal, not as a re-export of that constant, because Next 16
+ * Written as a literal, not a re-export of that constant, because Next 16
  * evaluates route segment config statically at build time: an imported binding
  * here fails the build with "Invalid segment configuration export detected".
- * If the policy changes, change it in lib/blog.ts and in all four routes.
  */
 export const revalidate = 0;
+
+const PATH = "/blog";
 
 export async function generateMetadata({
   params,
@@ -54,13 +53,13 @@ export async function generateMetadata({
     title: t.title,
     description,
     alternates: {
-      canonical: localizedPath(BLOG_BASE_PATH, lang),
-      languages: languageAlternates(BLOG_BASE_PATH),
+      canonical: localizedPath(PATH, lang),
+      languages: languageAlternates(PATH),
     },
     openGraph: {
       title: `${t.title} | ${SITE_NAME[lang]}`,
       description,
-      url: localizedUrl(BLOG_BASE_PATH, lang),
+      url: localizedUrl(PATH, lang),
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
@@ -69,7 +68,7 @@ export async function generateMetadata({
   };
 }
 
-/** `?page=` is one-based and anything unreadable falls back to the first page. */
+/** `?page=` is one-based; anything unreadable falls back to the first page. */
 function readPage(raw: string | string[] | undefined): number {
   const value = Array.isArray(raw) ? raw[0] : raw;
   const parsed = Number.parseInt(value ?? "", 10);
@@ -90,17 +89,16 @@ export default async function BlogIndexPage({
 
   const feed = await getHomeFeedForHydration();
 
-  // A CMS outage should cost the reader the article list, not the whole page:
-  // the header, the footer and every internal link out of here still render.
-  // The failure is logged rather than swallowed silently.
-  let listing: PostListResponse | null = null;
+  // A database hiccup should cost the reader the article list, not the whole
+  // page: header, footer and every internal link out of here still render.
+  let listing: PostList | null = null;
   try {
-    listing = await blog.getPosts(page, PAGE_SIZE);
+    listing = await getPosts(lang, page, PAGE_SIZE);
   } catch (error) {
-    console.error("[blog] could not read the post list from the CMS", error);
+    console.error("[blog] could not read the post list", error);
   }
 
-  const posts = listing?.data ?? [];
+  const posts = listing?.posts ?? [];
 
   return (
     <LegalPageShell initialFeedData={feed}>
@@ -131,20 +129,21 @@ export default async function BlogIndexPage({
             <>
               <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {posts.map((post) => (
-                  <PostCard key={post.slug} post={post} locale={lang} />
+                  <PostCard key={post.id} post={post} language={lang} />
                 ))}
               </div>
 
               {listing && (
                 <Pagination
-                  pagination={listing.pagination}
-                  basePath={BLOG_BASE_PATH}
+                  page={listing.page}
+                  totalPages={listing.totalPages}
+                  basePath={PATH}
                   labels={{
                     previous: t.previous,
                     next: t.next,
                     status: t.pageStatus
-                      .replace("{page}", String(listing.pagination.page))
-                      .replace("{total}", String(listing.pagination.totalPages)),
+                      .replace("{page}", String(listing.page))
+                      .replace("{total}", String(listing.totalPages)),
                   }}
                 />
               )}

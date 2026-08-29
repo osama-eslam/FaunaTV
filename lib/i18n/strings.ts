@@ -843,6 +843,12 @@ const ar = {
     pageStatus: "صفحة {page} من {total}",
     tagHeading: "الوسم",
     backToBlog: "كل المقالات",
+    keyTakeawaysHeading: "أهم ما في المقال",
+    faqHeading: "أسئلة شائعة",
+    relatedHeading: "اقرأ أيضًا",
+    sourcesHeading: "المصادر",
+    imageCreditPrefix: "الصورة:",
+    tagsHeading: "الوسوم",
   },
 };
 
@@ -1579,6 +1585,12 @@ const en = {
     pageStatus: "Page {page} of {total}",
     tagHeading: "Tag",
     backToBlog: "All articles",
+    keyTakeawaysHeading: "Key takeaways",
+    faqHeading: "Frequently asked questions",
+    relatedHeading: "Related reading",
+    sourcesHeading: "Sources",
+    imageCreditPrefix: "Image:",
+    tagsHeading: "Tags",
   },
 } satisfies typeof ar;
 

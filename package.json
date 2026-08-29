@@ -6,11 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "blog:seed": "node scripts/blog-engine/run.mjs --seed-only",
+    "blog:generate": "node scripts/blog-engine/run.mjs",
+    "blog:link": "node scripts/blog-engine/link.mjs",
+    "blog:build": "node scripts/blog-engine/run.mjs && node scripts/blog-engine/link.mjs",
+    "blog:report": "node scripts/blog-engine/report.mjs",
+    "blog:refresh": "node scripts/blog-engine/run.mjs --refresh && node scripts/blog-engine/link.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.15.0",
-    "@kc-cms/blog": "^0.2.0",
     "@paypal/react-paypal-js": "^10.4.0",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.110.8",

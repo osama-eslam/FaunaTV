@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { PostListResponse } from "@kc-cms/blog";
+import { notFound } from "next/navigation";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import PostCard from "@/components/blog/PostCard";
 import Pagination from "@/components/blog/Pagination";
@@ -17,31 +17,20 @@ import {
   OG_LOCALE_ALTERNATE,
   resolveRouteLang,
 } from "@/lib/seo/site";
-import { blog, BLOG_BASE_PATH, PAGE_SIZE } from "../../lib/blog";
+import { blogBasePath, getPostsByTag, PAGE_SIZE, type PostList } from "../../lib/blog";
 
 /**
  * Articles under one tag.
  *
- * The tag arrives URL-encoded (tags are free text in the CMS and may contain
- * spaces or non-Latin characters), so it is decoded once here and re-encoded
- * on the way back into any href.
+ * Tags are stored as stable ASCII slugs with bilingual display names, so the
+ * URL is the same in both languages while the heading reads in the reader's.
+ * That is deliberate: a tag slug is an identifier, not content.
  */
 
-/**
- * Read the CMS on every request — see BLOG_REVALIDATE in ./lib/blog.
- *
- * Written as a literal, not as a re-export of that constant, because Next 16
- * evaluates route segment config statically at build time: an imported binding
- * here fails the build with "Invalid segment configuration export detected".
- * If the policy changes, change it in lib/blog.ts and in all four routes.
- */
+/** Read on every request — literal, per Next 16 static segment-config analysis. */
 export const revalidate = 0;
 
 type Params = { lang: string; slug: string };
-
-function tagPath(tag: string): string {
-  return `${BLOG_BASE_PATH}/tag/${encodeURIComponent(tag)}`;
-}
 
 export async function generateMetadata({
   params,
@@ -51,11 +40,10 @@ export async function generateMetadata({
   const { lang: langParam, slug } = await params;
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).blog;
-  const tag = decodeURIComponent(slug);
+  const path = `/blog/tag/${slug}`;
 
-  const title = `${t.tagHeading}: ${tag}`;
-  const description = clampDescription(`${t.title} — ${tag}. ${t.lede}`);
-  const path = tagPath(tag);
+  const title = `${t.tagHeading}: ${slug}`;
+  const description = clampDescription(`${t.title} — ${slug}. ${t.lede}`);
 
   return {
     title,
@@ -76,7 +64,6 @@ export async function generateMetadata({
   };
 }
 
-/** `?page=` is one-based and anything unreadable falls back to the first page. */
 function readPage(raw: string | string[] | undefined): number {
   const value = Array.isArray(raw) ? raw[0] : raw;
   const parsed = Number.parseInt(value ?? "", 10);
@@ -93,20 +80,22 @@ export default async function BlogTagPage({
   const [{ lang: langParam, slug }, query] = await Promise.all([params, searchParams]);
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).blog;
-  const tag = decodeURIComponent(slug);
   const page = readPage(query.page);
 
   const feed = await getHomeFeedForHydration();
 
-  // Same reasoning as the index: a CMS outage costs the listing, not the page.
-  let listing: PostListResponse | null = null;
+  let listing: PostList | null = null;
   try {
-    listing = await blog.getPostsByTag(tag, page, PAGE_SIZE);
+    listing = await getPostsByTag(lang, slug, page, PAGE_SIZE);
   } catch (error) {
-    console.error(`[blog] could not read posts for tag "${tag}" from the CMS`, error);
+    console.error(`[blog] could not read posts for tag "${slug}"`, error);
   }
 
-  const posts = listing?.data ?? [];
+  // A tag that matches nothing at all is a 404, not an empty page: an unknown
+  // slug is a dead URL and should say so rather than return 200 with a shell.
+  if (listing && listing.total === 0 && page === 1) notFound();
+
+  const posts = listing?.posts ?? [];
 
   return (
     <LegalPageShell initialFeedData={feed}>
@@ -124,10 +113,10 @@ export default async function BlogTagPage({
           <header className="max-w-3xl">
             <Eyebrow label={t.tagHeading} />
             <h1 className="mt-5 font-heading text-4xl font-black leading-tight text-white md:text-5xl">
-              {tag}
+              {posts[0] ? slug : slug}
             </h1>
             <Link
-              href={BLOG_BASE_PATH}
+              href={blogBasePath(lang)}
               className="mt-5 inline-block text-sm font-semibold text-neutral-400 transition-colors hover:text-accent-gold"
             >
               {t.backToBlog}
@@ -142,20 +131,21 @@ export default async function BlogTagPage({
             <>
               <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {posts.map((post) => (
-                  <PostCard key={post.slug} post={post} locale={lang} />
+                  <PostCard key={post.id} post={post} language={lang} />
                 ))}
               </div>
 
               {listing && (
                 <Pagination
-                  pagination={listing.pagination}
-                  basePath={tagPath(tag)}
+                  page={listing.page}
+                  totalPages={listing.totalPages}
+                  basePath={`/blog/tag/${slug}`}
                   labels={{
                     previous: t.previous,
                     next: t.next,
                     status: t.pageStatus
-                      .replace("{page}", String(listing.pagination.page))
-                      .replace("{total}", String(listing.pagination.totalPages)),
+                      .replace("{page}", String(listing.page))
+                      .replace("{total}", String(listing.totalPages)),
                   }}
                 />
               )}

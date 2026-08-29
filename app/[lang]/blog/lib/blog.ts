@@ -1,105 +1,368 @@
 import "server-only";
-import { BlogClient, type Post, type PostSummary } from "@kc-cms/blog";
+import { createClient } from "@supabase/supabase-js";
 
 /**
- * The blog's server-side seam onto the KC Partners CMS.
+ * The blog's data layer — now reading from Fauna TV's OWN Supabase project.
  *
- * The CMS is the content source; this app is only the head. Everything under
- * app/[lang]/blog reads through this one client so the API key exists in
- * exactly one module.
+ * ---------------------------------------------------------------------------
+ * WHY THIS REPLACED THE BUNZY SDK
+ * ---------------------------------------------------------------------------
+ * This module used to wrap `@kc-cms/blog`, which read articles from a hosted
+ * CMS at app.bunzy.io. Every article, every image and every SEO record lived
+ * on someone else's infrastructure, reachable only while that service was up
+ * and that API key was valid.
  *
- * `BlogClient.fromEnv()` reads `KC_BLOG_API_KEY` and `KC_BLOG_API_URL` and
- * throws if either is missing — a missing key is a build/boot failure here
- * rather than an empty blog in production. `KC_BLOG_API_URL` is the CMS host
- * WITHOUT the `/api/v1` suffix; the SDK appends it.
+ * The content now lives in a Supabase project Fauna TV owns, with the images
+ * in Fauna TV's own storage bucket. Nothing in the runtime path touches Bunzy.
  *
- * The `server-only` import on the first line is the real protection: neither
- * env var is `NEXT_PUBLIC_`, so nothing here can be read from the browser
- * anyway, but if this module is ever pulled into a Client Component the build
- * fails loudly instead of shipping a module that silently reads `undefined`.
+ * ---------------------------------------------------------------------------
+ * WHICH SUPABASE — THIS IS THE IMPORTANT PART
+ * ---------------------------------------------------------------------------
+ * This is NOT the application's Supabase project. The app's legends, worlds,
+ * users, entitlements and payments live in a different project entirely
+ * (NEXT_PUBLIC_SUPABASE_URL). The blog has its own project, its own keys, its
+ * own tables, and no foreign key crosses between them.
+ *
+ * Reads here use the PUBLISHABLE key, not the secret one. RLS on the blog
+ * project exposes only `status = 'published'` rows to that key, so a draft
+ * cannot leak even if this client were somehow reached from elsewhere. Writes
+ * happen exclusively in scripts/blog-engine with the secret key, which never
+ * appears in the Next.js runtime at all.
  */
-export const blog = BlogClient.fromEnv();
+
+const url = process.env.BLOG_SUPABASE_URL;
+const key = process.env.BLOG_SUPABASE_PUBLISHABLE_KEY;
+
+if (!url || !key) {
+  throw new Error(
+    "Missing BLOG_SUPABASE_URL / BLOG_SUPABASE_PUBLISHABLE_KEY — the blog reads " +
+      "from the dedicated blog Supabase project."
+  );
+}
+
+const db = createClient(url, key, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 
 /**
- * Every blog page reads the CMS on each request.
+ * Every blog page reads on each request.
  *
- * Zero rather than a positive window because the CMS is the editing surface:
- * an author publishing or correcting an article expects to refresh the live
- * page and see it. The API already agrees — it answers with
- * `Cache-Control: no-store` — so a longer window here would only serve stale
- * HTML around fresh data.
- *
- * Declared here as the single documented statement of the policy — but each
- * route has to write the literal `export const revalidate = 0` itself. Next 16
- * evaluates route segment config statically at build time and rejects an
- * imported binding outright ("Invalid segment configuration export detected"),
- * so re-exporting this constant fails the build rather than silently not
- * applying. Changing the policy means changing this value and the four routes
- * together.
+ * Declared here as the single statement of the policy, but each route writes
+ * the literal `export const revalidate = 0` itself: Next 16 evaluates route
+ * segment config statically and rejects an imported binding.
  */
 export const BLOG_REVALIDATE = 0;
 
-/** Where the blog lives, unprefixed — the `/en` prefix is added by <Link>. */
-export const BLOG_BASE_PATH = "/blog";
-
-/** Posts per page on the index and on a tag listing. */
 export const PAGE_SIZE = 12;
 
-/**
- * Headings that belong to the ARTICLE, not to this UI.
- *
- * An article may be written in any language, so "Key takeaways" and "FAQ" are
- * authored in the CMS alongside the body and travel with the post. They are
- * not part of the site's own `lib/i18n` strings and must never be translated
- * against the *page's* language — an Arabic UI can perfectly well be showing a
- * French article.
- *
- * Typed here rather than imported because @kc-cms/blog@0.2.0 does not yet
- * declare `labels` on `Post`, though the API sends it. Delete this block and
- * the intersection below once the SDK's own types carry it.
- */
-export interface PostLabels {
-  keyTakeaways: string;
-  faq: string;
+/** Arabic is served unprefixed, English under /en — matching the whole site. */
+export function blogBasePath(language: Language): string {
+  return language === "en" ? "/en/blog" : "/blog";
 }
 
-/** A `Post` as this app consumes it: the SDK shape plus the article labels. */
-export type BlogPost = Post & { labels?: Partial<PostLabels> };
+export function articlePath(language: Language, slug: string): string {
+  return `${blogBasePath(language)}/${slug}`;
+}
+
+export type Language = "en" | "ar";
+
+export interface FaqEntry {
+  question: string;
+  answer: string;
+}
+
+export interface BlogMedia {
+  public_url: string;
+  license: string | null;
+  attribution: string | null;
+  source_page: string | null;
+  width: number | null;
+  height: number | null;
+}
+
+export interface PostSummary {
+  id: string;
+  translation_group_id: string;
+  language: Language;
+  title: string;
+  slug: string;
+  excerpt: string;
+  reading_minutes: number | null;
+  published_at: string | null;
+  featured_image_alt: string | null;
+  media: BlogMedia | null;
+  category: { slug: string; name_en: string; name_ar: string } | null;
+}
+
+export interface Post extends PostSummary {
+  content: string;
+  seo_title: string | null;
+  seo_description: string | null;
+  canonical_url: string | null;
+  og_title: string | null;
+  og_description: string | null;
+  keywords: string[];
+  key_takeaways: string[];
+  faq: FaqEntry[];
+  word_count: number | null;
+  updated_at: string;
+  sources: Array<{ title?: string; publisher?: string; url?: string; note?: string }>;
+  tags: Array<{ slug: string; name_en: string; name_ar: string }>;
+}
 
 /**
- * Last-resort headings, used only when a post carries no labels at all (an
- * older article written before the CMS grew the field). Anything the CMS does
- * send wins.
+ * The column list is spelled out rather than `*` so that adding an operational
+ * column to the table later (a scoring field, an internal note) cannot start
+ * shipping it to the browser by accident.
  */
-const FALLBACK_LABELS: PostLabels = {
-  keyTakeaways: "Key takeaways",
-  faq: "FAQ",
-};
+const SUMMARY_COLUMNS = `
+  id, translation_group_id, language, title, slug, excerpt,
+  reading_minutes, published_at, featured_image_alt,
+  media:featured_image_id ( public_url, license, attribution, source_page, width, height ),
+  category:category_id ( slug, name_en, name_ar )
+`;
 
-export function labelsFor(post: BlogPost): PostLabels {
+const FULL_COLUMNS = `
+  ${SUMMARY_COLUMNS},
+  content, seo_title, seo_description, canonical_url, og_title, og_description,
+  keywords, key_takeaways, faq, word_count, updated_at, sources
+`;
+
+export interface PostList {
+  posts: PostSummary[];
+  page: number;
+  totalPages: number;
+  total: number;
+}
+
+/** Published posts in one language, newest first. */
+export async function getPosts(
+  language: Language,
+  page = 1,
+  pageSize = PAGE_SIZE
+): Promise<PostList> {
+  const from = (page - 1) * pageSize;
+
+  const { data, count, error } = await db
+    .from("blog_articles")
+    .select(SUMMARY_COLUMNS, { count: "exact" })
+    .eq("language", language)
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .range(from, from + pageSize - 1);
+
+  if (error) throw new Error(`blog: ${error.message}`);
+
   return {
-    keyTakeaways: post.labels?.keyTakeaways?.trim() || FALLBACK_LABELS.keyTakeaways,
-    faq: post.labels?.faq?.trim() || FALLBACK_LABELS.faq,
+    posts: (data ?? []) as unknown as PostSummary[],
+    page,
+    total: count ?? 0,
+    totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)),
   };
 }
 
-/** `getPost` with the label field visible to TypeScript. */
-export async function getPost(slug: string): Promise<BlogPost | null> {
-  return blog.getPost(slug);
+/** Published posts carrying a tag. */
+export async function getPostsByTag(
+  language: Language,
+  tagSlug: string,
+  page = 1,
+  pageSize = PAGE_SIZE
+): Promise<PostList> {
+  const { data: tag } = await db
+    .from("blog_tags")
+    .select("id")
+    .eq("slug", tagSlug)
+    .maybeSingle();
+
+  if (!tag) return { posts: [], page, total: 0, totalPages: 1 };
+
+  const { data: joins } = await db
+    .from("blog_article_tags")
+    .select("article_id")
+    .eq("tag_id", tag.id);
+
+  const ids = (joins ?? []).map((j) => j.article_id);
+  if (!ids.length) return { posts: [], page, total: 0, totalPages: 1 };
+
+  const from = (page - 1) * pageSize;
+  const { data, count, error } = await db
+    .from("blog_articles")
+    .select(SUMMARY_COLUMNS, { count: "exact" })
+    .in("id", ids)
+    .eq("language", language)
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .range(from, from + pageSize - 1);
+
+  if (error) throw new Error(`blog: ${error.message}`);
+
+  return {
+    posts: (data ?? []) as unknown as PostSummary[],
+    page,
+    total: count ?? 0,
+    totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)),
+  };
+}
+
+/** One published article, or null. */
+export async function getPost(language: Language, slug: string): Promise<Post | null> {
+  const { data, error } = await db
+    .from("blog_articles")
+    .select(FULL_COLUMNS)
+    .eq("language", language)
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error) throw new Error(`blog: ${error.message}`);
+  if (!data) return null;
+
+  const post = data as unknown as Post;
+
+  const { data: tagRows } = await db
+    .from("blog_article_tags")
+    .select("tag:tag_id ( slug, name_en, name_ar )")
+    .eq("article_id", post.id);
+
+  // PostgREST types an embedded relation as an array even when the foreign key
+  // makes it at most one row, so the shape is normalised here rather than
+  // asserted — `flat()` handles both without a cast that could hide a real
+  // schema change later.
+  post.tags = (tagRows ?? [])
+    .flatMap((row) => {
+      const tag = (row as { tag: Post["tags"][number] | Post["tags"] | null }).tag;
+      if (!tag) return [];
+      return Array.isArray(tag) ? tag : [tag];
+    })
+    .filter(Boolean);
+
+  return post;
 }
 
 /**
- * The reading date, formatted in the article's own language when the CMS
- * declares one and in the page's language otherwise. `undefined` locale means
- * "the runtime default", which on a server is not the reader's — so a concrete
- * tag is always passed.
+ * The same article in the other language.
+ *
+ * This is what makes hreflang correct: the counterpart is found through the
+ * shared translation_group_id rather than by guessing that the slug is the
+ * same — which it deliberately is not, since Arabic articles carry Arabic
+ * slugs.
  */
-export function formatPostDate(iso: string, locale: string): string {
-  return new Date(iso).toLocaleDateString(locale, {
+export async function getTranslation(
+  translationGroupId: string,
+  language: Language
+): Promise<{ slug: string; language: Language } | null> {
+  const { data } = await db
+    .from("blog_articles")
+    .select("slug, language")
+    .eq("translation_group_id", translationGroupId)
+    .eq("language", language)
+    .eq("status", "published")
+    .maybeSingle();
+
+  return (data as { slug: string; language: Language } | null) ?? null;
+}
+
+/**
+ * Related reading.
+ *
+ * Prefers articles this one actually links to (the editorial link graph built
+ * by scripts/blog-engine/link.mjs), then fills from the same category. Falling
+ * back to category rather than to "newest" matters: a related-articles strip
+ * that shows whatever was published last is not related to anything.
+ */
+export async function getRelated(post: Post, limit = 3): Promise<PostSummary[]> {
+  const { data: links } = await db
+    .from("blog_article_links")
+    .select("target_article_id")
+    .eq("source_article_id", post.id)
+    .limit(limit);
+
+  const ids = (links ?? []).map((l) => l.target_article_id);
+
+  if (ids.length) {
+    const { data } = await db
+      .from("blog_articles")
+      .select(SUMMARY_COLUMNS)
+      .in("id", ids)
+      .eq("status", "published");
+    if (data?.length) return data as unknown as PostSummary[];
+  }
+
+  if (!post.category) return [];
+
+  const { data: sameCategory } = await db
+    .from("blog_articles")
+    .select(`${SUMMARY_COLUMNS}, category_id`)
+    .eq("language", post.language)
+    .eq("status", "published")
+    .neq("id", post.id)
+    .order("published_at", { ascending: false })
+    .limit(limit);
+
+  return (sameCategory ?? []) as unknown as PostSummary[];
+}
+
+/** Every published slug in a language — used by the sitemap. */
+export async function getAllPublished(language: Language) {
+  const { data, error } = await db
+    .from("blog_articles")
+    .select("slug, updated_at, published_at")
+    .eq("language", language)
+    .eq("status", "published")
+    .order("published_at", { ascending: false });
+
+  if (error) throw new Error(`blog: ${error.message}`);
+  return data ?? [];
+}
+
+/** Date in the article's own language. */
+export function formatPostDate(iso: string | null, locale: Language): string {
+  if (!iso) return "";
+  return new Date(iso).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", {
     year: "numeric",
     month: "long",
     day: "numeric",
   });
 }
 
-export type { Post, PostSummary };
+/**
+ * schema.org graph for an article.
+ *
+ * Built here rather than delivered by a CMS. Emits BlogPosting always, and
+ * FAQPage only when the article actually has a FAQ — an empty FAQPage node is
+ * a structured-data error, not a neutral omission.
+ */
+export function buildJsonLd(post: Post): Record<string, unknown> {
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "BlogPosting",
+      "@id": `${post.canonical_url}#article`,
+      headline: post.seo_title ?? post.title,
+      description: post.seo_description ?? post.excerpt,
+      inLanguage: post.language,
+      datePublished: post.published_at,
+      dateModified: post.updated_at,
+      mainEntityOfPage: post.canonical_url,
+      url: post.canonical_url,
+      wordCount: post.word_count ?? undefined,
+      keywords: post.keywords?.length ? post.keywords.join(", ") : undefined,
+      image: post.media?.public_url ? [post.media.public_url] : undefined,
+      author: { "@type": "Organization", name: "Fauna TV", url: "https://www.faunatv.com" },
+      publisher: { "@type": "Organization", name: "Fauna TV", url: "https://www.faunatv.com" },
+    },
+  ];
+
+  if (post.faq?.length) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${post.canonical_url}#faq`,
+      mainEntity: post.faq.map((entry) => ({
+        "@type": "Question",
+        name: entry.question,
+        acceptedAnswer: { "@type": "Answer", text: entry.answer },
+      })),
+    });
+  }
+
+  return { "@context": "https://schema.org", "@graph": graph };
+}

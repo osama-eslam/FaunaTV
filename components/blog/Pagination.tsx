@@ -1,5 +1,4 @@
 import Link from "@/components/ui/Link";
-import type { Pagination as PaginationMeta } from "@kc-cms/blog";
 
 /**
  * Prev / next for a paginated listing.
@@ -11,16 +10,17 @@ import type { Pagination as PaginationMeta } from "@kc-cms/blog";
  * only ever one URL for it.
  */
 export default function Pagination({
-  pagination,
+  page,
+  totalPages,
   basePath,
   labels,
 }: {
-  pagination: PaginationMeta;
-  /** Unprefixed path of the listing, e.g. "/blog" or "/blog/tag/seo". */
+  page: number;
+  totalPages: number;
+  /** Unprefixed path of the listing, e.g. "/blog" or "/blog/tag/lion". */
   basePath: string;
   labels: { previous: string; next: string; status: string };
 }) {
-  const { page, totalPages } = pagination;
   if (totalPages <= 1) return null;
 
   const href = (n: number) => (n <= 1 ? basePath : `${basePath}?page=${n}`);
