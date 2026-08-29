@@ -821,6 +821,29 @@ const ar = {
       empty: "لا يوجد نشاط بعد.",
     },
   },
+
+  /**
+   * The blog's own chrome — page title, pagination, empty states.
+   *
+   * Deliberately NOT the article's headings: "Key takeaways" and "FAQ" belong
+   * to the post and arrive from the CMS in whatever language it was written
+   * in (see app/[lang]/blog/lib/blog.ts). An Arabic reader may well be looking
+   * at an English article; translating the article's own headings against the
+   * UI language would mislabel it.
+   */
+  blog: {
+    eyebrow: "المدوّنة",
+    title: "مقالات وتحقيقات",
+    lede: "قراءات مطوّلة عن الحياة البرية، وعن الأساطير التي يوثّقها الأرشيف والعالم الذي عاشت فيه.",
+    empty: "لا توجد مقالات منشورة بعد.",
+    emptyTag: "لا توجد مقالات تحت هذا الوسم.",
+    unavailable: "تعذّر تحميل المدوّنة الآن. حاول مجددًا بعد قليل.",
+    previous: "السابق",
+    next: "التالي",
+    pageStatus: "صفحة {page} من {total}",
+    tagHeading: "الوسم",
+    backToBlog: "كل المقالات",
+  },
 };
 
 const en = {
@@ -1541,6 +1564,21 @@ const en = {
       watchingTitle: "Watch Activity",
       empty: "No activity yet.",
     },
+  },
+
+  /** The blog's own chrome. See the Arabic note on why article headings aren't here. */
+  blog: {
+    eyebrow: "Blog",
+    title: "Articles & investigations",
+    lede: "Long reads about wildlife, about the legends this archive documents, and about the world they lived in.",
+    empty: "No articles published yet.",
+    emptyTag: "No articles under this tag.",
+    unavailable: "The blog could not be loaded right now. Please try again shortly.",
+    previous: "Previous",
+    next: "Next",
+    pageStatus: "Page {page} of {total}",
+    tagHeading: "Tag",
+    backToBlog: "All articles",
   },
 } satisfies typeof ar;
 

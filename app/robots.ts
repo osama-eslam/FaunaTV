@@ -13,7 +13,11 @@ export default function robots(): MetadataRoute.Robots {
       // would leave them eligible for a URL-only listing forever.
       disallow: ["/super-admin", "/api"],
     },
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    // Two sitemaps, not one: the archive's (app/sitemap.ts) and the blog's
+    // (app/[lang]/blog/sitemap.xml/route.ts). The blog is a separate corpus
+    // owned by the CMS and grows on its own schedule, so it is submitted and
+    // reported on separately.
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/blog/sitemap.xml`],
     host: SITE_URL,
   };
 }

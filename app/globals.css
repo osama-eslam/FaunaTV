@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/**
+ * Article typography for the blog.
+ *
+ * The blog body is Markdown from the CMS — headings, lists, tables, blockquotes
+ * and code that no component in this repo styles, because nothing else on the
+ * site renders author-written prose. `prose` (and `prose-invert`, since the
+ * site is dark) is what dresses it. Tailwind v4 loads plugins from CSS, not
+ * from a JS config; there is no tailwind.config.* here and adding one would
+ * opt the whole project back into v3-style configuration.
+ */
+@plugin "@tailwindcss/typography";
+
 :root {
   --background: #0d0d0d;
   --foreground: #ffffff;

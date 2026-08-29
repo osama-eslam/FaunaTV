@@ -287,6 +287,40 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/vi/**",
       },
+      /**
+       * Blog artwork from the KC Partners CMS (@kc-cms/blog).
+       *
+       * Article thumbnails, author avatars and OG images are uploaded into the
+       * CMS, which stores them in a Cloudflare R2 bucket and serves them from
+       * one of two places depending on how the project is configured:
+       *
+       *   pub-<hash>.r2.dev — the bucket's own public development URL, which
+       *                       is what an unconfigured bucket hands out and is
+       *                       therefore what a fresh project emits
+       *   cdn.bunzy.io      — the custom domain in front of the same bucket
+       *
+       * Both are listed because either can appear in a `thumbnailUrl` and a
+       * hostname that is not listed is not a broken image — next/image refuses
+       * the URL outright and the whole page 500s.
+       *
+       * No `pathname` constraint: the object keys are the CMS's to choose and
+       * have no stable prefix, unlike the Supabase storage paths above.
+       */
+      {
+        protocol: "https",
+        hostname: "*.r2.dev",
+        port: "",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.bunzy.io",
+        port: "",
+      },
+      {
+        protocol: "https",
+        hostname: "app.bunzy.io",
+        port: "",
+      },
     ],
   },
 
