@@ -95,7 +95,7 @@ export function isPlanId(value: unknown): value is PlanId {
 export const PRICING_TIERS: Record<PricingTier, Record<PlanId, number>> = {
   tier_1: { weekly: 100, monthly: 300 }, //  $1 /  $3
   tier_2: { weekly: 300, monthly: 900 }, //  $3 /  $9
-  tier_3: { weekly: 500, monthly: 1500 }, // $5 / $15
+  tier_3: { weekly: 200, monthly: 900 }, //  $2 /  $9
 };
 
 // ====================================================================
