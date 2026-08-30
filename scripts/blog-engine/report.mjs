@@ -11,6 +11,9 @@
 import { blogAdmin } from "./lib/core.mjs";
 import { selectTopics, CANDIDATES } from "./topics.mjs";
 
+/** Selected topics in the corpus. Raise this to commission another batch. */
+const CORPUS_SIZE = 52;
+
 const pad = (label, value) => `${String(label).padEnd(34)}${value}`;
 
 async function main() {
@@ -21,7 +24,7 @@ async function main() {
     return n ?? 0;
   };
 
-  const selected = selectTopics(50);
+  const selected = selectTopics(CORPUS_SIZE);
 
   const [
     topics, categories, tags, media, links,
@@ -89,10 +92,10 @@ Topics researched                 ${CANDIDATES.length}
 Topics selected                   ${selected.length}
 Topics recorded in database       ${topics}
 
-English articles                  ${enPublished} / 50
-Arabic articles                   ${arPublished} / 50
-Total localized pages             ${enPublished + arPublished} / 100
-Complete EN+AR pairs              ${completePairs} / 50
+English articles                  ${enPublished} / ${selected.length}
+Arabic articles                   ${arPublished} / ${selected.length}
+Total localized pages             ${enPublished + arPublished} / ${selected.length * 2}
+Complete EN+AR pairs              ${completePairs} / ${selected.length}
 
 Drafts (held by validation)       ${enDraft + arDraft}   (en ${enDraft}, ar ${arDraft})
 Failed items (currently)          ${unresolvedFailures}

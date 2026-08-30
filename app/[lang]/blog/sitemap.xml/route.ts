@@ -46,7 +46,14 @@ function encodePath(path: string): string {
 }
 
 export async function GET(): Promise<Response> {
-  const [english, arabic] = await Promise.all([getAllPublished("en"), getAllPublished("ar")]);
+  // Explicit "article" kind: blog_articles now also holds events and legends
+  // (content_kind discriminator), which live at /events and /legends with
+  // their own path helpers and their own sitemaps — they must never be
+  // listed here under articlePath(), which would produce a wrong URL.
+  const [english, arabic] = await Promise.all([
+    getAllPublished("en", "article"),
+    getAllPublished("ar", "article"),
+  ]);
 
   const urls: string[] = [];
 

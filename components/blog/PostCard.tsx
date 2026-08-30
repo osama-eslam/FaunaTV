@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "@/components/ui/Link";
 import {
-  articlePath,
+  postPath,
   formatPostDate,
   type Language,
   type PostSummary,
@@ -25,7 +25,7 @@ export default function PostCard({
   post: PostSummary;
   language: Language;
 }) {
-  const href = articlePath(language, post.slug);
+  const href = postPath(language, post.content_kind, post.slug);
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/8 bg-surface transition-colors duration-500 hover:border-accent-gold/35">

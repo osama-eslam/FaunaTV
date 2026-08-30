@@ -40,7 +40,12 @@ if (!url || !key) {
   );
 }
 
-const db = createClient(url, key, {
+/**
+ * Shared by lib/knowledge.ts too — one client, one connection pool, and one
+ * place where the publishable key is read. Exported rather than duplicated so
+ * a future change to auth options cannot apply to only half the reads.
+ */
+export const db = createClient(url, key, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
@@ -65,6 +70,31 @@ export function articlePath(language: Language, slug: string): string {
 }
 
 export type Language = "en" | "ar";
+
+/**
+ * Path for a blog_articles row of any content_kind. PostCard (and anything
+ * else rendering a mixed list of articles/events/legends, such as
+ * RelatedRail) must use this rather than articlePath() directly — a legend
+ * or event row does not live at /blog/<slug>, and after the two topics were
+ * reclassified out of the article corpus, that URL would 404 for them.
+ */
+export function postPath(language: Language, kind: ContentKind, slug: string): string {
+  const prefix = language === "en" ? "/en" : "";
+  if (kind === "event") return `${prefix}/events/${slug}`;
+  if (kind === "legend") return `${prefix}/legends/${slug}`;
+  return articlePath(language, slug);
+}
+
+/**
+ * Articles, wildlife events and wildlife legends all live in blog_articles and
+ * are distinguished by this discriminator — see migration 0002 for why they are
+ * one table rather than three.
+ *
+ * Every query below filters on it. Without that filter an event would appear
+ * both at /events/<slug> and in the /blog listing, which is the duplicate URL
+ * the brief forbids.
+ */
+export type ContentKind = "article" | "event" | "legend";
 
 export interface FaqEntry {
   question: string;
@@ -92,6 +122,13 @@ export interface PostSummary {
   featured_image_alt: string | null;
   media: BlogMedia | null;
   category: { slug: string; name_en: string; name_ar: string } | null;
+  content_kind: ContentKind;
+  event_start_date: string | null;
+  event_end_date: string | null;
+  event_location: string | null;
+  /** Soft reference to a legend page on the main Fauna TV site. */
+  faunatv_legend_slug: string | null;
+  faunatv_is_premium: boolean;
 }
 
 export interface Post extends PostSummary {
@@ -108,6 +145,7 @@ export interface Post extends PostSummary {
   updated_at: string;
   sources: Array<{ title?: string; publisher?: string; url?: string; note?: string }>;
   tags: Array<{ slug: string; name_en: string; name_ar: string }>;
+  event_timeline: Array<{ date?: string; period?: string; label?: string; detail?: string }>;
 }
 
 /**
@@ -119,13 +157,15 @@ const SUMMARY_COLUMNS = `
   id, translation_group_id, language, title, slug, excerpt,
   reading_minutes, published_at, featured_image_alt,
   media:featured_image_id ( public_url, license, attribution, source_page, width, height ),
-  category:category_id ( slug, name_en, name_ar )
+  category:category_id ( slug, name_en, name_ar ),
+  content_kind, event_start_date, event_end_date, event_location,
+  faunatv_legend_slug, faunatv_is_premium
 `;
 
 const FULL_COLUMNS = `
   ${SUMMARY_COLUMNS},
   content, seo_title, seo_description, canonical_url, og_title, og_description,
-  keywords, key_takeaways, faq, word_count, updated_at, sources
+  keywords, key_takeaways, faq, word_count, updated_at, sources, event_timeline
 `;
 
 export interface PostList {
@@ -139,7 +179,8 @@ export interface PostList {
 export async function getPosts(
   language: Language,
   page = 1,
-  pageSize = PAGE_SIZE
+  pageSize = PAGE_SIZE,
+  kind: ContentKind = "article"
 ): Promise<PostList> {
   const from = (page - 1) * pageSize;
 
@@ -148,6 +189,7 @@ export async function getPosts(
     .select(SUMMARY_COLUMNS, { count: "exact" })
     .eq("language", language)
     .eq("status", "published")
+    .eq("content_kind", kind)
     .order("published_at", { ascending: false })
     .range(from, from + pageSize - 1);
 
@@ -191,6 +233,7 @@ export async function getPostsByTag(
     .in("id", ids)
     .eq("language", language)
     .eq("status", "published")
+    .eq("content_kind", "article")
     .order("published_at", { ascending: false })
     .range(from, from + pageSize - 1);
 
@@ -205,13 +248,18 @@ export async function getPostsByTag(
 }
 
 /** One published article, or null. */
-export async function getPost(language: Language, slug: string): Promise<Post | null> {
+export async function getPost(
+  language: Language,
+  slug: string,
+  kind: ContentKind = "article"
+): Promise<Post | null> {
   const { data, error } = await db
     .from("blog_articles")
     .select(FULL_COLUMNS)
     .eq("language", language)
     .eq("slug", slug)
     .eq("status", "published")
+    .eq("content_kind", kind)
     .maybeSingle();
 
   if (error) throw new Error(`blog: ${error.message}`);
@@ -303,13 +351,16 @@ export async function getRelated(post: Post, limit = 3): Promise<PostSummary[]> 
 }
 
 /** Every published slug in a language — used by the sitemap. */
-export async function getAllPublished(language: Language) {
-  const { data, error } = await db
+export async function getAllPublished(language: Language, kind?: ContentKind) {
+  let q = db
     .from("blog_articles")
-    .select("slug, updated_at, published_at")
+    .select("slug, updated_at, published_at, content_kind, translation_group_id")
     .eq("language", language)
-    .eq("status", "published")
-    .order("published_at", { ascending: false });
+    .eq("status", "published");
+
+  if (kind) q = q.eq("content_kind", kind);
+
+  const { data, error } = await q.order("published_at", { ascending: false });
 
   if (error) throw new Error(`blog: ${error.message}`);
   return data ?? [];

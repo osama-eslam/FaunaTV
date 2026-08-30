@@ -26,7 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { blogAdmin, log, retry } from "./lib/core.mjs";
-import { articlePath } from "./lib/urls.mjs";
+import { contentPath } from "./lib/urls.mjs";
 import { validateArticle, validateTranslationPair } from "./lib/validate.mjs";
 
 const CONTENT_DIR = path.join(import.meta.dirname, "content");
@@ -39,7 +39,7 @@ async function main() {
   /* --- what exists right now ---------------------------------------------- */
   const { data: articles, error } = await db
     .from("blog_articles")
-    .select("id, language, slug, title, translation_group_id, topic_id, generation_metadata");
+    .select("id, language, slug, title, translation_group_id, topic_id, generation_metadata, content_kind");
   if (error) throw error;
 
   if (!articles?.length) {
@@ -91,7 +91,7 @@ async function main() {
           anchor_text: anchor,
           relation: "contextual",
         });
-        return `[${anchor}](${articlePath(language, target.slug)})`;
+        return `[${anchor}](${contentPath(language, target.slug, target.content_kind)})`;
       });
 
       outbound.set(row.id, count);

@@ -14,16 +14,32 @@ export default function Pagination({
   totalPages,
   basePath,
   labels,
+  extraQuery,
 }: {
   page: number;
   totalPages: number;
   /** Unprefixed path of the listing, e.g. "/blog" or "/blog/tag/lion". */
   basePath: string;
   labels: { previous: string; next: string; status: string };
+  /**
+   * Extra query parameters to preserve across page links, e.g. an active
+   * filter like `?group=mammal` on /animals. Passed as a plain object rather
+   * than a pre-built string so the caller never has to worry about `?` vs `&`.
+   */
+  extraQuery?: Record<string, string | undefined>;
 }) {
   if (totalPages <= 1) return null;
 
-  const href = (n: number) => (n <= 1 ? basePath : `${basePath}?page=${n}`);
+  const extra = Object.entries(extraQuery ?? {}).filter(
+    (entry): entry is [string, string] => Boolean(entry[1])
+  );
+
+  const href = (n: number) => {
+    const params = new URLSearchParams(extra);
+    if (n > 1) params.set("page", String(n));
+    const qs = params.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
 
   return (
     <nav

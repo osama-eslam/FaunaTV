@@ -12,7 +12,10 @@
     "blog:link": "node scripts/blog-engine/link.mjs",
     "blog:build": "node scripts/blog-engine/run.mjs && node scripts/blog-engine/link.mjs",
     "blog:report": "node scripts/blog-engine/report.mjs",
-    "blog:refresh": "node scripts/blog-engine/run.mjs --refresh && node scripts/blog-engine/link.mjs"
+    "blog:refresh": "node scripts/blog-engine/run.mjs --refresh && node scripts/blog-engine/link.mjs",
+    "blog:animals": "node scripts/blog-engine/run-animals.mjs",
+    "blog:compare": "node scripts/blog-engine/run-comparisons.mjs",
+    "blog:graph": "node scripts/blog-engine/run-graph.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.15.0",

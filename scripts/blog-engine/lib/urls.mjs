@@ -48,4 +48,18 @@ export function blogIndexPath(language) {
   return language === "en" ? "/en/blog" : "/blog";
 }
 
+/**
+ * Path for a row whose content_kind may be 'article', 'event' or 'legend'.
+ * Events and legends live at /events and /legends (see
+ * app/[lang]/blog/lib/knowledge.ts's eventPath/legendPath, which this
+ * mirrors) — a reclassified topic must resolve internal links to its new
+ * section, not the /blog URL it no longer lives at.
+ */
+export function contentPath(language, slug, contentKind) {
+  const prefix = language === "en" ? "/en" : "";
+  if (contentKind === "event") return `${prefix}/events/${slug}`;
+  if (contentKind === "legend") return `${prefix}/legends/${slug}`;
+  return articlePath(language, slug);
+}
+
 export { SITE };

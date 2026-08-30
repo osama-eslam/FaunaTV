@@ -13,11 +13,19 @@ export default function robots(): MetadataRoute.Robots {
       // would leave them eligible for a URL-only listing forever.
       disallow: ["/super-admin", "/api"],
     },
-    // Two sitemaps, not one: the archive's (app/sitemap.ts) and the blog's
-    // (app/[lang]/blog/sitemap.xml/route.ts). The blog is a separate corpus
-    // owned by the CMS and grows on its own schedule, so it is submitted and
-    // reported on separately.
-    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/blog/sitemap.xml`],
+    // Six sitemaps, not one: the archive's (app/sitemap.ts), the blog's, the
+    // animal encyclopedia's, the comparisons', the wildlife events', and the
+    // wildlife legends'. Each is a separate corpus owned by the
+    // CMS/knowledge-platform generators and grows on its own schedule, so
+    // each is submitted and reported on separately.
+    sitemap: [
+      `${SITE_URL}/sitemap.xml`,
+      `${SITE_URL}/blog/sitemap.xml`,
+      `${SITE_URL}/animals/sitemap.xml`,
+      `${SITE_URL}/compare/sitemap.xml`,
+      `${SITE_URL}/events/sitemap.xml`,
+      `${SITE_URL}/legends/sitemap.xml`,
+    ],
     host: SITE_URL,
   };
 }

@@ -29,6 +29,9 @@ import { articleUrl } from "./lib/urls.mjs";
 import { CANDIDATES, selectTopics, scoreOf } from "./topics.mjs";
 import { CATEGORIES, TAGS } from "./taxonomy.mjs";
 
+/** Selected topics in the corpus. Raise this to commission another batch. */
+const CORPUS_SIZE = 52;
+
 const CONTENT_DIR = path.join(import.meta.dirname, "content");
 const BATCH_SIZE = 5;
 
@@ -81,7 +84,7 @@ async function seedTaxonomy(db) {
  */
 async function seedTopics(db) {
   log.step("recording topic research");
-  const selected = selectTopics(50);
+  const selected = selectTopics(CORPUS_SIZE);
   const rankByKey = new Map(selected.map((t) => [t.key, t.selectionRank]));
 
   const rows = CANDIDATES.map((c) => ({

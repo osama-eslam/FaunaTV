@@ -831,6 +831,65 @@ const ar = {
    * at an English article; translating the article's own headings against the
    * UI language would mislabel it.
    */
+  /**
+   * The knowledge platform's own chrome — animal encyclopedia, comparisons,
+   * events and legends. Kept beside "blog" rather than merged into it: these
+   * are distinct sections with distinct index pages, and one flat object would
+   * make it unclear which key belongs to which route.
+   */
+  knowledge: {
+    animalsEyebrow: "الموسوعة",
+    animalsTitle: "دليل الحيوانات",
+    animalsLede: "ملفات حيوانات موثّقة علميًا: التصنيف والموئل والسلوك والقياسات الموثوقة، بلا أرقام مختلقة.",
+    animalsEmpty: "لا توجد ملفات حيوانات منشورة بعد.",
+    animalGroupAll: "كل الأنواع",
+    scientificNameLabel: "الاسم العلمي",
+    taxonomyHeading: "التصنيف",
+    weightLabel: "الوزن",
+    lengthLabel: "الطول",
+    heightLabel: "الارتفاع",
+    lifespanLabel: "العمر المتوقع",
+    speedLabel: "أقصى سرعة موثقة",
+    biteForceLabel: "قوة العضة",
+    conservationStatusLabel: "حالة الحفظ",
+    habitatHeading: "الموئل والانتشار",
+    dietHeading: "الغذاء والصيد",
+    threatsHeading: "المفترسات والتهديدات",
+    defensesHeading: "وسائل الدفاع",
+    sensesHeading: "الحواس والقدرات",
+    reproductionHeading: "التكاثر والسلوك الاجتماعي",
+    factsHeading: "حقائق لافتة",
+    unknownValue: "غير موثّق",
+    watchOnFaunaTv: "شاهد على فاونا تيفي",
+
+    compareEyebrow: "مقارنات",
+    compareTitle: "مقارنات الحيوانات",
+    compareLede: "مقارنات واقعية بين أنواع متقاربة، مبنية على قياسات موثقة لا تصنيفات فوز مختلقة.",
+    compareEmpty: "لا توجد مقارنات منشورة بعد.",
+    compareVs: "مقابل",
+    keyDifferencesHeading: "أبرز الفروق",
+    similaritiesHeading: "أوجه التشابه",
+
+    eventsEyebrow: "أحداث",
+    eventsTitle: "أحداث برية مشهورة",
+    eventsLede: "وقائع موثقة صارت جزءًا من تاريخ الحياة البرية العلمي والشعبي.",
+    eventsEmpty: "لا توجد أحداث منشورة بعد.",
+    eventLocationLabel: "الموقع",
+    eventDateLabel: "التاريخ",
+    eventTimelineHeading: "المسار الزمني",
+
+    legendsEyebrow: "أساطير",
+    legendsTitle: "أساطير الحياة البرية",
+    legendsLede: "القصص التي تحكي عنها فاونا تيفي، موثّقة ومفصولة عمّا هو حقيقة عمّا هو أسطورة.",
+    legendsEmpty: "لا توجد أساطير منشورة بعد.",
+
+    relatedAnimalsHeading: "حيوانات ذات صلة",
+    relatedArticlesHeading: "مقالات ذات صلة",
+    relatedEventsHeading: "أحداث ذات صلة",
+    relatedLegendsHeading: "أساطير ذات صلة",
+    relatedComparisonsHeading: "مقارنات ذات صلة",
+  },
+
   blog: {
     eyebrow: "المدوّنة",
     title: "مقالات وتحقيقات",
@@ -1573,6 +1632,60 @@ const en = {
   },
 
   /** The blog's own chrome. See the Arabic note on why article headings aren't here. */
+  /** The knowledge platform's own chrome. See the Arabic note on why it's separate from "blog". */
+  knowledge: {
+    animalsEyebrow: "Encyclopedia",
+    animalsTitle: "Animal Guide",
+    animalsLede: "Scientifically documented species profiles: taxonomy, habitat, behaviour and verified measurements — no fabricated numbers.",
+    animalsEmpty: "No animal profiles published yet.",
+    animalGroupAll: "All groups",
+    scientificNameLabel: "Scientific name",
+    taxonomyHeading: "Taxonomy",
+    weightLabel: "Weight",
+    lengthLabel: "Length",
+    heightLabel: "Height",
+    lifespanLabel: "Lifespan",
+    speedLabel: "Max. documented speed",
+    biteForceLabel: "Bite force",
+    conservationStatusLabel: "Conservation status",
+    habitatHeading: "Habitat & distribution",
+    dietHeading: "Diet & hunting",
+    threatsHeading: "Predators & threats",
+    defensesHeading: "Defense mechanisms",
+    sensesHeading: "Senses & abilities",
+    reproductionHeading: "Reproduction & social behaviour",
+    factsHeading: "Interesting facts",
+    unknownValue: "Not documented",
+    watchOnFaunaTv: "Watch on Fauna TV",
+
+    compareEyebrow: "Comparisons",
+    compareTitle: "Animal Comparisons",
+    compareLede: "Factual comparisons between related species, built from documented measurements rather than fabricated winners.",
+    compareEmpty: "No comparisons published yet.",
+    compareVs: "vs",
+    keyDifferencesHeading: "Key differences",
+    similaritiesHeading: "Similarities",
+
+    eventsEyebrow: "Events",
+    eventsTitle: "Famous Wildlife Events",
+    eventsLede: "Documented events that became part of wildlife's scientific and popular history.",
+    eventsEmpty: "No events published yet.",
+    eventLocationLabel: "Location",
+    eventDateLabel: "Date",
+    eventTimelineHeading: "Timeline",
+
+    legendsEyebrow: "Legends",
+    legendsTitle: "Wildlife Legends",
+    legendsLede: "The stories Fauna TV tells, documented in full — fact separated clearly from legend.",
+    legendsEmpty: "No legends published yet.",
+
+    relatedAnimalsHeading: "Related Animals",
+    relatedArticlesHeading: "Related Articles",
+    relatedEventsHeading: "Related Events",
+    relatedLegendsHeading: "Related Legends",
+    relatedComparisonsHeading: "Related Comparisons",
+  },
+
   blog: {
     eyebrow: "Blog",
     title: "Articles & investigations",

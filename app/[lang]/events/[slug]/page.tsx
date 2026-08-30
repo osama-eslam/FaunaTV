@@ -1,0 +1,134 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import LegalPageShell from "@/components/legal/LegalPageShell";
+import JsonLd from "@/components/seo/JsonLd";
+import PostBody from "@/components/blog/PostBody";
+import { getStrings } from "@/lib/i18n/strings";
+import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { resolveRouteLang } from "@/lib/seo/site";
+import { buildJsonLd, getPost, getRelated, getTranslation } from "../../blog/lib/blog";
+import { eventPath, eventsIndexPath } from "../../blog/lib/knowledge";
+
+/** Read on every request — literal, per Next 16 static segment-config analysis. */
+export const revalidate = 0;
+
+type Params = { lang: string; slug: string };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { lang: langParam, slug } = await params;
+  const lang = resolveRouteLang(langParam);
+  const post = await getPost(lang, decodeURIComponent(slug), "event");
+  if (!post) return {};
+
+  const title = post.seo_title ?? post.title;
+  const description = post.seo_description ?? post.excerpt;
+
+  const other = await getTranslation(post.translation_group_id, lang === "en" ? "ar" : "en");
+  const languages: Record<string, string> = {};
+  languages[lang] = post.canonical_url ?? eventPath(lang, post.slug);
+  if (other) {
+    const otherLang = lang === "en" ? "ar" : "en";
+    languages[otherLang] = `https://www.faunatv.com${eventPath(otherLang, other.slug)}`;
+    languages["x-default"] = languages.ar ?? languages[lang];
+  }
+
+  return {
+    title,
+    description,
+    alternates: { canonical: post.canonical_url ?? undefined, languages },
+    openGraph: {
+      title: post.og_title ?? title,
+      description: post.og_description ?? description,
+      url: post.canonical_url ?? undefined,
+      type: "article",
+      images: post.media?.public_url ? [post.media.public_url] : undefined,
+      publishedTime: post.published_at ?? undefined,
+      modifiedTime: post.updated_at,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: post.media?.public_url ? [post.media.public_url] : undefined,
+    },
+    keywords: post.keywords?.length ? post.keywords : undefined,
+  };
+}
+
+export default async function EventDetailPage({ params }: { params: Promise<Params> }) {
+  const { lang: langParam, slug } = await params;
+  const lang = resolveRouteLang(langParam);
+  const t = getStrings(lang).blog;
+  const k = getStrings(lang).knowledge;
+
+  const [post, feed] = await Promise.all([
+    getPost(lang, decodeURIComponent(slug), "event"),
+    getHomeFeedForHydration(),
+  ]);
+
+  // A real 404, not a soft-404 page carrying "not found" text.
+  if (!post) notFound();
+
+  const related = await getRelated(post);
+
+  const hasFacts = Boolean(post.event_location) || post.event_timeline?.length > 0;
+
+  return (
+    <LegalPageShell initialFeedData={feed}>
+      <JsonLd data={buildJsonLd(post)} />
+
+      <main className="relative z-10 flex-1">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-[0.15]"
+          style={{
+            background:
+              "radial-gradient(ellipse 70% 100% at 50% 0%, var(--accent-gold) 0%, transparent 70%)",
+          }}
+        />
+
+        <PostBody
+          post={post}
+          language={lang}
+          t={t}
+          backHref={eventsIndexPath(lang)}
+          backLabel={k.eventsTitle}
+          related={related}
+          headerExtra={
+            hasFacts ? (
+              <div className="mt-6 flex flex-wrap gap-6 rounded-2xl border border-white/8 bg-white/[0.02] p-5 text-sm">
+                {post.event_location && (
+                  <div>
+                    <dt className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                      {k.eventLocationLabel}
+                    </dt>
+                    <dd className="mt-1 text-neutral-200">{post.event_location}</dd>
+                  </div>
+                )}
+                {post.event_timeline?.length > 0 && (
+                  <div className="w-full sm:w-auto">
+                    <dt className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                      {k.eventTimelineHeading}
+                    </dt>
+                    <dd className="mt-2 space-y-1.5">
+                      {post.event_timeline.map((entry, i) => (
+                        <div key={i} className="flex gap-2 text-neutral-200">
+                          <span className="font-semibold text-accent-gold">{entry.period ?? entry.date}</span>
+                          <span>{entry.label}</span>
+                        </div>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+              </div>
+            ) : undefined
+          }
+        />
+      </main>
+    </LegalPageShell>
+  );
+}

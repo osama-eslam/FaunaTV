@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import LegalPageShell from "@/components/legal/LegalPageShell";
+import JsonLd from "@/components/seo/JsonLd";
+import PostBody from "@/components/blog/PostBody";
+import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
+import { getStrings } from "@/lib/i18n/strings";
+import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { resolveRouteLang } from "@/lib/seo/site";
+import { buildJsonLd, getPost, getRelated, getTranslation } from "../../blog/lib/blog";
+import { legendPath, legendsIndexPath } from "../../blog/lib/knowledge";
+
+/** Read on every request — literal, per Next 16 static segment-config analysis. */
+export const revalidate = 0;
+
+type Params = { lang: string; slug: string };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { lang: langParam, slug } = await params;
+  const lang = resolveRouteLang(langParam);
+  const post = await getPost(lang, decodeURIComponent(slug), "legend");
+  if (!post) return {};
+
+  const title = post.seo_title ?? post.title;
+  const description = post.seo_description ?? post.excerpt;
+
+  const other = await getTranslation(post.translation_group_id, lang === "en" ? "ar" : "en");
+  const languages: Record<string, string> = {};
+  languages[lang] = post.canonical_url ?? legendPath(lang, post.slug);
+  if (other) {
+    const otherLang = lang === "en" ? "ar" : "en";
+    languages[otherLang] = `https://www.faunatv.com${legendPath(otherLang, other.slug)}`;
+    languages["x-default"] = languages.ar ?? languages[lang];
+  }
+
+  return {
+    title,
+    description,
+    alternates: { canonical: post.canonical_url ?? undefined, languages },
+    openGraph: {
+      title: post.og_title ?? title,
+      description: post.og_description ?? description,
+      url: post.canonical_url ?? undefined,
+      type: "article",
+      images: post.media?.public_url ? [post.media.public_url] : undefined,
+      publishedTime: post.published_at ?? undefined,
+      modifiedTime: post.updated_at,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: post.media?.public_url ? [post.media.public_url] : undefined,
+    },
+    keywords: post.keywords?.length ? post.keywords : undefined,
+  };
+}
+
+export default async function LegendDetailPage({ params }: { params: Promise<Params> }) {
+  const { lang: langParam, slug } = await params;
+  const lang = resolveRouteLang(langParam);
+  const t = getStrings(lang).blog;
+  const k = getStrings(lang).knowledge;
+
+  const [post, feed] = await Promise.all([
+    getPost(lang, decodeURIComponent(slug), "legend"),
+    getHomeFeedForHydration(),
+  ]);
+
+  // A real 404, not a soft-404 page carrying "not found" text.
+  if (!post) notFound();
+
+  const related = await getRelated(post);
+
+  return (
+    <LegalPageShell initialFeedData={feed}>
+      <JsonLd data={buildJsonLd(post)} />
+
+      <main className="relative z-10 flex-1">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-[0.15]"
+          style={{
+            background:
+              "radial-gradient(ellipse 70% 100% at 50% 0%, var(--accent-gold) 0%, transparent 70%)",
+          }}
+        />
+
+        <PostBody
+          post={post}
+          language={lang}
+          t={t}
+          backHref={legendsIndexPath(lang)}
+          backLabel={k.legendsTitle}
+          related={related}
+          headerExtra={
+            // Only rendered once a real Fauna TV legend-video slug is confirmed
+            // for this individual — see reclassify-content.mjs's note on why
+            // none of the initial batch has one set yet.
+            post.faunatv_legend_slug ? (
+              <div className="mt-6">
+                <WatchOnFaunaTv
+                  legendSlug={post.faunatv_legend_slug}
+                  isPremium={post.faunatv_is_premium}
+                  language={lang}
+                  label={k.watchOnFaunaTv}
+                />
+              </div>
+            ) : undefined
+          }
+        />
+      </main>
+    </LegalPageShell>
+  );
+}

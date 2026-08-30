@@ -254,7 +254,18 @@ const CLUSTER_CAP = 11;
  * handled where it belongs: in how the articles are written, separating what
  * is documented from what is repeated.
  */
-const PINNED = ["scarface-lion", "mapogo-lions"];
+const PINNED = [
+  "scarface-lion",
+  "mapogo-lions",
+  // Both were written in full before the cluster cap pushed them out, and both
+  // earn their place on grounds the score does not see: satao-elephant has a
+  // matching legend on the main Fauna TV site (slug `satao-elephant`), so it
+  // anchors the ivory-crisis cluster to a page users can actually watch;
+  // crow-intelligence is the third independent origin of tool use, without
+  // which the cognition cluster argues convergent evolution from two examples.
+  "satao-elephant",
+  "crow-intelligence",
+];
 
 export function selectTopics(limit = 50) {
   const ranked = CANDIDATES.filter(
