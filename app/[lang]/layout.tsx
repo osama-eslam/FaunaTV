@@ -220,6 +220,13 @@ export default async function LangLayout({
           src={VIGNETTE.src}
           data-zone={VIGNETTE.zone}
         />
+        {/* Google tag (gtag.js) */}
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-NJD8G9NPD9" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NJD8G9NPD9');`,
+          }}
+        />
       </head>
       <body className="min-h-full flex flex-col bg-background font-sans">
         {/* Google Consent Mode v2 defaults.
