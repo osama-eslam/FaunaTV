@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 
 /**
  * The blog's data layer — now reading from Fauna TV's OWN Supabase project.
@@ -425,31 +426,38 @@ export function formatPostDate(iso: string | null, locale: Language): string {
  * Built here rather than delivered by a CMS. Emits BlogPosting always, and
  * FAQPage only when the article actually has a FAQ — an empty FAQPage node is
  * a structured-data error, not a neutral omission.
+ *
+ * `canonical` is passed in rather than read from `post.canonical_url`. That
+ * column was written by the generator against a hard-coded host that is not
+ * the one this site serves from, and a JSON-LD `@id`/`url` disagreeing with
+ * the page's own `<link rel="canonical">` is a structured-data mismatch Google
+ * resolves by ignoring the markup. The caller computes it with canonicalUrl()
+ * so the two can never diverge.
  */
-export function buildJsonLd(post: Post): Record<string, unknown> {
+export function buildJsonLd(post: Post, canonical: string): Record<string, unknown> {
   const graph: Record<string, unknown>[] = [
     {
       "@type": "BlogPosting",
-      "@id": `${post.canonical_url}#article`,
+      "@id": `${canonical}#article`,
       headline: post.seo_title ?? post.title,
       description: post.seo_description ?? post.excerpt,
       inLanguage: post.language,
       datePublished: post.published_at,
       dateModified: post.updated_at,
-      mainEntityOfPage: post.canonical_url,
-      url: post.canonical_url,
+      mainEntityOfPage: canonical,
+      url: canonical,
       wordCount: post.word_count ?? undefined,
       keywords: post.keywords?.length ? post.keywords.join(", ") : undefined,
       image: post.media?.public_url ? [post.media.public_url] : undefined,
-      author: { "@type": "Organization", name: "Fauna TV", url: "https://www.faunatv.com" },
-      publisher: { "@type": "Organization", name: "Fauna TV", url: "https://www.faunatv.com" },
+      author: { "@type": "Organization", name: SITE_NAME.en, url: SITE_URL },
+      publisher: { "@type": "Organization", name: SITE_NAME.en, url: SITE_URL },
     },
   ];
 
   if (post.faq?.length) {
     graph.push({
       "@type": "FAQPage",
-      "@id": `${post.canonical_url}#faq`,
+      "@id": `${canonical}#faq`,
       mainEntity: post.faq.map((entry) => ({
         "@type": "Question",
         name: entry.question,

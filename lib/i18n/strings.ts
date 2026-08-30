@@ -62,10 +62,12 @@ const ar = {
     legalNavAria: "روابط قانونية",
     /**
      * الصفحات الثلاث التي يجب بلوغها من فوتر أي صفحة بنقرة واحدة: من نحن،
-     * واتصل بنا، وسياسة الخصوصية. لا رابط هنا لسياسة الاسترداد والإلغاء —
-     * الموقع في مرحلة مجانية بالكامل، ولا مدفوعات ولا اشتراكات تُسترد أصلًا؛
-     * السياسة نفسها ما زالت منشورة في مركز الثقة أدناه لمن يحتاج مرجعًا
-     * تاريخيًا، لكنها لم تعد من الحقائق الأربع التي يبحث عنها زائر عادي.
+     * واتصل بنا، وسياسة الخصوصية.
+     *
+     * لا رابط هنا لسياسة الاسترداد والإلغاء: الموقع مجاني بالكامل ولا يتقاضى
+     * شيئًا، فسُحبت تلك السياسة من مجموعة المستندات كلها ولم تعد لها صفحة
+     * (انظر lib/legal/registry.ts). وأحكام كلفة الخدمة صارت في البند 5 من
+     * الشروط.
      *
      * مفصولة عن روابط «الشفافية» أدناه عمدًا لا تكرارًا لها: صفّ واحد قصير
      * يضم الثلاثة معًا هو ما يبحث عنه أغلب الزوار، وإذابتها داخل قائمة من
@@ -257,16 +259,16 @@ const ar = {
         body: "نجمع المادة من التوثيق المنشور والتقارير الميدانية والأفلام الوثائقية، ثم نكتبها بالعربية والإنجليزية. حين نستعين بالذكاء الاصطناعي في الترجمة أو التحرير نقولها صراحةً في سياسة الذكاء الاصطناعي، ويظل القرار التحريري الأخير بشريًا.",
       },
       {
-        title: "المجاني والمميز",
-        body: "معظم الأرشيف مجاني ومموّل بالإعلانات. وبعض الأساطير محتوى مميز: فصولها الكاملة وخطها الزمني وأفلامها تُفتح باشتراك بريميوم. والخدمات المتاحة خياران لا ثالث لهما: الخطة المجانية، أو اشتراك زمني محدد أسبوعي أو شهري — دفعة واحدة لمدة معلومة، بلا تجديد تلقائي وبلا حفظ لبيانات بطاقتك، ودون أي خيار لشراء أسطورة أو محتوى فردي.",
+        title: "مجاني بالكامل",
+        body: "الأرشيف كله مجاني ومموّل بالإعلانات وحدها. كل أسطورة بفصولها الكاملة وخطها الزمني وأفلامها، وكذلك الموسوعة والمقارنات والأحداث والمقالات، متاحة لكل زائر دون اشتراك ودون حساب ودون أي مقابل. ولا نبيع اشتراكات ولا محتوى، ولا نطلب بيانات بطاقة.",
       },
       {
         title: "أين نعمل",
-        body: "نعمل من الإسكندرية في جمهورية مصر العربية، ونتعامل بالجنيه المصري عبر Paymob. الموقع متاح بالعربية والإنجليزية، والأسعار تُعرض بالعملة التي سيتم الخصم بها فعليًا.",
+        body: "نعمل من الإسكندرية في جمهورية مصر العربية. الموقع متاح بالعربية والإنجليزية، والتواصل معنا عبر البريد الإلكتروني وحده.",
       },
     ],
     ctaTitle: "لديك سؤال أو ملاحظة؟",
-    ctaBody: "صفحة التواصل فيها عنواننا ورقم هاتفنا وعناوين البريد المخصّصة لكل نوع من الطلبات، مع زمن الرد المُعلن لكل منها.",
+    ctaBody: "صفحة التواصل فيها عنواننا وعناوين البريد المخصّصة لكل نوع من الطلبات، مع زمن الرد المُعلن لكل منها.",
     ctaPrimary: "تواصل معنا",
     ctaSecondary: "استكشف الأرشيف",
   },
@@ -283,19 +285,12 @@ const ar = {
     subtitle:
       "كل طلب له عنوان مخصّص وزمن ردّ معلن. وإن لم تكن متأكدًا إلى أين ترسل، راسلنا على العنوان العام وسنحوّله إلى الفريق المختص.",
     addressLabel: "العنوان",
-    phoneLabel: "رقم الهاتف",
-    phoneNote: "مسبوقًا بكود الدولة (+20).",
     emailLabel: "البريد الإلكتروني",
     emailNote: "العنوان العام لكل ما لا يندرج تحت فئة بعينها.",
-    callAria: "اتصل بنا هاتفيًا",
     mapLabel: "مقر العمل",
     responseTitle: "متى نردّ",
     responseBody:
       "نلتزم بأزمنة ردّ معلنة لكل نوع من الطلبات، وهي مذكورة بجانب كل عنوان في القائمة أدناه. أيام العمل هي أيام العمل الرسمية في جمهورية مصر العربية.",
-    billingTitle: "استفسارات الدفع والاسترداد",
-    billingBody:
-      "لأي سؤال عن عملية دفع أو اشتراك أو طلب استرداد، راسلنا على عنوان الفوترة وأرفق معرّف العملية إن وُجد. شروط الاسترداد كاملةً في سياسة الاسترداد والإلغاء.",
-    billingCta: "سياسة الاسترداد والإلغاء",
   },
 
   /** Cookie consent banner and preferences dialog. */
@@ -355,16 +350,12 @@ const ar = {
 
   legalConsent: {
     registerLead: "بإنشاء الحساب، أوافق على",
-    checkoutLead: "قبل إتمام الدفع، أوافق على",
     docs: {
       terms: "شروط الاستخدام",
       privacy: "سياسة الخصوصية",
-      premiumScope: "نطاق اشتراك بريميوم",
     },
-    separator: "، ",
-    lastSeparator: "، و",
-    suffix:
-      "، وأقرّ بأن اشتراك بريميوم هو اشتراك في خدمة فاونا تيفي ولا يُعدّ شراءً لأي مقطع فيديو أو فيلم وثائقي تابع لطرف ثالث، ولا ينقل إليّ أي ملكية أو حق نشر فيه.",
+    separator: "، و",
+    suffix: ".",
     required: "يلزم إقرارك بالموافقة قبل المتابعة.",
   },
 
@@ -541,6 +532,11 @@ const ar = {
     previous: "السابق",
     next: "التالي",
     pageStatus: "صفحة {page} من {total}",
+    /**
+     * يُلحَق بعنوان أي صفحة قائمة بعد الأولى. بدونه تتشارك كل صفحات التصفّح
+     * العنوان نفسه، وهو ما ترصده Search Console بوصفه عناوين مكررة.
+     */
+    pageSuffix: (page: number) => `صفحة ${page}`,
     tagHeading: "الوسم",
     backToBlog: "كل المقالات",
     keyTakeawaysHeading: "أهم ما في المقال",
@@ -598,14 +594,13 @@ const en = {
     copyright: "All rights reserved. Made with passion to document the greatness of the wild.",
     backToTop: "Back to top",
     legalHeading: "Transparency",
-    /** The four pages a payment provider requires in the footer. See the Arabic note. */
+    /** The three pages that must be one click from any page. See the Arabic note. */
     companyHeading: "About FaunaTV",
     companyNavAria: "Primary site links",
     companyLinks: [
       { href: "/about", label: "About Us" },
       { href: "/contact", label: "Contact Us" },
       { href: "/legal/privacy", label: "Privacy Policy" },
-      { href: "/legal/refunds", label: "Refund & Cancellation Policy" },
     ],
     legalNavAria: "Legal links",
     legalLinks: [
@@ -768,16 +763,16 @@ const en = {
         body: "We work from published documentation, field reporting and documentary film, then write it in both Arabic and English. Where AI assists with translation or editing we say so plainly in our AI policy, and the final editorial decision stays human.",
       },
       {
-        title: "Free and Premium",
-        body: "Most of the archive is free and funded by advertising. Some legends are premium: their complete chapters, timeline and films unlock with a Premium subscription. There are two options and no third — the Free plan, or a fixed-period weekly or monthly subscription: a single payment for a stated period, with no automatic renewal, no card details stored with us, and no option to buy an individual legend or item.",
+        title: "Entirely free",
+        body: "The whole archive is free and funded by advertising alone. Every legend — its complete chapters, timeline and films — along with the encyclopedia, comparisons, events and articles, is available to every visitor with no subscription, no account and no payment. We sell no subscriptions and no content, and we ask for no card details.",
       },
       {
         title: "Where we operate",
-        body: "We work from Alexandria, in the Arab Republic of Egypt, and settle in Egyptian pounds through Paymob. The site is published in Arabic and English, and prices are shown in the currency you will actually be charged in.",
+        body: "We work from Alexandria, in the Arab Republic of Egypt. The site is published in Arabic and English, and we are reachable by email alone.",
       },
     ],
     ctaTitle: "A question, or something to tell us?",
-    ctaBody: "The contact page carries our address, our phone number, and the mailbox for each category of request — each with the response time we commit to.",
+    ctaBody: "The contact page carries our address and the mailbox for each category of request — each with the response time we commit to.",
     ctaPrimary: "Contact us",
     ctaSecondary: "Explore the archive",
   },
@@ -789,19 +784,12 @@ const en = {
     subtitle:
       "Every kind of request has its own address and a published response time. If you are not sure where to write, use the general address and we will route it to the right team.",
     addressLabel: "Address",
-    phoneLabel: "Phone",
-    phoneNote: "Dial with the country code (+20).",
     emailLabel: "Email",
     emailNote: "The general address, for anything that does not fall into a specific category.",
-    callAria: "Call us",
     mapLabel: "Place of business",
     responseTitle: "When we reply",
     responseBody:
       "We commit to a published response time for each kind of request; it is stated beside every address in the list below. Business days are the official working days of the Arab Republic of Egypt.",
-    billingTitle: "Payment and refund enquiries",
-    billingBody:
-      "For anything about a payment, a subscription or a refund request, write to the billing address and include the transaction reference if you have one. The full terms are in the Refund & Cancellation Policy.",
-    billingCta: "Refund & Cancellation Policy",
   },
 
   consent: {
@@ -847,16 +835,12 @@ const en = {
 
   legalConsent: {
     registerLead: "By creating an account, I agree to the",
-    checkoutLead: "Before completing payment, I agree to the",
     docs: {
       terms: "Terms of Use",
       privacy: "Privacy Policy",
-      premiumScope: "Scope of the Premium Subscription",
     },
-    separator: ", ",
-    lastSeparator: " and the ",
-    suffix:
-      ", and I acknowledge that Premium is a subscription to the FaunaTV service and is not a purchase of any third-party video or documentary, and transfers to me no ownership or copyright in it.",
+    separator: " and the ",
+    suffix: ".",
     required: "You must accept the terms before continuing.",
   },
 
@@ -1020,6 +1004,12 @@ const en = {
     previous: "Previous",
     next: "Next",
     pageStatus: "Page {page} of {total}",
+    /**
+     * Appended to the title of any listing page after the first. Without it
+     * every page of a paginated listing ships the same <title>, which Search
+     * Console reports as duplicate titles.
+     */
+    pageSuffix: (page: number) => `Page ${page}`,
     tagHeading: "Tag",
     backToBlog: "All articles",
     keyTakeawaysHeading: "Key takeaways",

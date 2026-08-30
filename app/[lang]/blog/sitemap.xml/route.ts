@@ -1,4 +1,5 @@
 import { articlePath, blogBasePath, getAllPublished, getPublishedTagSlugs } from "../lib/blog";
+import { SITE_URL } from "@/lib/seo/site";
 
 /**
  * The blog's own sitemap, at /blog/sitemap.xml.
@@ -19,7 +20,15 @@ import { articlePath, blogBasePath, getAllPublished, getPublishedTagSlugs } from
 /** Read on every request — literal, per Next 16 static segment-config analysis. */
 export const revalidate = 0;
 
-const SITE = "https://www.faunatv.com";
+/**
+ * The host every <loc> is built on.
+ *
+ * Read from lib/seo/site rather than written literally: this file used to
+ * hard-code "https://www.faunatv.com" while NEXT_PUBLIC_SITE_URL — and so the
+ * root sitemap, every canonical and every hreflang — is the apex host. Two
+ * hosts for one page is how a corpus stops being indexed.
+ */
+const SITE = SITE_URL;
 
 /** The five characters that are not legal as-is in XML character data. */
 function escapeXml(value: string): string {

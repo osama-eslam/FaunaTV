@@ -10,7 +10,7 @@ import PostCard from "@/components/blog/PostCard";
 import { remarkHeadingId } from "@/components/blog/postMarkdown";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
-import { resolveRouteLang } from "@/lib/seo/site";
+import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
 import {
   articlePath,
   blogBasePath,
@@ -45,25 +45,28 @@ export async function generateMetadata({
   const title = post.seo_title ?? post.title;
   const description = post.seo_description ?? post.excerpt;
 
+  // Canonical is computed, never read from the row's `canonical_url` column:
+  // that column was generated against a different host. See canonicalUrl().
+  const canonical = canonicalUrl(articlePath(lang, post.slug));
+
   // hreflang resolved through the shared translation_group_id rather than by
   // assuming the slug is the same — Arabic articles carry Arabic slugs.
   const other = await getTranslation(post.translation_group_id, lang === "en" ? "ar" : "en");
-  const languages: Record<string, string> = {};
-  languages[lang] = post.canonical_url ?? articlePath(lang, post.slug);
+  const languages: Record<string, string> = { [lang]: canonical };
   if (other) {
     const otherLang = lang === "en" ? "ar" : "en";
-    languages[otherLang] = `https://www.faunatv.com${articlePath(otherLang, other.slug)}`;
-    languages["x-default"] = languages.ar ?? languages[lang];
+    languages[otherLang] = canonicalUrl(articlePath(otherLang, other.slug));
   }
+  languages["x-default"] = languages.ar ?? canonical;
 
   return {
     title,
     description,
-    alternates: { canonical: post.canonical_url ?? undefined, languages },
+    alternates: { canonical, languages },
     openGraph: {
       title: post.og_title ?? title,
       description: post.og_description ?? description,
-      url: post.canonical_url ?? undefined,
+      url: canonical,
       type: "article",
       images: post.media?.public_url ? [post.media.public_url] : undefined,
       publishedTime: post.published_at ?? undefined,
@@ -102,7 +105,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
         a FAQ. An empty FAQPage node is a structured-data error, not a neutral
         omission.
       */}
-      <JsonLd data={buildJsonLd(post)} />
+      <JsonLd data={buildJsonLd(post, canonicalUrl(articlePath(lang, post.slug)))} />
 
       <main className="relative z-10 flex-1">
         <div

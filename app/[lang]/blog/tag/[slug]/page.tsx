@@ -16,6 +16,8 @@ import {
   OG_LOCALE,
   OG_LOCALE_ALTERNATE,
   resolveRouteLang,
+  readPageParam,
+  listingPath,
 } from "@/lib/seo/site";
 import { blogBasePath, getPostsByTag, PAGE_SIZE, type PostList } from "../../lib/blog";
 
@@ -34,15 +36,22 @@ type Params = { lang: string; slug: string };
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<Params>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
-  const { lang: langParam, slug } = await params;
+  const [{ lang: langParam, slug }, query] = await Promise.all([params, searchParams]);
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).blog;
-  const path = `/blog/tag/${slug}`;
 
-  const title = `${t.tagHeading}: ${slug}`;
+  // Page 2 is not a duplicate of page 1, so it canonicalises to itself and
+  // carries its own title — see listingPath() in lib/seo/site.ts.
+  const page = readPageParam(query.page);
+  const path = listingPath(`/blog/tag/${slug}`, { page: page > 1 ? page : undefined });
+
+  const base = `${t.tagHeading}: ${slug}`;
+  const title = page > 1 ? `${base} — ${t.pageSuffix(page)}` : base;
   const description = clampDescription(`${t.title} — ${slug}. ${t.lede}`);
 
   return {
@@ -64,12 +73,6 @@ export async function generateMetadata({
   };
 }
 
-function readPage(raw: string | string[] | undefined): number {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  const parsed = Number.parseInt(value ?? "", 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
-}
-
 export default async function BlogTagPage({
   params,
   searchParams,
@@ -80,7 +83,7 @@ export default async function BlogTagPage({
   const [{ lang: langParam, slug }, query] = await Promise.all([params, searchParams]);
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).blog;
-  const page = readPage(query.page);
+  const page = readPageParam(query.page);
 
   const feed = await getHomeFeedForHydration();
 

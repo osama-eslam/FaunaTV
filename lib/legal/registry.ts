@@ -3,8 +3,6 @@ import type { LegalDoc, LegalGroup } from "./types";
 
 import { terms } from "./documents/terms";
 import { termsOfUse } from "./documents/termsOfUse";
-import { premiumScope } from "./documents/premiumScope";
-import { refunds } from "./documents/refunds";
 import { acceptableUse } from "./documents/acceptableUse";
 import { communityGuidelines } from "./documents/communityGuidelines";
 import { privacy } from "./documents/privacy";
@@ -26,18 +24,22 @@ import { aiPolicy } from "./documents/aiPolicy";
  * navigation, gets a URL, gets metadata and enters the sitemap with no other
  * edit. That property is the whole reason the content is data.
  */
+/**
+ * WITHDRAWN, and deliberately not listed below: `premium-subscription-scope`
+ * and `refunds`.
+ *
+ * Both described a paid subscription — what the fee bought, and how to get it
+ * back. FaunaTV takes no payments at all now (see Terms §5), so publishing
+ * either would be describing a product that cannot be obtained, which is worse
+ * than publishing nothing. Their content files are kept in documents/ rather
+ * than deleted so a future paid launch restores them by re-adding one line
+ * each, and next.config.ts permanently redirects both old URLs onto
+ * /legal/terms so already-indexed links land on the clause that replaced them
+ * instead of a 404.
+ */
 export const DOCUMENTS: readonly LegalDoc[] = [
   terms,
   termsOfUse,
-  // Directly after the two contract documents: it is a term of the deal —
-  // what the subscription fee actually buys — and the signup and checkout
-  // consent gates link to it by this slug.
-  premiumScope,
-  // Beside the scope document, and for the same reason: it is a term of the
-  // deal. It is also linked directly from the footer of every page and from
-  // the contact page, because a payment provider requires the refund and
-  // cancellation terms to be reachable in one click from anywhere on the site.
-  refunds,
   acceptableUse,
   communityGuidelines,
   privacy,

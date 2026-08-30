@@ -120,7 +120,6 @@ export default function RegisterScreen() {
             />
           </FormField>
           <LegalConsent
-            context="register"
             checked={consented}
             onChange={(next) => {
               setConsented(next);

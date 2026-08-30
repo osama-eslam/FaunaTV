@@ -8,7 +8,7 @@ import RelatedRail from "@/components/blog/RelatedRail";
 import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
-import { resolveRouteLang } from "@/lib/seo/site";
+import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
 import {
   animalPath,
   animalsIndexPath,
@@ -44,23 +44,26 @@ export async function generateMetadata({
   const title = animal.seo_title ?? animal.common_name;
   const description = animal.seo_description ?? animal.summary;
 
+  // Canonical is computed, never read from the row's `canonical_url` column:
+  // that column was generated against a different host. See canonicalUrl().
+  const canonical = canonicalUrl(animalPath(lang, animal.translated_slug));
+
   const other = await getAnimalTranslation(animal.id, lang === "en" ? "ar" : "en");
-  const languages: Record<string, string> = {};
-  languages[lang] = animal.canonical_url ?? animalPath(lang, animal.translated_slug);
+  const languages: Record<string, string> = { [lang]: canonical };
   if (other) {
     const otherLang = lang === "en" ? "ar" : "en";
-    languages[otherLang] = `https://www.faunatv.com${animalPath(otherLang, other.slug)}`;
-    languages["x-default"] = languages.ar ?? languages[lang];
+    languages[otherLang] = canonicalUrl(animalPath(otherLang, other.slug));
   }
+  languages["x-default"] = languages.ar ?? canonical;
 
   return {
     title,
     description,
-    alternates: { canonical: animal.canonical_url ?? undefined, languages },
+    alternates: { canonical, languages },
     openGraph: {
       title,
       description,
-      url: animal.canonical_url ?? undefined,
+      url: canonical,
       type: "article",
       images: animal.media?.public_url ? [animal.media.public_url] : undefined,
     },
@@ -111,14 +114,18 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
 
   const related = await getRelatedEntities("animal", animal.id, lang);
 
+  // Same computed canonical the <link rel="canonical"> uses, so the markup and
+  // the tag can never disagree. See canonicalUrl().
+  const canonical = canonicalUrl(animalPath(lang, animal.translated_slug));
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Thing",
-    "@id": `${animal.canonical_url}#animal`,
+    "@id": `${canonical}#animal`,
     name: animal.common_name,
     alternateName: animal.scientific_name ?? undefined,
     description: animal.seo_description ?? animal.summary,
-    url: animal.canonical_url ?? undefined,
+    url: canonical,
     image: animal.media?.public_url ?? undefined,
   };
 

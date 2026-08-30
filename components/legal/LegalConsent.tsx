@@ -46,15 +46,12 @@ const CONSENT_SLUGS = {
 export default function LegalConsent({
   checked,
   onChange,
-  /** Which moment this is — only the opening clause differs. */
-  context,
   /** Set once a submit has been attempted without consent. */
   showError = false,
   id = "legal-consent",
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
-  context: "register" | "checkout";
   showError?: boolean;
   id?: string;
 }) {
@@ -103,7 +100,7 @@ export default function LegalConsent({
           }`}
         />
         <span className="text-[12.5px] leading-[1.85] text-neutral-400">
-          {context === "register" ? c.registerLead : c.checkoutLead} {links}
+          {c.registerLead} {links}
           {c.suffix}
         </span>
       </label>

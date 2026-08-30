@@ -5,7 +5,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import PostBody from "@/components/blog/PostBody";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
-import { resolveRouteLang } from "@/lib/seo/site";
+import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
 import { buildJsonLd, getPost, getRelated, getTranslation } from "../../blog/lib/blog";
 import { eventPath, eventsIndexPath } from "../../blog/lib/knowledge";
 
@@ -27,23 +27,26 @@ export async function generateMetadata({
   const title = post.seo_title ?? post.title;
   const description = post.seo_description ?? post.excerpt;
 
+  // Canonical is computed, never read from the row's `canonical_url` column:
+  // that column was generated against a different host. See canonicalUrl().
+  const canonical = canonicalUrl(eventPath(lang, post.slug));
+
   const other = await getTranslation(post.translation_group_id, lang === "en" ? "ar" : "en");
-  const languages: Record<string, string> = {};
-  languages[lang] = post.canonical_url ?? eventPath(lang, post.slug);
+  const languages: Record<string, string> = { [lang]: canonical };
   if (other) {
     const otherLang = lang === "en" ? "ar" : "en";
-    languages[otherLang] = `https://www.faunatv.com${eventPath(otherLang, other.slug)}`;
-    languages["x-default"] = languages.ar ?? languages[lang];
+    languages[otherLang] = canonicalUrl(eventPath(otherLang, other.slug));
   }
+  languages["x-default"] = languages.ar ?? canonical;
 
   return {
     title,
     description,
-    alternates: { canonical: post.canonical_url ?? undefined, languages },
+    alternates: { canonical, languages },
     openGraph: {
       title: post.og_title ?? title,
       description: post.og_description ?? description,
-      url: post.canonical_url ?? undefined,
+      url: canonical,
       type: "article",
       images: post.media?.public_url ? [post.media.public_url] : undefined,
       publishedTime: post.published_at ?? undefined,
@@ -79,7 +82,7 @@ export default async function EventDetailPage({ params }: { params: Promise<Para
 
   return (
     <LegalPageShell initialFeedData={feed}>
-      <JsonLd data={buildJsonLd(post)} />
+      <JsonLd data={buildJsonLd(post, canonicalUrl(eventPath(lang, post.slug)))} />
 
       <main className="relative z-10 flex-1">
         <div

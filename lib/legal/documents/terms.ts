@@ -1,38 +1,40 @@
 import type { LegalDoc } from "../types";
 
 /**
- * The master agreement. Everything commercial lives here — eligibility,
- * accounts, purchases, billing, account closure, liability — while the rules
- * for operating the service itself sit in [[terms-of-use]] and the rules for
- * behaviour sit in [[acceptable-use]]. The three are deliberately separate:
- * one 12,000-word wall is a document nobody reads, and the sections a reader
- * actually needs (what am I charged? what happens to my data?) get buried.
+ * The master agreement. Eligibility, accounts, what the service costs,
+ * account closure and liability all live here, while the rules for operating
+ * the service itself sit in [[terms-of-use]] and the rules for behaviour sit
+ * in [[acceptable-use]]. The three are deliberately separate: one
+ * 12,000-word wall is a document nobody reads, and the sections a reader
+ * actually needs (what does this cost me? what happens to my data?) get
+ * buried.
  *
  * Section 5 describes what the code actually does, and the two must be changed
- * together. There is no recurring billing and no stored card — activate_payment
- * adds a fixed period to `expires_at` and nothing ever re-charges — so the
- * terms promise a single payment, no auto-renewal, and nothing to cancel. If
- * tokenised recurring billing is ever built, section 5 is the first thing that
- * has to change.
+ * together. There is no checkout, no payment provider and no billing path in
+ * use — supabase/migrations/20260830_open_all_content.sql opened every legend
+ * to every visitor — so section 5 states plainly that the service is free and
+ * that nothing can be bought. If a paid tier is ever built, section 5 is the
+ * first thing that has to change, and the withdrawn premium-subscription-scope
+ * and refunds documents are restored with it (see lib/legal/registry.ts).
  */
 export const terms: LegalDoc = {
   slug: "terms",
   group: "agreement",
-  // Bumped with the section 5 rewrite: the payment and refund terms changed
-  // substantively, and a "last updated" date that lags a change of terms is
+  // Bumped when section 5 became "The service is free". That is the most
+  // substantive change these Terms have carried: payment, subscription and
+  // refund obligations were removed outright rather than amended, and the two
+  // documents that elaborated them (premium-subscription-scope, refunds) were
+  // withdrawn with it. A "last updated" date that lags a change of terms is
   // the one field in a legal document a reader is entitled to rely on.
-  // Bumped again when section 5.1 gained its cross-reference to the standalone
-  // refund policy: the reader is being pointed at terms that now live in two
-  // documents, which is a change to what section 5 says.
-  updated: "2026-08-12",
-  related: ["refunds", "terms-of-use", "acceptable-use", "privacy", "disclaimer"],
+  updated: "2026-08-30",
+  related: ["terms-of-use", "acceptable-use", "privacy", "disclaimer"],
   content: {
     ar: {
       title: "الشروط والأحكام",
       short: "الشروط والأحكام",
       summary:
-        "الاتفاقية الأساسية بينك وبين فاونا تيفي: من يحق له استخدام المنصة، وكيف تعمل الحسابات والاشتراكات المدفوعة، وحدود مسؤوليتنا ومسؤوليتك.",
-      keywords: ["الشروط والأحكام", "اتفاقية المستخدم", "شروط الاشتراك", "فاونا تيفي"],
+        "الاتفاقية الأساسية بينك وبين فاونا تيفي: من يحق له استخدام المنصة، وكيف تعمل الحسابات، ولماذا الخدمة مجانية بالكامل، وحدود مسؤوليتنا ومسؤوليتك.",
+      keywords: ["الشروط والأحكام", "اتفاقية المستخدم", "خدمة مجانية", "فاونا تيفي"],
       sections: [
         {
           id: "acceptance",
@@ -40,7 +42,7 @@ export const terms: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "فاونا تيفي أرشيف وثائقي رقمي يوثّق قصص الحياة البرية، تديره {{operator}}. باستخدامك للمنصة — سواء بتصفّح صفحة واحدة أو بإنشاء حساب أو بالاشتراك في خدمة مدفوعة — فإنك تقرّ بأنك قرأت هذه الشروط ووافقت على الالتزام بها.",
+              text: "فاونا تيفي أرشيف وثائقي رقمي يوثّق قصص الحياة البرية، تديره {{operator}}. باستخدامك للمنصة — سواء بتصفّح صفحة واحدة أو بإنشاء حساب — فإنك تقرّ بأنك قرأت هذه الشروط ووافقت على الالتزام بها.",
             },
             {
               kind: "p",
@@ -48,7 +50,7 @@ export const terms: LegalDoc = {
             },
             {
               kind: "p",
-              text: "تشكّل هذه الوثيقة، مع [[terms-of-use]] و[[acceptable-use]] و[[privacy]] و[[disclaimer]]، الاتفاقية الكاملة بيننا. وعند وجود تعارض ظاهري بين هذه الوثيقة وأي وثيقة أخرى في شأن تجاري (اشتراك، دفع، مسؤولية)، تسود هذه الوثيقة.",
+              text: "تشكّل هذه الوثيقة، مع [[terms-of-use]] و[[acceptable-use]] و[[privacy]] و[[disclaimer]]، الاتفاقية الكاملة بيننا. وعند وجود تعارض ظاهري بين هذه الوثيقة وأي وثيقة أخرى في شأن الاتفاقية نفسها (الحسابات، أو كلفة الخدمة، أو المسؤولية)، تسود هذه الوثيقة.",
             },
           ],
         },
@@ -61,8 +63,7 @@ export const terms: LegalDoc = {
               items: [
                 { term: "المنصة", text: "موقع faunatv.com وجميع نطاقاته الفرعية، وأي تطبيق جوال رسمي نصدره مستقبلًا." },
                 { term: "المحتوى", text: "كل ما تنشره المنصة: النصوص والصور والأفلام الوثائقية والخطوط الزمنية وبيانات الأساطير." },
-                { term: "المحتوى المجاني", text: "الجزء من المحتوى المتاح دون اشتراك، والممول جزئيًا بالإعلانات." },
-                { term: "الاشتراك المميز", text: "خدمة مدفوعة تمنح وصولًا موسّعًا إلى المحتوى ومزايا إضافية." },
+                { term: "المحتوى المجاني", text: "المحتوى كله. فاونا تيفي مجانية بالكامل، والموقع مموَّل بالإعلانات وحدها — انظر البند 5." },
                 { term: "محتوى المستخدم", text: "أي مادة ترسلها أو تنشرها أنت عبر المنصة، بما في ذلك التعليقات ومحتوى الملف الشخصي." },
                 { term: "الحساب", text: "سجل التسجيل الشخصي الذي تنشئه للوصول إلى المزايا التي تتطلب هوية." },
               ],
@@ -75,7 +76,7 @@ export const terms: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "يجب أن يكون عمرك 16 عامًا فأكثر لإنشاء حساب على فاونا تيفي. وإذا كان عمرك أقل من 18 عامًا، فيلزم أن يكون استخدامك بعلم وليّ أمرك وموافقته، وأن يتحمّل هو المسؤولية عن أي التزام مالي.",
+              text: "يجب أن يكون عمرك 16 عامًا فأكثر لإنشاء حساب على فاونا تيفي. وإذا كان عمرك أقل من 18 عامًا، فيلزم أن يكون استخدامك بعلم وليّ أمرك وموافقته، علمًا بأن الخدمة مجانية ولا ينشأ عنها أي التزام مالي.",
             },
             {
               kind: "p",
@@ -107,50 +108,30 @@ export const terms: LegalDoc = {
         },
         {
           id: "subscriptions",
-          heading: "5. الاشتراكات المميزة والدفع",
+          heading: "5. الخدمة مجانية",
           blocks: [
             {
               kind: "p",
-              text: "يُعرض سعر الاشتراك ومدته وما يشمله بوضوح قبل إتمام الشراء، وبالعملة التي سيتم الخصم بها فعليًا. وبتأكيدك للشراء فإنك تأذن لمزوّد الدفع الذي نتعامل معه بخصم المبلغ المعلن مرة واحدة.",
+              text: "فاونا تيفي مجانية بالكامل. كل ما يُنشر على الموقع — الأساطير وقصصها وفصولها وفيديوهاتها وخطوطها الزمنية، والموسوعة والمقارنات والأحداث والمقالات — متاح لكل زائر دون اشتراك ودون أي مقابل مادي.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "لا مدفوعات على هذا الموقع",
+              text: "**لا نبيع اشتراكات ولا محتوى، ولا نطلب بيانات بطاقة، ولا نعالج أي مدفوعات.** ولا توجد على الموقع صفحة دفع ولا سلة شراء ولا أي مسار يؤدي إلى عملية شرائية. وإن طُلب منك دفع أي مبلغ في موضع يُنسب إلى فاونا تيفي، فهو ليس منّا — أبلغنا على {{support}}.",
             },
             {
               kind: "list",
               items: [
-                "**دفعة واحدة لا متكررة:** كل خطة عملية شراء منفردة تمنحك الوصول للمدة المذكورة ثم تنتهي. لا نحتفظ ببيانات بطاقتك ولا نملك أي وسيلة لخصم مبلغ منك مرة أخرى.",
-                "**لا تجديد تلقائي:** لا يتجدد الاشتراك من تلقاء نفسه. إذا أردت الاستمرار بعد انتهاء المدة، تشتري خطة جديدة بنفسك.",
-                "**لا حاجة إلى الإلغاء:** لعدم وجود خصم متكرر، لا يوجد اشتراك مستمر يُلغى. عند انتهاء المدة يعود حسابك إلى الوضع المجاني تلقائيًا مع الاحتفاظ ببياناتك وسجل قراءتك.",
-                "**لا شراء لمحتوى منفرد:** الخدمات المتاحة هي اشتراكات زمنية محددة (أسبوعية وشهرية)، ولا يوجد خيار لشراء أسطورة أو محتوى فردي مستمر.",
-                "**تغيير الأسعار:** قد نغيّر الأسعار مستقبلًا. لا يؤثر ذلك على مدة اشتريتها بالفعل؛ ويسري السعر الجديد على عمليات الشراء اللاحقة فقط.",
-                "**الضرائب:** قد تُضاف الضرائب أو الرسوم المطبّقة في بلدك إلى السعر المعروض.",
+                "**لا شيء يُسترد:** لمّا كنا لا نتقاضى شيئًا، فلا توجد مبالغ تُسترد ولا سياسة استرداد تُطبَّق.",
+                "**لا شيء يُلغى:** لا يوجد اشتراك قائم ولا تجديد تلقائي ولا خصم دوري، فليس هناك ما يُلغى.",
+                "**الحساب اختياري ومجاني:** يمكنك تصفّح الموقع بالكامل دون تسجيل. وإن أنشأت حسابًا فهو مجاني ويظلّ كذلك، ويمكنك حذفه في أي وقت وفق [[privacy|سياسة الخصوصية]].",
+                "**التمويل بالإعلانات:** الموقع مموَّل بالإعلانات وحدها، على النحو المبيّن في البند 6 وفي [[cookies|سياسة الكوكيز]].",
               ],
             },
             {
               kind: "p",
-              text: "لا نخزّن بيانات بطاقتك على خوادمنا ولا نراها في أي مرحلة. تتم عملية الدفع بالكامل على صفحة مزوّد الدفع الخارجي (Paymob)، وتخضع تلك المعالجة لسياسة الخصوصية الخاصة به. ما نحفظه لدينا هو سجل العملية فقط: المبلغ والعملة والحالة ومعرّفات العملية لدى مزوّد الدفع.",
-            },
-          ],
-          subsections: [
-            {
-              id: "refunds",
-              heading: "5.1 الاسترداد",
-              blocks: [
-                {
-                  kind: "p",
-                  text: "يُتاح الاسترداد في حالة واحدة: وجود خلل من جانبنا يمنعك من الوصول إلى المحتوى المميز الذي دفعت مقابله.",
-                },
-                {
-                  kind: "p",
-                  text: "إذا تعذّر الوصول إلى الخدمة لخلل من جانبنا لمدة متصلة تتجاوز 72 ساعة، تواصل معنا عبر {{support}} خلال 14 يومًا من انتهاء الانقطاع لطلب تعويض يتناسب مع المدة المتأثرة من اشتراكك.",
-                },
-                {
-                  kind: "p",
-                  text: "فيما عدا ذلك، تكون المبالغ المدفوعة عن مدة جارية غير قابلة للاسترداد، إلا حيث يوجب القانون المطبّق في بلدك غير ذلك.",
-                },
-                {
-                  kind: "p",
-                  text: "تفاصيل هذه الأحكام كاملةً — الحالات المشمولة وغير المشمولة، وكيفية تقديم الطلب، ومدة تنفيذ الاسترداد — في [[refunds]]، وهي جزء من هذه الشروط وتُقرأ معها.",
-                },
-              ],
+              text: "وقد نطرح خدمات مدفوعة مستقبلًا. وإن فعلنا، فلن يسري ذلك بأثر رجعي: تُحدَّث هذه الشروط أولًا، وتُنشر شروط دفع واسترداد وإلغاء واضحة، ولا تبدأ أي عملية شرائية قبل ذلك. والمحتوى المتاح مجانًا اليوم يبقى كما هو ما لم تُعدَّل هذه الشروط وفق البند 12.",
             },
           ],
         },
@@ -218,7 +199,7 @@ export const terms: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "نسعى لإبقاء المنصة متاحة ومتماسكة، لكننا لا نضمن التشغيل دون انقطاع. قد نُجري صيانة أو نعدّل مزايا أو نوقف جزءًا من الخدمة، وسنسعى لإشعارك مسبقًا بالتغييرات الجوهرية التي تمسّ اشتراكًا مدفوعًا.",
+              text: "نسعى لإبقاء المنصة متاحة ومتماسكة، لكننا لا نضمن التشغيل دون انقطاع. قد نُجري صيانة أو نعدّل مزايا أو نوقف جزءًا من الخدمة، وسنسعى لإشعارك مسبقًا بالتغييرات الجوهرية في الخدمة.",
             },
             {
               kind: "p",
@@ -333,7 +314,7 @@ export const terms: LegalDoc = {
           heading: "17. التواصل",
           blocks: [
             { kind: "contact", email: "legal", label: "الاستفسارات القانونية والتعاقدية" },
-            { kind: "contact", email: "support", label: "الحساب والاشتراك والفوترة" },
+            { kind: "contact", email: "support", label: "الحساب والدعم الفني" },
             { kind: "contact", email: "copyright", label: "حقوق النشر وطلبات الإزالة" },
           ],
         },
@@ -343,8 +324,8 @@ export const terms: LegalDoc = {
       title: "Terms & Conditions",
       short: "Terms & Conditions",
       summary:
-        "The core agreement between you and FaunaTV: who may use the platform, how accounts and paid subscriptions work, and the limits of our liability and yours.",
-      keywords: ["terms and conditions", "user agreement", "subscription terms", "FaunaTV"],
+        "The core agreement between you and FaunaTV: who may use the platform, how accounts work, why the service is entirely free, and the limits of our liability and yours.",
+      keywords: ["terms and conditions", "user agreement", "free service", "FaunaTV"],
       sections: [
         {
           id: "acceptance",
@@ -352,7 +333,7 @@ export const terms: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "FaunaTV is a digital documentary archive of wildlife stories, operated by {{operator}}. By using the platform — whether that means reading a single page, creating an account, or subscribing to a paid plan — you confirm that you have read these Terms and agree to be bound by them.",
+              text: "FaunaTV is a digital documentary archive of wildlife stories, operated by {{operator}}. By using the platform — whether that means reading a single page or creating an account — you confirm that you have read these Terms and agree to be bound by them.",
             },
             {
               kind: "p",
@@ -360,7 +341,7 @@ export const terms: LegalDoc = {
             },
             {
               kind: "p",
-              text: "This document, together with [[terms-of-use]], [[acceptable-use]], [[privacy]] and [[disclaimer]], forms the entire agreement between us. Where this document and another appear to conflict on a commercial matter — subscriptions, payment, liability — this document prevails.",
+              text: "This document, together with [[terms-of-use]], [[acceptable-use]], [[privacy]] and [[disclaimer]], forms the entire agreement between us. Where this document and another appear to conflict on the agreement itself — accounts, what the service costs, liability — this document prevails.",
             },
           ],
         },
@@ -373,8 +354,7 @@ export const terms: LegalDoc = {
               items: [
                 { term: "Platform", text: "faunatv.com, all of its subdomains, and any official mobile application we may release." },
                 { term: "Content", text: "Everything the platform publishes: text, images, documentary films, timelines and legend records." },
-                { term: "Free Content", text: "The portion of the Content available without a subscription, funded in part by advertising." },
-                { term: "Premium Subscription", text: "A paid plan granting expanded access to Content and additional features." },
+                { term: "Free Content", text: "All of the Content. FaunaTV is entirely free and the site is funded by advertising alone — see section 5." },
                 { term: "User Content", text: "Anything you submit or post through the platform, including comments and profile material." },
                 { term: "Account", text: "The personal registration record you create to reach features that require an identity." },
               ],
@@ -387,7 +367,7 @@ export const terms: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "You must be 16 or older to create a FaunaTV account. If you are under 18, your use must be with the knowledge and consent of a parent or guardian, who accepts responsibility for any financial commitment.",
+              text: "You must be 16 or older to create a FaunaTV account. If you are under 18, your use must be with the knowledge and consent of a parent or guardian, though the service is free and creates no financial commitment.",
             },
             {
               kind: "p",
@@ -419,50 +399,30 @@ export const terms: LegalDoc = {
         },
         {
           id: "subscriptions",
-          heading: "5. Premium subscriptions and payment",
+          heading: "5. The service is free",
           blocks: [
             {
               kind: "p",
-              text: "The price of a plan, how long it lasts and what it includes are shown clearly before you complete a purchase, in the currency you will actually be charged in. By confirming, you authorise our payment provider to charge the stated amount once.",
+              text: "FaunaTV is entirely free. Everything published on the site — legends and their stories, chapters, videos and timelines, along with the encyclopedia, comparisons, events and articles — is available to every visitor with no subscription and no payment of any kind.",
+            },
+            {
+              kind: "note",
+              tone: "info",
+              title: "No payments are taken on this site",
+              text: "**We sell no subscriptions and no content, we ask for no card details, and we process no payments.** There is no checkout page, no basket, and no path on this site that leads to a purchase. If you are ever asked to pay for something presented as FaunaTV, it is not us — please report it to {{support}}.",
             },
             {
               kind: "list",
               items: [
-                "**A single, non-recurring payment:** each plan is one purchase that grants access for the stated period and then ends. We do not retain your card details and have no means of charging you again.",
-                "**No automatic renewal:** a plan does not renew by itself. If you wish to continue after it ends, you buy a new one yourself.",
-                "**Nothing to cancel:** because there is no recurring charge, there is no ongoing subscription to cancel. When the period ends your account simply returns to the free tier, with your data and reading history intact.",
-                "**No purchase of individual content:** the services offered are fixed-period subscriptions — weekly and monthly. There is no option to buy a legend or any other individual item on an ongoing basis.",
-                "**Price changes:** we may change prices in future. This does not affect a period you have already bought; a new price applies only to later purchases.",
-                "**Taxes:** taxes or levies applicable in your country may be added to the displayed price.",
+                "**Nothing to refund:** as we charge nothing, there are no amounts to return and no refund policy to apply.",
+                "**Nothing to cancel:** there is no active subscription, no automatic renewal and no recurring charge, so there is nothing to cancel.",
+                "**An account is optional and free:** you can read the whole site without registering. If you do create an account it is free and stays free, and you may delete it at any time under the [[privacy|Privacy Policy]].",
+                "**Funded by advertising:** the site is funded by advertising alone, as set out in section 6 and in the [[cookies|Cookie Policy]].",
               ],
             },
             {
               kind: "p",
-              text: "We do not store your card details on our servers and never see them at any point. Payment is completed entirely on the external payment provider's own page (Paymob), and that processing is governed by their privacy policy. What we keep is the record of the transaction only: the amount, the currency, its status, and the provider's identifiers for it.",
-            },
-          ],
-          subsections: [
-            {
-              id: "refunds",
-              heading: "5.1 Refunds",
-              blocks: [
-                {
-                  kind: "p",
-                  text: "Refunds are available in one circumstance: a fault on our side that prevents you from reaching the premium Content you paid for.",
-                },
-                {
-                  kind: "p",
-                  text: "If the service is unreachable through a fault on our side for a continuous period exceeding 72 hours, contact us at {{support}} within 14 days of the outage ending to request compensation proportionate to the affected part of your subscription.",
-                },
-                {
-                  kind: "p",
-                  text: "Otherwise, amounts paid for a period already under way are non-refundable, except where the law applicable in your country requires otherwise.",
-                },
-                {
-                  kind: "p",
-                  text: "These provisions are set out in full — what is and is not covered, how to make a request, and how long a refund takes to reach you — in the [[refunds]], which forms part of these Terms and is read with them.",
-                },
-              ],
+              text: "We may introduce paid services in future. If we do, it will not apply retroactively: these Terms will be updated first, clear payment, refund and cancellation terms will be published, and no purchase flow will exist before then. Content available free today remains so unless these Terms are amended under section 12.",
             },
           ],
         },
@@ -530,7 +490,7 @@ export const terms: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "We work to keep the platform available and coherent, but we do not guarantee uninterrupted operation. We may carry out maintenance, modify features, or discontinue part of the service, and we will seek to give advance notice of material changes affecting a paid subscription.",
+              text: "We work to keep the platform available and coherent, but we do not guarantee uninterrupted operation. We may carry out maintenance, modify features, or discontinue part of the service, and we will seek to give advance notice of material changes to the service.",
             },
             {
               kind: "p",
@@ -645,7 +605,7 @@ export const terms: LegalDoc = {
           heading: "17. Contact",
           blocks: [
             { kind: "contact", email: "legal", label: "Legal and contractual enquiries" },
-            { kind: "contact", email: "support", label: "Account, subscription and billing" },
+            { kind: "contact", email: "support", label: "Account and technical support" },
             { kind: "contact", email: "copyright", label: "Copyright and removal requests" },
           ],
         },

@@ -32,7 +32,14 @@
  * `npm run blog:relink`, which rewrites every canonical URL and internal link.
  */
 
-const SITE = "https://www.faunatv.com";
+/**
+ * The canonical host, matching NEXT_PUBLIC_SITE_URL that the app itself serves
+ * from. This was "https://www.faunatv.com" while the site canonicalises on the
+ * apex, so every canonical_url this engine wrote named a host the app never
+ * used. The app no longer reads those columns (see canonicalUrl() in
+ * lib/seo/site.ts), but they are stored correctly now so the two agree.
+ */
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://faunatv.com").replace(/\/+$/, "");
 
 /** Site-relative path for an article. */
 export function articlePath(language, slug) {

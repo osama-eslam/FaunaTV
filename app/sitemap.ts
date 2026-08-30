@@ -341,11 +341,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getPublishedTagSlugs("en"),
     ]);
 
-  const tagSlugs = [...new Set([...tagsAr, ...tagsEn])];
+  // A tag slug is a language-neutral ASCII identifier, so unlike an article
+  // the same slug serves both trees — but they are still two distinct URLs,
+  // /blog/tag/x and /en/blog/tag/x. `pairEntries` takes fully-formed paths and
+  // does not add the /en prefix itself (every other caller passes an
+  // already-localised path from its own helper), so the English side has to be
+  // localised here. Passing the bare slug path for both languages emitted the
+  // Arabic URL twice, which deduplicated down to one and silently dropped
+  // every English tag archive from the sitemap.
+  const tagSlugs = [...new Set([...tagsAr, ...tagsEn])].sort();
   const tagRoutes = tagSlugs.flatMap((slug) =>
     pairEntries(
       tagsAr.includes(slug) ? `/blog/tag/${slug}` : null,
-      tagsEn.includes(slug) ? `/blog/tag/${slug}` : null,
+      tagsEn.includes(slug) ? localizedPath(`/blog/tag/${slug}`, "en") : null,
       { changeFrequency: "weekly", priority: 0.6 }
     )
   );

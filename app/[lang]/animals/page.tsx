@@ -15,6 +15,9 @@ import {
   OG_LOCALE,
   OG_LOCALE_ALTERNATE,
   resolveRouteLang,
+  readPageParam,
+  readStringParam,
+  listingPath,
 } from "@/lib/seo/site";
 import {
   getAnimals,
@@ -45,36 +48,44 @@ const PATH = "/animals";
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
-  const lang = resolveRouteLang((await params).lang);
+  const [{ lang: langParam }, query] = await Promise.all([params, searchParams]);
+  const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
   const description = clampDescription(t.animalsLede);
 
+  // A group filter and a page number both change what this listing shows, so
+  // both belong in the canonical — see listingPath() in lib/seo/site.ts.
+  const page = readPageParam(query.page);
+  const group = readStringParam(query.group);
+  const path = listingPath(PATH, { group, page: page > 1 ? page : undefined });
+
+  const parts = [t.animalsTitle];
+  if (group) parts.push(group);
+  if (page > 1) parts.push(getStrings(lang).blog.pageSuffix(page));
+  const title = parts.join(" — ");
+
   return {
-    title: t.animalsTitle,
+    title,
     description,
     alternates: {
-      canonical: localizedPath(PATH, lang),
-      languages: languageAlternates(PATH),
+      canonical: localizedPath(path, lang),
+      languages: languageAlternates(path),
     },
     openGraph: {
-      title: `${t.animalsTitle} | ${SITE_NAME[lang]}`,
+      title: `${title} | ${SITE_NAME[lang]}`,
       description,
-      url: localizedUrl(PATH, lang),
+      url: localizedUrl(path, lang),
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
     },
-    twitter: { card: "summary_large_image", title: t.animalsTitle, description },
+    twitter: { card: "summary_large_image", title, description },
   };
-}
-
-function readPage(raw: string | string[] | undefined): number {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  const parsed = Number.parseInt(value ?? "", 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
 }
 
 export default async function AnimalsIndexPage({
@@ -87,8 +98,8 @@ export default async function AnimalsIndexPage({
   const [{ lang: langParam }, query] = await Promise.all([params, searchParams]);
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
-  const page = readPage(query.page);
-  const group = typeof query.group === "string" ? query.group : undefined;
+  const page = readPageParam(query.page);
+  const group = readStringParam(query.group);
 
   const feed = await getHomeFeedForHydration();
 

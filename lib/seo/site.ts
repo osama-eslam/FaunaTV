@@ -78,6 +78,39 @@ export function absoluteUrl(path: string): string {
   return path === "/" ? SITE_URL : `${SITE_URL}${path}`;
 }
 
+/**
+ * Percent-encode each path segment while leaving the separators alone.
+ *
+ * Arabic slugs are real Arabic characters in the database, and `&` is legal in
+ * a slug but not in XML character data. Encoding per segment keeps the `/`
+ * structure intact while making the result safe for a sitemap `<loc>`, a
+ * `<link rel="canonical">` and a JSON-LD `url` alike.
+ */
+export function encodePathSegments(path: string): string {
+  return path
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+}
+
+/**
+ * The one function that decides what a page's canonical URL is.
+ *
+ * Everything indexable must go through here rather than building its own
+ * absolute URL, because the host is the single thing that must never vary. The
+ * knowledge corpora (blog, animals, comparisons, events, legends) each store a
+ * `canonical_url` column written by the generator, and those values were
+ * hard-coded to `https://www.faunatv.com` while NEXT_PUBLIC_SITE_URL — and so
+ * every other canonical, every hreflang and the root sitemap — is the apex
+ * `https://faunatv.com`. Serving both tells Google the same page has two
+ * canonical hosts, which is how a corpus stops being indexed rather than how
+ * it ranks. Those columns are now informational only; the page computes its
+ * canonical from its own path helper and this function.
+ */
+export function canonicalUrl(path: string): string {
+  return absoluteUrl(encodePathSegments(path));
+}
+
 /** Absolute URL of `path` as served in `lang`. */
 export function localizedUrl(path: string, lang: MetadataLang): string {
   return absoluteUrl(localizedPath(path, lang));
@@ -101,6 +134,53 @@ export function languageAlternates(path: string): Record<string, string> {
 /** Narrows a raw [lang] route segment; anything unexpected falls back to Arabic. */
 export function resolveRouteLang(param: string | undefined): MetadataLang {
   return param === "en" ? "en" : "ar";
+}
+
+/** `?page=` is one-based; anything unreadable falls back to the first page. */
+export function readPageParam(raw: string | string[] | undefined): number {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const parsed = Number.parseInt(value ?? "", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
+/** A single `?key=value` from a search-params bag, ignoring repeats. */
+export function readStringParam(raw: string | string[] | undefined): string | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value && value.trim() ? value : undefined;
+}
+
+/**
+ * A listing URL that includes the query parameters which genuinely change what
+ * the page shows — used for the canonical and the hreflang set, never for
+ * links.
+ *
+ * This exists because every listing on the site (/blog, /animals, /compare,
+ * /events, /legends, /blog/tag/x) previously emitted the *same* canonical for
+ * page 1, page 2 and every filtered view. That is the single most common way a
+ * site earns "Duplicate, Google chose different canonical" in Search Console:
+ * page 2 is not a duplicate of page 1, so Google rejects the canonical it was
+ * given, picks its own, and reports the disagreement. Google's own guidance for
+ * paginated sequences is a self-referencing canonical on each page, which is
+ * what passing `page` here produces.
+ *
+ * Undefined and empty values are dropped, so page 1 of an unfiltered listing
+ * still yields the bare path — the clean URL stays canonical for the entry
+ * point, and only genuinely distinct views get a distinct canonical.
+ *
+ * Keys are emitted in the order given rather than sorted, so `?group=x&page=2`
+ * is stable across renders and cannot produce two canonicals for one view.
+ */
+export function listingPath(
+  path: string,
+  query: Record<string, string | number | undefined> = {}
+): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || value === "") continue;
+    params.set(key, String(value));
+  }
+  const qs = params.toString();
+  return qs ? `${path}?${qs}` : path;
 }
 
 /** Open Graph locale codes — WhatsApp, Facebook and Telegram read these. */

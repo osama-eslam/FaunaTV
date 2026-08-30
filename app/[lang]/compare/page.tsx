@@ -14,6 +14,8 @@ import {
   OG_LOCALE,
   OG_LOCALE_ALTERNATE,
   resolveRouteLang,
+  readPageParam,
+  listingPath,
 } from "@/lib/seo/site";
 import {
   getComparisons,
@@ -35,36 +37,40 @@ const PATH = "/compare";
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
-  const lang = resolveRouteLang((await params).lang);
+  const [{ lang: langParam }, query] = await Promise.all([params, searchParams]);
+  const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
   const description = clampDescription(t.compareLede);
 
+  // Page 2 is not a duplicate of page 1, so it canonicalises to itself and
+  // carries its own title — see listingPath() in lib/seo/site.ts.
+  const page = readPageParam(query.page);
+  const path = listingPath(PATH, { page: page > 1 ? page : undefined });
+  const title =
+    page > 1 ? `${t.compareTitle} — ${getStrings(lang).blog.pageSuffix(page)}` : t.compareTitle;
+
   return {
-    title: t.compareTitle,
+    title,
     description,
     alternates: {
-      canonical: localizedPath(PATH, lang),
-      languages: languageAlternates(PATH),
+      canonical: localizedPath(path, lang),
+      languages: languageAlternates(path),
     },
     openGraph: {
-      title: `${t.compareTitle} | ${SITE_NAME[lang]}`,
+      title: `${title} | ${SITE_NAME[lang]}`,
       description,
-      url: localizedUrl(PATH, lang),
+      url: localizedUrl(path, lang),
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
     },
-    twitter: { card: "summary_large_image", title: t.compareTitle, description },
+    twitter: { card: "summary_large_image", title, description },
   };
-}
-
-function readPage(raw: string | string[] | undefined): number {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  const parsed = Number.parseInt(value ?? "", 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
 }
 
 export default async function CompareIndexPage({
@@ -77,7 +83,7 @@ export default async function CompareIndexPage({
   const [{ lang: langParam }, query] = await Promise.all([params, searchParams]);
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
-  const page = readPage(query.page);
+  const page = readPageParam(query.page);
 
   const feed = await getHomeFeedForHydration();
 

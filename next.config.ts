@@ -285,6 +285,33 @@ const nextConfig: NextConfig = {
     return [
       { source: "/ar", destination: "/", permanent: true },
       { source: "/ar/:path*", destination: "/:path*", permanent: true },
+
+      /**
+       * Withdrawn legal documents.
+       *
+       * `premium-subscription-scope` and `refunds` both described a paid
+       * subscription that no longer exists (see lib/legal/registry.ts and
+       * Terms §5). They were removed from the registry, which would otherwise
+       * leave two already-indexed URLs answering 404 — and a 404 tells Search
+       * Console the page was lost rather than superseded. A permanent redirect
+       * onto the Terms consolidates the old URLs into the clause that replaced
+       * them, so the link equity transfers and the coverage report stays clean.
+       *
+       * Both language trees are listed because the /en prefix is a real URL
+       * segment here, not a locale Next resolves on its own.
+       */
+      {
+        source: "/legal/premium-subscription-scope",
+        destination: "/legal/terms",
+        permanent: true,
+      },
+      {
+        source: "/en/legal/premium-subscription-scope",
+        destination: "/en/legal/terms",
+        permanent: true,
+      },
+      { source: "/legal/refunds", destination: "/legal/terms", permanent: true },
+      { source: "/en/legal/refunds", destination: "/en/legal/terms", permanent: true },
     ];
   },
 

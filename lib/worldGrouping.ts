@@ -52,7 +52,7 @@ export function canonicalGroupKey(legend: LegendCardRow): string {
 
 /**
  * The legends eligible for legacy world grouping: everything that is neither
- * premium-sectioned nor a named legendary character (those get their own rail).
+ * category-sectioned nor a named legendary character (those get their own rail).
  */
 export function worldGroupCandidates(
   legends: LegendCardRow[],

@@ -242,17 +242,17 @@ export type HomeFeed = {
   /** Every documentary except the one already spent on the featured slot. */
   documentaryShelf: ShelfCardData[];
   /**
-   * One rail per premium section, in the categories' own sort order.
+   * One rail per category section, in the categories' own sort order.
    *
    * Empty sections are omitted entirely rather than rendered as a heading over
    * nothing — a category exists from the moment it is created, and its first
    * item may be weeks later. The rail appears on its own once something is
    * published, with no deploy.
    */
-  premiumSections: PremiumSection[];
+  categorySections: CategorySection[];
 };
 
-export type PremiumSection = {
+export type CategorySection = {
   slug: string;
   title: string;
   /** The category's own blurb, when an editor wrote one. */
@@ -275,8 +275,8 @@ export function buildFeed(
   categories: Category[] = []
 ): HomeFeed {
   // Sections an editor marked premium get their own rails below and are kept
-  // out of the generic world grouping, so a premium item is not also scattered
-  // through "Discover" as though it were ordinary free content.
+  // out of the generic world grouping, so a category-section item is not also
+  // scattered through "Discover" as though it were ordinary content.
   const premiumSlugs = new Set(
     categories.filter((c) => c.isPremiumByDefault && c.isActive).map((c) => c.slug)
   );
@@ -435,7 +435,7 @@ export function buildFeed(
     });
 
   /**
-   * One rail per premium section, featured items first then newest — the same
+   * One rail per category section, featured items first then newest — the same
    * ordering convention every other shelf uses, so an editor's `is_featured`
    * flag means one thing across the whole site.
    *
@@ -443,7 +443,7 @@ export function buildFeed(
    * nothing in it does not appear in public discovery at all. Its page still
    * exists and explains itself to anyone arriving by direct link.
    */
-  const premiumSections: PremiumSection[] = categories
+  const categorySections: CategorySection[] = categories
     .filter((category) => category.isPremiumByDefault && category.isActive)
     .map((category) => ({
       slug: category.slug,
@@ -464,7 +464,7 @@ export function buildFeed(
     worldGroups,
     recentlyAdded,
     documentaryShelf,
-    premiumSections,
+    categorySections,
   };
 }
 

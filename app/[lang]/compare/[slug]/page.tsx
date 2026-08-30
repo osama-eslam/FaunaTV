@@ -9,7 +9,7 @@ import RelatedRail from "@/components/blog/RelatedRail";
 import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
-import { resolveRouteLang } from "@/lib/seo/site";
+import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
 import {
   animalPath,
   comparePath,
@@ -38,23 +38,26 @@ export async function generateMetadata({
   const title = comparison.seo_title ?? comparison.title;
   const description = comparison.seo_description ?? comparison.summary;
 
+  // Canonical is computed, never read from the row's `canonical_url` column:
+  // that column was generated against a different host. See canonicalUrl().
+  const canonical = canonicalUrl(comparePath(lang, comparison.translated_slug));
+
   const other = await getComparisonTranslation(comparison.id, lang === "en" ? "ar" : "en");
-  const languages: Record<string, string> = {};
-  languages[lang] = comparison.canonical_url ?? comparePath(lang, comparison.translated_slug);
+  const languages: Record<string, string> = { [lang]: canonical };
   if (other) {
     const otherLang = lang === "en" ? "ar" : "en";
-    languages[otherLang] = `https://www.faunatv.com${comparePath(otherLang, other.slug)}`;
-    languages["x-default"] = languages.ar ?? languages[lang];
+    languages[otherLang] = canonicalUrl(comparePath(otherLang, other.slug));
   }
+  languages["x-default"] = languages.ar ?? canonical;
 
   return {
     title,
     description,
-    alternates: { canonical: comparison.canonical_url ?? undefined, languages },
+    alternates: { canonical, languages },
     openGraph: {
       title,
       description,
-      url: comparison.canonical_url ?? undefined,
+      url: canonical,
       type: "article",
       images: comparison.media?.public_url ? [comparison.media.public_url] : undefined,
     },
@@ -124,13 +127,17 @@ export default async function ComparisonProfilePage({ params }: { params: Promis
 
   const related = await getRelatedEntities("comparison", comparison.id, lang);
 
+  // Same computed canonical the <link rel="canonical"> uses, so the markup and
+  // the tag can never disagree. See canonicalUrl().
+  const canonical = canonicalUrl(comparePath(lang, comparison.translated_slug));
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "@id": `${comparison.canonical_url}#comparison`,
+    "@id": `${canonical}#comparison`,
     name: comparison.title,
     description: comparison.seo_description ?? comparison.summary,
-    url: comparison.canonical_url ?? undefined,
+    url: canonical,
     image: comparison.media?.public_url ?? undefined,
     about: [comparison.animal_a, comparison.animal_b]
       .filter((a): a is AnimalSummary => Boolean(a))

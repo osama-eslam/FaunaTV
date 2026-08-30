@@ -1,4 +1,5 @@
 import { comparePath, compareIndexPath, getAllPublishedComparisonSlugs } from "../../blog/lib/knowledge";
+import { SITE_URL } from "@/lib/seo/site";
 
 /**
  * The comparisons feature's own sitemap, at /compare/sitemap.xml.
@@ -8,7 +9,15 @@ import { comparePath, compareIndexPath, getAllPublishedComparisonSlugs } from ".
 /** Read on every request — literal, per Next 16 static segment-config analysis. */
 export const revalidate = 0;
 
-const SITE = "https://www.faunatv.com";
+/**
+ * The host every <loc> is built on.
+ *
+ * Read from lib/seo/site rather than written literally: this file used to
+ * hard-code "https://www.faunatv.com" while NEXT_PUBLIC_SITE_URL — and so the
+ * root sitemap, every canonical and every hreflang — is the apex host. Two
+ * hosts for one page is how a corpus stops being indexed.
+ */
+const SITE = SITE_URL;
 
 function escapeXml(value: string): string {
   return value

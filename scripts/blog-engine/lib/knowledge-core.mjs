@@ -7,6 +7,7 @@
 
 import { blogAdmin, log, retry } from "./core.mjs";
 import { sourceImageForTopic } from "./images.mjs";
+import { SITE } from "./urls.mjs";
 
 export { blogAdmin, log, retry, sourceImageForTopic };
 
@@ -124,7 +125,7 @@ export async function upsertAnimal(db, animal) {
       facts: tr.facts ?? [],
       seo_title: tr.seoTitle ?? null,
       seo_description: tr.seoDescription ?? null,
-      canonical_url: `https://www.faunatv.com${language === "en" ? "/en" : ""}/animals/${tr.slug}`,
+      canonical_url: `${SITE}${language === "en" ? "/en" : ""}/animals/${tr.slug}`,
       keywords: tr.keywords ?? [],
       image_alt: tr.imageAlt ?? null,
     };
@@ -218,7 +219,7 @@ export async function upsertComparison(db, comparison) {
       body: tr.body ?? null,
       seo_title: tr.seoTitle ?? null,
       seo_description: tr.seoDescription ?? null,
-      canonical_url: `https://www.faunatv.com${language === "en" ? "/en" : ""}/compare/${tr.slug}`,
+      canonical_url: `${SITE}${language === "en" ? "/en" : ""}/compare/${tr.slug}`,
       keywords: tr.keywords ?? [],
       image_alt: tr.imageAlt ?? null,
     };
