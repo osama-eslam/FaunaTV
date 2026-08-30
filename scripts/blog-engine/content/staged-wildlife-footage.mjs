@@ -122,7 +122,7 @@ Meanwhile audience expectations have risen continuously. Each generation of film
 
 That gap — between what audiences expect and what can honestly be captured — is where the pressure lives. It has not gone away. It has been managed by disclosure rules rather than eliminated.
 
-The technology that has genuinely narrowed the gap is worth crediting: remote and camera-trap systems that wait where a crew cannot, described in {{link:camera-trap-science|the camera trap and what it let us see}}, along with drones, low-light sensors and long-duration remote rigs.
+The craft itself — what a shoot actually involves, and why it takes so long — is set out in {{link:wildlife-filming-techniques|how wildlife documentaries actually get their shots}}. The technology that has genuinely narrowed the gap is worth crediting: remote and camera-trap systems that wait where a crew cannot, described in {{link:camera-trap-science|the camera trap and what it let us see}}, along with drones, low-light sensors and long-duration remote rigs.
 
 ## What this changes about watching {#watching}
 
@@ -240,7 +240,7 @@ The remaining argument is about placement: whether the disclosure belongs on a w
 
 وتلك الفجوة — بين ما يتوقعه الجمهور وما يمكن التقاطه بأمانة — هي موضع الضغط. ولم تختفِ، بل صارت تُدار بقواعد الإفصاح لا أن تُزال.
 
-والتقنية التي ضيّقت الفجوة فعلًا تستحق التنويه: أنظمة التصوير عن بُعد والمصائد الكاميرية التي تنتظر حيث لا يستطيع طاقم، ويصفها {{link:camera-trap-science|المصيدة الكاميرية وما أتاحت لنا رؤيته}}، إلى جانب الطائرات المسيّرة ومستشعرات الإضاءة المنخفضة والتجهيزات البعيدة طويلة الأمد.
+والحرفة نفسها — ما يتضمنه التصوير فعلًا ولماذا يستغرق كل هذا الوقت — يبسطها {{link:wildlife-filming-techniques|كيف تحصل أفلام الحياة البرية على لقطاتها فعلًا}}. والتقنية التي ضيّقت الفجوة فعلًا تستحق التنويه: أنظمة التصوير عن بُعد والمصائد الكاميرية التي تنتظر حيث لا يستطيع طاقم، ويصفها {{link:camera-trap-science|المصيدة الكاميرية وما أتاحت لنا رؤيته}}، إلى جانب الطائرات المسيّرة ومستشعرات الإضاءة المنخفضة والتجهيزات البعيدة طويلة الأمد.
 
 ## ما الذي يغيّره هذا في المشاهدة {#watching}
 

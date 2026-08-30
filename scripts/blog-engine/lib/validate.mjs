@@ -91,8 +91,18 @@ export function validateArticle(article, { language, minWords = language === "ar
 
   // An introduction is the text before the first H2. A body that opens
   // straight into a heading has no lede.
+  // The intro floor is language-aware for the same reason minWords is: Arabic
+  // carries the same content in materially fewer words, so a blind 40-word
+  // threshold was failing perfectly good Arabic ledes and would have pushed the
+  // writing toward padding — the opposite of what the check is for.
+  const introFloor = language === "ar" ? 30 : 40;
   const intro = body.split(/^##\s/m)[0] ?? "";
-  if (countWords(intro) < 40) errors.push("no meaningful introduction before the first section");
+  const introWords = countWords(intro);
+  if (introWords < introFloor) {
+    errors.push(
+      `no meaningful introduction before the first section (${introWords} words, min ${introFloor})`
+    );
+  }
 
   for (const rx of VOICE_LEAKS) {
     if (rx.test(body)) errors.push(`assistant voice leak: ${rx}`);
@@ -104,7 +114,17 @@ export function validateArticle(article, { language, minWords = language === "ar
   const repetition = repetitionRatio(body);
   if (repetition > 0.08) errors.push(`repetitive: ${(repetition * 100).toFixed(0)}% duplicated sentences`);
 
-  const unresolved = unresolvedLinkTokens(body);
+  // Checked across every field that reaches the page, not just the body. The
+  // linking pass only rewrites `markdown`, so a token placed in a takeaway or
+  // an FAQ answer is never resolved and would render as literal {{link:...}}
+  // text to the reader.
+  const linkableText = [
+    body,
+    ...(article.key_takeaways ?? []),
+    ...(Array.isArray(article.faq) ? article.faq.flatMap((f) => [f.question, f.answer]) : []),
+    article.excerpt ?? "",
+  ].join("\n");
+  const unresolved = unresolvedLinkTokens(linkableText);
   if (unresolved.length) errors.push(`unresolved internal-link tokens: ${unresolved.join(", ")}`);
 
   /* ---- SEO ---- */
