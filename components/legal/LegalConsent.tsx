@@ -41,7 +41,6 @@ import { useT } from "@/lib/i18n/useT";
 const CONSENT_SLUGS = {
   terms: "terms",
   privacy: "privacy",
-  premiumScope: "premium-subscription-scope",
 } as const;
 
 export default function LegalConsent({
@@ -80,15 +79,6 @@ export default function LegalConsent({
         className="font-semibold text-accent-gold underline underline-offset-2 hover:text-accent-gold-bright"
       >
         {c.docs.privacy}
-      </Link>
-      {c.lastSeparator}
-      <Link
-        href={legalPath(CONSENT_SLUGS.premiumScope)}
-        target="_blank"
-        rel="noopener"
-        className="font-semibold text-accent-gold underline underline-offset-2 hover:text-accent-gold-bright"
-      >
-        {c.docs.premiumScope}
       </Link>
     </>
   );

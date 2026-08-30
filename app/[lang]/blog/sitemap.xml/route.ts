@@ -1,4 +1,4 @@
-import { articlePath, blogBasePath, getAllPublished } from "../lib/blog";
+import { articlePath, blogBasePath, getAllPublished, getPublishedTagSlugs } from "../lib/blog";
 
 /**
  * The blog's own sitemap, at /blog/sitemap.xml.
@@ -67,6 +67,7 @@ export async function GET(): Promise<Response> {
         `    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(SITE + blogBasePath("en"))}"/>`,
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(SITE + blogBasePath("ar"))}"/>`,
         "    <changefreq>daily</changefreq>",
+        "    <priority>0.9</priority>",
         "  </url>",
       ].join("\n")
     );
@@ -91,6 +92,8 @@ export async function GET(): Promise<Response> {
         "  <url>",
         `    <loc>${loc}</loc>`,
         `    <lastmod>${escapeXml(new Date(row.updated_at).toISOString())}</lastmod>`,
+        "    <changefreq>weekly</changefreq>",
+        "    <priority>0.8</priority>",
         `    <xhtml:link rel="alternate" hreflang="${lang}" href="${loc}"/>`,
       ];
       if (counterpart) {
@@ -100,6 +103,42 @@ export async function GET(): Promise<Response> {
           `    <xhtml:link rel="alternate" hreflang="x-default" href="${lang === "ar" ? loc : otherLoc}"/>`
         );
       }
+      lines.push("  </url>");
+      urls.push(lines.join("\n"));
+    }
+  }
+
+  // Tag archive pages. Tag slugs are the same ASCII identifier in both
+  // languages, so a tag is literally one row with two URLs (/blog/tag/x and
+  // /en/blog/tag/x) — but a tag only *exists* in a language once a published
+  // article in that language carries it (blog/tag/[slug] answers 404 for an
+  // empty pairing), so each language's set is enumerated separately.
+  const [tagSlugsAr, tagSlugsEn] = await Promise.all([
+    getPublishedTagSlugs("ar"),
+    getPublishedTagSlugs("en"),
+  ]);
+  for (const lang of ["ar", "en"] as const) {
+    const slugs = lang === "ar" ? tagSlugsAr : tagSlugsEn;
+    const other = lang === "ar" ? "en" : "ar";
+    const otherSlugs = lang === "ar" ? tagSlugsEn : tagSlugsAr;
+    for (const slug of [...new Set([...slugs, ...otherSlugs])].sort()) {
+      if (!slugs.includes(slug)) continue;
+      const loc = escapeXml(SITE + blogBasePath(lang) + "/tag/" + slug);
+      const hasOther = otherSlugs.includes(slug);
+      const lines = [
+        "  <url>",
+        `    <loc>${loc}</loc>`,
+        `    <xhtml:link rel="alternate" hreflang="${lang}" href="${loc}"/>`,
+      ];
+      if (hasOther) {
+        const otherLoc = escapeXml(SITE + blogBasePath(other) + "/tag/" + slug);
+        lines.push(`    <xhtml:link rel="alternate" hreflang="${other}" href="${otherLoc}"/>`);
+        lines.push(
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${lang === "ar" ? loc : otherLoc}"/>`
+        );
+      }
+      lines.push("    <changefreq>weekly</changefreq>");
+      lines.push("    <priority>0.6</priority>");
       lines.push("  </url>");
       urls.push(lines.join("\n"));
     }

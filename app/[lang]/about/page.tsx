@@ -89,7 +89,6 @@ export default async function AboutPage({
       description: SITE_DESCRIPTION[lang],
       url: localizedUrl("/", lang),
       email: CONTACT.email,
-      telephone: CONTACT.phoneDial,
       address: {
         "@type": "PostalAddress",
         addressLocality: CONTACT.city[lang],

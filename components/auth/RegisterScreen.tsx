@@ -31,7 +31,7 @@ export default function RegisterScreen() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  // Acceptance of the Terms, Privacy Policy and Premium subscription scope.
+  // Acceptance of the Terms and Privacy Policy.
   // Unticked by default and never pre-ticked: consent that the user did not
   // perform is not consent, and a pre-ticked box is unenforceable in most of
   // the jurisdictions this site is read from.

@@ -106,7 +106,6 @@ export default async function CategoryPage({
       name={categoryName(category, lang)}
       description={categoryDescription(category, lang)}
       items={items}
-      isPremiumSection={category.isPremiumByDefault}
     />
   );
 }

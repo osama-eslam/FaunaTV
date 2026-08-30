@@ -13,11 +13,12 @@ export default function robots(): MetadataRoute.Robots {
       // would leave them eligible for a URL-only listing forever.
       disallow: ["/super-admin", "/api"],
     },
-    // Six sitemaps, not one: the archive's (app/sitemap.ts), the blog's, the
-    // animal encyclopedia's, the comparisons', the wildlife events', and the
-    // wildlife legends'. Each is a separate corpus owned by the
-    // CMS/knowledge-platform generators and grows on its own schedule, so
-    // each is submitted and reported on separately.
+    // Six sitemaps, with /sitemap.xml first as the unified superset: it
+    // carries every static page, section index, category hub, legend, world
+    // and the full knowledge-project corpus (blog, animals, comparisons,
+    // events, legends, tags) in both languages. The five section sitemaps
+    // that follow are the same URLs grouped by corpus, kept so a CMS team can
+    // still submit and report on each knowledge section on its own schedule.
     sitemap: [
       `${SITE_URL}/sitemap.xml`,
       `${SITE_URL}/blog/sitemap.xml`,

@@ -15,7 +15,7 @@ import type { LegalDoc } from "../types";
 export const cookies: LegalDoc = {
   slug: "cookies",
   group: "privacy",
-  updated: "2026-08-25",
+  updated: "2026-08-30",
   related: ["privacy", "advertising-policy", "data-retention", "trust-center"],
   content: {
     ar: {
@@ -28,7 +28,6 @@ export const cookies: LegalDoc = {
         "الكوكيز",
         "الموافقة",
         "AdSense",
-        "Monetag",
         "تتبّع",
         "فاونا تيفي",
       ],
@@ -45,7 +44,7 @@ export const cookies: LegalDoc = {
               kind: "note",
               tone: "info",
               title: "الحقيقة قد تفاجئك",
-              text: "فاونا تيفي لا تضع أي كوكي تتبّع خاص بها. تحليلاتنا تعتمد على معرّف جلسة في sessionStorage يُمحى بإغلاق التبويب. الكوكيز الفعلية الوحيدة الآتية من طرف ثالث هي كوكيز الإعلانات. وننبّهك هنا إلى فارق نفصّله في القسم 4: نحن نستخدم شبكتين إعلانيتين، واحدة تنتظر موافقتك والأخرى لا تنتظرها.",
+              text: "فاونا تيفي لا تضع أي كوكي تتبّع خاص بها. تحليلاتنا تعتمد على معرّف جلسة في sessionStorage يُمحى بإغلاق التبويب. الكوكيز الفعلية الوحيدة الآتية من طرف ثالث هي كوكيز الإعلانات. وننبّهك هنا إلى نقطة نفصّلها في القسم 4: شبكة الإعلانات الوحيدة التي نستخدمها هي Google AdSense، ولا تُحمَّل إلا بموافقتك.",
             },
           ],
         },
@@ -105,11 +104,11 @@ export const cookies: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "نعرض إعلانات من شبكتين، وتعاملهما مع موافقتك ليس واحدًا. الفرق حقيقي ويخصّك، فنفصله بدل جمعهما تحت عنوان واحد مطمئن.",
+              text: "نعرض إعلانات عبر شبكة واحدة هي Google AdSense، وتخضع لك بالكامل: لا تعمل إلا بموافقتك.",
             },
             {
               kind: "p",
-              text: "**أولًا: Google AdSense — لا تعمل إلا بموافقتك.**",
+              text: "**Google AdSense — لا تعمل إلا بموافقتك.**",
             },
             {
               kind: "p",
@@ -137,39 +136,6 @@ export const cookies: LegalDoc = {
               tone: "info",
               title: "لا شيء من AdSense يُحمَّل قبل قرارك",
               text: "نُشغّل «وضع الموافقة» من Google بحالة رفض افتراضية: إلى أن تقبل، لا تُوضع كوكيز إعلانية ولا تُرسل معرّفات إعلانية. إن رفضت، تبقى الإعلانات ممكنة لكن غير مخصّصة وبلا كوكيز تتبّع.",
-            },
-            {
-              kind: "p",
-              text: "**ثانيًا: Monetag — تعمل دون أن تنتظر موافقتك.**",
-            },
-            {
-              kind: "p",
-              text: "Monetag شبكة إعلانية ثانية نستخدمها إلى جانب AdSense، وتخضع لقواعد مختلفة: ليس لديها ما يعادل «وضع الموافقة» من Google. نصوصها البرمجية إمّا أن تعمل بكل ما تفعله، وإمّا ألّا تعمل أصلًا؛ لا توجد حالة ثالثة تعرض إعلانًا بلا تخزين. ولهذا نُحمّلها اليوم لكل زائر غير مشترك دون انتظار ردّك على شريط الكوكيز.",
-            },
-            {
-              kind: "definitions",
-              items: [
-                {
-                  term: "نصوص Monetag البرمجية",
-                  text: "**الجهة:** Monetag · **المدة:** تحدّدها الشبكة · **الغرض:** اختيار الإعلان وعرضه وقياسه ومنع الاحتيال. ما تخزّنه يوضَع على نطاقات Monetag لا على نطاقنا، ولا نملك قائمة نهائية به — ومن غير الأمانة أن نسرد لك أسماء لا نتحقق منها بأنفسنا.",
-                },
-                {
-                  term: "عامل خدمة إشعارات الدفع",
-                  text: "**الجهة:** Monetag · **المدة:** حتى تُلغي التسجيل أو تسحب الإذن · **الغرض:** إشعارات إعلانية. نُسجّل عامل خدمة (service worker) على نطاقنا يستورد شيفرة Monetag. التسجيل وحده لا يعرض شيئًا ولا يطلب شيئًا؛ لا تصلك إشعارات إلا إن منحت متصفحك إذن الإشعارات صراحةً.",
-                },
-              ],
-            },
-            {
-              kind: "note",
-              tone: "warning",
-              title: "نقولها كما هي",
-              text: "معنى ما سبق أن طرفًا ثالثًا قد يخزّن شيئًا على جهازك قبل أن تقبل أنت أي شيء. هذه أضعف نقطة في هذه الصفحة، ونفضّل أن تقرأها هنا لا أن تكتشفها في متصفحك. أمّا من جانبنا نحن فلا نخزّن أي مفتاح خاص بـ Monetag: لا كوكي ولا مفتاح في تخزين المتصفح.",
-            },
-            {
-              kind: "note",
-              tone: "info",
-              title: "اشتراك Premium يوقف هذا فعليًا لا شكليًا",
-              text: "وسم Monetag موجود في شيفرة كل صفحة لأن الشبكة تشترط ذلك، لكنه للمشترك يُنزَع قبل أن يُنفَّذ: لا يُحمَّل إعلان، ولا يُطلب شيء من خوادمها، ولا يُسجَّل عامل الخدمة. نحن لا نكتفي بإخفاء إعلان بعد تحميله. ويعود كل ذلك تلقائيًا إن انتهى اشتراكك أو أُلغي.",
             },
           ],
         },
@@ -204,8 +170,7 @@ export const cookies: LegalDoc = {
             {
               kind: "list",
               items: [
-                "**من الموقع:** افتح لوحة تفضيلات الكوكيز من تذييل أي صفحة، وغيّر قرارك متى شئت. السحب فوري ويسري على التحميلات التالية. وهذه اللوحة تحكم AdSense، لا Monetag.",
-                "**بخصوص Monetag تحديدًا:** لوحة التفضيلات لا توقفها، لأنها لا تنتظر الموافقة من الأساس. ما يوقفها عمليًا: مانع إعلانات، أو سحب إذن الإشعارات من إعدادات الموقع في متصفحك، أو اشتراك Premium — وعندها لا يُنفَّذ وسمها أصلًا.",
+                "**من الموقع:** افتح لوحة تفضيلات الكوكيز من تذييل أي صفحة، وغيّر قرارك متى شئت. السحب فوري ويسري على التحميلات التالية.",
                 "**من متصفحك:** يمكنك حظر الكوكيز أو حذفها كليًا من إعدادات المتصفح. حظر الفئة الضرورية قد يمنعك من تسجيل الدخول.",
                 "**من إعدادات Google:** يمكنك ضبط الإعلانات المخصّصة على مستوى حسابك في Google بمعزل عن قرارك هنا.",
               ],
@@ -235,7 +200,6 @@ export const cookies: LegalDoc = {
         "cookies",
         "consent",
         "AdSense",
-        "Monetag",
         "tracking",
         "FaunaTV",
       ],
@@ -252,7 +216,7 @@ export const cookies: LegalDoc = {
               kind: "note",
               tone: "info",
               title: "This may surprise you",
-              text: "FaunaTV sets no tracking cookie of its own. Our analytics rely on a session identifier in sessionStorage that is erased when you close the tab. The only genuine third-party cookies are advertising cookies. One distinction to carry into section 4, though: we use two advertising networks, and only one of them waits for your consent.",
+              text: "FaunaTV sets no tracking cookie of its own. Our analytics rely on a session identifier in sessionStorage that is erased when you close the tab. The only genuine third-party cookies are advertising cookies. One point to carry into section 4, though: the only advertising network we use is Google AdSense, and it does not load until you consent.",
             },
           ],
         },
@@ -312,11 +276,11 @@ export const cookies: LegalDoc = {
           blocks: [
             {
               kind: "p",
-              text: "We carry advertising from two networks, and they do not treat your consent the same way. The difference is real and it is yours to know, so we set it out rather than filing both under one reassuring heading.",
+              text: "We advertise through a single network, Google AdSense, and it is entirely yours to control: it runs only with your consent.",
             },
             {
               kind: "p",
-              text: "**First: Google AdSense — runs only with your consent.**",
+              text: "**Google AdSense — runs only with your consent.**",
             },
             {
               kind: "p",
@@ -344,39 +308,6 @@ export const cookies: LegalDoc = {
               tone: "info",
               title: "None of AdSense loads before you decide",
               text: "We run Google Consent Mode denied by default: until you accept, no advertising cookie is set and no advertising identifier is sent. If you refuse, advertising remains possible but is non-personalised and carries no tracking cookies.",
-            },
-            {
-              kind: "p",
-              text: "**Second: Monetag — runs without waiting for your consent.**",
-            },
-            {
-              kind: "p",
-              text: "Monetag is a second advertising network we use alongside AdSense, and it works to different rules: it has no equivalent of Google Consent Mode. Its scripts either run and do everything they do, or do not run at all — there is no third state that serves an advertisement without storing anything. So today we load them for every non-subscribing visitor without waiting for your answer to the cookie banner.",
-            },
-            {
-              kind: "definitions",
-              items: [
-                {
-                  term: "Monetag scripts",
-                  text: "**Set by:** Monetag · **Lifetime:** determined by the network · **Purpose:** selecting, serving and measuring advertising, and preventing fraud. What they store is placed on Monetag's domains rather than ours, and we do not hold a definitive list of it — it would not be honest to recite names to you that we have not verified ourselves.",
-                },
-                {
-                  term: "Push notification service worker",
-                  text: "**Set by:** Monetag · **Lifetime:** until you unregister it or withdraw the permission · **Purpose:** advertising notifications. We register a service worker on our own domain that imports Monetag's code. Registration on its own displays nothing and asks for nothing; no notification reaches you unless you have explicitly granted your browser's notification permission.",
-                },
-              ],
-            },
-            {
-              kind: "note",
-              tone: "warning",
-              title: "Said plainly",
-              text: "What the above means is that a third party may store something on your device before you have accepted anything. This is the weakest point on this page, and we would rather you read it here than discover it in your browser. On our own side we store no Monetag key at all: no cookie, and nothing in browser storage.",
-            },
-            {
-              kind: "note",
-              tone: "info",
-              title: "A Premium subscription stops this in fact, not in appearance",
-              text: "The Monetag tag is present in the source of every page because the network requires it to be — but for a subscriber it is removed before it can execute: no advertisement is loaded, nothing is requested from their servers, and the service worker is not registered. We do not merely hide an advertisement after loading it. All of it returns automatically if your subscription lapses or is cancelled.",
             },
           ],
         },
@@ -411,8 +342,7 @@ export const cookies: LegalDoc = {
             {
               kind: "list",
               items: [
-                "**On the site:** open the cookie preferences panel from the footer of any page and change your decision whenever you like. Withdrawal is immediate and applies to subsequent loads. That panel governs AdSense, not Monetag.",
-                "**About Monetag specifically:** the preferences panel does not stop it, because it does not wait for consent in the first place. What stops it in practice: an ad blocker, withdrawing the notification permission in your browser's site settings, or a Premium subscription — at which point its tag is never executed at all.",
+                "**On the site:** open the cookie preferences panel from the footer of any page and change your decision whenever you like. Withdrawal is immediate and applies to subsequent loads.",
                 "**In your browser:** you can block or delete cookies entirely in your browser settings. Blocking the essential category may prevent you signing in.",
                 "**In Google's settings:** you can configure personalised advertising at the level of your Google account, independently of your decision here.",
               ],

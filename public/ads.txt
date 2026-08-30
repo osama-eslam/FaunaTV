@@ -10,20 +10,3 @@
 
 # --- Google AdSense -------------------------------------------------
 google.com, pub-7122533733437182, DIRECT, f08c47fec0942fa0
-
-# --- Monetag --------------------------------------------------------
-# Zones live: 11591688 (In-Page Push), 11591679 (Vignette Banner),
-# 11591453 (push notifications, via public/sw.js).
-#
-# NO MONETAG LINES ARE REQUIRED HERE, and their absence was never why the
-# Monetag ads did not render. Monetag support were asked directly and answered
-# that ads.txt concerns Google AdSense only, not them. The earlier note in this
-# file said the opposite and sent a whole investigation down the wrong path, so
-# the correction is recorded rather than the note simply deleted.
-#
-# The real cause was placement: the tags were injected by client-side
-# JavaScript, so they were absent from the HTML the network crawls. They are
-# now literal <script> elements in <head> — see app/[lang]/layout.tsx.
-#
-# If Monetag ever does issue ads.txt lines for this account, paste them below.
-# Harmless either way: a buyer that ignores the file is unaffected by it.

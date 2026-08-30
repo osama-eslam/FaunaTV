@@ -462,11 +462,11 @@ export default function LegendVideoTheatre({
                       complaint, and honest either way. */}
                   {active.audio_lang === "en" && (
                     <span
-                      title={t.premium.audioEnglishOnlyAria}
+                      title={t.legendPage.theatre.audioEnglishOnlyAria}
                       className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-neutral-200"
                     >
                       <GlobeIcon className="h-3 w-3 text-neutral-400" />
-                      {t.premium.audioEnglishOnly}
+                      {t.legendPage.theatre.audioEnglishOnly}
                     </span>
                   )}
                   {chaptersData.duration && (

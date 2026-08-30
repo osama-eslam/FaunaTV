@@ -10,13 +10,6 @@ import ErrorTracker from "@/components/analytics/ErrorTracker";
 import ConsentProvider from "@/components/consent/ConsentProvider";
 import ConsentBanner from "@/components/consent/ConsentBanner";
 import AdsLoader from "@/components/ads/AdsLoader";
-import MonetagAds from "@/components/ads/MonetagAds";
-import {
-  HEAD_GUARD_SOURCE,
-  IN_PAGE_PUSH,
-  TAG_MARKER,
-  VIGNETTE,
-} from "@/lib/ads/monetag";
 import { dirFor } from "@/lib/i18n/dir";
 import {
   SITE_URL,
@@ -149,77 +142,6 @@ export default async function LangLayout({
       className={`${tajawal.variable} ${readexPro.variable} ${michroma.variable} h-full antialiased`}
     >
       <head>
-        {/* Monetag's two display tags, as literal <script> elements inside
-            <head> of the server-rendered HTML.
-
-            This placement is a requirement, not a preference. Monetag support
-            state it directly — the tag belongs "between <head> and </head>
-            tags" — and their verification crawler reads the raw HTML response,
-            never the DOM a browser builds after running JavaScript. Anything
-            injected by client code is invisible to it.
-
-            Two earlier arrangements both failed that test and are worth naming
-            so neither is reintroduced:
-
-            1. `document.createElement('script')` from an effect in
-               components/ads/MonetagAds.tsx. Correct in a browser, absent from
-               View Source, so the crawler saw nothing.
-
-            2. `<Script strategy="beforeInteractive">`. The Next.js docs say
-               such scripts are "injected into the initial HTML from the
-               server" and land in the head — in the App Router that is not
-               what reaches the wire. next/script emits
-
-                 <script>(self.__next_s=self.__next_s||[]).push([src,{…}])</script>
-
-               into <body>, and Next's own runtime creates the real element
-               later in the browser (see the `appDir` branch of
-               next/dist/client/script.js: "Before interactive scripts need to
-               be loaded by Next.js' runtime instead of native <script> tags").
-               The crawler gets a JSON array, not a script src. Verified
-               against this site's live HTML, where the beforeInteractive
-               Consent Mode block below sits in <body> in exactly that form.
-
-            A plain React-rendered <script> has neither problem: React writes
-            it into the SSR stream verbatim, so it is in View Source, in <head>,
-            on every prerendered page. `data-cfasync="false"` is part of
-            Monetag's own published snippet and is kept as they issue it.
-
-            `defer` rather than the snippet's `async`, and this one is not
-            cosmetic: React 19 hoists <script async src> into the head in its
-            own order, which put both tags ABOVE the guard below — and a guard
-            that runs after the tag it is meant to hold silently fails, because
-            removing an element whose fetch has resolved does not stop it
-            executing. `defer` is not hoisted, so the order written here is the
-            order served. Do not change it back without reading the module
-            header in lib/ads/monetag.ts.
-
-            The guard below them is what keeps this compatible with paying for
-            the site not to have ads. A tag in a static shell cannot be
-            conditional — this layout is a Server Component with no session
-            read, deliberately (see AdsLoader below), and giving it one would
-            opt every route out of static generation. So the tags ship
-            unconditionally and are held instead: the guard removes them as the
-            parser inserts them, and components/ads/MonetagAds.tsx puts them
-            back once the server has confirmed the visitor is not a subscriber.
-            The crawler reads the response and sees the tags; a subscriber's
-            browser never executes them. lib/ads/monetag.ts has the mechanism
-            and the evidence that it cannot lose the race. */}
-        <script dangerouslySetInnerHTML={{ __html: HEAD_GUARD_SOURCE }} />
-        <script
-          defer
-          data-cfasync="false"
-          data-ad-network={TAG_MARKER}
-          src={IN_PAGE_PUSH.src}
-          data-zone={IN_PAGE_PUSH.zone}
-        />
-        <script
-          defer
-          data-cfasync="false"
-          data-ad-network={TAG_MARKER}
-          src={VIGNETTE.src}
-          data-zone={VIGNETTE.zone}
-        />
         {/* Google tag (gtag.js) */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-NJD8G9NPD9" />
         <script
@@ -271,14 +193,6 @@ export default async function LangLayout({
             <LanguagePreferenceRedirect lang={lang} />
             <PageTransition>{children}</PageTransition>
             <ConsentBanner />
-            {/* All that is left of the Monetag client manager: the push
-                service worker. The two display tags moved to <head> above,
-                where the network requires them; this registers and — for a
-                subscriber — unregisters public/sw.js, which is the one Monetag
-                product that genuinely cannot be a static tag, because a
-                service worker outlives the page and has to be torn down
-                explicitly when someone subscribes. */}
-            <MonetagAds />
           </LanguageProvider>
         </ConsentProvider>
         {/* Google AdSense loader. Declared once, here in the root layout, so it

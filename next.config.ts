@@ -15,62 +15,6 @@ const isDev = process.env.NODE_ENV === "development";
 const SUPABASE_ORIGIN = "https://gkxcuxdzlgabirqdfnbt.supabase.co";
 
 /**
- * PayPal.
- *
- * The subscribe button is not markup we render — `@paypal/react-paypal-js`
- * injects `<script src="https://www.paypal.com/sdk/js?…">` and PayPal draws the
- * button inside it. So `script-src` decides whether the button exists at all,
- * and when it does not allow these origins the failure is completely silent:
- * no error on the page, no broken layout, just an empty space where the button
- * should be. That is exactly what happened here.
- *
- * Each origin earns its place:
- *   www.paypal.com        — the SDK itself, and the button's own resources
- *   www.paypalobjects.com — static assets and secondary scripts the SDK pulls
- *   www.sandbox.paypal.com— the same, under PAYPAL_MODE=sandbox
- *   c.paypal.com          — FraudNet, PayPal's risk script; without it the SDK
- *                           still renders but subscription approval is more
- *                           likely to be declined for want of a device
- *                           signature
- *   t.paypal.com          — the SDK's own telemetry beacon
- *   api-m.paypal.com      — the REST host the button calls directly
- *
- * Named explicitly rather than opened to `https:`, unlike `frame-src` below.
- * The reasoning there was that the set of video platforms keeps growing and
- * cannot be enumerated; PayPal's origins are a fixed, documented list, so there
- * is nothing to trade away here.
- */
-const PAYPAL_SCRIPT_ORIGINS = [
-  "https://www.paypal.com",
-  "https://www.paypalobjects.com",
-  "https://www.sandbox.paypal.com",
-  "https://c.paypal.com",
-  "https://t.paypal.com",
-].join(" ");
-
-const PAYPAL_CONNECT_ORIGINS = [
-  "https://www.paypal.com",
-  "https://www.sandbox.paypal.com",
-  "https://api-m.paypal.com",
-  "https://api-m.sandbox.paypal.com",
-  "https://c.paypal.com",
-  "https://t.paypal.com",
-].join(" ");
-
-/**
- * `form-action` covers the redirect fallback, not the in-context flow.
- *
- * Most payers approve inside PayPal's popup and never leave. A browser that
- * blocks the popup falls back to a full-page redirect that POSTs to PayPal —
- * and `form-action 'self'` would block that submission, stranding precisely
- * the customers whose browsers are already the most restrictive.
- */
-const PAYPAL_FORM_ORIGINS = [
-  "https://www.paypal.com",
-  "https://www.sandbox.paypal.com",
-].join(" ");
-
-/**
  * Google AdSense. The loader in app/[lang]/layout.tsx is only the entry point:
  * it pulls further scripts from the googleads/googlesyndication origins, beacons
  * ad-quality signals to the adtrafficquality hosts over XHR, and renders each ad
@@ -101,43 +45,9 @@ const ADSENSE_FRAME_ORIGINS = [
 ].join(" ");
 
 /**
- * Monetag, the second ad network. Three origins, one per product, and the
- * network hands out a different host for each — they are not interchangeable
- * and none of them can be dropped:
- *
- * - 3nbf4.com  — imported by public/sw.js (push notifications, zone 11591453)
- * - nap5k.com  — tag.min.js, In-Page Push (zone 11591688)
- * - n6wxm.com  — vignette.min.js, Vignette Banner (zone 11591679)
- *
- * All three go in `script-src`, and the service worker one needs it for a
- * reason worth spelling out: a service worker inherits the CSP of the response
- * that delivered it, `headers()` below applies to /sw.js like every other path,
- * and `importScripts` is governed by `script-src`. Without the entry the import
- * is refused and the worker dies on its first line, silently, with nothing
- * visible on the page to explain it.
- *
- * `connect-src` covers the XHR each of them makes back to its own domain — the
- * worker to register the push subscription, the two tags to fetch a creative.
- * `img-src`, `media-src` and `frame-src` already stand open to `https:` for the
- * archive's own reasons, so the creatives themselves need nothing further.
- *
- * Named hosts rather than a wildcard, and worth keeping that way: this is a
- * third party executing code at this origin's scope. The cost is that these
- * hosts are the network's to rotate — if an ad silently stops rendering and the
- * console shows a CSP refusal for some host not on this list, that rotation is
- * the first thing to check.
- */
-const MONETAG_ORIGINS = [
-  "https://3nbf4.com",
-  "https://nap5k.com",
-  "https://n6wxm.com",
-].join(" ");
-
-/**
  * Content Security Policy.
  *
- * `script-src` lists two third parties, both of them ad networks: Google
- * AdSense, and Monetag across its three product origins. Analytics stay
+ * `script-src` lists one third party: the Google AdSense loader. Analytics stay
  * first-party — rows written straight to Supabase over XHR
  * (lib/analytics/track.ts) — and web-vitals ships inside the bundle. The
  * Supabase origin and cdn.jsdelivr.net that used to sit here were never serving
@@ -166,12 +76,12 @@ const MONETAG_ORIGINS = [
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${PAYPAL_SCRIPT_ORIGINS} ${ADSENSE_SCRIPT_ORIGINS} ${MONETAG_ORIGINS}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https:",
   "font-src 'self' data:",
   // ws: is the dev server's hot-reload socket.
-  `connect-src 'self' ${SUPABASE_ORIGIN} ${PAYPAL_CONNECT_ORIGINS} ${ADSENSE_CONNECT_ORIGINS} ${MONETAG_ORIGINS}${isDev ? " ws:" : ""}`,
+  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS}${isDev ? " ws:" : ""}`,
   // The hero background clips are same-origin files under /videos, but a
   // documentary can now be a direct .mp4/.webm/.m3u8 on any host an editor
   // pastes (see lib/videoSource.ts), and blob: covers media the browser
@@ -206,7 +116,7 @@ const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
   // Stops injected markup from repointing every relative URL on the page.
   "base-uri 'self'",
-  `form-action 'self' ${PAYPAL_FORM_ORIGINS}`,
+  `form-action 'self'`,
   // The modern equivalent of X-Frame-Options, which is kept below for
   // browsers that predate this directive.
   "frame-ancestors 'none'",

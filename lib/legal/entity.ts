@@ -41,8 +41,7 @@ export const LEGAL_EMAILS = {
 export type LegalEmailKey = keyof typeof LEGAL_EMAILS;
 
 /**
- * The address a reader — or a payment provider reviewing this merchant — can
- * actually reach the operator at.
+ * The address a reader can actually reach the operator at.
  *
  * Deliberately separate from `OPERATOR.address` below. That field means
  * *registered office*: the address on a companies-register entry, which does
@@ -51,17 +50,16 @@ export type LegalEmailKey = keyof typeof LEGAL_EMAILS;
  * registered office in the legal documents for an entity that has not been
  * incorporated.
  *
- * `phoneDial` is the E.164 form for `tel:` hrefs; `phone` is how it is printed.
- * Both are kept because the two differ in every locale that groups digits, and
- * a `tel:` link built from the display string is the standard way a phone
- * number stops being tappable.
+ * No phone number, by design: every support and legal channel on this site is
+ * email-only (see LEGAL_EMAILS above), so there is exactly one route in per
+ * topic, one inbox to staff, and one place a written record of any request
+ * lives. A phone line would be a second, unwritten channel outside that
+ * discipline.
  */
 export const CONTACT = {
   city: { ar: "الإسكندرية", en: "Alexandria" },
   country: { ar: "جمهورية مصر العربية", en: "Egypt" },
   address: { ar: "الإسكندرية، جمهورية مصر العربية", en: "Alexandria, Egypt" },
-  phone: "+20 122 475 4934",
-  phoneDial: "+201224754934",
   /** The general address, published as the primary route in and on the footer. */
   email: LEGAL_EMAILS.contact,
 } as const;

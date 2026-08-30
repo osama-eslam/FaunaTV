@@ -50,12 +50,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      {/* `data-bottom-safe` is read by app/globals.css: when Monetag's In-Page
-          Push box is on screen, toasts lift above it instead of appearing
-          underneath something this stylesheet cannot outrank. */}
       <div
         dir={dir}
-        data-bottom-safe
         className="pointer-events-none fixed bottom-6 left-1/2 z-[100] flex w-full max-w-sm -translate-x-1/2 flex-col items-center gap-2 px-4"
       >
         <AnimatePresence>

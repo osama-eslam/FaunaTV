@@ -49,6 +49,7 @@ export async function GET(): Promise<Response> {
         `    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(SITE + eventsIndexPath("en"))}"/>`,
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(SITE + eventsIndexPath("ar"))}"/>`,
         "    <changefreq>weekly</changefreq>",
+        "    <priority>0.9</priority>",
         "  </url>",
       ].join("\n")
     );
@@ -72,6 +73,8 @@ export async function GET(): Promise<Response> {
         "  <url>",
         `    <loc>${loc}</loc>`,
         `    <lastmod>${escapeXml(new Date(row.updated_at).toISOString())}</lastmod>`,
+        "    <changefreq>weekly</changefreq>",
+        "    <priority>0.8</priority>",
         `    <xhtml:link rel="alternate" hreflang="${lang}" href="${loc}"/>`,
       ];
       if (counterpart) {

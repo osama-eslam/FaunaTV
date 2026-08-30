@@ -41,6 +41,7 @@ import { blogAdmin, log } from "./lib/knowledge-core.mjs";
  */
 const ANIMAL_TERMS = {
   lion: ["lion", "lions", "lioness"],
+  leopard: ["leopard", "leopards"],
   tiger: ["tiger", "tigress"],
   "gray-wolf": ["wolf", "wolves"],
   "african-bush-elephant": ["elephant"],

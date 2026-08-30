@@ -366,6 +366,49 @@ export async function getAllPublished(language: Language, kind?: ContentKind) {
   return data ?? [];
 }
 
+/**
+ * Distinct tag slugs carried by at least one published article in a language.
+ *
+ * A tag archive page only exists in a language once a published article in
+ * that language carries the tag — blog/tag/[slug] answers 404 for an empty
+ * pairing — so the sitemap must enumerate tags per language rather than once
+ * for the whole site.
+ */
+export async function getPublishedTagSlugs(language: Language): Promise<string[]> {
+  const { data: posts, error } = await db
+    .from("blog_articles")
+    .select("id")
+    .eq("language", language)
+    .eq("status", "published")
+    .eq("content_kind", "article");
+
+  if (error) throw new Error(`blog tags: ${error.message}`);
+
+  const ids = (posts ?? []).map((row) => (row as { id: string }).id);
+  if (!ids.length) return [];
+
+  const { data: joins, error: joinError } = await db
+    .from("blog_article_tags")
+    .select("tag:tag_id ( slug )")
+    .in("article_id", ids);
+
+  if (joinError) throw new Error(`blog tags: ${joinError.message}`);
+
+  const slugs = new Set<string>();
+  for (const row of joins ?? []) {
+    // PostgREST embeds a to-one relation as an array, so both shapes are
+    // accepted here rather than cast — see the same note in getPost.
+    const tag = (row as { tag: { slug: string } | { slug: string }[] | null }).tag;
+    if (!tag) continue;
+    if (Array.isArray(tag)) {
+      for (const t of tag) slugs.add(t.slug);
+    } else {
+      slugs.add(tag.slug);
+    }
+  }
+  return [...slugs].sort();
+}
+
 /** Date in the article's own language. */
 export function formatPostDate(iso: string | null, locale: Language): string {
   if (!iso) return "";

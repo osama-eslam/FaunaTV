@@ -6,7 +6,6 @@ import DiscoverChapter from "@/components/sections/DiscoverChapter";
 import CategoryBanners from "@/components/sections/CategoryBanners";
 import NewestLegends from "@/components/sections/NewestLegends";
 import DocumentaryReel from "@/components/sections/DocumentaryReel";
-import PremiumSections from "@/components/sections/PremiumSections";
 import HomeCTA from "@/components/sections/HomeCTA";
 import EmptyState from "@/components/ui/EmptyState";
 import type { HomeFeed } from "@/lib/useHomeFeed";
@@ -62,10 +61,6 @@ export default function HomeSections({
       <DiscoverChapter items={feed.mixedDiscover} />
       <CategoryBanners banners={feed.categoryBanners} />
       <NewestLegends items={feed.recentlyAdded} />
-      {/* After the free shelves on purpose: premium sections are part of the
-          discovery flow, not the thing the homepage opens with. Renders
-          nothing until a section actually has content. */}
-      <PremiumSections sections={feed.premiumSections} />
       <DocumentaryReel items={feed.documentaryShelf} />
       <HomeCTA legendsCount={legendsCount} />
     </div>

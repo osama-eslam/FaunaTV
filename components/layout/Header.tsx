@@ -7,7 +7,7 @@ import SearchOverlay from "./SearchOverlay";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Wordmark from "./Wordmark";
 import Logo from "@/components/ui/Logo";
-import { SearchIcon, MenuIcon, CloseIcon, UserIcon, CrownIcon } from "@/components/ui/Icon";
+import { SearchIcon, MenuIcon, CloseIcon, UserIcon } from "@/components/ui/Icon";
 import { getSiteSections, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";
 import { useLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
@@ -106,18 +106,6 @@ export default function Header({
                 />
               </Link>
             ))}
-
-            {/* Premium Service. Deliberately styled apart from the section
-                links rather than blending in: it leads somewhere categorically
-                different from a shelf anchor, and the crown is the same mark
-                used on premium cards, so the two read as one idea. */}
-            <Link
-              href="/premium/collection"
-              className="ms-1.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent-gold/30 bg-accent-gold/[0.06] px-3.5 py-2 text-[12.5px] font-bold text-accent-gold transition-colors duration-300 hover:border-accent-gold/60 hover:bg-accent-gold/[0.12]"
-            >
-              <CrownIcon className="h-3.5 w-3.5 shrink-0" />
-              {t.premium.navLabel}
-            </Link>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -239,16 +227,6 @@ function MobileNav({
               {section.title}
             </Link>
           ))}
-
-          <Link
-            href="/premium/collection"
-            onClick={onClose}
-            style={{ animationDelay: `${80 + sections.length * 55}ms` }}
-            className="animate-suggestion-in flex items-center gap-2.5 border-b border-white/[0.06] py-4 font-heading text-xl font-bold text-accent-gold transition-colors duration-300 hover:text-accent-gold-bright"
-          >
-            <CrownIcon className="h-4 w-4 shrink-0" />
-            {t.premium.navLabel}
-          </Link>
         </nav>
 
         <LanguageSwitcher className="mt-8 self-start" />
