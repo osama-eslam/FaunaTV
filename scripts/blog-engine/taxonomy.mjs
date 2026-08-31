@@ -132,4 +132,7 @@ export const TAGS = [
   { slug: "arctic", name_en: "The Arctic", name_ar: "القطب الشمالي" },
   { slug: "arabia", name_en: "Arabian Peninsula", name_ar: "شبه الجزيرة العربية" },
   { slug: "history", name_en: "Wildlife History", name_ar: "تاريخ الحياة البرية" },
+  { slug: "australia", name_en: "Australia", name_ar: "أستراليا" },
+  { slug: "ukraine", name_en: "Ukraine", name_ar: "أوكرانيا" },
+  { slug: "invasive-species", name_en: "Invasive Species", name_ar: "الأنواع الغازية" },
 ];

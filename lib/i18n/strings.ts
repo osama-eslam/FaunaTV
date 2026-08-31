@@ -187,9 +187,17 @@ const ar = {
     stats: { legends: "قصة موثّقة", documentaries: "فيلم وثائقي", events: "حدث تاريخي" },
   },
   notFound: {
+    eyebrow: "خطأ 404",
     title: "الصفحة غير موجودة",
-    body: "هذه الصفحة غير موجودة أو تم حذفها.",
+    body: "هذه الصفحة غير موجودة أو تم حذفها. ربما تغيّر الرابط، أو أن المحتوى انتقل إلى مكان آخر.",
+    suggestionsHeading: "أو استكشف هذه الأقسام بدلاً من ذلك",
     cta: "العودة إلى الرئيسية",
+  },
+  errorPage: {
+    title: "حدث خطأ غير متوقع",
+    body: "نعتذر عن هذا الخلل. الفريق يعمل على مثل هذه المشاكل، ويمكنك إعادة المحاولة أو العودة إلى الرئيسية.",
+    retry: "إعادة المحاولة",
+    home: "العودة إلى الرئيسية",
   },
   /** Browser-tab titles for the pages that carry no content of their own. */
   pageTitles: {
@@ -710,9 +718,17 @@ const en = {
     stats: { legends: "documented story", documentaries: "documentary film", events: "historical event" },
   },
   notFound: {
+    eyebrow: "404 error",
     title: "Page not found",
-    body: "This page doesn't exist, or it has been removed.",
+    body: "This page doesn't exist, or it has been removed. The link may have changed, or the content may have moved elsewhere.",
+    suggestionsHeading: "Or explore these instead",
     cta: "Back to home",
+  },
+  errorPage: {
+    title: "Something went wrong",
+    body: "We're sorry about that. Our team gets notified about issues like this — you can try again or head back home.",
+    retry: "Try again",
+    home: "Back to home",
   },
   /** Browser-tab titles for the pages that carry no content of their own. */
   pageTitles: {

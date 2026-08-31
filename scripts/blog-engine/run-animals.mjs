@@ -11,6 +11,10 @@
 import { blogAdmin, log } from "./lib/knowledge-core.mjs";
 import { upsertAnimal } from "./lib/knowledge-core.mjs";
 import { ANIMALS } from "./animals-data.mjs";
+import { ANIMALS_BATCH2A } from "./animals-batch2a-data.mjs";
+import { ANIMALS_BATCH2B } from "./animals-batch2b-data.mjs";
+
+const ALL_ANIMALS = [...ANIMALS, ...ANIMALS_BATCH2A, ...ANIMALS_BATCH2B];
 
 function arg(name) {
   const i = process.argv.indexOf(`--${name}`);
@@ -20,7 +24,7 @@ function arg(name) {
 async function main() {
   const db = blogAdmin();
   const only = arg("only");
-  const queue = only ? ANIMALS.filter((a) => a.slug === only) : ANIMALS;
+  const queue = only ? ALL_ANIMALS.filter((a) => a.slug === only) : ALL_ANIMALS;
 
   log.info(`animal generator: ${queue.length} animal(s)`);
 

@@ -250,6 +250,90 @@ html {
   animation: float-drift 14s var(--ease-cine) infinite;
 }
 
+/* ------------------------------------------------------------------ */
+/* 404 / error scene — shared by NotFoundView, global-not-found and     */
+/* global-error. Pure CSS + inline SVG, no image asset and no animation */
+/* library: global-not-found and global-error each render their own     */
+/* <html>/<body> with nothing inherited, so anything they need has to    */
+/* live in this stylesheet, which both already import directly.         */
+/* ------------------------------------------------------------------ */
+
+/* A single paw print fading in along the trail, one per --stagger-index. */
+@keyframes paw-step-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) translateY(4px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.05) translateY(0);
+  }
+  100% {
+    opacity: 0.55;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-paw-step {
+  animation: paw-step-in 0.6s var(--ease-cine) both;
+  animation-delay: calc(var(--stagger-index, 0) * 220ms);
+}
+
+/* Fireflies drifting near the trail — small, slow, irregular enough not to
+   read as a mechanical loop at a glance. */
+@keyframes firefly-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.25;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(-6px, -14px, 0);
+    opacity: 0.4;
+  }
+  75% {
+    opacity: 0.85;
+  }
+}
+
+.animate-firefly {
+  animation: firefly-drift 5.5s ease-in-out infinite;
+  animation-delay: calc(var(--stagger-index, 0) * 700ms);
+}
+
+/* The 404 numerals' slow gold breathing glow — same easing family as
+   .animate-glow-breathe but tuned brighter for a headline-sized target. */
+@keyframes digits-glow {
+  0%,
+  100% {
+    text-shadow: 0 0 24px rgba(201, 169, 106, 0.25);
+  }
+  50% {
+    text-shadow: 0 0 44px rgba(201, 169, 106, 0.5);
+  }
+}
+
+.animate-digits-glow {
+  animation: digits-glow 3.2s var(--ease-cine) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-paw-step,
+  .animate-firefly,
+  .animate-digits-glow {
+    animation: none;
+  }
+  .animate-paw-step {
+    opacity: 0.55;
+  }
+  .animate-firefly {
+    opacity: 0.6;
+  }
+}
+
 /* Stagger reveal — reuses @keyframes reveal above, adds a per-item delay
    driven by an inline --stagger-index custom property. */
 .reveal-stagger {

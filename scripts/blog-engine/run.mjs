@@ -30,7 +30,7 @@ import { CANDIDATES, selectTopics, scoreOf } from "./topics.mjs";
 import { CATEGORIES, TAGS } from "./taxonomy.mjs";
 
 /** Selected topics in the corpus. Raise this to commission another batch. */
-const CORPUS_SIZE = 52;
+const CORPUS_SIZE = 552;
 
 const CONTENT_DIR = path.join(import.meta.dirname, "content");
 const BATCH_SIZE = 5;
