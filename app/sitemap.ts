@@ -23,7 +23,9 @@ import {
   legendPath,
   legendsIndexPath,
   extinctIndexPath,
+  extinctPath,
   endangeredIndexPath,
+  endangeredPath,
   getAllPublishedAnimalSlugs,
   getAllPublishedComparisonSlugs,
 } from "./[lang]/blog/lib/knowledge";
@@ -378,6 +380,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }),
     ...blogContentRoutes(blogAr, blogEn, "legend", legendPath, {
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }),
+    ...blogContentRoutes(blogAr, blogEn, "extinct", extinctPath, {
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }),
+    ...blogContentRoutes(blogAr, blogEn, "endangered", endangeredPath, {
       changeFrequency: "weekly",
       priority: 0.8,
     }),
