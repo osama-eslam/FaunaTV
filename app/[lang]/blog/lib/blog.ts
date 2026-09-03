@@ -83,19 +83,22 @@ export function postPath(language: Language, kind: ContentKind, slug: string): s
   const prefix = language === "en" ? "/en" : "";
   if (kind === "event") return `${prefix}/events/${slug}`;
   if (kind === "legend") return `${prefix}/legends/${slug}`;
+  if (kind === "extinct") return `${prefix}/extinct/${slug}`;
+  if (kind === "endangered") return `${prefix}/endangered/${slug}`;
   return articlePath(language, slug);
 }
 
 /**
- * Articles, wildlife events and wildlife legends all live in blog_articles and
- * are distinguished by this discriminator — see migration 0002 for why they are
- * one table rather than three.
+ * Articles, wildlife events, wildlife legends, extinct animals and endangered
+ * animals all live in blog_articles and are distinguished by this discriminator
+ * — see migration 0002 for why they are one table rather than five, and 0003
+ * for the two species sections added later.
  *
  * Every query below filters on it. Without that filter an event would appear
  * both at /events/<slug> and in the /blog listing, which is the duplicate URL
  * the brief forbids.
  */
-export type ContentKind = "article" | "event" | "legend";
+export type ContentKind = "article" | "event" | "legend" | "extinct" | "endangered";
 
 export interface FaqEntry {
   question: string;

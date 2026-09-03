@@ -523,6 +523,18 @@ const ar = {
     legendsLede: "القصص التي تحكي عنها فاونا تيفي، موثّقة ومفصولة عمّا هو حقيقة عمّا هو أسطورة.",
     legendsEmpty: "لا توجد أساطير منشورة بعد.",
 
+    extinctEyebrow: "منقرضة",
+    extinctTitle: "الحيوانات المنقرضة",
+    extinctLede: "أنواع اختفت نهائيًا من الأرض، ووثّق العلم قصة فقدانها وسبب زوالها.",
+    extinctEmpty: "لا توجد أنواع منقرضة منشورة بعد.",
+    extinctSpeciesLabel: "الانقراض",
+
+    endangeredEyebrow: "مهددة",
+    endangeredTitle: "الحيوانات المهددة بالانقراض",
+    endangeredLede: "أنواع ما زالت حيّة لكن بقاءها على المحك، وعددها يتناقص أمام تهديدات حقيقية.",
+    endangeredEmpty: "لا توجد أنواع مهددة منشورة بعد.",
+    endangeredSpeciesLabel: "التهديد",
+
     relatedAnimalsHeading: "حيوانات ذات صلة",
     relatedArticlesHeading: "مقالات ذات صلة",
     relatedEventsHeading: "أحداث ذات صلة",
@@ -1002,6 +1014,18 @@ const en = {
     legendsTitle: "Wildlife Legends",
     legendsLede: "The stories Fauna TV tells, documented in full — fact separated clearly from legend.",
     legendsEmpty: "No legends published yet.",
+
+    extinctEyebrow: "Extinct",
+    extinctTitle: "Extinct Animals",
+    extinctLede: "Species that have vanished from the Earth for good, with the documented story of their loss.",
+    extinctEmpty: "No extinct species published yet.",
+    extinctSpeciesLabel: "Extinct",
+
+    endangeredEyebrow: "Endangered",
+    endangeredTitle: "Endangered Animals",
+    endangeredLede: "Species that survive today but whose future hangs in the balance as their numbers fall.",
+    endangeredEmpty: "No endangered species published yet.",
+    endangeredSpeciesLabel: "Threatened",
 
     relatedAnimalsHeading: "Related Animals",
     relatedArticlesHeading: "Related Articles",

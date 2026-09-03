@@ -60,6 +60,22 @@ export function legendsIndexPath(language: Language): string {
   return `${langPrefix(language)}/legends`;
 }
 
+export function extinctPath(language: Language, slug: string): string {
+  return `${langPrefix(language)}/extinct/${slug}`;
+}
+
+export function extinctIndexPath(language: Language): string {
+  return `${langPrefix(language)}/extinct`;
+}
+
+export function endangeredPath(language: Language, slug: string): string {
+  return `${langPrefix(language)}/endangered/${slug}`;
+}
+
+export function endangeredIndexPath(language: Language): string {
+  return `${langPrefix(language)}/endangered`;
+}
+
 /**
  * Where a "Watch on Fauna TV" link points.
  *

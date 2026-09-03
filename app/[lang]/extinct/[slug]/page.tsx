@@ -1,0 +1,103 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import LegalPageShell from "@/components/legal/LegalPageShell";
+import JsonLd from "@/components/seo/JsonLd";
+import PostBody from "@/components/blog/PostBody";
+import { getStrings } from "@/lib/i18n/strings";
+import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
+import { buildJsonLd, getPost, getRelated, getTranslation } from "../../blog/lib/blog";
+import { extinctPath, extinctIndexPath } from "../../blog/lib/knowledge";
+
+/** Read on every request — literal, per Next 16 static segment-config analysis. */
+export const revalidate = 0;
+
+type Params = { lang: string; slug: string };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { lang: langParam, slug } = await params;
+  const lang = resolveRouteLang(langParam);
+  const post = await getPost(lang, decodeURIComponent(slug), "extinct");
+  if (!post) return {};
+
+  const title = post.seo_title ?? post.title;
+  const description = post.seo_description ?? post.excerpt;
+
+  const canonical = canonicalUrl(extinctPath(lang, post.slug));
+
+  const other = await getTranslation(post.translation_group_id, lang === "en" ? "ar" : "en");
+  const languages: Record<string, string> = { [lang]: canonical };
+  if (other) {
+    const otherLang = lang === "en" ? "ar" : "en";
+    languages[otherLang] = canonicalUrl(extinctPath(otherLang, other.slug));
+  }
+  languages["x-default"] = languages.ar ?? canonical;
+
+  return {
+    title,
+    description,
+    alternates: { canonical, languages },
+    openGraph: {
+      title: post.og_title ?? title,
+      description: post.og_description ?? description,
+      url: canonical,
+      type: "article",
+      images: post.media?.public_url ? [post.media.public_url] : undefined,
+      publishedTime: post.published_at ?? undefined,
+      modifiedTime: post.updated_at,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: post.media?.public_url ? [post.media.public_url] : undefined,
+    },
+    keywords: post.keywords?.length ? post.keywords : undefined,
+  };
+}
+
+export default async function ExtinctDetailPage({ params }: { params: Promise<Params> }) {
+  const { lang: langParam, slug } = await params;
+  const lang = resolveRouteLang(langParam);
+  const t = getStrings(lang).blog;
+  const k = getStrings(lang).knowledge;
+
+  const [post, feed] = await Promise.all([
+    getPost(lang, decodeURIComponent(slug), "extinct"),
+    getHomeFeedForHydration(),
+  ]);
+
+  if (!post) notFound();
+
+  const related = await getRelated(post);
+
+  return (
+    <LegalPageShell initialFeedData={feed}>
+      <JsonLd data={buildJsonLd(post, canonicalUrl(extinctPath(lang, post.slug)))} />
+
+      <main className="relative z-10 flex-1">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-[0.15]"
+          style={{
+            background:
+              "radial-gradient(ellipse 70% 100% at 50% 0%, var(--accent-gold) 0%, transparent 70%)",
+          }}
+        />
+
+        <PostBody
+          post={post}
+          language={lang}
+          t={t}
+          backHref={extinctIndexPath(lang)}
+          backLabel={k.extinctTitle}
+          related={related}
+        />
+      </main>
+    </LegalPageShell>
+  );
+}

@@ -22,6 +22,8 @@ import {
   eventsIndexPath,
   legendPath,
   legendsIndexPath,
+  extinctIndexPath,
+  endangeredIndexPath,
   getAllPublishedAnimalSlugs,
   getAllPublishedComparisonSlugs,
 } from "./[lang]/blog/lib/knowledge";
@@ -240,6 +242,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localizedEntries(compareIndexPath("ar"), { changeFrequency: "weekly", priority: 0.9 }),
     ...localizedEntries(eventsIndexPath("ar"), { changeFrequency: "weekly", priority: 0.9 }),
     ...localizedEntries(legendsIndexPath("ar"), { changeFrequency: "weekly", priority: 0.9 }),
+    ...localizedEntries(extinctIndexPath("ar"), { changeFrequency: "weekly", priority: 0.9 }),
+    ...localizedEntries(endangeredIndexPath("ar"), { changeFrequency: "weekly", priority: 0.9 }),
     // About Us and Contact Us. Not legal documents, so they are not in
     // DOCUMENTS and would otherwise never be submitted.
     ...localizedEntries("/about", { changeFrequency: "yearly", priority: 0.5 }),

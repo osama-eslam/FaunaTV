@@ -26,6 +26,8 @@ export default function robots(): MetadataRoute.Robots {
       `${SITE_URL}/compare/sitemap.xml`,
       `${SITE_URL}/events/sitemap.xml`,
       `${SITE_URL}/legends/sitemap.xml`,
+      `${SITE_URL}/extinct/sitemap.xml`,
+      `${SITE_URL}/endangered/sitemap.xml`,
     ],
     host: SITE_URL,
   };

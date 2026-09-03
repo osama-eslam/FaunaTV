@@ -574,9 +574,64 @@ const EVENTS = [
   },
 ];
 
+/**
+ * Extinct and endangered animal sections.
+ *
+ * Extinct: species accounts of animals that have gone extinct. Includes the
+ * five extinct animals previously filed as events (dodo, moa, thylacine,
+ * passenger pigeon, Kaua'i ʻōʻō) — their natural home is /extinct, not
+ * /events — plus the two prehistoric extinctions (megalodon, dire wolf) that
+ * were generic articles, plus the newly published extinct-species modules. The
+ * event_location/event_timeline columns are cleared because a species account
+ * is not a dated incident.
+ *
+ * Endangered: species accounts of animals currently threatened with
+ * extinction, moving the handful of endangered-species articles (vaquita,
+ * kākāpō, axolotl, pangolins, African wild dog, Ethiopian wolf, snow leopard,
+ * Siberian tiger) into the /endangered section alongside the new modules.
+ */
+const EXTINCT_TOPIC_KEYS = [
+  // moved out of /events
+  "dodo-extinction",
+  "moa-extinction",
+  "thylacine",
+  "passenger-pigeon",
+  "kauai-oo-extinction",
+  // moved out of /articles
+  "megalodon-extinct",
+  "dire-wolf",
+  // newly authored
+  "quagga", "great-auk", "stellers-sea-cow", "bluebuck", "sea-mink",
+  "woolly-mammoth", "smilodon", "woolly-rhinoceros", "cave-bear", "baiji",
+  "elephant-bird", "haasts-eagle", "carolina-parakeet", "huia",
+  "falkland-islands-wolf", "javan-tiger", "golden-toad", "heath-hen",
+  "labrador-duck", "pyrenean-ibex", "rodrigues-solitaire", "caspian-tiger",
+  "xerces-blue-butterfly", "megalania", "atlantic-gray-whale",
+];
+
+const ENDANGERED_TOPIC_KEYS = [
+  // moved out of /articles
+  "vaquita",
+  "kakapo",
+  "axolotl-regeneration",
+  "pangolin-trafficking",
+  "african-wild-dog",
+  "ethiopian-wolf",
+  "snow-leopard-ghost",
+  "siberian-tiger",
+  // newly authored
+  "saola", "javan-rhino", "sumatran-rhino", "amur-leopard", "mountain-gorilla",
+  "sumatran-orangutan", "tapanuli-orangutan", "bornean-orangutan",
+  "cross-river-gorilla", "sumatran-tiger", "south-china-tiger", "gharial",
+  "yangtze-finless-porpoise", "hainan-gibbon", "philippine-eagle", "dugong",
+  "whale-shark", "blue-whale", "north-atlantic-right-whale", "hawksbill-turtle",
+  "african-forest-elephant", "asian-elephant", "red-panda", "black-rhino",
+  "ganges-river-dolphin",
+];
+
 async function main() {
   const db = blogAdmin();
-  log.info("reclassification pass: articles → events / legends");
+  log.info("reclassification pass: articles → events / legends / extinct / endangered");
 
   let legendRows = 0;
   for (const topicKey of LEGEND_TOPIC_KEYS) {
@@ -624,7 +679,48 @@ async function main() {
     log.ok(`${event.topicKey} → event`);
   }
 
-  log.info(`done: ${legendRows} legend row(s), ${eventRows} event row(s) reclassified`);
+  let extinctRows = 0;
+  for (const topicKey of EXTINCT_TOPIC_KEYS) {
+    const { data, error } = await db
+      .from("blog_articles")
+      .update({ content_kind: "extinct", event_location: null, event_timeline: [] })
+      .eq("generation_metadata->>topic_key", topicKey)
+      .select("id, language");
+    if (error) {
+      log.fail(`${topicKey} → extinct: ${error.message}`);
+      continue;
+    }
+    if (!data?.length) {
+      log.warn(`${topicKey} → extinct: no rows matched — check the topic key`);
+      continue;
+    }
+    extinctRows += data.length;
+    log.ok(`${topicKey} → extinct (${data.length} row(s))`);
+  }
+
+  let endangeredRows = 0;
+  for (const topicKey of ENDANGERED_TOPIC_KEYS) {
+    const { data, error } = await db
+      .from("blog_articles")
+      .update({ content_kind: "endangered" })
+      .eq("generation_metadata->>topic_key", topicKey)
+      .select("id, language");
+    if (error) {
+      log.fail(`${topicKey} → endangered: ${error.message}`);
+      continue;
+    }
+    if (!data?.length) {
+      log.warn(`${topicKey} → endangered: no rows matched — check the topic key`);
+      continue;
+    }
+    endangeredRows += data.length;
+    log.ok(`${topicKey} → endangered (${data.length} row(s))`);
+  }
+
+  log.info(
+    `done: ${legendRows} legend row(s), ${eventRows} event row(s), ` +
+      `${extinctRows} extinct row(s), ${endangeredRows} endangered row(s) reclassified`
+  );
 }
 
 main().catch((error) => {
