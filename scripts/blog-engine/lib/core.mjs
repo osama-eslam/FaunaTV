@@ -93,37 +93,11 @@ export const BUCKET = "blog-media";
 /* -------------------------------------------------------------------------- */
 
 /**
- * English slug: lowercase, ASCII, hyphenated.
- *
- * Deterministic, because the slug IS the resumability key — a re-run must
- * derive the identical slug for the identical topic or the unique constraint
- * on (language, slug) stops protecting anything.
+ * Re-exported rather than defined here, so core.mjs and knowledge-core.mjs
+ * cannot drift apart: one slug policy, one implementation. lib/slug.mjs
+ * explains why Arabic slugs are now Latin.
  */
-export function slugifyEn(text) {
-  return text
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-}
-
-/**
- * Arabic slug: keep Arabic letters, strip diacritics and punctuation.
- *
- * Arabic URLs are percent-encoded by the browser but display as readable
- * Arabic in the address bar and in search results, which is worth more to an
- * Arabic reader than an ASCII transliteration they would have to decode.
- */
-export function slugifyAr(text) {
-  return text
-    .replace(/[ً-ْٰـ]/g, "")
-    .replace(/[^ء-ي0-9a-zA-Z]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-}
+export { slugifyEn, slugifyAr, latinSlug, transliterateAr, needsLatinizing } from "./slug.mjs";
 
 /* -------------------------------------------------------------------------- */
 /* Content measurements                                                        */

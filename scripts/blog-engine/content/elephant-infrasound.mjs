@@ -138,7 +138,7 @@ That should induce some humility about other species. Whatever is happening in a
 
   ar: {
     title: "الفيلة تتحدث تحت حدود السمع البشري — وتصغي بأقدامها",
-    slug: "التواصل-بالموجات-تحت-الصوتية-عند-الفيلة",
+    slug: "elephant-infrasound-communication",
     imageAlt: "لقطة قريبة لرأس فيل أفريقي وخرطومه",
     excerpt:
       "طوال معظم القرن العشرين، لاحظ الباحثون أن قطعان الفيلة تفعل أشياء متزامنة بلا سبب ظاهر. وكان التفسير أنها كانت تتحدث طوال الوقت، في نطاق لا تلتقطه أي أذن بشرية.",

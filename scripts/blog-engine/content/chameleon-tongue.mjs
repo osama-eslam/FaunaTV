@@ -124,7 +124,7 @@ Seen this way, the chameleon's famous patience is a mechanical necessity, not ju
 
   ar: {
     title: "لسان الحرباء المقذوف",
-    slug: "لسان-الحرباء",
+    slug: "chameleon-tongue",
     imageAlt: "حرباء محجبة تمد لسانها في منتصف الضربة نحو حشرة",
     excerpt:
       "لسان الحرباء لا يمدّ نحو الفريسة بقدر ما ينطلق. إنه سلاح مقذوف مضخَّم الطاقة يخزّن مرونة، ويعيد التحميل بتحميل مسبق، وينطلق بتسارعات ورد أنها تتجاوز مئة ضعف الجاذبية.",

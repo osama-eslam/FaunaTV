@@ -1,4 +1,5 @@
 import "server-only";
+import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 
@@ -251,6 +252,72 @@ export async function getPostsByTag(
   };
 }
 
+/* -------------------------------------------------------------------------- */
+/* Slug redirects                                                              */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Anything that owns a slug and can be renamed. The five content kinds plus
+ * the two knowledge entities, matching blog_slug_redirects.entity_type.
+ */
+export type SlugEntity = ContentKind | "animal" | "comparison";
+
+/**
+ * Where a slug that no longer resolves should send the reader, or null.
+ *
+ * Migration 0004 replaced every Arabic slug with its English counterpart, so
+ * roughly 400 live URLs changed at once. A renamed URL that 404s throws away
+ * whatever ranking and inbound links it had, so each route asks this before
+ * calling notFound() and serves a 308 when there is an answer.
+ *
+ * One indexed primary-key lookup, and only on the miss path — a request for a
+ * slug that resolves never reaches it.
+ */
+export async function getSlugRedirect(
+  entity: SlugEntity,
+  language: Language,
+  slug: string
+): Promise<string | null> {
+  const { data, error } = await db
+    .from("blog_slug_redirects")
+    .select("new_slug")
+    .eq("entity_type", entity)
+    .eq("language", language)
+    .eq("old_slug", slug)
+    .maybeSingle();
+
+  // A missing redirect table must degrade to a plain 404, not a 500: the
+  // redirect is a courtesy to old links, and the page is already gone either
+  // way. Logged rather than swallowed silently so a genuinely broken table
+  // does not look like an empty one forever.
+  if (error) {
+    console.error(`blog: slug redirect lookup failed — ${error.message}`);
+    return null;
+  }
+
+  return (data as { new_slug: string } | null)?.new_slug ?? null;
+}
+
+/**
+ * Terminal handler for a post slug that did not resolve: 308 to the renamed
+ * URL if one is recorded, otherwise a real 404.
+ *
+ * Every /blog, /events, /legends, /extinct and /endangered detail route ends
+ * its miss path here, so the redirect rule lives in one place rather than
+ * five. Returns `never` — both branches throw — which lets a caller write
+ * `if (!post) await postGone(...)` and still have TypeScript narrow `post`
+ * to non-null afterwards.
+ */
+export async function postGone(
+  language: Language,
+  kind: ContentKind,
+  slug: string
+): Promise<never> {
+  const target = await getSlugRedirect(kind, language, slug);
+  if (target) permanentRedirect(postPath(language, kind, target));
+  notFound();
+}
+
 /** One published article, or null. */
 export async function getPost(
   language: Language,
@@ -295,9 +362,11 @@ export async function getPost(
  * The same article in the other language.
  *
  * This is what makes hreflang correct: the counterpart is found through the
- * shared translation_group_id rather than by guessing that the slug is the
- * same — which it deliberately is not, since Arabic articles carry Arabic
- * slugs.
+ * shared translation_group_id rather than by assuming the slug is the same.
+ * Since migration 0004 the two languages usually DO share a slug — the Arabic
+ * row takes the English one — but "usually" is not a guarantee a canonical
+ * tag may rest on, and a future rename of one language alone would silently
+ * produce a wrong hreflang pair if this guessed.
  */
 export async function getTranslation(
   translationGroupId: string,

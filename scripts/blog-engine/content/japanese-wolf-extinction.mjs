@@ -149,7 +149,7 @@ What the DNA does preserve is a record of uniqueness. The honshū wolf was not m
 
   ar: {
     title: "الذئب الياباني: لماذا اختفى وماذا كشفت الحمض النووي",
-    slug: "الذئب-الياباني-لماذا-اختفى-وماذا-كشفت-الحمض-النووي",
+    slug: "japanese-wolf-extinction",
     imageAlt:
       "عينة محنطة من ذئب هونشو، كانيس لوبوس هودوفيلوثاكس، معروضة في متحف تاريخ طبيعي ياباني",
     excerpt:

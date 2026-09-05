@@ -135,4 +135,12 @@ export const TAGS = [
   { slug: "australia", name_en: "Australia", name_ar: "أستراليا" },
   { slug: "ukraine", name_en: "Ukraine", name_ar: "أوكرانيا" },
   { slug: "invasive-species", name_en: "Invasive Species", name_ar: "الأنواع الغازية" },
+  { slug: "japan", name_en: "Japan", name_ar: "اليابان" },
+  { slug: "denmark", name_en: "Denmark", name_ar: "الدنمارك" },
+  { slug: "britain", name_en: "Britain", name_ar: "بريطانيا" },
+  { slug: "europe", name_en: "Europe", name_ar: "أوروبا" },
+  { slug: "china", name_en: "China", name_ar: "الصين" },
+  { slug: "indonesia", name_en: "Indonesia", name_ar: "إندونيسيا" },
+  { slug: "antarctica", name_en: "Antarctica", name_ar: "القطب الجنوبي" },
+  { slug: "thailand", name_en: "Thailand", name_ar: "تايلاند" },
 ];

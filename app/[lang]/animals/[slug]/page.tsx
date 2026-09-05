@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import JsonLd from "@/components/seo/JsonLd";
 import Link from "@/components/ui/Link";
@@ -14,6 +13,7 @@ import {
   animalsIndexPath,
   getAnimal,
   getAnimalTranslation,
+  entityGone,
   getRelatedEntities,
   type Measurement,
 } from "../../blog/lib/knowledge";
@@ -103,14 +103,16 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
 
-  const [animal, feed] = await Promise.all([
+  const [found, feed] = await Promise.all([
     getAnimal(lang, decodeURIComponent(slug)),
     getHomeFeedForHydration(),
   ]);
 
-  // A real 404, not a 200 carrying "not found" text — same reasoning as every
-  // other content page on the site: a soft 404 leaves a dead URL indexed.
-  if (!animal) notFound();
+  // A slug that no longer resolves is either renamed — 308 to its new URL, so
+  // the Arabic-slug corpus retired in migration 0004 keeps its inbound links —
+  // or genuinely gone, and then a real 404 rather than a soft-404 page
+  // carrying "not found" text.
+  const animal = found ?? (await entityGone("animal", lang, decodeURIComponent(slug)));
 
   const related = await getRelatedEntities("animal", animal.id, lang);
 

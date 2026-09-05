@@ -22,10 +22,12 @@
  * unprefixed, breaking the language switcher and the hreflang reciprocity that
  * app/sitemap.ts already emits.
  *
- * So the requirement behind the example — language-specific URLs, no
- * duplicates, Arabic slugs allowed — is met using the scheme the site already
- * has. The slugs are genuinely language-specific: English articles get English
- * slugs, Arabic articles get Arabic ones.
+ * So the requirement behind the example — language-specific URLs, with no
+ * duplicates — is met using the scheme the site already has. The language
+ * lives in the path prefix rather than in the slug: both languages of an
+ * article share one Latin slug, and the Arabic page is identified as Arabic by
+ * its unprefixed path, its content and its hreflang pair. See lib/slug.mjs for
+ * why the Arabic slugs that used to sit here were retired.
  *
  * If you would rather have the literal `/blog/en/...` form, this file is the
  * only place that decides it — change `articlePath` and re-run
@@ -56,16 +58,21 @@ export function blogIndexPath(language) {
 }
 
 /**
- * Path for a row whose content_kind may be 'article', 'event' or 'legend'.
- * Events and legends live at /events and /legends (see
- * app/[lang]/blog/lib/knowledge.ts's eventPath/legendPath, which this
- * mirrors) — a reclassified topic must resolve internal links to its new
- * section, not the /blog URL it no longer lives at.
+ * Path for a row of any content_kind. Events, legends, extinct and endangered
+ * each live in their own section (see app/[lang]/blog/lib/knowledge.ts's
+ * eventPath/legendPath/extinctPath/endangeredPath, which this mirrors) — a
+ * reclassified topic must resolve internal links to its new section, not the
+ * /blog URL it no longer lives at.
+ *
+ * This must stay in step with postPath() on the app side: the two build the
+ * same URL for the same row, one at generation time and one at render time.
  */
 export function contentPath(language, slug, contentKind) {
   const prefix = language === "en" ? "/en" : "";
   if (contentKind === "event") return `${prefix}/events/${slug}`;
   if (contentKind === "legend") return `${prefix}/legends/${slug}`;
+  if (contentKind === "extinct") return `${prefix}/extinct/${slug}`;
+  if (contentKind === "endangered") return `${prefix}/endangered/${slug}`;
   return articlePath(language, slug);
 }
 

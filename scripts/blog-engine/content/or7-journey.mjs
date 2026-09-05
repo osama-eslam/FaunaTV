@@ -139,7 +139,7 @@ He walked more than a thousand miles and the only thing that could have stopped 
 
   ar: {
     title: "الذئب OR-7: الذئب الذي مشى إلى كاليفورنيا",
-    slug: "رحلة-الذئب-or7",
+    slug: "or7-wolf-journey",
     imageAlt: "ذئب رمادي يقف منفردًا عند طرف غابة صنوبرية",
     excerpt:
       "في عام 2011 غادر ذئب ذكر يافع قطيعه في شمال شرق أوريغون وبدأ يمشي. وبعد أربعة عشر شهرًا وأكثر من ألف ميل، عبر إلى كاليفورنيا، حيث لم يُسجَّل ذئب بري منذ 1924.",

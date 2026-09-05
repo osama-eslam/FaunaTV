@@ -153,7 +153,7 @@ The programme's most transferable idea may be exactly that: the animal stops bei
 
   ar: {
     title: "حرّاس الأسود: حين صار الصيادون هم الحماة",
-    slug: "حراس-الأسود-الماساي",
+    slug: "maasai-lion-guardians-kenya",
     imageAlt: "راعٍ من الماساي يقف في سهل عشبي مفتوح جنوبي كينيا",
     excerpt:
       "كان قتل الأسد علامة مكانة وردًّا على خسارة الماشية. فوظّف برنامج في جنوب كينيا الرجالَ الأكثر ترجيحًا لفعل ذلك — ثم قاس هل نجح، وهو الجزء الذي لا يكاد أحد يؤديه.",

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import JsonLd from "@/components/seo/JsonLd";
 import Link from "@/components/ui/Link";
@@ -16,6 +15,7 @@ import {
   compareIndexPath,
   getComparison,
   getComparisonTranslation,
+  entityGone,
   getRelatedEntities,
   type AnimalSummary,
 } from "../../blog/lib/knowledge";
@@ -117,13 +117,16 @@ export default async function ComparisonProfilePage({ params }: { params: Promis
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
 
-  const [comparison, feed] = await Promise.all([
+  const [found, feed] = await Promise.all([
     getComparison(lang, decodeURIComponent(slug)),
     getHomeFeedForHydration(),
   ]);
 
-  // A real 404, not a soft-404 page carrying "not found" text.
-  if (!comparison) notFound();
+  // A slug that no longer resolves is either renamed — 308 to its new URL, so
+  // the Arabic-slug corpus retired in migration 0004 keeps its inbound links —
+  // or genuinely gone, and then a real 404 rather than a soft-404 page
+  // carrying "not found" text.
+  const comparison = found ?? (await entityGone("comparison", lang, decodeURIComponent(slug)));
 
   const related = await getRelatedEntities("comparison", comparison.id, lang);
 

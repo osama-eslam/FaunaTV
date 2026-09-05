@@ -148,7 +148,7 @@ The North Atlantic right whale is not a species that can afford to wait. With fe
 
   ar: {
     title: "حوت شمال المحيط الأطلسي الأيمن: 350 حياة متبقية والسابق لإنقاذها",
-    slug: "حوت-شمال-المحيط-الأطلسي-الأيمن-مهدد-بشكل-حرج",
+    slug: "north-atlantic-right-whale-critically-endangered",
     imageAlt:
       "حوت شمال المحيط الأطلسي الأيمن يظهر سطحه ويبيان الcallosities المميزة وغياب الزعنفة الظهرية",
     excerpt:

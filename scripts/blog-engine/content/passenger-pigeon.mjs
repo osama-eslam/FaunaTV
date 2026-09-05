@@ -151,7 +151,7 @@ You cannot rebuild a species whose defining feature was its own abundance by mak
 
   ar: {
     title: "من المليارات إلى الصفر: كيف تلاشت الحمامة الزاجلة في عمر واحد",
-    slug: "انقراض-الحمامة-الزاجلة",
+    slug: "passenger-pigeon-extinction",
     imageAlt: "عينة محفوظة لحمامة زاجلة معروضة في متحف",
     excerpt:
       "ربما كانت أوفر طائر على وجه الأرض، في أسراب تحجب السماء أيامًا. وماتت آخر واحدة في حديقة حيوان عام 1914. والفاصل بين هاتين الحقيقتين عمر إنسان واحد تقريبًا.",

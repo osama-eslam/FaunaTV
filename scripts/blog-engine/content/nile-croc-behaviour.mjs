@@ -141,7 +141,7 @@ What can be said is structural: the risk concentrates where people have no alter
 
   ar: {
     title: "تمساح النيل وعبور النهر العظيم",
-    slug: "تمساح-النيل-نهر-مارا",
+    slug: "nile-crocodile-mara-river",
     imageAlt: "تمساح نيلي كبير يستريح عند حافة نهر أفريقي",
     excerpt:
       "كل عام يعبر أكثر من مليون حيوان بري نهرًا يعجّ بالتماسيح، وتوحي اللقطات بمذبحة. لكن إحصاءات الجثث تروي قصة مختلفة عما يقتلها فعلًا — وعن مفترس كمين يستطيع الانتظار طويلًا جدًا.",

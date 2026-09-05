@@ -175,7 +175,7 @@ Hoyos Padilla, reflecting on the first encounter, said that seeing a shark of th
 
   ar: {
     title: "ديب بلو: أكبر قرش أبيض عظيم سُجِّل على الكاميرا",
-    slug: "ديب-بلو-القرش",
+    slug: "deep-blue-shark",
     imageAlt:
       "قرش أبيض عظيم كبير يسبح ببطء بجوار قفص غوص، وماء المحيط الهادئ مشمس فوقه",
     excerpt:

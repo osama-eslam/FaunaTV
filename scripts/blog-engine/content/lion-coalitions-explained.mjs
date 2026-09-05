@@ -142,7 +142,7 @@ It is also why coalition size is the right lens for reading any famous lion stor
 
   ar: {
     title: "تحالفات الأسود: لماذا تتكتّل ذكور الأسود",
-    slug: "تحالفات-الأسود",
+    slug: "lion-coalitions-explained",
     imageAlt: "ذكرا أسد بالغان يسيران معًا عبر سافانا مفتوحة",
     excerpt:
       "كل ما يحدث لذكر الأسد تقريبًا — كم يحتفظ بأرضه، وكم من أشباله ينجو، وهل يموت في الثامنة أم في الرابعة عشرة — يتنبأ به رقم واحد: كم أخًا معه.",

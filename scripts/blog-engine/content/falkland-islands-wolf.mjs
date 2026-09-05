@@ -113,7 +113,7 @@ For conservationists, the warrah remains a reference species: a proof that tamen
 
   ar: {
     title: "الواراه: الثديي الوحيد الأصلي في جزر فوكلاند وأكثر الذئاب وحدةً",
-    slug: "انقراض-ذئب-جزر-فوكلاند",
+    slug: "falkland-islands-wolf-warrah-extinction",
     imageAlt: "رسم تاريخي لذئب جزر فوكلاند (الواراه) واقف على أرض صخرية مع البحر في الخلفية",
     excerpt:
       "الثدي الوحيد الأصلي في جزر فوكلاند مشى مباشرة نحو أول أوروبيين التقى بهم. خلال قرنين، كلفته هذه الخوف thereof كل شيء — ليدخل تاريخ أول كلب أ门票ى ينقضيه الإنسان في العصر الحديث.",

@@ -26,8 +26,8 @@ export default {
 
   sources: [
     { title: "Puttock, A. et al. (2018) - 'Eurasian beaver activity increases water storage, attenuates flow and mitigates diffuse pollution in a UK catchment', Science of the Total Environment 639", publisher: "Elsevier", note: "Reports that beaver dams attenuated downstream peak flow by roughly 30 % in the upper catchment of the River Ashburn, Devon, measured over two years of monitoring." },
-    { title: "NatureScot (2019) - 'Beaver Reintroduction Monitoring Report: Knapdale', publisher: "Scottish Natural Heritage", note: "Official monitoring of the five-year Knapdale trial; documents dam-building, pond creation, and initial ecological outcomes for a small founding group." },
-    { title: "Beaver Trust (2024) - 'Beavers in Britain: a short history of their decline and return', publisher: "Beaver Trust", note: "Summarises the naturalised Tay population, licensed English releases, and the policy timeline from 2009 to 2024." },
+    { title: "NatureScot (2019) - 'Beaver Reintroduction Monitoring Report: Knapdale'", publisher: "Scottish Natural Heritage", note: "Official monitoring of the five-year Knapdale trial; documents dam-building, pond creation, and initial ecological outcomes for a small founding group." },
+    { title: "Beaver Trust (2024) - 'Beavers in Britain: a short history of their decline and return'", publisher: "Beaver Trust", note: "Summarises the naturalised Tay population, licensed English releases, and the policy timeline from 2009 to 2024." },
     { title: "Richards, S. et al. (2022) - 'Beaver reintroduction and water management', CIEEM Best Practice Guide", publisher: "Chartered Institute of Ecology and Environmental Management", note: "Practical guidance for ecologists assessing beaver reintroduction proposals, covering habitat change and stakeholder engagement." },
   ],
 
@@ -105,7 +105,7 @@ What makes the beaver story distinctive in the broader European rewilding moveme
 
   ar: {
     title: "الجُرَّاد عاد إلى بريطانيا: التجارب والجدل وفوائد الفيضانات",
-    slug: "إعادة-ؽ establishes-extinct-الجُرَّاد-britannia",
+    slug: "beaver-rewilding-uk",
     imageAlt: "جُرَّاد أوراسي على حافة بِركة غابية أسهم في تشكيلها، وسَدّ من أغصان وطين خلفه",
     excerpt:
       "اختفى الجُرَّاد الأوراسي من بريطانيا منذ نحو خمسمائة عام. عاد الآن إلى أنهار اسكتلندا وإنجلترا، يبني سدوداً ويرطب الأراضي — وأرقام مقيسة تقول إنه يقصّ حدة الفيضانات بنحو ثلث. القصة والخلافات والبيانات.",

@@ -12,28 +12,12 @@ import { SITE } from "./urls.mjs";
 export { blogAdmin, log, retry, sourceImageForTopic };
 
 /**
- * Slugify for both scripts — ASCII for English, Arabic-preserving for Arabic,
- * matching scripts/blog-engine/lib/core.mjs's slugifyEn/slugifyAr exactly so
- * animal and comparison slugs look identical in style to article slugs.
+ * Slugify for both scripts. Re-exported from lib/slug.mjs rather than
+ * redefined, so animal and comparison slugs cannot drift from article slugs —
+ * they were duplicated here once and the duplication is what made a policy
+ * change touch two files. Arabic slugs are Latin; lib/slug.mjs says why.
  */
-export function slugifyEn(text) {
-  return text
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-}
-
-export function slugifyAr(text) {
-  return text
-    .replace(/[ً-ْٰـ]/g, "")
-    .replace(/[^ء-ي0-9a-zA-Z]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-}
+export { slugifyEn, slugifyAr, latinSlug, needsLatinizing } from "./slug.mjs";
 
 /**
  * Upsert one animal (facts row + two translation rows) from a content module

@@ -136,7 +136,7 @@ The dugong's story is not one of dramatic, headline-grabbing collapses. It is a 
 
   ar: {
     title: "الدُّوغونج: بقر البحر في المحيط الهندي وPacific ونضاله من أجل البقاء",
-    slug: "الدوقونج-بقر-البحر",
+    slug: "dugong-sea-cow-indo-pacific",
     imageAlt:
       "دوقونج يسبو برشاقة فوق مرج أعشاب بحرية في مياه استوائية ضحلة",
     excerpt:

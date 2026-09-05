@@ -1,5 +1,12 @@
 import "server-only";
-import { db, type Language, type PostSummary, type ContentKind } from "./blog";
+import { notFound, permanentRedirect } from "next/navigation";
+import {
+  db,
+  getSlugRedirect,
+  type Language,
+  type PostSummary,
+  type ContentKind,
+} from "./blog";
 
 /**
  * The knowledge platform's read layer — animals, comparisons, and the graph
@@ -87,6 +94,29 @@ export function endangeredIndexPath(language: Language): string {
  */
 export function faunaTvLegendPath(language: Language, legendSlug: string): string {
   return `${langPrefix(language)}/legend/${legendSlug}`;
+}
+
+/**
+ * Terminal handler for an animal or comparison slug that did not resolve:
+ * 308 to the renamed URL if one is recorded, otherwise a real 404.
+ *
+ * The knowledge-side twin of blog.ts's postGone(), separate from it only
+ * because animal and comparison URLs are built here rather than by postPath().
+ * Returns `never` — both branches throw — so a caller can write
+ * `if (!animal) await entityGone(...)` and keep the non-null narrowing.
+ */
+export async function entityGone(
+  entity: "animal" | "comparison",
+  language: Language,
+  slug: string
+): Promise<never> {
+  const target = await getSlugRedirect(entity, language, slug);
+  if (target) {
+    permanentRedirect(
+      entity === "animal" ? animalPath(language, target) : comparePath(language, target)
+    );
+  }
+  notFound();
 }
 
 /* -------------------------------------------------------------------------- */

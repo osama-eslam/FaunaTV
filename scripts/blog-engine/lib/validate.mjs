@@ -10,7 +10,7 @@
  * that has not been written yet is not defective, it is early.
  */
 
-import { countWords } from "./core.mjs";
+import { countWords, needsLatinizing } from "./core.mjs";
 
 /**
  * Phrases that mean the writing slipped out of the publication's voice and
@@ -131,6 +131,13 @@ export function validateArticle(article, { language, minWords = language === "ar
   if (!article.seo_title?.trim()) errors.push("missing seo_title");
   if (!article.seo_description?.trim()) errors.push("missing seo_description");
   if (!article.slug?.trim()) errors.push("missing slug");
+  // A slug the URL grammar has to percent-encode is the defect migration 0004
+  // removed; without a check here the next generator run could reintroduce one
+  // article at a time. This also catches the literal space that once shipped
+  // inside an Arabic slug.
+  else if (needsLatinizing(article.slug)) {
+    errors.push(`slug "${article.slug}" is not URL-safe Latin (a-z, 0-9, hyphen)`);
+  }
   if (!article.canonical_url?.trim()) errors.push("missing canonical_url");
 
   if (article.seo_title && article.seo_title.length > 65) {
@@ -180,7 +187,14 @@ export function validateTranslationPair(en, ar) {
     if (en.translation_group_id !== ar.translation_group_id) {
       errors.push("translation_group_id mismatch between languages");
     }
-    if (en.slug === ar.slug) errors.push("English and Arabic share a slug");
+    // The two languages SHARE a slug by design since migration 0004 — this
+    // check used to forbid that, back when an Arabic row carried an Arabic
+    // slug and an identical pair meant the Arabic version had been copied
+    // rather than written. The untranslated-content case it was really
+    // guarding against is caught properly below, by script rather than by URL.
+    if (en.slug !== ar.slug) {
+      errors.push(`slug mismatch: en "${en.slug}" vs ar "${ar.slug}" — both languages of one article share the English slug`);
+    }
     // Arabic that is really English left untranslated: require the body to be
     // predominantly Arabic script.
     const arabicChars = (ar.content.match(/[؀-ۿ]/g) ?? []).length;

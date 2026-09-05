@@ -147,7 +147,7 @@ That is a less cinematic animal than the one in the footage, and it is a conside
 
   ar: {
     title: "كيف تصطاد الأسود فعلًا",
-    slug: "كيف-تصطاد-الأسود",
+    slug: "how-lions-hunt",
     imageAlt: "لبؤة منبطحة في العشب تتسلل نحو فريسة",
     excerpt:
       "تفشل الأسود أكثر بكثير مما تنجح، ولا تستطيع إدراك شيء على مسافة، والذكور ليست الركاب الخاملين كما تُصوَّر عادةً. ما أثبتته عقود من إحصاء الصيدات.",

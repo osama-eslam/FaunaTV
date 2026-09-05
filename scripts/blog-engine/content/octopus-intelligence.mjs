@@ -144,7 +144,7 @@ Whatever it is like to be an octopus, it is almost certainly not like being a sl
 
   ar: {
     title: "عقل الأخطبوط: ذكاء تطوّر على مسار منفصل",
-    slug: "ذكاء-الأخطبوط",
+    slug: "octopus-intelligence",
     imageAlt: "أخطبوط على شعاب مرجانية باسطًا أذرعه على الصخر",
     excerpt:
       "ثلثا خلايا الأخطبوط العصبية ليست في دماغه. وهو يحل المشكلات ويستخدم الأدوات ويهرب من أحواض محكمة — بجهاز عصبي تطوّر على مسار مختلف تمامًا عن مسارنا.",

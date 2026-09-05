@@ -141,7 +141,7 @@ The blue whale's trajectory is a story of partial redemption. The worst of the k
 
   ar: {
     title: "الحوت الأزرق: أكبر حيوان عاش على وجه الأرض",
-    slug: "الحوت-الأزرق-أكبر-حيوان",
+    slug: "blue-whale-largest-animal-ever",
     imageAlt:
       "حوت أزرق يbreaking سطح البحر، جسده الضخم يarcingAgainst السماء",
     excerpt:

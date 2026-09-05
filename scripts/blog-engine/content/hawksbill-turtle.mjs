@@ -135,7 +135,7 @@ The hawksbill turtle's recovery will depend on sustained effort aيتجاوز it
 
   ar: {
     title: "سلحفاة البحر الصقورية: الجمال وتجارة الصدف ونوع على حافة الانقراض",
-    slug: "سلحفاة-البحر-الصقورية-مهددة-بشكل-حرج",
+    slug: "hawksbill-sea-turtle-critically-endangered",
     imageAlt:
       "سلحفاة بحرية صقورية تسبح فوق مرج مرجان ملون، صدفتها المرصّعة واضحة للعيان",
     excerpt:

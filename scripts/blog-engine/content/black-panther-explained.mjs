@@ -128,7 +128,7 @@ There is genuinely no such species. Once you accept that, the real animals becom
 
   ar: {
     title: "لا يوجد نوع اسمه النمر الأسود",
-    slug: "لا-يوجد-نوع-اسمه-النمر-الأسود",
+    slug: "black-panther-explained",
     imageAlt: "نمر (فهد) أسود مصاب بالميلانية في غابات كابيني بجنوب الهند",
     excerpt:
       "كل «نمر أسود» في العالم هو نمر أو جاكوار يحمل طفرة جينية واحدة. أسطورة قصيرة، وغالبًا خاطئة.",

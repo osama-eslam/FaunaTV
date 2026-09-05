@@ -104,7 +104,7 @@ The Bornean orangutan's future depends on whether the political will and financi
 
   ar: {
     title: "أورانغوتان بورني: عملاق غابات يخسر أرضه لصالح زيت النخيل وال	deforestation",
-    slug: "أورانغوتان-بورني-زيت-النخيل-والت严重",
+    slug: "bornean-orangutan-palm-oil-deforestation",
     imageAlt: "أورانغوتان بورني بفراء بني محمر داكن في غابة منخفضات بورني",
     excerpt:
       "كان منتشرًا واسعًا عبر جزيرة بورني، لكن أورانغوتان بورني فقد أكثر من نصف عدده في العقود الأخيرة مع اتساع زراعة زيت النخيل والت.deforestation الذي يبتلع غابات المنخفضات التي يسكنها.",

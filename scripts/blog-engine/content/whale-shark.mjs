@@ -135,7 +135,7 @@ The whale shark's gentle demeanour and spectacular size have made it an icon of 
 
   ar: {
     title: "قرش الحوت: عملاق المحيط اللطيف والجهود لبقائه يسبح",
-    slug: "قرش-الحوت-العملاق-المهدد",
+    slug: "whale-shark-endangered-giant",
     imageAlt:
       "قرش الحوت فمه مفتوح يرشد العوالق في مياه استوائية مشمسة",
     excerpt:

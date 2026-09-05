@@ -572,6 +572,532 @@ const EVENTS = [
       ],
     },
   },
+
+  /* ------------------------------------------------------------------ */
+  /* WAVE 9 - controversial wildlife events (2026-09)                    */
+  /* ------------------------------------------------------------------ */
+  {
+    topicKey: "harambe-gorilla",
+    en: {
+      location: "Cincinnati Zoo & Botanical Garden, Ohio, USA",
+      timeline: [
+        { period: "28 May 2016", label: "A four-year-old boy enters the western lowland gorilla enclosure; staff shoot the silverback gorilla Harambe dead" },
+        { period: "2016", label: "The killing ignites a worldwide debate over zoo design and captive wildlife" },
+      ],
+    },
+    ar: {
+      location: "حديقة سينسيناتي للحيوانات والنباتات، أوهايو، الولايات المتحدة",
+      timeline: [
+        { period: "28 مايو 2016", label: "دخول صبي في الرابعة من عمره إلى حظيرة غوريلا الأراضي المنخفضة الغربية، وإرداء الموظفين لغوريلا الظهر الفضي حرامبي" },
+        { period: "2016", label: "إشعال الواقعة جدلًا عالميًا حول تصميم الحدائق والحيوانات في الأسر" },
+      ],
+    },
+  },
+  {
+    topicKey: "happy-elephant-personhood",
+    en: {
+      location: "Bronx Zoo, New York, USA",
+      timeline: [
+        { period: "2018", label: "The Nonhuman Rights Project files a habeas corpus petition seeking personhood for the elephant Happy" },
+        { period: "14 June 2022", label: "New York's Court of Appeals votes 5-2 not to extend habeas corpus to animals" },
+      ],
+    },
+    ar: {
+      location: "حديقة برونكس للحيوانات، نيويورك، الولايات المتحدة",
+      timeline: [
+        { period: "2018", label: "رفع مشروع الحقوق غير البشرية التماس «هابياس كوربوس» يطلب اعترافًا قانونيًا بالفيل سعيدة" },
+        { period: "14 يونيو 2022", label: "تصويت محكمة استئناف نيويورك 5-2 على عدم توسيع «هابياس كوربوس» ليشمل الحيوانات" },
+      ],
+    },
+  },
+  {
+    topicKey: "taiji-dolphin-hunt",
+    en: {
+      location: "Taiji, Wakayama Prefecture, Japan",
+      timeline: [
+        { period: "Annual, September-March", label: "Drive hunts run every season under a prefecture-set catch quota" },
+        { period: "2009", label: "The documentary The Cove brings the hunt to worldwide attention" },
+      ],
+    },
+    ar: {
+      location: "تايجي، محافظة واكاياما، اليابان",
+      timeline: [
+        { period: "سنويًا، سبتمبر-مارس", label: "عمليات المطاردة تجري كل موسم ضمن حصة صيد تحددها المحافظة" },
+        { period: "2009", label: "وثائقي «الخليج» يلفت أنظار العالم إلى هذا الصيد" },
+      ],
+    },
+  },
+  {
+    topicKey: "denmark-mink-cull",
+    en: {
+      location: "Denmark",
+      timeline: [
+        { period: "November 2020", label: "The government orders all farmed mink culled over the Cluster 5 SARS-CoV-2 mutation" },
+        { period: "2022", label: "A commission report finds the decision was 'extremely serious' but not criminal" },
+      ],
+    },
+    ar: {
+      location: "الدنمارك",
+      timeline: [
+        { period: "نوفمبر 2020", label: "أمر الحكومة بإعدام كل المنك المُستزرع بسبب طفرة «كلاستر 5» من فيروس كورونا" },
+        { period: "2022", label: "تقرير لجنة يحكم أن القرار كان «خطيرًا للغاية» لكنه ليس جريمة" },
+      ],
+    },
+  },
+  {
+    topicKey: "uk-badger-cull",
+    en: {
+      location: "England, UK",
+      timeline: [
+        { period: "2013", label: "First licensed badger culls begin in England to control bovine TB" },
+        { period: "2019-2020", label: "A peer-reviewed study claims roughly a 20% reduction in herd breakdowns; the policy debate continues" },
+      ],
+    },
+    ar: {
+      location: "إنجلترا، المملكة المتحدة",
+      timeline: [
+        { period: "2013", label: "بدء أول عمليات إعدام مصرَّح بها للغرير في إنجلترا لمكافحة السل البقري" },
+        { period: "2019-2020", label: "دراسة محكّمة تدّعي انخفاضًا بنحو 20% في إصابات القطعان، ويستمر جدل السياسة" },
+      ],
+    },
+  },
+  {
+    topicKey: "monkey-selfie-copyright",
+    en: {
+      location: "Tangkoko Nature Reserve, Sulawesi, Indonesia; courts in San Francisco, USA",
+      timeline: [
+        { period: "2011", label: "A crested black macaque takes a 'selfie' on David Slater's camera in Sulawesi" },
+        { period: "2018", label: "Naruto v. Slater settles; Slater agrees to donate a share of licensing revenue to habitat conservation" },
+      ],
+    },
+    ar: {
+      location: "محمية تانجوكو، سولاوسي، إندونيسيا؛ محاكم سان فرانسيسكو، الولايات المتحدة",
+      timeline: [
+        { period: "2011", label: "قرد مكاك أسود متوج يلتقط «سيلفي» على كاميرا ديفيد سلاتر في سولاوسي" },
+        { period: "2018", label: "تسوية قضية ناروتو ضد سلاتر، ويتعهد سلاتر بالتبرع بحصة من عائدات الترخيص للحفاظ على الموائل" },
+      ],
+    },
+  },
+  {
+    topicKey: "outdoor-cats-birds",
+    en: {
+      location: "United States",
+      timeline: [
+        { period: "2013", label: "Loss, Will & Marra estimate free-ranging cats kill 1.3-4.0 billion birds a year in the US" },
+        { period: "Ongoing", label: "The 'cats vs wildlife' policy fight over indoor requirements and trap-neuter-return continues" },
+      ],
+    },
+    ar: {
+      location: "الولايات المتحدة",
+      timeline: [
+        { period: "2013", label: "تقدير لوس وويل ومارا أن القطط الطليقة تقتل 1.3-4.0 مليار طائر سنويًا في أمريكا" },
+        { period: "مستمر", label: "استمرار الصراع السياسي بين «القطط مقابل الحياة البرية» حول إلزام القطط بالمنازل وإرجاع المصيد بخصيه" },
+      ],
+    },
+  },
+  {
+    topicKey: "colorado-wolves-reintroduced",
+    en: {
+      location: "Colorado, USA",
+      timeline: [
+        { period: "3 November 2020", label: "Colorado voters approve Proposition 114 mandating wolf reintroduction" },
+        { period: "18 December 2023", label: "Colorado releases its first ten wolves on the Western Slope" },
+      ],
+    },
+    ar: {
+      location: "كولورادو، الولايات المتحدة",
+      timeline: [
+        { period: "3 نوفمبر 2020", label: "ناخبو كولورادو يقرّون الاقتراح 114 الذي يلزم بإعادة إدخال الذئاب" },
+        { period: "18 ديسمبر 2023", label: "إطلاق كولورادو لعشرة ذئاب على المنحدرات الغربية" },
+      ],
+    },
+  },
+  {
+    topicKey: "trophy-hunting-conservation",
+    en: {
+      location: "Southern Africa (Namibia, Zimbabwe, South Africa, Tanzania)",
+      timeline: [
+        { period: "July 2015", label: "Cecil the lion is killed in Zimbabwe, igniting a global debate over trophy hunting" },
+        { period: "2016-2024", label: "The US, EU and UK debate and tighten rules on importing lion and other trophies" },
+      ],
+    },
+    ar: {
+      location: "جنوب أفريقيا (ناميبيا وزيمبابوي وجنوب أفريقيا وتنزانيا)",
+      timeline: [
+        { period: "يوليو 2015", label: "مقتل الأسد سيسيل في زيمبابوي، فيشعل جدلًا عالميًا حول صيد الجوائز" },
+        { period: "2016-2024", label: "نقاش وتشديد في أمريكا والاتحاد الأوروبي وبريطانيا على إدخال تذكارات الأسود وغيرها" },
+      ],
+    },
+  },
+  {
+    topicKey: "shark-finning-crisis",
+    en: {
+      location: "Global high seas; trade hubs in Hong Kong and mainland China",
+      timeline: [
+        { period: "2006", label: "Clarke et al. estimate 26-73 million sharks killed worldwide each year for the fin trade" },
+        { period: "2022", label: "CITES lists most requiem sharks and the two mako species, tightening trade rules" },
+      ],
+    },
+    ar: {
+      location: "المحيطات المفتوحة عالميًا؛ مراكز تجارة في هونغ كونغ والصين القارية",
+      timeline: [
+        { period: "2006", label: "تقدير كلارك وآخرين أن 26-73 مليون قرش تُقتل سنويًا حول العالم لتجارة الزعانف" },
+        { period: "2022", label: "إدراج معظم أسماك قرش المطلوب وأنواع الماكو في اتفاقية CITES، ما يشدد قواعد التجارة" },
+      ],
+    },
+  },
+  {
+    topicKey: "iberian-orca-boat-attacks",
+    en: {
+      location: "Strait of Gibraltar and the Iberian Atlantic coast",
+      timeline: [
+        { period: "July 2020", label: "First recorded interactions between yachts and the Iberian killer whale subpopulation" },
+        { period: "2022", label: "Interactions peak in the hundreds of events; several yachts are sunk" },
+        { period: "2024-2025", label: "Reported interactions fall sharply while the cause remains debated" },
+      ],
+    },
+    ar: {
+      location: "مضيق جبل طارق والساحل الأطلسي لإيبيريا",
+      timeline: [
+        { period: "يوليو 2020", label: "أول تفاعلات موثقة بين اليخوت ومجموعة الحيتان القاتلة الإيبيرية" },
+        { period: "2022", label: "ذروة تفاعلات تبلغ مئات الحوادث مع غرق عدة يخوت" },
+        { period: "2024-2025", label: "انخفاض حاد في التفاعلات المبلغ عنها بينما يظل السبب محل خلاف" },
+      ],
+    },
+  },
+  {
+    topicKey: "assam-elephant-kill-order",
+    en: {
+      location: "Assam, India",
+      timeline: [
+        { period: "2022", label: "Assam's forest department issues an order allowing 'rogue' elephants to be shot" },
+        { period: "2022", label: "Following strong criticism, the state underscores case-by-case approval and non-lethal first responses" },
+      ],
+    },
+    ar: {
+      location: "أسام، الهند",
+      timeline: [
+        { period: "2022", label: "إدارة الغابات في أسام تصدر أمرًا يسمح بإطلاق النار على الفيلة «الشاذة»" },
+        { period: "2022", label: "بعد انتقادات واسعة، تؤكد الولاية الموافقة لكل حالة على حدة وأن الردود غير القاتلة أولًا" },
+      ],
+    },
+  },
+  {
+    topicKey: "ivory-trade-ban-debate",
+    en: {
+      location: "Africa and global markets",
+      timeline: [
+        { period: "1989", label: "CITES moves the African elephant to Appendix I, banning international ivory trade" },
+        { period: "2014-2016", label: "The Great Elephant Census reports a roughly 30% continental decline over about a decade" },
+        { period: "2017", label: "China closes its domestic ivory market" },
+      ],
+    },
+    ar: {
+      location: "أفريقيا وأسواق العالم",
+      timeline: [
+        { period: "1989", label: "نقل اتفاقية CITES الفيل الأفريقي إلى الملحق الأول، ما يحظر التجارة الدولية بالعاج" },
+        { period: "2014-2016", label: "التعداد العظيم للفيلة يسجل انحدارًا قاريًا بنحو 30% خلال نحو عقد" },
+        { period: "2017", label: "الصين تغلق سوق العاج المحلي" },
+      ],
+    },
+  },
+  {
+    topicKey: "wind-farms-birds-debate",
+    en: {
+      location: "Global, especially the USA and Europe",
+      timeline: [
+        { period: "2013", label: "Loss et al. publish US wind-farm bird mortality estimates and the comparison debate ignites" },
+        { period: "Ongoing", label: "Siting, eagle-permit and turbine-curtailment measures are debated and refined" },
+      ],
+    },
+    ar: {
+      location: "العالم، خصوصًا الولايات المتحدة وأوروبا",
+      timeline: [
+        { period: "2013", label: "نشر لوس وآخرين لتقديرات نفوق الطيور عند عنفات الرياح الأمريكية، وينشب جدل المقارنات" },
+        { period: "مستمر", label: "نقاش وتحسين تدابير اختيار المواقع وتراخيص النسر ووقف العنفات عند الهجرة" },
+      ],
+    },
+  },
+  {
+    topicKey: "koala-functional-extinction",
+    en: {
+      location: "Eastern Australia",
+      timeline: [
+        { period: "May 2019", label: "The Australian Koala Foundation declares koalas 'functionally extinct', a claim scientists contest" },
+        { period: "February 2022", label: "Koalas in Queensland, NSW and the ACT are up-listed from Vulnerable to Endangered" },
+      ],
+    },
+    ar: {
+      location: "شرق أستراليا",
+      timeline: [
+        { period: "مايو 2019", label: "مؤسسة الكوالا الأسترالية تعلن الكوالا «منقرضة وظيفيًا»، وهو ادعاء ينازعها العلماء" },
+        { period: "فبراير 2022", label: "رفع التصنيف في كوينزلاند ونيو ساوث ويلز والعاصمة من «معرضة للخطر» إلى «مهددة بالانقراض»" },
+      ],
+    },
+  },
+  {
+    topicKey: "devils-hole-pupfish",
+    en: {
+      location: "Devils Hole, Ash Meadows National Wildlife Refuge, Nevada, USA",
+      timeline: [
+        { period: "1976", label: "The US Supreme Court rules in Cappaert v. United States that the pupfish's water is federally reserved" },
+        { period: "2013", label: "The wild population bottoms out at around 35 fish before later partial recovery" },
+      ],
+    },
+    ar: {
+      location: "دي فيلز هول، محمية أش ميدوز الوطنية، نيڤادا، الولايات المتحدة",
+      timeline: [
+        { period: "1976", label: "المحكمة العليا الأمريكية تحكم في قضية كابيرت أن مياه سمكة البوبفيش محجوزة فيدراليًا" },
+        { period: "2013", label: "انخفاض الجمعية البرية إلى نحو 35 سمكة قبل تعافٍ جزئي لاحق" },
+      ],
+    },
+  },
+  {
+    topicKey: "de-extinction-ethics",
+    en: {
+      location: "Global (science in Spain and the USA)",
+      timeline: [
+        { period: "2003", label: "A cloned Pyrenean ibex (bucardo) is born in Spain and dies minutes later, the only true 'de-extinction' attempt" },
+        { period: "2021", label: "Colossal Biosciences launches a public programme to engineer a mammoth-like elephant" },
+      ],
+    },
+    ar: {
+      location: "العالم (أبحاث في إسبانيا والولايات المتحدة)",
+      timeline: [
+        { period: "2003", label: "ولادة وعل جبلي في إيبيريا (البوكاردو) مستنسخًا في إسبانيا، وموته بعد دقائق؛ المحاولة الوحيدة الحقيقية لإحياء نوع" },
+        { period: "2021", label: "إطلاق شركة كولوسال بايوساينسز علنًا برنامجًا لصناعة فيل شبيه بالماموث" },
+      ],
+    },
+  },
+  {
+    topicKey: "wildhorse-roundups",
+    en: {
+      location: "Western United States (BLM-administered rangelands)",
+      timeline: [
+        { period: "1971", label: "The Wild Free-Roaming Horses and Burros Act protects American mustangs and burros" },
+        { period: "2013", label: "A National Academies review criticises BLM data and modelling behind gather decisions" },
+        { period: "Ongoing", label: "Helicopter gathers, PZP fertility control and holding facilities continue" },
+      ],
+    },
+    ar: {
+      location: "غرب الولايات المتحدة (المراعي المدارة من مكتب إدارة الأراضي)",
+      timeline: [
+        { period: "1971", label: "قانون الخيول والحمير الوحشية الطليقة يحمي خيول موستانج الأمريكية" },
+        { period: "2013", label: "مراجعة للأكاديميات الوطنية تنتقد بيانات ونمذجة مكتب إدارة الأراضي وراء قرارات الجولات" },
+        { period: "مستمر", label: "استمرار الجولات بالمروحيات والتحديد الإنجابي بـ«بي زي بي» ومرافق الاحتجاز" },
+      ],
+    },
+  },
+  {
+    topicKey: "octopus-sentience-law",
+    en: {
+      location: "United Kingdom (legislation); the evidence is global",
+      timeline: [
+        { period: "2021", label: "An LSE review commissioned by the UK government finds strong evidence of pain in octopuses and crabs" },
+        { period: "2022", label: "The UK Animal Welfare (Sentience) Act recognises the sentience of octopuses, lobsters and crabs" },
+      ],
+    },
+    ar: {
+      location: "المملكة المتحدة (تشريع)؛ الأدلة عالمية",
+      timeline: [
+        { period: "2021", label: "مراجعة من كلية لندن للاقتصاد بتكليف من الحكومة البريطانية تجد أدلة قوية على الألم لدى الأخطبوط والسرطان" },
+        { period: "2022", label: "قانون المملكة المتحدة لرفاهية الحيوان (الإحساس) يعترف بوعي الأخطبوط والكركند والسرطان" },
+      ],
+    },
+  },
+  {
+    topicKey: "shark-nets-australia",
+    en: {
+      location: "Queensland and New South Wales beaches, Australia",
+      timeline: [
+        { period: "1937", label: "New South Wales installs its first shark meshing programme" },
+        { period: "1962", label: "Queensland begins its shark control programme" },
+        { period: "2022", label: "NSW announces a wind-down of nets in favour of drones and smart drumlines" },
+      ],
+    },
+    ar: {
+      location: "شواطئ كوينزلاند ونيو ساوث ويلز، أستراليا",
+      timeline: [
+        { period: "1937", label: "نيو ساوث ويلز تبدأ أول برنامج لتشبيك الشواطئ ضد القروش" },
+        { period: "1962", label: "كوينزلاند تبدأ برنامج السيطرة على القروش" },
+        { period: "2022", label: "الإعلان عن تقليص الشباك في نيو ساوث ويلز لصالح الدرونات وخطافات ذكية" },
+      ],
+    },
+  },
+  {
+    topicKey: "elephant-tourism-abuse",
+    en: {
+      location: "Thailand, Cambodia, India and other Asian tourism hubs",
+      timeline: [
+        { period: "2020", label: "Cambodia ends elephant rides at Angkor Wat" },
+        { period: "Ongoing", label: "Welfare audits and disputes over 'sanctuary' marketing continue" },
+      ],
+    },
+    ar: {
+      location: "تايلاند وكمبوديا والهند ومراكز سياحية آسيوية أخرى",
+      timeline: [
+        { period: "2020", label: "كمبوديا تنهي ركوب الفيلة في معابد أنغكور" },
+        { period: "مستمر", label: "استمرار عمليات تدقيق الرفاهية والخلافات حول تسويق «المحميات»" },
+      ],
+    },
+  },
+  {
+    topicKey: "tiger-farm-controversy",
+    en: {
+      location: "China (farms), with trade links across Asia",
+      timeline: [
+        { period: "2007", label: "International pressure pushes China to curtail formal commercial tiger farming" },
+        { period: "2007-2022", label: "CITES repeatedly declines to legalise international trade in farmed tiger products" },
+      ],
+    },
+    ar: {
+      location: "الصين (المزارع) مع روابط تجارة عبر آسيا",
+      timeline: [
+        { period: "2007", label: "ضغوط دولية تدفع الصين لتقليص زراعة النمور التجارية الرسمية" },
+        { period: "2007-2022", label: "اتفاقية CITES ترفض مرارًا تقنين التجارة الدولية بمنتجات النمور المستزرعة" },
+      ],
+    },
+  },
+  {
+    topicKey: "rhino-dehorning-debate",
+    en: {
+      location: "Namibia, Zimbabwe and KwaZulu-Natal, South Africa",
+      timeline: [
+        { period: "1990s", label: "Namibia begins prophylactic dehorning of rhinos to deter poachers" },
+        { period: "2019", label: "Penny et al. find dehorning is not statistically associated with lower poaching in KZN rhinos" },
+      ],
+    },
+    ar: {
+      location: "ناميبيا وزيمبابوي وكوازولو ناتال، جنوب أفريقيا",
+      timeline: [
+        { period: "التسعينيات", label: "ناميبيا تبدأ نزع قرون وحيد القرن وقائيًا لردع الصيادين" },
+        { period: "2019", label: "دراسة بيني وآخرين تجد أن نزع القرون لا يرتبط إحصائيًا بانخفاض الصيد الجائر في كوازولو ناتال" },
+      ],
+    },
+  },
+  {
+    topicKey: "ivory-bonfire-kenya",
+    en: {
+      location: "Nairobi National Park, Kenya",
+      timeline: [
+        { period: "18 July 1989", label: "Kenya burns roughly 12 tonnes of confiscated ivory" },
+        { period: "30 April 2016", label: "Kenya burns some 105 tonnes of ivory and about 1.35 tonnes of rhino horn" },
+      ],
+    },
+    ar: {
+      location: "منتزه نيروبي الوطني، كينيا",
+      timeline: [
+        { period: "18 يوليو 1989", label: "كينيا تحرق نحو 12 طنًا من العاج المصادَر" },
+        { period: "30 أبريل 2016", label: "كينيا تحرق نحو 105 أطنان من العاج ونحو 1.35 طن من قرون وحيد القرن" },
+      ],
+    },
+  },
+  {
+    topicKey: "panda-diplomacy",
+    en: {
+      location: "China (origin); zoos in Washington, Edinburgh, Tokyo and elsewhere",
+      timeline: [
+        { period: "1972", label: "Pandas Ling-Ling and Hsing-Hsing arrive in the United States as gifts" },
+        { period: "1984", label: "China switches from gifting pandas to charging loan fees" },
+        { period: "2023", label: "Edinburgh Zoo's pair departs as loan arrangements are not renewed" },
+      ],
+    },
+    ar: {
+      location: "الصين (الأصل)؛ حدائق في واشنطن وإدنبره وطوكيو وغيرها",
+      timeline: [
+        { period: "1972", label: "وصول الباندا لينغ لينغ وهسينغ هسينغ إلى الولايات المتحدة هدية" },
+        { period: "1984", label: "الصين تتحول من إهداء الباندا إلى فرض رسوم إعارة" },
+        { period: "2023", label: "مغادرة زوج الباندا في حديقة إدنبره مع عدم تجديد الإعارة" },
+      ],
+    },
+  },
+  {
+    topicKey: "great-barrier-reef-obituary",
+    en: {
+      location: "Great Barrier Reef, Queensland, Australia",
+      timeline: [
+        { period: "March-April 2016", label: "The reef's worst-ever mass coral bleaching is recorded" },
+        { period: "October 2016", label: "The viral 'obituary' of the reef is published, sparking a scientific backlash" },
+        { period: "2017/2020/2022", label: "Further mass bleaching events recur" },
+      ],
+    },
+    ar: {
+      location: "الحاجز المرجاني العظيم، كوينزلاند، أستراليا",
+      timeline: [
+        { period: "مارس-أبريل 2016", label: "تسجيل أسوأ ابيضاض جماعي للمرجان في تاريخ الحاجز" },
+        { period: "أكتوبر 2016", label: "نشر «النعي» الفيروسي للحاجز المرجاني، ما أثار رد فعل علميًا" },
+        { period: "2017/2020/2022", label: "تكرار موجات الابيضاض الجماعي" },
+      ],
+    },
+  },
+  {
+    topicKey: "palm-oil-orangutans",
+    en: {
+      location: "Indonesia and Malaysia (Borneo and Sumatra)",
+      timeline: [
+        { period: "2009", label: "Nantha & Tisdell publish the foundational analysis of the orangutan-oil palm interface" },
+        { period: "2023", label: "The EU Deforestation Regulation begins requiring origin traceability" },
+      ],
+    },
+    ar: {
+      location: "إندونيسيا وماليزيا (بورنيو وسومطرة)",
+      timeline: [
+        { period: "2009", label: "نانثا وتيسدل ينشران التحليل الأساسي للعلاقة بين أورانجوتان وزيت النخيل" },
+        { period: "2023", label: "لائحة الاتحاد الأوروبي لإزالة الغابات تبدأ اشتراط تتبع أصل المنتجات" },
+      ],
+    },
+  },
+  {
+    topicKey: "crocodile-culling-australia",
+    en: {
+      location: "Northern Territory (and north Queensland), Australia",
+      timeline: [
+        { period: "1971/1974", label: "Saltwater crocodiles receive full protection after near-extirpation" },
+        { period: "2025", label: "The NT government announces a renewed cull of problem crocodiles after a fatal attack" },
+      ],
+    },
+    ar: {
+      location: "الإقليم الشمالي (وشمال كوينزلاند)، أستراليا",
+      timeline: [
+        { period: "1971/1974", label: "تماسيح المياه المالحة تنال حماية كاملة بعد شبه إبادتها" },
+        { period: "2025", label: "إعلان حكومة الإقليم الشمالي استئناف إعدام التماسيح «المشكلة» بعد هجوم مميت" },
+      ],
+    },
+  },
+  {
+    topicKey: "antarctic-krill-whales",
+    en: {
+      location: "Southern Ocean, chiefly the Antarctic Peninsula",
+      timeline: [
+        { period: "1990s-2000s", label: "The Antarctic krill fishery grows to hundreds of thousands of tonnes a year" },
+        { period: "2021", label: "Two dozen scientists warn that harvesting is concentrating in predator foraging grounds" },
+      ],
+    },
+    ar: {
+      location: "المحيط الجنوبي، خصوصًا حول شبه جزيرة أنتاركتيكا",
+      timeline: [
+        { period: "التسعينيات والعقد الأول من القرن 21", label: "نمو مصايد الكريل في أنتاركتيكا إلى مئات آلاف الأطنان سنويًا" },
+        { period: "2021", label: "نحو عقدين من العلماء يحذرون من تركّز الصيد في مناطق غذاء المفترسات" },
+      ],
+    },
+  },
+  {
+    topicKey: "houbara-bustard-hunting",
+    en: {
+      location: "Persian Gulf states (hunters); Pakistan, Iran and Central Asia (grounds); breeding in Morocco and Abu Dhabi",
+      timeline: [
+        { period: "2006", label: "The International Fund for Houbara Conservation begins large-scale breeding and releases" },
+        { period: "Ongoing", label: "Permitted hunts and releases continue in the same seasons, fuelling the argument" },
+      ],
+    },
+    ar: {
+      location: "دول الخليج العربي (الصيادون)؛ باكستان وإيران وآسيا الوسطى (أراض الصيد)؛ الإكثار في المغرب وأبو ظبي",
+      timeline: [
+        { period: "2006", label: "الصندوق الدولي للحفاظ على الحبارى يبدأ الإكثار الجماعي والإطلاق" },
+        { period: "مستمر", label: "استمرار الصيد المأذون والإطلاقات في المواسم نفسها، ما يغذّي الجدل" },
+      ],
+    },
+  },
 ];
 
 /**

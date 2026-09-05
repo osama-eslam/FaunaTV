@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import JsonLd from "@/components/seo/JsonLd";
 import PostBody from "@/components/blog/PostBody";
@@ -7,7 +6,7 @@ import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
-import { buildJsonLd, getPost, getRelated, getTranslation } from "../../blog/lib/blog";
+import { buildJsonLd, getPost, getRelated, getTranslation, postGone } from "../../blog/lib/blog";
 import { legendPath, legendsIndexPath } from "../../blog/lib/knowledge";
 
 /** Read on every request — literal, per Next 16 static segment-config analysis. */
@@ -69,13 +68,16 @@ export default async function LegendDetailPage({ params }: { params: Promise<Par
   const t = getStrings(lang).blog;
   const k = getStrings(lang).knowledge;
 
-  const [post, feed] = await Promise.all([
+  const [found, feed] = await Promise.all([
     getPost(lang, decodeURIComponent(slug), "legend"),
     getHomeFeedForHydration(),
   ]);
 
-  // A real 404, not a soft-404 page carrying "not found" text.
-  if (!post) notFound();
+  // A slug that no longer resolves is either renamed — 308 to its new URL, so
+  // the Arabic-slug corpus retired in migration 0004 keeps its inbound links —
+  // or genuinely gone, and then a real 404 rather than a soft-404 page
+  // carrying "not found" text.
+  const post = found ?? (await postGone(lang, "legend", decodeURIComponent(slug)));
 
   const related = await getRelated(post);
 

@@ -148,7 +148,7 @@ The man-eaters that became famous did so partly because the conditions that crea
 
   ar: {
     title: "لماذا تصير القطط الكبرى آكلة للبشر",
-    slug: "لماذا-تصير-القطط-الكبرى-آكلة-للبشر",
+    slug: "why-big-cats-become-man-eaters",
     imageAlt: "نمر بنغالي بري يمشي بين أعشاب غابة جافة في الهند",
     excerpt:
       "لم تكن آكلات البشر الشهيرة وحوشًا ولا شذوذًا. فعبر قرن من الحالات الموثقة، تظهر الشروط الثلاثة نفسها مرارًا — وأحدها يظهر في الجماجم.",

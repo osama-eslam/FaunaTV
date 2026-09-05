@@ -104,7 +104,7 @@ That vulnerability is trade. Seahorses are among the most commercially harvested
 
   ar: {
     title: "لماذا يحمل ذكور فرس البحر؟",
-    slug: "حمل-ذكر-فرس-البحر",
+    slug: "seahorse-male-pregnancy",
     imageAlt: "ذكر فرس البحر بجراب حضانة منتفخ بوضوح بين أعشاب البحر",
     excerpt:
       "في كل حيوان تقريبًا، الحمل من نصيب الأنثى. أما عند فرس البحر فهو من نصيب الذكر: يحمل البيض في جراب حتى يفقس، بعضوٍ أقرب إلى المشيمة. كيف حدث هذا القلب، وماذا يكلفه؟",

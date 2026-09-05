@@ -152,7 +152,7 @@ That is science working as advertised, which is rarer in practice than it sounds
 
   ar: {
     title: "الذئب الرهيب لم يكن ذئبًا",
-    slug: "الذئب-الرهيب-ليس-ذئبًا",
+    slug: "dire-wolf-not-a-wolf",
     imageAlt: "جمجمة كلبي متحجرة معروضة على خلفية داكنة",
     excerpt:
       "كان يبدو ذئبًا رماديًا ثقيلًا، وسُمّي ذئبًا، وصُنّف ذئبًا أكثر من قرن. ثم استُخرج حمض نووي قديم من خمس عينات، فوضعته النتيجة على فرع انفصل عن الذئاب قبل ملايين السنين.",

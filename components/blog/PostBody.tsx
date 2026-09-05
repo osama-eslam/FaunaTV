@@ -1,8 +1,8 @@
-import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Link from "@/components/ui/Link";
 import PostCard from "@/components/blog/PostCard";
+import BlogImageEditor from "@/components/blog/BlogImageEditor";
 import { remarkHeadingId } from "@/components/blog/postMarkdown";
 import { formatPostDate, blogBasePath, type Post, type PostSummary, type Language } from "@/app/[lang]/blog/lib/blog";
 
@@ -81,35 +81,16 @@ export default function PostBody({
 
       {headerExtra}
 
-      {post.media?.public_url && (
-        <figure className="mt-10">
-          <Image
-            src={post.media.public_url}
-            alt={post.featured_image_alt ?? ""}
-            width={post.media.width ?? 1200}
-            height={post.media.height ?? 675}
-            priority
-            className="w-full rounded-2xl border border-white/8 object-cover"
-          />
-          {post.media.attribution && (
-            <figcaption className="mt-3 text-[11px] leading-relaxed text-neutral-500">
-              {t.imageCreditPrefix}{" "}
-              {post.media.source_page ? (
-                <a
-                  href={post.media.source_page}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="underline decoration-white/20 underline-offset-2 hover:text-neutral-300"
-                >
-                  {post.media.attribution}
-                </a>
-              ) : (
-                post.media.attribution
-              )}
-            </figcaption>
-          )}
-        </figure>
-      )}
+      <BlogImageEditor
+        articleId={post.id}
+        currentImageUrl={post.media?.public_url ?? null}
+        currentImageAlt={post.featured_image_alt ?? null}
+        currentImageWidth={post.media?.width ?? null}
+        currentImageHeight={post.media?.height ?? null}
+        currentAttribution={post.media?.attribution ?? null}
+        currentSourcePage={post.media?.source_page ?? null}
+        imageCreditPrefix={t.imageCreditPrefix}
+      />
 
       {beforeBody}
 
