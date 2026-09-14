@@ -145,7 +145,7 @@ export default async function LangLayout({
         {/* TikTok site verification */}
         <meta
           name="tiktok-developers-site-verification"
-          content="BoJ47yjH0jvO7kBiaG4JadBTLLma4tTJ"
+          content="xZ3oJ4wdfG75OsFKcoWLbvL7PEjM0zdw"
         />
         {/* Google tag (gtag.js) */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-NJD8G9NPD9" />
