@@ -142,6 +142,11 @@ export default async function LangLayout({
       className={`${tajawal.variable} ${readexPro.variable} ${michroma.variable} h-full antialiased`}
     >
       <head>
+        {/* TikTok site verification */}
+        <meta
+          name="tiktok-developers-site-verification"
+          content="BoJ47yjH0jvO7kBiaG4JadBTLLma4tTJ"
+        />
         {/* Google tag (gtag.js) */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-NJD8G9NPD9" />
         <script
