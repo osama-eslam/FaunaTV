@@ -83,7 +83,10 @@ export default async function LegendDetailPage({ params }: { params: Promise<Par
 
   return (
     <LegalPageShell initialFeedData={feed}>
-      <JsonLd data={buildJsonLd(post, canonicalUrl(legendPath(lang, post.slug)))} />
+      <JsonLd data={buildJsonLd(post, canonicalUrl(legendPath(lang, post.slug)), {
+          name: getStrings(lang).knowledge.legendsTitle,
+          path: "/legends",
+        })} />
 
       <main className="relative z-10 flex-1">
         <div

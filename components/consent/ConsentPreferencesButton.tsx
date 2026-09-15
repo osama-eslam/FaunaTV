@@ -31,10 +31,10 @@ export default function ConsentPreferencesButton() {
     >
       {t.consent.footerButton}
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-nano font-semibold ${
           granted
             ? "border-accent-gold/35 text-accent-gold/90"
-            : "border-white/15 text-neutral-500"
+            : "border-edge-strong text-neutral-500"
         }`}
       >
         <span

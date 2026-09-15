@@ -118,7 +118,7 @@ export default async function AboutPage({
                 aria-hidden="true"
                 className="h-px w-14 bg-gradient-to-l from-accent-gold to-transparent"
               />
-              <span className="text-[12px] font-bold tracking-[0.28em] text-accent-gold">
+              <span className="text-caption font-bold tracking-[0.28em] text-accent-gold">
                 {t.aboutPage.eyebrow}
               </span>
             </div>
@@ -127,11 +127,11 @@ export default async function AboutPage({
               {t.aboutPage.title}
             </h1>
 
-            <p className="mt-6 text-[15px] leading-[1.95] text-neutral-400 md:text-lg">
+            <p className="mt-6 text-body leading-[1.95] text-neutral-400 md:text-lg">
               {t.aboutPage.lede}
             </p>
 
-            <p className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[12.5px] text-neutral-400">
+            <p className="mt-7 inline-flex items-center gap-2 rounded-full border border-edge bg-white/[0.03] px-4 py-2 text-caption text-neutral-400">
               <MapPinIcon className="h-3.5 w-3.5 text-accent-gold/70" />
               <span>{CONTACT.address[lang]}</span>
             </p>
@@ -141,18 +141,18 @@ export default async function AboutPage({
             {t.aboutPage.sections.map((section, index) => (
               <section
                 key={section.title}
-                className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 md:p-8"
+                className="rounded-2xl border border-edge bg-white/[0.02] p-6 md:p-8"
               >
                 <span
                   aria-hidden="true"
-                  className="font-heading text-[12px] font-black tracking-[0.2em] text-accent-gold/60"
+                  className="font-heading text-caption font-black tracking-[0.2em] text-accent-gold/60"
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h2 className="mt-3 font-heading text-[19px] font-black text-white md:text-[21px]">
+                <h2 className="mt-3 font-heading text-h4 font-black text-white">
                   {section.title}
                 </h2>
-                <p className="mt-4 text-[14px] leading-[1.95] text-neutral-400">
+                <p className="mt-4 text-body leading-body text-neutral-400">
                   {section.body}
                 </p>
               </section>
@@ -165,11 +165,11 @@ export default async function AboutPage({
           >
             <h2
               id="about-cta"
-              className="font-heading text-2xl font-black text-white md:text-[30px]"
+              className="font-heading text-h3 font-black text-white"
             >
               {t.aboutPage.ctaTitle}
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-[14.5px] leading-[1.9] text-neutral-400">
+            <p className="mx-auto mt-4 max-w-xl text-body leading-[1.9] text-neutral-400">
               {t.aboutPage.ctaBody}
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">

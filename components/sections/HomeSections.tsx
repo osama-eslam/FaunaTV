@@ -7,6 +7,7 @@ import CategoryBanners from "@/components/sections/CategoryBanners";
 import NewestLegends from "@/components/sections/NewestLegends";
 import DocumentaryReel from "@/components/sections/DocumentaryReel";
 import CategorySections from "@/components/sections/CategorySections";
+import KnowledgeHubs from "@/components/sections/KnowledgeHubs";
 import HomeCTA from "@/components/sections/HomeCTA";
 import EmptyState from "@/components/ui/EmptyState";
 import type { HomeFeed } from "@/lib/useHomeFeed";
@@ -14,7 +15,7 @@ import { useT } from "@/lib/i18n/useT";
 
 function SectionSkeleton({ tall }: { tall?: boolean }) {
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-6 py-12 md:px-10">
+    <div className="page-container py-12">
       <div className="skeleton mb-3 h-3 w-20 rounded-md" />
       <div className="skeleton mb-8 h-8 w-60 rounded-lg" />
       <div className="flex gap-5">
@@ -66,6 +67,7 @@ export default function HomeSections({
           the discovery flow, not the thing the homepage opens with. Renders
           nothing until a section actually has content. */}
       <CategorySections sections={feed.categorySections} />
+      <KnowledgeHubs />
       <DocumentaryReel items={feed.documentaryShelf} />
       <HomeCTA legendsCount={legendsCount} />
     </div>

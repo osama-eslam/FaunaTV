@@ -21,11 +21,11 @@ export default function DiscoverChapter({ items }: { items: ShelfCardData[] }) {
       ref={revealRef}
       className="reveal relative scroll-mt-24 border-t border-white/[0.04] py-16 md:py-20"
     >
-      <div className="mx-auto w-full max-w-[1500px] px-6 md:px-10">
+      <div className="page-container">
         <div className="mb-10 grid gap-6 md:grid-cols-[1fr_1.3fr] md:gap-16">
           <SectionHeading eyebrow={t.home.discover.eyebrow} title={t.home.discover.title} />
           <div className="flex items-end">
-            <p className="text-sm leading-[2] text-neutral-400 md:text-[15px]">
+            <p className="text-sm leading-[2] text-neutral-400 md:text-body">
               {t.home.discover.description}
             </p>
           </div>

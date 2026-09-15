@@ -2,6 +2,7 @@ import "server-only";
 import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
+import { breadcrumbList } from "@/lib/seo/structuredData";
 
 /**
  * The blog's data layer — now reading from Fauna TV's OWN Supabase project.
@@ -206,6 +207,41 @@ export async function getPosts(
     total: count ?? 0,
     totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)),
   };
+}
+
+/** A tag's stable slug and its two display names. */
+export interface TagRef {
+  slug: string;
+  name_en: string;
+  name_ar: string;
+}
+
+/**
+ * One tag by slug, or null when nothing carries that identifier.
+ *
+ * The tag archive page's own header comment says "the URL is the same in both
+ * languages while the heading reads in the reader's" — but nothing ever read
+ * the display names, so the `<h1>`, the `<title>` and the meta description all
+ * showed the raw ASCII slug. On an Arabic page that is a Latin identifier
+ * where the topic should be, which is both the page's most important on-page
+ * signal and the first thing a reader sees in a result.
+ */
+export async function getTag(slug: string): Promise<TagRef | null> {
+  const { data, error } = await db
+    .from("blog_tags")
+    .select("slug, name_en, name_ar")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error) throw new Error(`blog tag: ${error.message}`);
+  return (data as TagRef | null) ?? null;
+}
+
+/** A tag's display name in one language, falling back to the other, then the slug. */
+export function tagName(tag: TagRef | null, language: Language, slug: string): string {
+  if (!tag) return slug;
+  const preferred = language === "ar" ? tag.name_ar : tag.name_en;
+  return preferred?.trim() || tag.name_en?.trim() || tag.name_ar?.trim() || slug;
 }
 
 /** Published posts carrying a tag. */
@@ -423,11 +459,21 @@ export async function getRelated(post: Post, limit = 3): Promise<PostSummary[]> 
   return (sameCategory ?? []) as unknown as PostSummary[];
 }
 
-/** Every published slug in a language — used by the sitemap. */
+/**
+ * Every published slug in a language — used by the sitemaps.
+ *
+ * The title, the featured image and its alt text ride along so the section
+ * sitemaps can carry a Google image-sitemap `<image:image>` block per URL.
+ * They are three columns on a row that is already being read, so this costs no
+ * extra round-trip; the alternative was a second query per corpus purely to
+ * learn the picture a page was already rendering.
+ */
 export async function getAllPublished(language: Language, kind?: ContentKind) {
   let q = db
     .from("blog_articles")
-    .select("slug, updated_at, published_at, content_kind, translation_group_id")
+    .select(
+      "slug, title, updated_at, published_at, content_kind, translation_group_id, featured_image_alt, media:featured_image_id ( public_url )"
+    )
     .eq("language", language)
     .eq("status", "published");
 
@@ -436,7 +482,32 @@ export async function getAllPublished(language: Language, kind?: ContentKind) {
   const { data, error } = await q.order("published_at", { ascending: false });
 
   if (error) throw new Error(`blog: ${error.message}`);
-  return data ?? [];
+
+  // PostgREST returns an embedded relation as an array even when the foreign
+  // key makes it at most one row. Flattened to a single `image` field here so
+  // no caller has to know that, and so the sitemap entry shape is uniform
+  // across the three corpora that feed it.
+  return (data ?? []).map((row) => {
+    const media = (row as unknown as { media: { public_url: string } | { public_url: string }[] | null }).media;
+    const picked = Array.isArray(media) ? media[0] : media;
+    return {
+      ...(row as unknown as SitemapRow),
+      image: picked?.public_url
+        ? { loc: picked.public_url, title: (row as unknown as SitemapRow).title, caption: (row as unknown as SitemapRow).featured_image_alt }
+        : null,
+    };
+  });
+}
+
+/** The shape `getAllPublished` reads, before its media relation is flattened. */
+interface SitemapRow {
+  slug: string;
+  title: string;
+  updated_at: string;
+  published_at: string | null;
+  content_kind: ContentKind;
+  translation_group_id: string;
+  featured_image_alt: string | null;
 }
 
 /**
@@ -506,7 +577,19 @@ export function formatPostDate(iso: string | null, locale: Language): string {
  * resolves by ignoring the markup. The caller computes it with canonicalUrl()
  * so the two can never diverge.
  */
-export function buildJsonLd(post: Post, canonical: string): Record<string, unknown> {
+export function buildJsonLd(
+  post: Post,
+  canonical: string,
+  /**
+   * The listing this article belongs to — its name and unlocalized path.
+   *
+   * Optional only so a caller that genuinely has no parent listing can omit
+   * it; all five article routes pass one. Without it the article emitted no
+   * BreadcrumbList at all, which is why a knowledge page showed a bare URL in
+   * a result while a legend page showed a labelled path.
+   */
+  section?: { name: string; path: string }
+): Record<string, unknown> {
   const graph: Record<string, unknown>[] = [
     {
       "@type": "BlogPosting",
@@ -523,8 +606,20 @@ export function buildJsonLd(post: Post, canonical: string): Record<string, unkno
       image: post.media?.public_url ? [post.media.public_url] : undefined,
       author: { "@type": "Organization", name: SITE_NAME.en, url: SITE_URL },
       publisher: { "@type": "Organization", name: SITE_NAME.en, url: SITE_URL },
+      ...(section ? { breadcrumb: { "@id": `${canonical}#breadcrumb` } } : {}),
+      isPartOf: { "@id": `${SITE_URL}/#website` },
     },
   ];
+
+  if (section) {
+    graph.push(
+      breadcrumbList(
+        post.language,
+        [{ name: section.name, path: section.path }, { name: post.title }],
+        `${canonical}#breadcrumb`
+      )
+    );
+  }
 
   if (post.faq?.length) {
     graph.push({

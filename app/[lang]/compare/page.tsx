@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/seo/JsonLd";
+import ContentPage from "@/components/layout/ContentPage";
+import EmptyNotice from "@/components/ui/EmptyNotice";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import ComparisonCard from "@/components/blog/ComparisonCard";
 import Pagination from "@/components/blog/Pagination";
-import Eyebrow from "@/components/ui/Eyebrow";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import {
@@ -17,9 +19,11 @@ import {
   readPageParam,
   listingPath,
 } from "@/lib/seo/site";
+import { collectionPageGraph } from "@/lib/seo/structuredData";
 import {
   getComparisons,
   compareIndexPath,
+  comparePath,
   COMPARISONS_PAGE_SIZE,
   type ComparisonList,
 } from "../blog/lib/knowledge";
@@ -97,57 +101,56 @@ export default async function CompareIndexPage({
 
   const comparisons = listing?.comparisons ?? [];
 
+  const graph = collectionPageGraph({
+    lang,
+    path: listingPath(PATH, { page: page > 1 ? page : undefined }),
+    name: t.compareTitle,
+    description: clampDescription(t.compareLede),
+    trail: [{ name: t.compareTitle }],
+    startPosition: (page - 1) * COMPARISONS_PAGE_SIZE + 1,
+    items: comparisons.map((comparison) => ({
+      name: comparison.title,
+      path: comparePath(lang, comparison.translated_slug),
+      image: comparison.media?.public_url,
+    })),
+  });
+
   return (
     <LegalPageShell initialFeedData={feed}>
-      <main className="relative z-10 flex-1">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-[0.15]"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 100% at 50% 0%, var(--accent-gold) 0%, transparent 70%)",
-          }}
-        />
+      <JsonLd data={graph} />
+      <ContentPage
+        eyebrow={t.compareEyebrow}
+        title={t.compareTitle}
+        lede={t.compareLede}
+      >
 
-        <div className="relative mx-auto w-full max-w-6xl px-6 pb-28 pt-32 md:px-10 md:pt-44">
-          <header className="max-w-3xl">
-            <Eyebrow label={t.compareEyebrow} />
-            <h1 className="mt-5 font-heading text-4xl font-black leading-tight text-white md:text-5xl">
-              {t.compareTitle}
-            </h1>
-            <p className="mt-5 text-base leading-relaxed text-neutral-400">{t.compareLede}</p>
-          </header>
+        {comparisons.length === 0 ? (
+          <EmptyNotice>{t.compareEmpty}</EmptyNotice>
+        ) : (
+          <>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {comparisons.map((comparison) => (
+                <ComparisonCard key={comparison.id} comparison={comparison} language={lang} vsLabel={t.compareVs} />
+              ))}
+            </div>
 
-          {comparisons.length === 0 ? (
-            <p className="mt-16 rounded-2xl border border-white/8 bg-surface px-6 py-14 text-center text-sm text-neutral-400">
-              {t.compareEmpty}
-            </p>
-          ) : (
-            <>
-              <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {comparisons.map((comparison) => (
-                  <ComparisonCard key={comparison.id} comparison={comparison} language={lang} vsLabel={t.compareVs} />
-                ))}
-              </div>
-
-              {listing && (
-                <Pagination
-                  page={listing.page}
-                  totalPages={listing.totalPages}
-                  basePath={compareIndexPath(lang)}
-                  labels={{
-                    previous: getStrings(lang).blog.previous,
-                    next: getStrings(lang).blog.next,
-                    status: getStrings(lang)
-                      .blog.pageStatus.replace("{page}", String(listing.page))
-                      .replace("{total}", String(listing.totalPages)),
-                  }}
-                />
-              )}
-            </>
-          )}
-        </div>
-      </main>
+            {listing && (
+              <Pagination
+                page={listing.page}
+                totalPages={listing.totalPages}
+                basePath={compareIndexPath(lang)}
+                labels={{
+                  previous: getStrings(lang).blog.previous,
+                  next: getStrings(lang).blog.next,
+                  status: getStrings(lang)
+                    .blog.pageStatus.replace("{page}", String(listing.page))
+                    .replace("{total}", String(listing.totalPages)),
+                }}
+              />
+            )}
+          </>
+        )}
+      </ContentPage>
     </LegalPageShell>
   );
 }

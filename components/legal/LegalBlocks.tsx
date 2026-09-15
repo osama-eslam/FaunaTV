@@ -15,7 +15,7 @@ import RichText from "./RichText";
 
 function Paragraph({ text, lang }: { text: string; lang: Language }) {
   return (
-    <p className="text-[15px] leading-[1.95] text-neutral-300/90 md:text-base">
+    <p className="text-body leading-[1.95] text-neutral-300/90 md:text-base">
       <RichText text={text} lang={lang} />
     </p>
   );
@@ -33,7 +33,7 @@ function List({
   const ListTag = ordered ? "ol" : "ul";
   return (
     <ListTag
-      className={`space-y-3 ps-5 text-[15px] leading-[1.9] text-neutral-300/90 md:text-base ${
+      className={`space-y-3 ps-5 text-body leading-[1.9] text-neutral-300/90 md:text-base ${
         ordered ? "list-decimal" : "list-disc"
       } marker:text-accent-gold/60`}
     >
@@ -54,11 +54,11 @@ function Definitions({
   lang: Language;
 }) {
   return (
-    <dl className="divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
+    <dl className="divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-edge bg-white/[0.02]">
       {items.map((item, i) => (
         <div key={i} className="grid gap-1.5 px-5 py-4 sm:grid-cols-[minmax(0,180px)_1fr] sm:gap-6 md:px-6">
-          <dt className="font-heading text-[15px] font-bold text-accent-gold">{item.term}</dt>
-          <dd className="text-[15px] leading-[1.85] text-neutral-300/90">
+          <dt className="font-heading text-body font-bold text-accent-gold">{item.term}</dt>
+          <dd className="text-body leading-[1.85] text-neutral-300/90">
             <RichText text={item.text} lang={lang} />
           </dd>
         </div>
@@ -97,11 +97,11 @@ function Note({
       </span>
       <div className="min-w-0">
         {title && (
-          <p className={`font-heading text-[15px] font-bold ${warning ? "text-amber-200" : "text-accent-gold"}`}>
+          <p className={`font-heading text-body font-bold ${warning ? "text-amber-200" : "text-accent-gold"}`}>
             {title}
           </p>
         )}
-        <p className={`text-[14.5px] leading-[1.9] text-neutral-300/90 ${title ? "mt-1.5" : ""}`}>
+        <p className={`text-body leading-[1.9] text-neutral-300/90 ${title ? "mt-1.5" : ""}`}>
           <RichText text={text} lang={lang} />
         </p>
       </div>
@@ -124,17 +124,17 @@ function Contact({
   return (
     <a
       href={`mailto:${address}`}
-      className="group flex flex-col gap-1 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 transition-all duration-300 hover:border-accent-gold/40 hover:bg-accent-gold/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60 md:px-6"
+      className="group flex flex-col gap-1 rounded-2xl border border-edge bg-white/[0.02] px-5 py-4 transition-all duration-300 hover:border-accent-gold/40 hover:bg-accent-gold/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60 md:px-6"
     >
-      <span className="text-[13px] font-medium text-neutral-400">{label}</span>
+      <span className="text-caption font-medium text-neutral-400">{label}</span>
       <span
         dir="ltr"
-        className="font-heading text-[15px] font-bold text-accent-gold transition-colors duration-300 group-hover:text-accent-gold-bright"
+        className="font-heading text-body font-bold text-accent-gold transition-colors duration-300 group-hover:text-accent-gold-bright"
       >
         {address}
       </span>
       {note && (
-        <span className="mt-1 text-[13px] leading-relaxed text-neutral-500">
+        <span className="mt-1 text-caption leading-relaxed text-neutral-500">
           <RichText text={note} lang={lang} />
         </span>
       )}

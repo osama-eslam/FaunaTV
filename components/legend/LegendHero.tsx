@@ -11,7 +11,7 @@ import { useParallax } from "@/lib/motionPresets";
 import { getLegendTheme, type WorldTheme } from "@/lib/worldTheme";
 import { useT } from "@/lib/i18n/useT";
 
-const CONTAINER = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
+const CONTAINER = "wide-container";
 
 /** Badge, name, title, quote and the two adaptive CTAs — the one block of copy every hero variant shares. */
 function HeroCopy({
@@ -76,7 +76,7 @@ function HeroCopy({
           {hasChapters && (
             <Link
               href="#story"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-white/20 bg-white/[0.04] px-8 py-[13px] text-sm font-bold text-white/90 backdrop-blur-md transition-all duration-500 ease-[var(--ease-cine)] hover:border-accent-gold/50 hover:bg-accent-gold/[0.07] hover:text-accent-gold active:scale-[0.985]"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-edge-strong bg-white/[0.04] px-8 py-[13px] text-sm font-bold text-white/90 backdrop-blur-md transition-all duration-500 ease-[var(--ease-cine)] hover:border-accent-gold/50 hover:bg-accent-gold/[0.07] hover:text-accent-gold active:scale-[0.985]"
             >
               {t.legendPage.readFullStory}
             </Link>
@@ -161,7 +161,7 @@ function BackdropHero({
               <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/70 bg-white/10 text-white shadow-[0_8px_30px_-6px_rgba(0,0,0,0.5)] backdrop-blur-md transition-all duration-500 ease-[var(--ease-cine)] group-hover:scale-110 group-hover:border-accent-gold/70 group-hover:bg-accent-gold/10">
                 <PlayIcon className="h-5 w-5 translate-x-[2px]" />
               </span>
-              <span className="rounded-full border border-white/15 bg-black/40 px-4 py-1.5 text-[11px] font-bold tracking-[0.1em] text-white/90 opacity-0 backdrop-blur-md transition-opacity duration-500 ease-[var(--ease-cine)] group-hover:opacity-100">
+              <span className="rounded-full border border-edge-strong bg-black/40 px-4 py-1.5 text-micro font-bold tracking-[0.1em] text-white/90 opacity-0 backdrop-blur-md transition-opacity duration-500 ease-[var(--ease-cine)] group-hover:opacity-100">
                 {t.legendPage.watchDocumentary}
               </span>
             </span>
@@ -239,7 +239,7 @@ function PortraitHero({
             aria-hidden="true"
             className="pointer-events-none absolute -inset-5 -z-10 rounded-[2.5rem] bg-accent-gold/15 opacity-70 blur-2xl"
           />
-          <div className="animate-poster-float relative aspect-[2/3] overflow-hidden rounded-[1.75rem] border border-white/10 shadow-[0_45px_100px_-22px_rgba(0,0,0,0.9)]">
+          <div className="animate-poster-float relative aspect-[2/3] overflow-hidden rounded-[1.75rem] border border-edge shadow-[0_45px_100px_-22px_rgba(0,0,0,0.9)]">
             <Image
               src={legend.card_image_url}
               unoptimized={needsUnoptimized(legend.card_image_url)}

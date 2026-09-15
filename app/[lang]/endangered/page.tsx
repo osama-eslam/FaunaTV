@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/seo/JsonLd";
+import ContentPage from "@/components/layout/ContentPage";
+import EmptyNotice from "@/components/ui/EmptyNotice";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import PostCard from "@/components/blog/PostCard";
 import Pagination from "@/components/blog/Pagination";
-import Eyebrow from "@/components/ui/Eyebrow";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import {
@@ -17,6 +19,7 @@ import {
   readPageParam,
   listingPath,
 } from "@/lib/seo/site";
+import { postListingGraph } from "../blog/lib/listingJsonLd";
 import { getPosts, PAGE_SIZE, type PostList } from "../blog/lib/blog";
 import { endangeredIndexPath } from "../blog/lib/knowledge";
 
@@ -93,55 +96,51 @@ export default async function EndangeredIndexPage({
 
   return (
     <LegalPageShell initialFeedData={feed}>
-      <main className="relative z-10 flex-1">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-[0.15]"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 100% at 50% 0%, var(--accent-gold) 0%, transparent 70%)",
-          }}
-        />
+      {/* CollectionPage + ItemList + BreadcrumbList for this exact page of the
+          listing — see lib/seo/structuredData.ts. */}
+      <JsonLd
+        data={postListingGraph({
+          lang,
+          basePath: PATH,
+          page,
+          title: t.endangeredTitle,
+          lede: t.endangeredLede,
+          posts: endangered,
+        })}
+      />
+      <ContentPage
+        eyebrow={t.endangeredEyebrow}
+        title={t.endangeredTitle}
+        lede={t.endangeredLede}
+      >
 
-        <div className="relative mx-auto w-full max-w-6xl px-6 pb-28 pt-32 md:px-10 md:pt-44">
-          <header className="max-w-3xl">
-            <Eyebrow label={t.endangeredEyebrow} />
-            <h1 className="mt-5 font-heading text-4xl font-black leading-tight text-white md:text-5xl">
-              {t.endangeredTitle}
-            </h1>
-            <p className="mt-5 text-base leading-relaxed text-neutral-400">{t.endangeredLede}</p>
-          </header>
+        {endangered.length === 0 ? (
+          <EmptyNotice>{t.endangeredEmpty}</EmptyNotice>
+        ) : (
+          <>
+            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {endangered.map((post) => (
+                <PostCard key={post.id} post={post} language={lang} />
+              ))}
+            </div>
 
-          {endangered.length === 0 ? (
-            <p className="mt-16 rounded-2xl border border-white/8 bg-surface px-6 py-14 text-center text-sm text-neutral-400">
-              {t.endangeredEmpty}
-            </p>
-          ) : (
-            <>
-              <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {endangered.map((post) => (
-                  <PostCard key={post.id} post={post} language={lang} />
-                ))}
-              </div>
-
-              {listing && (
-                <Pagination
-                  page={listing.page}
-                  totalPages={listing.totalPages}
-                  basePath={endangeredIndexPath(lang)}
-                  labels={{
-                    previous: getStrings(lang).blog.previous,
-                    next: getStrings(lang).blog.next,
-                    status: getStrings(lang)
-                      .blog.pageStatus.replace("{page}", String(listing.page))
-                      .replace("{total}", String(listing.totalPages)),
-                  }}
-                />
-              )}
-            </>
-          )}
-        </div>
-      </main>
+            {listing && (
+              <Pagination
+                page={listing.page}
+                totalPages={listing.totalPages}
+                basePath={endangeredIndexPath(lang)}
+                labels={{
+                  previous: getStrings(lang).blog.previous,
+                  next: getStrings(lang).blog.next,
+                  status: getStrings(lang)
+                    .blog.pageStatus.replace("{page}", String(listing.page))
+                    .replace("{total}", String(listing.totalPages)),
+                }}
+              />
+            )}
+          </>
+        )}
+      </ContentPage>
     </LegalPageShell>
   );
 }

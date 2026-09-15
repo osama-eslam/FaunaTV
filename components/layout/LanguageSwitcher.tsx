@@ -57,7 +57,7 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
     <div
       role="group"
       aria-label={t.header.languageAria}
-      className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border border-white/15 bg-white/[0.04] p-1 backdrop-blur-md ${className}`}
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border border-edge-strong bg-white/[0.04] p-1 backdrop-blur-md ${className}`}
     >
       {OPTIONS.map((option) => {
         const isActive = option.code === lang;
@@ -67,9 +67,9 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
             type="button"
             onClick={() => handleSelect(option.code)}
             aria-pressed={isActive}
-            className={`rounded-full px-3 py-1.5 text-[11px] font-bold tracking-[0.08em] transition-all duration-300 ease-[var(--ease-cine)] ${
+            className={`rounded-full px-3 py-1.5 text-micro font-bold tracking-[0.08em] transition-all duration-300 ease-[var(--ease-cine)] ${
               isActive
-                ? "bg-accent-gold text-background shadow-[0_0_16px_-4px_rgba(201,169,106,0.5)]"
+                ? "bg-accent-gold text-background shadow-[0_0_16px_-4px_rgb(var(--accent-gold-rgb) / 0.5)]"
                 : "text-neutral-400 hover:text-accent-gold"
             }`}
           >

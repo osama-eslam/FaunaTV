@@ -104,7 +104,7 @@ export default function ImageUploadField({
         </div>
       )}
       {value && (
-        <div className="mt-3 h-28 w-full overflow-hidden rounded-xl border border-white/10 bg-black/40">
+        <div className="mt-3 h-28 w-full overflow-hidden rounded-xl border border-edge bg-black/40">
           {/* Arbitrary admin-entered URLs can't go through next/image without config; plain img is intentional here. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

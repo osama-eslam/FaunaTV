@@ -123,7 +123,7 @@ function Arrow({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`absolute top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/12 bg-surface text-white/75 opacity-0 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] transition-all duration-300 ease-[var(--ease-cine)] hover:border-accent-gold/50 hover:bg-accent-gold/10 hover:text-accent-gold hover:shadow-[0_4px_20px_-4px_rgba(201,169,106,0.2)] focus-visible:opacity-100 group-hover/row:opacity-100 ${
+      className={`absolute top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-edge bg-surface text-white/75 opacity-0 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] transition-all duration-300 ease-[var(--ease-cine)] hover:border-accent-gold/50 hover:bg-accent-gold/10 hover:text-accent-gold hover:shadow-[0_4px_20px_-4px_rgb(var(--accent-gold-rgb) / 0.2)] focus-visible:opacity-100 group-hover/row:opacity-100 ${
         side === "left" ? "left-1" : "right-1"
       }`}
     >

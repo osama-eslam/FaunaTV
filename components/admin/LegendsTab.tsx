@@ -477,11 +477,11 @@ export default function LegendsTab({
                       ? // Tinted, but well short of the editing state above —
                         // this marks a tier, it does not mean "selected".
                         "border-accent-gold/25 bg-accent-gold/[0.04] hover:border-accent-gold/45"
-                      : "border-white/10 bg-white/[0.03] hover:border-white/20"
+                      : "border-edge bg-white/[0.03] hover:border-edge-strong"
                 }`}
               >
                 <span
-                  className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/10 bg-black/40"
+                  className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-edge bg-black/40"
                   aria-hidden="true"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -751,7 +751,7 @@ export default function LegendsTab({
         </div>
 
         {/* Live preview */}
-        <div className="mt-6 rounded-2xl border border-white/10 bg-background/80 p-5">
+        <div className="mt-6 rounded-2xl border border-edge bg-background/80 p-5">
           <p className="mb-3 text-xs font-bold text-neutral-500">معاينة حية</p>
           <div
             className="rounded-2xl border p-5 transition-colors duration-300"
@@ -761,7 +761,7 @@ export default function LegendsTab({
               {draft.badge && (
                 <span
                   dir="ltr"
-                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1 font-heading text-[11px] font-bold text-neutral-200"
+                  className="rounded-full border border-edge bg-white/5 px-3 py-1 font-heading text-micro font-bold text-neutral-200"
                 >
                   {draft.badge}
                 </span>
@@ -771,7 +771,7 @@ export default function LegendsTab({
               </span>
             </div>
             {draft.card_image_url && (
-              <div className="relative mx-auto mt-4 h-36 overflow-hidden rounded-xl border border-white/5">
+              <div className="relative mx-auto mt-4 h-36 overflow-hidden rounded-xl border border-edge-hairline">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={draft.card_image_url}
@@ -791,7 +791,7 @@ export default function LegendsTab({
             </p>
             {draft.quote && (
               <blockquote
-                className="mt-3 border-s-2 border-white/15 ps-3 text-sm leading-relaxed italic"
+                className="mt-3 border-s-2 border-edge-strong ps-3 text-sm leading-relaxed italic"
                 style={{ color: BRAND_ACCENT }}
               >
                 &laquo;{draft.quote}&raquo;

@@ -13,10 +13,10 @@ function TimelineItem({ event }: { event: LegendPageData["timeline"][number] }) 
   return (
     <li ref={revealRef} className="reveal relative ps-10">
       <span
-        className="absolute start-0 top-1.5 z-10 h-4 w-4 rounded-full border-2 border-accent-gold bg-background shadow-[0_0_16px_2px_rgba(201,169,106,0.5)]"
+        className="absolute start-0 top-1.5 z-10 h-4 w-4 rounded-full border-2 border-accent-gold bg-background shadow-[0_0_16px_2px_rgb(var(--accent-gold-rgb) / 0.5)]"
         aria-hidden="true"
       />
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 transition-colors duration-300 hover:border-accent-gold/40">
+      <div className="relative overflow-hidden rounded-2xl border border-edge transition-colors duration-300 hover:border-accent-gold/40">
         <div className="card-glass absolute inset-0" aria-hidden="true" />
         <div className="relative p-6 md:p-8">
           <div className="flex flex-wrap items-center gap-3">

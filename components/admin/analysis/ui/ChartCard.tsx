@@ -14,7 +14,7 @@ export function ChartCard({
   action?: ReactNode;
 }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-white/10 p-5 ${className}`}>
+    <div className={`relative overflow-hidden rounded-2xl border border-edge p-5 ${className}`}>
       <div className="card-glass absolute inset-0" aria-hidden="true" />
       <div className="relative">
         <div className="flex items-center justify-between gap-3">

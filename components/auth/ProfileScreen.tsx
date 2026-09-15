@@ -21,7 +21,7 @@ function initials(name: string): string {
 
 function StatTile({ value, label }: { value: number; label: string }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 p-5 text-center">
+    <div className="relative overflow-hidden rounded-2xl border border-edge p-5 text-center">
       <div className="card-glass absolute inset-0" aria-hidden="true" />
       <div className="relative">
         <p className="font-heading text-3xl font-black text-accent-gold">{value}</p>
@@ -41,7 +41,7 @@ function ActivityList({
   empty: string;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 p-5">
+    <div className="relative overflow-hidden rounded-2xl border border-edge p-5">
       <div className="card-glass absolute inset-0" aria-hidden="true" />
       <div className="relative">
         <h3 className="font-heading text-sm font-black text-white">{title}</h3>
@@ -119,7 +119,7 @@ export default function ProfileScreen() {
     <AuthPageShell>
       <div className="w-full max-w-3xl">
         <Eyebrow label={t.profile.title} className="mb-4" />
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 p-8 shadow-2xl md:p-10">
+        <div className="relative overflow-hidden rounded-3xl border border-edge p-8 shadow-2xl md:p-10">
           <div className="card-glass absolute inset-0" aria-hidden="true" />
           <div className="relative flex flex-col items-center gap-4 text-center sm:flex-row sm:text-start">
             <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-accent-gold/60 bg-accent-gold/10 font-heading text-2xl font-black text-accent-gold">

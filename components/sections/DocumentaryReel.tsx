@@ -32,7 +32,7 @@ export default function DocumentaryReel({ items }: { items: ShelfCardData[] }) {
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-accent-gold/[0.03] to-transparent" />
 
-      <div className="relative mx-auto w-full max-w-[1500px] px-6 md:px-10">
+      <div className="relative page-container">
         <SectionHeading
           className="mb-8"
           eyebrow={t.home.documentaryReel.eyebrow}

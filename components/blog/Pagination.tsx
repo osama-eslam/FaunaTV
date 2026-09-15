@@ -44,7 +44,7 @@ export default function Pagination({
   return (
     <nav
       aria-label={labels.status}
-      className="mt-14 flex items-center justify-between gap-4 border-t border-white/8 pt-6"
+      className="mt-14 flex items-center justify-between gap-4 border-t border-edge-hairline pt-6"
     >
       {page > 1 ? (
         <Link

@@ -12,7 +12,7 @@ export function SegmentedToggle<T extends string>({
   return (
     <div
       role="group"
-      className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-white/15 bg-white/[0.04] p-1"
+      className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-edge-strong bg-white/[0.04] p-1"
     >
       {options.map((option) => {
         const isActive = option.value === value;
@@ -22,7 +22,7 @@ export function SegmentedToggle<T extends string>({
             type="button"
             onClick={() => onChange(option.value)}
             aria-pressed={isActive}
-            className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition-all duration-300 ${
+            className={`rounded-full px-3 py-1.5 text-micro font-bold transition-all duration-300 ${
               isActive ? "bg-accent-gold text-background" : "text-neutral-400 hover:text-accent-gold"
             }`}
           >

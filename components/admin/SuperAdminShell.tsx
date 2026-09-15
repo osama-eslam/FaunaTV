@@ -47,21 +47,21 @@ type SectionId = string;
 
 function SectionHeader({ title, onLogout }: { title: string; onLogout: () => void }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-black/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-edge bg-black/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 md:px-10">
         <div className="flex items-center gap-3">
           <Logo size={28} />
-          <span className="font-heading text-lg font-black text-accent-gold [text-shadow:0_0_16px_rgba(201,169,106,0.4)]">
+          <span className="font-heading text-lg font-black text-accent-gold [text-shadow:0_0_16px_rgb(var(--accent-gold-rgb) / 0.4)]">
             فاونا تيفي
           </span>
-          <span className="rounded-full border border-accent-gold/30 bg-accent-gold/10 px-3 py-1 text-[11px] font-bold text-accent-gold">
+          <span className="rounded-full border border-accent-gold/30 bg-accent-gold/10 px-3 py-1 text-micro font-bold text-accent-gold">
             {title}
           </span>
         </div>
         <button
           type="button"
           onClick={onLogout}
-          className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-neutral-300 transition-colors duration-300 hover:border-red-500/40 hover:text-red-300"
+          className="rounded-full border border-edge-strong bg-white/5 px-4 py-2 text-xs font-semibold text-neutral-300 transition-colors duration-300 hover:border-red-500/40 hover:text-red-300"
         >
           تسجيل الخروج ⎋
         </button>
@@ -107,7 +107,7 @@ export default function SuperAdminShell() {
   if (visibleSections.length === 0) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-black px-6 text-center">
-        <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-8">
+        <div className="w-full max-w-md rounded-3xl border border-edge bg-white/[0.03] p-8">
           <h1 className="font-heading text-xl font-black text-accent-gold">لا توجد أقسام متاحة</h1>
           <p className="mt-3 text-sm leading-relaxed text-neutral-400">
             حسابك مُصرَّح له بالدخول، لكن دوره الحالي لا يمنح صلاحية فتح أي قسم من أقسام لوحة
@@ -116,7 +116,7 @@ export default function SuperAdminShell() {
           <button
             type="button"
             onClick={logout}
-            className="mt-6 w-full rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-neutral-300 transition-colors duration-300 hover:border-red-500/40 hover:text-red-300"
+            className="mt-6 w-full rounded-full border border-edge-strong bg-white/5 px-4 py-2 text-xs font-semibold text-neutral-300 transition-colors duration-300 hover:border-red-500/40 hover:text-red-300"
           >
             تسجيل الخروج ⎋
           </button>
@@ -127,7 +127,7 @@ export default function SuperAdminShell() {
 
   return (
     <div className="min-h-screen bg-black">
-      <div className="border-b border-white/10 bg-black/90">
+      <div className="border-b border-edge bg-black/90">
         <nav
           className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 py-3 md:px-10"
           aria-label="أقسام الإدارة العليا"
@@ -142,8 +142,8 @@ export default function SuperAdminShell() {
                 onClick={() => setActive(s.id)}
                 className={`rounded-full px-4 py-2 text-sm font-bold transition-all duration-300 ${
                   isActive
-                    ? "bg-accent-gold text-background shadow-[0_0_20px_rgba(201,169,106,0.35)]"
-                    : "border border-white/15 bg-white/5 text-neutral-300 hover:border-accent-gold/50 hover:text-accent-gold"
+                    ? "bg-accent-gold text-background shadow-[0_0_20px_rgb(var(--accent-gold-rgb) / 0.35)]"
+                    : "border border-edge-strong bg-white/5 text-neutral-300 hover:border-accent-gold/50 hover:text-accent-gold"
                 }`}
               >
                 {s.label}

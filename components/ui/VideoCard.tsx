@@ -46,7 +46,7 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
       style={{ aspectRatio: "16 / 9" }}
       className={`relative overflow-hidden rounded-[16px] border bg-surface shadow-[0_16px_36px_-18px_rgba(0,0,0,0.7)] transition-[transform,border-color,box-shadow] duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1.5 group-hover:shadow-[0_30px_64px_-24px_rgba(0,0,0,0.8)] ${
         isActive
-          ? "border-accent-gold/60 shadow-[0_0_30px_-8px_rgba(201,169,106,0.3)]"
+          ? "border-accent-gold/60 shadow-[0_0_30px_-8px_rgb(var(--accent-gold-rgb) / 0.3)]"
           : "border-white/[0.06] group-hover:border-accent-gold/30"
       }`}
     >
@@ -73,7 +73,7 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
       ) : (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(201,169,106,0.14),transparent_65%)]"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgb(var(--accent-gold-rgb) / 0.14),transparent_65%)]"
         />
       )}
 
@@ -96,7 +96,7 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
       {duration && (
         <span
           dir="ltr"
-          className="absolute bottom-3 start-3 rounded-full border border-white/10 bg-background/75 px-2.5 py-1 font-mono text-[10.5px] font-semibold text-white/90 backdrop-blur-md"
+          className="absolute bottom-3 start-3 rounded-full border border-edge bg-background/75 px-2.5 py-1 font-mono text-nano font-semibold text-white/90 backdrop-blur-md"
         >
           {duration}
         </span>
@@ -111,15 +111,15 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
         <div className="transition-transform duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1">
           {badge && (
-            <span className="mb-2.5 inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[9.5px] font-bold tracking-[0.14em] text-accent-gold/95 backdrop-blur-md">
+            <span className="mb-2.5 inline-flex items-center rounded-full border border-edge-strong bg-white/10 px-2.5 py-1 text-nano font-bold tracking-[0.14em] text-accent-gold/95 backdrop-blur-md">
               {badge}
             </span>
           )}
-          <h3 className="line-clamp-2 font-heading text-[17px] leading-[1.25] font-black tracking-[-0.01em] text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.95)]">
+          <h3 className="line-clamp-2 font-heading text-h4 leading-heading font-black tracking-[-0.01em] text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.95)]">
             {title}
           </h3>
           {subtitle && (
-            <p className="mt-1.5 truncate text-[11.5px] leading-[19px] tracking-[0.01em] text-neutral-400/95 italic">
+            <p className="mt-1.5 truncate text-micro leading-[19px] tracking-[0.01em] text-neutral-400/95 italic">
               {subtitle}
             </p>
           )}

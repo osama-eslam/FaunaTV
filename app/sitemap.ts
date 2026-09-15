@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
-import { LANGS, absoluteUrl, localizedPath } from "@/lib/seo/site";
+import { LANGS, absoluteUrl, clampDescription, localizedPath } from "@/lib/seo/site";
 import { legendBasePath } from "@/lib/seo/legendMetadata";
 import { getCategories } from "@/lib/categories";
 import { DOCUMENTS, legalPath } from "@/lib/legal/registry";
@@ -28,6 +28,7 @@ import {
   endangeredPath,
   getAllPublishedAnimalSlugs,
   getAllPublishedComparisonSlugs,
+  type SitemapEntityRow,
 } from "./[lang]/blog/lib/knowledge";
 
 export const revalidate = 3600;
@@ -100,10 +101,12 @@ function localizedEntries(path: string, rest: Entry): MetadataRoute.Sitemap {
  * at itself rather than at a URL that would 404.
  */
 function pairEntries(
-  arPath: string | null,
-  enPath: string | null,
+  ar: Side,
+  en: Side,
   rest: Entry
 ): MetadataRoute.Sitemap {
+  const arPath = ar?.path ?? null;
+  const enPath = en?.path ?? null;
   const entries: MetadataRoute.Sitemap = [];
   if (arPath) {
     const arUrl = urlFor(arPath);
@@ -112,6 +115,7 @@ function pairEntries(
       url: arUrl,
       alternates: { languages: { ar: arUrl, en: enUrl, "x-default": arUrl } },
       ...rest,
+      ...imagesOf(ar),
     });
   }
   if (enPath) {
@@ -121,9 +125,30 @@ function pairEntries(
       url: enUrl,
       alternates: { languages: { ar: arUrl, en: enUrl, "x-default": arUrl } },
       ...rest,
+      ...imagesOf(en),
     });
   }
   return entries;
+}
+
+/**
+ * One language's half of a pair: the path it is served at, plus the featured
+ * image the page actually renders.
+ *
+ * The image is what makes this a `Side` rather than the bare path the previous
+ * signature took. FaunaTV is a photography site, and until now not one of its
+ * tens of thousands of sitemap URLs declared a single picture — so Google
+ * Images had to discover every one of them by crawling the page and guessing
+ * which `<img>` mattered. `images` on a sitemap entry is Google's own
+ * image-sitemap extension and Next serializes it into the `image:` namespace
+ * for us.
+ */
+type Side = { path: string; image?: string | null } | null;
+
+/** `images` for an entry, or nothing at all when the row has no picture. */
+function imagesOf(side: Side): { images?: string[] } {
+  const loc = side?.image?.trim();
+  return loc ? { images: [loc] } : {};
 }
 
 type BlogRow = {
@@ -132,6 +157,7 @@ type BlogRow = {
   published_at: string | null;
   content_kind: ContentKind;
   translation_group_id: string;
+  image: { loc: string } | null;
 };
 
 /**
@@ -163,8 +189,8 @@ function blogContentRoutes(
     if (!pick) continue;
     routes.push(
       ...pairEntries(
-        ar ? pathFor("ar", ar.slug) : null,
-        en ? pathFor("en", en.slug) : null,
+        ar ? { path: pathFor("ar", ar.slug), image: ar.image?.loc } : null,
+        en ? { path: pathFor("en", en.slug), image: en.image?.loc } : null,
         { lastModified: pick.updated_at, ...rest }
       )
     );
@@ -177,8 +203,8 @@ function blogContentRoutes(
  * comparisons), paired by the shared id on both sides.
  */
 function idPairedRoutes(
-  arRows: Array<{ id: string; slug: string; updated_at: string }>,
-  enRows: Array<{ id: string; slug: string; updated_at: string }>,
+  arRows: SitemapEntityRow[],
+  enRows: SitemapEntityRow[],
   pathFor: (lang: Language, slug: string) => string,
   rest: Entry
 ): MetadataRoute.Sitemap {
@@ -190,8 +216,8 @@ function idPairedRoutes(
     const ar = arById.get(en.id);
     routes.push(
       ...pairEntries(
-        ar ? pathFor("ar", ar.slug) : null,
-        pathFor("en", en.slug),
+        ar ? { path: pathFor("ar", ar.slug), image: ar.image?.loc } : null,
+        { path: pathFor("en", en.slug), image: en.image?.loc },
         { lastModified: en.updated_at, ...rest }
       )
     );
@@ -199,7 +225,7 @@ function idPairedRoutes(
   for (const ar of arRows) {
     if (enById.has(ar.id)) continue;
     routes.push(
-      ...pairEntries(pathFor("ar", ar.slug), null, {
+      ...pairEntries({ path: pathFor("ar", ar.slug), image: ar.image?.loc }, null, {
         lastModified: ar.updated_at,
         ...rest,
       })
@@ -208,10 +234,102 @@ function idPairedRoutes(
   return routes;
 }
 
+type LegendRow = {
+  id: string;
+  slug: string;
+  name: string | null;
+  name_en: string | null;
+  category: string;
+  created_at: string | null;
+  card_image_url: string | null;
+  backdrop_image_url: string | null;
+  desc_text: string | null;
+  desc_text_en: string | null;
+  is_premium: boolean | null;
+};
+
+type LegendVideoRow = {
+  legend_id: string;
+  title: string | null;
+  title_en: string | null;
+  youtube_id: string | null;
+  youtube_id_en: string | null;
+  poster_url: string | null;
+  poster_url_en: string | null;
+};
+
+/**
+ * `<video:video>` blocks for one legend page, **in the language of the URL
+ * they are attached to**.
+ *
+ * The language argument is load-bearing. Every legend URL exists twice — the
+ * unprefixed Arabic one and its /en counterpart — and a single shared set of
+ * video entries would have described the English page with Arabic titles and
+ * an Arabic synopsis, which is worse than declaring no video at all: it is a
+ * page whose markup and visible content disagree. Each language reads its own
+ * columns and falls back to the other only when its own is empty, because a
+ * video with no title is dropped entirely.
+ *
+ * Google requires a title, a description and a thumbnail on every video entry,
+ * plus at least one of content_loc/player_loc — so a row missing any of them is
+ * skipped rather than emitted half-formed, which Search Console reports as an
+ * error against the whole URL rather than against the one video.
+ *
+ * `requires_subscription` is honest about the premium tier: the gate in
+ * lib/premium/legendGate.ts is real and RLS-enforced, and declaring a paywall
+ * is what keeps a gated video eligible for a video result instead of being
+ * flagged as cloaking when the crawler meets the lock the sitemap never
+ * mentioned.
+ */
+function legendVideos(legend: LegendRow, videos: LegendVideoRow[], lang: (typeof LANGS)[number]) {
+  const arabic = lang === "ar";
+  const pageTitle = (arabic ? legend.name : legend.name_en) ?? legend.name_en ?? legend.name;
+  const description =
+    (arabic ? legend.desc_text : legend.desc_text_en) ?? legend.desc_text_en ?? legend.desc_text;
+  const fallbackThumbnail = legend.card_image_url ?? legend.backdrop_image_url;
+  if (!pageTitle || !description) return undefined;
+
+  const seen = new Set<string>();
+  const entries = [];
+  for (const video of videos) {
+    const id = (arabic ? video.youtube_id : video.youtube_id_en ?? video.youtube_id)?.trim();
+    if (!id || seen.has(id)) continue;
+    const thumbnail = (
+      (arabic ? video.poster_url : video.poster_url_en ?? video.poster_url) ?? fallbackThumbnail
+    )?.trim();
+    if (!thumbnail) continue;
+    seen.add(id);
+    entries.push({
+      title: (arabic ? video.title : video.title_en ?? video.title)?.trim() || pageTitle,
+      description: clampDescription(description, 2048),
+      thumbnail_loc: thumbnail,
+      player_loc: `https://www.youtube.com/embed/${id}`,
+      family_friendly: "yes" as const,
+      requires_subscription: legend.is_premium ? ("yes" as const) : ("no" as const),
+      publication_date: legend.created_at ?? undefined,
+    });
+  }
+  return entries.length ? entries : undefined;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [legendsRes, worldsRes] = await Promise.all([
-    supabase.from("legends").select("slug, category, created_at"),
+  const [legendsRes, worldsRes, legendVideosRes] = await Promise.all([
+    // The card and backdrop images ride along so each legend URL can declare
+    // the artwork it actually shows. Name and description feed the video
+    // entries' required title/description fields below.
+    supabase
+      .from("legends")
+      .select(
+        "id, slug, name, name_en, category, created_at, card_image_url, backdrop_image_url, desc_text, desc_text_en, is_premium"
+      ),
     supabase.from("worlds").select("id, created_at"),
+    // Videos are the whole point of a legend page, and none of them were
+    // declared anywhere a crawler could see. A `<video:video>` block is what
+    // makes a page eligible for a video result and for the Videos tab; without
+    // one, Google has to infer the video from an iframe it may not render.
+    supabase
+      .from("legend_videos")
+      .select("legend_id, title, title_en, youtube_id, youtube_id_en, poster_url, poster_url_en"),
   ]);
 
   // Fail loudly. Both queries used to be destructured straight to `data` and
@@ -221,7 +339,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // was removed". A build that cannot enumerate the content should not ship.
   // The same rule applies to the knowledge-project readers below, which throw
   // on their own errors: a sitemap missing a whole corpus is a broken sitemap.
-  const failure = legendsRes.error ?? worldsRes.error;
+  const failure = legendsRes.error ?? worldsRes.error ?? legendVideosRes.error;
   if (failure) {
     throw new Error(`sitemap: could not read content from Supabase — ${failure.message}`);
   }
@@ -288,15 +406,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // ------------------------------------------------------------------ //
   // Legends — /legend/<slug>, with ocean-category rows at /ocean/<slug>   //
   // ------------------------------------------------------------------ //
-  const legendRoutes = (legends ?? []).flatMap((legend) =>
-    localizedEntries(legendBasePath(legend.category, legend.slug), {
+  // Videos bucketed by the legend they belong to, so each legend page can
+  // declare every video it embeds.
+  const videosByLegend = new Map<string, LegendVideoRow[]>();
+  for (const video of (legendVideosRes.data ?? []) as LegendVideoRow[]) {
+    const bucket = videosByLegend.get(video.legend_id);
+    if (bucket) bucket.push(video);
+    else videosByLegend.set(video.legend_id, [video]);
+  }
+
+  const legendRoutes = (legends ?? []).flatMap((legend) => {
+    const row = legend as LegendRow;
+    // The card image first: it is the one the page leads with, and Google
+    // treats the first image in an entry as the representative one. The
+    // backdrop follows when it is a genuinely different file.
+    const images = [row.card_image_url, row.backdrop_image_url]
+      .map((url) => url?.trim())
+      .filter((url): url is string => Boolean(url));
+
+    const path = legendBasePath(row.category, row.slug);
+    const rowVideos = videosByLegend.get(row.id) ?? [];
+    const languages = alternatesFor(path);
+
+    // Not `localizedEntries`: that helper gives both languages one identical
+    // payload, and the video blocks below differ per language.
+    return LANGS.map((lang) => ({
+      url: urlFor(localizedPath(path, lang)),
+      alternates: { languages },
       // The legends table stores only `created_at`, so that is the honest
       // best-available modified date — it beats omitting the tag entirely.
-      lastModified: legend.created_at ?? undefined,
-      changeFrequency: "weekly",
+      lastModified: row.created_at ?? undefined,
+      changeFrequency: "weekly" as const,
       priority: 0.8,
-    })
-  );
+      images: [...new Set(images)],
+      videos: legendVideos(row, rowVideos, lang),
+    }));
+  });
 
   // ------------------------------------------------------------------ //
   // Worlds — explicit `worlds` rows and the legacy derived groupings      //
@@ -358,8 +503,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const tagSlugs = [...new Set([...tagsAr, ...tagsEn])].sort();
   const tagRoutes = tagSlugs.flatMap((slug) =>
     pairEntries(
-      tagsAr.includes(slug) ? `/blog/tag/${slug}` : null,
-      tagsEn.includes(slug) ? localizedPath(`/blog/tag/${slug}`, "en") : null,
+      tagsAr.includes(slug) ? { path: `/blog/tag/${slug}` } : null,
+      tagsEn.includes(slug) ? { path: localizedPath(`/blog/tag/${slug}`, "en") } : null,
       { changeFrequency: "weekly", priority: 0.6 }
     )
   );

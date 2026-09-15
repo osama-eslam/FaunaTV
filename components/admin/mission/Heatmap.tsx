@@ -19,13 +19,13 @@ export function Heatmap({ data }: { data: HeatmapCell[] }) {
       <div className="inline-grid gap-1" style={{ gridTemplateColumns: "auto repeat(24, minmax(14px, 1fr))" }}>
         <div />
         {Array.from({ length: 24 }).map((_, h) => (
-          <div key={h} className="text-center text-[9px] text-neutral-500">
+          <div key={h} className="text-center text-nano text-neutral-500">
             {h % 3 === 0 ? h : ""}
           </div>
         ))}
         {DOW_LABELS.map((label, dow) => (
           <Fragment key={dow}>
-            <div className="whitespace-nowrap pe-2 text-[10px] font-semibold text-neutral-400">{label}</div>
+            <div className="whitespace-nowrap pe-2 text-nano font-semibold text-neutral-400">{label}</div>
             {Array.from({ length: 24 }).map((_, hour) => {
               const count = grid.get(`${dow}-${hour}`) ?? 0;
               const intensity = count / max;
@@ -34,7 +34,7 @@ export function Heatmap({ data }: { data: HeatmapCell[] }) {
                   key={hour}
                   title={`${label} ${hour}:00 — ${count}`}
                   className="aspect-square rounded-[3px]"
-                  style={{ background: `rgba(201, 169, 106, ${0.08 + intensity * 0.85})` }}
+                  style={{ background: `rgb(var(--accent-gold-rgb) / ${0.08 + intensity * 0.85})` }}
                 />
               );
             })}

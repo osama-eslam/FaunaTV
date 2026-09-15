@@ -84,7 +84,10 @@ export default async function EventDetailPage({ params }: { params: Promise<Para
 
   return (
     <LegalPageShell initialFeedData={feed}>
-      <JsonLd data={buildJsonLd(post, canonicalUrl(eventPath(lang, post.slug)))} />
+      <JsonLd data={buildJsonLd(post, canonicalUrl(eventPath(lang, post.slug)), {
+          name: getStrings(lang).knowledge.eventsTitle,
+          path: "/events",
+        })} />
 
       <main className="relative z-10 flex-1">
         <div
@@ -105,10 +108,10 @@ export default async function EventDetailPage({ params }: { params: Promise<Para
           related={related}
           headerExtra={
             hasFacts ? (
-              <div className="mt-6 flex flex-wrap gap-6 rounded-2xl border border-white/8 bg-white/[0.02] p-5 text-sm">
+              <div className="mt-6 flex flex-wrap gap-6 rounded-2xl border border-edge-hairline bg-white/[0.02] p-5 text-sm">
                 {post.event_location && (
                   <div>
-                    <dt className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                    <dt className="text-micro font-bold uppercase tracking-wide text-neutral-500">
                       {k.eventLocationLabel}
                     </dt>
                     <dd className="mt-1 text-neutral-200">{post.event_location}</dd>
@@ -116,7 +119,7 @@ export default async function EventDetailPage({ params }: { params: Promise<Para
                 )}
                 {post.event_timeline?.length > 0 && (
                   <div className="w-full sm:w-auto">
-                    <dt className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                    <dt className="text-micro font-bold uppercase tracking-wide text-neutral-500">
                       {k.eventTimelineHeading}
                     </dt>
                     <dd className="mt-2 space-y-1.5">

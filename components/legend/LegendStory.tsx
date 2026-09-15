@@ -24,7 +24,7 @@ function ChapterCard({
   return (
     <article
       ref={revealRef}
-      className="reveal relative overflow-hidden rounded-2xl border border-white/10"
+      className="reveal relative overflow-hidden rounded-2xl border border-edge"
     >
       <div className="card-glass absolute inset-0" aria-hidden="true" />
       {chapter.image_url && (
@@ -54,7 +54,7 @@ function ChapterCard({
 
           <div className="mt-5 h-px w-16 bg-gradient-to-l from-accent-gold/70 to-transparent" />
 
-          <div className="mt-6 space-y-5 text-[17px] leading-[1.9] text-neutral-300">
+          <div className="mt-6 space-y-5 text-lede leading-body text-neutral-300">
             {chapter.content.split(/\n{2,}/).map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}
@@ -102,7 +102,7 @@ export default function LegendStory({
 
   return (
     <section id="story" className="relative scroll-mt-24 py-16 md:py-24">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="wide-container">
         <Eyebrow label={t.legendPage.story.eyebrow} className="mb-10 md:mb-14" />
 
         {descText && (

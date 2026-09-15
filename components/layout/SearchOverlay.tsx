@@ -348,7 +348,7 @@ export default function SearchOverlay({
       }}
     >
       <div className="w-full max-w-2xl">
-        <div className="flex items-center gap-4 border-b border-white/10 pb-4 transition-all duration-500 ease-[var(--ease-cine)] focus-within:border-accent-gold/60 focus-within:shadow-[0_16px_48px_-20px_rgba(201,169,106,0.4)]">
+        <div className="flex items-center gap-4 border-b border-edge pb-4 transition-all duration-500 ease-[var(--ease-cine)] focus-within:border-accent-gold/60 focus-within:shadow-[0_16px_48px_-20px_rgb(var(--accent-gold-rgb) / 0.4)]">
           <SearchIcon className="h-[22px] w-[22px] shrink-0 text-accent-gold transition-transform duration-300 focus-within:scale-105" />
 
           <input
@@ -366,7 +366,7 @@ export default function SearchOverlay({
           </Button>
         </div>
 
-        <p className="mt-6 text-[11px] font-bold tracking-[0.22em] text-neutral-500">
+        <p className="mt-6 text-micro font-bold tracking-[0.22em] text-neutral-500">
           {trimmed ? `${t.search.resultsCount} · ${results.length}` : t.search.suggestions}
         </p>
 
@@ -374,7 +374,7 @@ export default function SearchOverlay({
           <div className="mt-4 space-y-7">
             {grouped.map((group) => (
               <div key={group.type}>
-                <p className="mb-2 px-1 text-[11px] font-bold tracking-[0.16em] text-accent-gold/70">
+                <p className="mb-2 px-1 text-micro font-bold tracking-[0.16em] text-accent-gold/70">
                   {t.search.groups[group.type]}
                 </p>
                 <ul className="space-y-1">
@@ -409,7 +409,7 @@ export default function SearchOverlay({
                             <span className="block truncate font-bold text-white">
                               {highlight(item.title, trimmed)}
                             </span>
-                            <span className="mt-0.5 block truncate text-[13px] text-neutral-400">
+                            <span className="mt-0.5 block truncate text-caption text-neutral-400">
                               {highlight(item.subtitle, trimmed)}
                             </span>
                           </span>
@@ -425,7 +425,7 @@ export default function SearchOverlay({
           <p className="mt-8 text-sm text-neutral-500">{t.search.noResults(trimmed)}</p>
         )}
 
-        <p className="mt-10 border-t border-white/[0.06] pt-5 text-[11px] leading-relaxed text-neutral-500">
+        <p className="mt-10 border-t border-white/[0.06] pt-5 text-micro leading-relaxed text-neutral-500">
           {t.search.footerNote}
         </p>
       </div>

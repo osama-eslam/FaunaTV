@@ -35,13 +35,13 @@ export default function NotFoundView() {
 
       <Link
         href="/"
-        className="mt-8 inline-flex items-center justify-center gap-2.5 rounded-full bg-accent-gold px-8 py-3.5 text-sm font-bold text-background shadow-[0_0_24px_-4px_rgba(201,169,106,0.35)] transition-all duration-300 hover:bg-accent-gold-bright"
+        className="mt-8 inline-flex items-center justify-center gap-2.5 rounded-full bg-accent-gold px-8 py-3.5 text-sm font-bold text-background shadow-[0_0_24px_-4px_rgb(var(--accent-gold-rgb) / 0.35)] transition-all duration-300 hover:bg-accent-gold-bright"
       >
         {t.notFound.cta}
       </Link>
 
-      <div className="mt-14 w-full max-w-lg border-t border-white/8 pt-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-500">
+      <div className="mt-14 w-full max-w-lg border-t border-edge-hairline pt-8">
+        <p className="text-micro font-bold uppercase tracking-[0.2em] text-neutral-500">
           {t.notFound.suggestionsHeading}
         </p>
         <nav aria-label={t.notFound.suggestionsHeading} className="mt-5 flex flex-wrap justify-center gap-2.5">
@@ -49,7 +49,7 @@ export default function NotFoundView() {
             <Link
               key={section.href}
               href={section.href}
-              className="rounded-full border border-white/12 px-4 py-2 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/40 hover:text-accent-gold"
+              className="rounded-full border border-edge px-4 py-2 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/40 hover:text-accent-gold"
             >
               {t.knowledge[section.labelKey]}
             </Link>

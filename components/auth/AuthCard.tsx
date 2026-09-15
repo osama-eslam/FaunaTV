@@ -15,7 +15,7 @@ export default function AuthCard({
 }) {
   return (
     <div className="w-full max-w-md">
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 p-8 shadow-2xl md:p-10">
+      <div className="relative overflow-hidden rounded-3xl border border-edge p-8 shadow-2xl md:p-10">
         <div className="card-glass absolute inset-0" aria-hidden="true" />
         <div className="relative">
           <Eyebrow label={eyebrow} className="mb-6" />

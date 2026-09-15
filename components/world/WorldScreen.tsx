@@ -25,7 +25,7 @@ function LoadingSkeleton({ nav }: { nav: NavData }) {
       <div className="relative h-[58vh] min-h-[420px] w-full overflow-hidden lg:h-[64vh]">
         <div className="skeleton h-full w-full" />
       </div>
-      <div className="mx-auto mt-14 w-full max-w-[1500px] px-6 pb-24 md:px-10">
+      <div className="page-container mt-14 pb-24">
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-12 sm:gap-x-8 sm:gap-y-16 lg:justify-start lg:gap-x-10">
           {Array.from({ length: 8 }).map((_, i) => (
             <div
@@ -124,10 +124,10 @@ export default function WorldScreen({
           className="world-glow pointer-events-none absolute top-1/3 left-1/2 -z-10 h-[420px] w-[620px] -translate-x-1/2 rounded-full blur-[110px] animate-float-drift"
         />
 
-        <div className="relative z-10 mx-auto flex min-h-[58vh] w-full max-w-[1500px] flex-col justify-end px-6 pt-32 pb-16 md:px-10 md:pb-20 lg:min-h-[64vh]">
+        <div className="page-container relative z-10 flex min-h-[58vh] flex-col justify-end pt-32 pb-16 md:pb-20 lg:min-h-[64vh]">
           <nav
             aria-label={t.breadcrumbs.nav}
-            className="mb-7 flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[12px] font-medium backdrop-blur-md"
+            className="mb-7 flex w-fit items-center gap-2 rounded-full border border-edge bg-white/[0.04] px-4 py-2 text-caption font-medium backdrop-blur-md"
           >
             <Link
               href="/"
@@ -141,7 +141,7 @@ export default function WorldScreen({
 
           <div className="mb-4 flex items-center gap-3">
             <span className="h-px w-12 bg-gradient-to-l from-accent-gold to-transparent" />
-            <span className="text-[11px] font-bold tracking-[0.28em] text-accent-gold">
+            <span className="text-micro font-bold tracking-[0.28em] text-accent-gold">
               {t.worldPage.eyebrow}
             </span>
           </div>
@@ -150,7 +150,7 @@ export default function WorldScreen({
             {world.title}
           </h1>
 
-          <p className="mt-5 max-w-xl text-[15px] leading-[1.85] text-neutral-300/90 md:text-[16px]">
+          <p className="mt-5 max-w-xl text-lede leading-body text-neutral-300/90">
             {t.worldPage.description}
           </p>
 
@@ -167,7 +167,7 @@ export default function WorldScreen({
                   >
                     {stat.value}
                   </div>
-                  <div className="mt-1.5 text-[11px] font-semibold tracking-[0.12em] text-neutral-400">
+                  <div className="mt-1.5 text-micro font-semibold tracking-[0.12em] text-neutral-400">
                     {stat.label}
                   </div>
                 </div>
@@ -178,7 +178,7 @@ export default function WorldScreen({
       </section>
 
       <section className="relative pt-16 pb-2 md:pt-20">
-        <div ref={introRef} className="reveal mx-auto w-full max-w-[1500px] px-6 md:px-10">
+        <div ref={introRef} className="reveal page-container">
           <SectionHeading
             eyebrow={t.worldPage.introEyebrow}
             title={t.worldPage.introTitle}
@@ -188,7 +188,7 @@ export default function WorldScreen({
       </section>
 
       <section ref={gridSectionRef} className="reveal relative py-10 md:py-14">
-        <div className="mx-auto w-full max-w-[1500px] px-6 md:px-10">
+        <div className="page-container">
           <div
             ref={gridRef}
             className="flex flex-wrap justify-center gap-x-6 gap-y-12 sm:gap-x-8 sm:gap-y-16 lg:justify-start lg:gap-x-10"

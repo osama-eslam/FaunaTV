@@ -50,7 +50,7 @@ export default function PostBody({
     <article className="relative mx-auto w-full max-w-3xl px-6 pb-28 pt-32 md:px-10 md:pt-44">
       <Link
         href={backHref}
-        className="text-[11px] font-bold tracking-[0.28em] text-accent-gold transition-opacity hover:opacity-70"
+        className="text-micro font-bold tracking-[0.28em] text-accent-gold transition-opacity hover:opacity-70"
       >
         {backLabel}
       </Link>
@@ -114,7 +114,7 @@ export default function PostBody({
       {post.faq?.length > 0 && (
         <section className="mt-16">
           <h2 className="font-heading text-2xl font-bold text-white">{t.faqHeading}</h2>
-          <div className="mt-6 divide-y divide-white/8 border-y border-white/8">
+          <div className="mt-6 divide-y divide-white/8 border-y border-edge-hairline">
             {post.faq.map((entry, i) => (
               <div key={i} className="py-5">
                 <h3 className="font-semibold text-white">{entry.question}</h3>
@@ -133,7 +133,7 @@ export default function PostBody({
               <Link
                 key={tag.slug}
                 href={`${blogBasePath(language)}/tag/${tag.slug}`}
-                className="inline-flex items-center rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-neutral-300 transition-colors hover:border-accent-gold/40 hover:text-accent-gold"
+                className="inline-flex items-center rounded-full border border-edge bg-white/[0.04] px-3 py-1 text-micro font-semibold text-neutral-300 transition-colors hover:border-accent-gold/40 hover:text-accent-gold"
               >
                 {language === "ar" ? tag.name_ar : tag.name_en}
               </Link>
@@ -143,7 +143,7 @@ export default function PostBody({
       )}
 
       {post.sources?.length > 0 && (
-        <section className="mt-12 rounded-2xl border border-white/8 bg-white/[0.02] p-6">
+        <section className="mt-12 rounded-2xl border border-edge-hairline bg-white/[0.02] p-6">
           <h2 className="font-heading text-sm font-bold tracking-[0.18em] text-neutral-300">{t.sourcesHeading}</h2>
           <ul className="mt-4 space-y-3 text-xs leading-relaxed text-neutral-500">
             {post.sources.map((source, i) => (

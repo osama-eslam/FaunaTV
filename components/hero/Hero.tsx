@@ -230,7 +230,7 @@ export default function Hero({
         className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[26rem] sm:h-[30rem]"
         aria-hidden="true"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(85%_100%_at_50%_100%,rgba(201,169,106,0.12)_0%,transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(85%_100%_at_50%_100%,rgb(var(--accent-gold-rgb) / 0.12)_0%,transparent_70%)]" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 via-55% to-transparent" />
       </div>
 
@@ -250,7 +250,7 @@ export default function Hero({
           {t.hero.title}
         </h1>
 
-        <p className="animate-fade-up mt-5 max-w-md text-[14px] leading-[1.9] text-neutral-400 [animation-delay:160ms] md:text-[15.5px]">
+        <p className="animate-fade-up mt-5 max-w-md text-lede leading-body text-neutral-400 [animation-delay:160ms]">
           {t.hero.subtitle}
         </p>
 
@@ -260,14 +260,14 @@ export default function Hero({
             onClick={() => setHeroSearchOpen(true)}
             aria-haspopup="dialog"
             aria-label={t.header.searchAria}
-            className="group relative flex w-full items-center gap-3.5 rounded-full border border-white/15 bg-white/[0.05] px-6 py-4 text-start backdrop-blur-xl transition-all duration-500 ease-[var(--ease-cine)] hover:border-accent-gold/35 hover:bg-white/[0.07] focus-visible:border-accent-gold/60 focus-visible:outline-none"
+            className="group relative flex w-full items-center gap-3.5 rounded-full border border-edge-strong bg-white/[0.05] px-6 py-4 text-start backdrop-blur-xl transition-all duration-500 ease-[var(--ease-cine)] hover:border-accent-gold/35 hover:bg-white/[0.07] focus-visible:border-accent-gold/60 focus-visible:outline-none"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-px rounded-full opacity-0 shadow-[0_0_0_1px_rgba(201,169,106,0.25),0_0_32px_-4px_rgba(201,169,106,0.35)] transition-opacity duration-500 ease-[var(--ease-cine)] group-hover:opacity-100 group-focus-visible:opacity-100"
+              className="pointer-events-none absolute -inset-px rounded-full opacity-0 shadow-[0_0_0_1px_rgb(var(--accent-gold-rgb) / 0.25),0_0_32px_-4px_rgb(var(--accent-gold-rgb) / 0.35)] transition-opacity duration-500 ease-[var(--ease-cine)] group-hover:opacity-100 group-focus-visible:opacity-100"
             />
             <SearchIcon className="h-5 w-5 shrink-0 text-neutral-400 transition-colors duration-300 group-hover:text-accent-gold" />
-            <span className="truncate text-[14.5px] text-neutral-400 transition-colors duration-300 group-hover:text-neutral-300">
+            <span className="truncate text-body text-neutral-400 transition-colors duration-300 group-hover:text-neutral-300">
               {t.hero.searchPlaceholder}
             </span>
           </button>
@@ -286,7 +286,7 @@ export default function Hero({
           </Link>
           <Link
             href="#documentaries"
-            className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-white/20 bg-white/[0.04] px-10 py-[15px] text-sm font-bold text-white/90 backdrop-blur-md transition-all duration-500 ease-[var(--ease-cine)] hover:border-accent-gold/50 hover:bg-accent-gold/[0.07] hover:text-accent-gold hover:shadow-[0_10px_32px_-12px_rgba(201,169,106,0.35)] active:scale-[0.985]"
+            className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-edge-strong bg-white/[0.04] px-10 py-[15px] text-sm font-bold text-white/90 backdrop-blur-md transition-all duration-500 ease-[var(--ease-cine)] hover:border-accent-gold/50 hover:bg-accent-gold/[0.07] hover:text-accent-gold hover:shadow-[0_10px_32px_-12px_rgb(var(--accent-gold-rgb) / 0.35)] active:scale-[0.985]"
           >
             <PlayIcon className="h-3.5 w-3.5" />
             {t.hero.documentariesCta}
@@ -302,7 +302,7 @@ export default function Hero({
       <div className="relative z-20 flex shrink-0 flex-col items-center gap-6 px-6 pb-8 sm:pb-10">
         <HeroStats stats={stats} />
         <span
-          className="flex h-9 w-[22px] justify-center rounded-full border border-white/20"
+          className="flex h-9 w-[22px] justify-center rounded-full border border-edge-strong"
           aria-hidden="true"
         >
           <span className="mt-[8px] block h-1.5 w-1 animate-scroll-bob rounded-full bg-accent-gold" />

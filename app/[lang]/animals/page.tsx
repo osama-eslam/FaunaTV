@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import ContentPage from "@/components/layout/ContentPage";
+import EmptyNotice from "@/components/ui/EmptyNotice";
 import LegalPageShell from "@/components/legal/LegalPageShell";
+import JsonLd from "@/components/seo/JsonLd";
 import AnimalCard from "@/components/blog/AnimalCard";
 import Pagination from "@/components/blog/Pagination";
-import Eyebrow from "@/components/ui/Eyebrow";
 import Link from "@/components/ui/Link";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
@@ -19,10 +21,12 @@ import {
   readStringParam,
   listingPath,
 } from "@/lib/seo/site";
+import { collectionPageGraph } from "@/lib/seo/structuredData";
 import {
   getAnimals,
   getAnimalGroups,
   animalsIndexPath,
+  animalPath,
   ANIMALS_PAGE_SIZE,
   type AnimalList,
 } from "../blog/lib/knowledge";
@@ -118,89 +122,92 @@ export default async function AnimalsIndexPage({
 
   const animals = listing?.animals ?? [];
 
+  // CollectionPage + ItemList + BreadcrumbList for exactly this view. The group
+  // filter and the page number are both part of the path so the markup's URL
+  // matches the canonical this same view declares in generateMetadata — a
+  // JSON-LD `@id` that disagrees with the canonical is markup Google discards.
+  const graph = collectionPageGraph({
+    lang,
+    path: listingPath(PATH, { group, page: page > 1 ? page : undefined }),
+    name: group ? `${t.animalsTitle} — ${group}` : t.animalsTitle,
+    description: clampDescription(t.animalsLede),
+    trail: [{ name: t.animalsTitle }],
+    startPosition: (page - 1) * ANIMALS_PAGE_SIZE + 1,
+    items: animals.map((animal) => ({
+      name: animal.common_name,
+      path: animalPath(lang, animal.translated_slug),
+      image: animal.media?.public_url,
+    })),
+  });
+
   return (
     <LegalPageShell initialFeedData={feed}>
-      <main className="relative z-10 flex-1">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-[0.15]"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 100% at 50% 0%, var(--accent-gold) 0%, transparent 70%)",
-          }}
-        />
+      <JsonLd data={graph} />
+      <ContentPage
+        eyebrow={t.animalsEyebrow}
+        title={t.animalsTitle}
+        lede={t.animalsLede}
+      >
 
-        <div className="relative mx-auto w-full max-w-6xl px-6 pb-28 pt-32 md:px-10 md:pt-44">
-          <header className="max-w-3xl">
-            <Eyebrow label={t.animalsEyebrow} />
-            <h1 className="mt-5 font-heading text-4xl font-black leading-tight text-white md:text-5xl">
-              {t.animalsTitle}
-            </h1>
-            <p className="mt-5 text-base leading-relaxed text-neutral-400">{t.animalsLede}</p>
-          </header>
-
-          {groups.length > 0 && (
-            <nav
-              aria-label={t.animalGroupAll}
-              className="mt-10 flex flex-wrap gap-2 border-b border-white/8 pb-8"
+        {groups.length > 0 && (
+          <nav
+            aria-label={t.animalGroupAll}
+            className="mt-10 flex flex-wrap gap-2 border-b border-edge-hairline pb-8"
+          >
+            <Link
+              href={animalsIndexPath(lang)}
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+                !group
+                  ? "bg-accent-gold text-background"
+                  : "border border-edge text-neutral-300 hover:border-accent-gold/40 hover:text-accent-gold"
+              }`}
             >
+              {t.animalGroupAll}
+            </Link>
+            {groups.map((g) => (
               <Link
-                href={animalsIndexPath(lang)}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
-                  !group
+                key={g.group}
+                href={`${animalsIndexPath(lang)}?group=${encodeURIComponent(g.group)}`}
+                className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition-colors ${
+                  group === g.group
                     ? "bg-accent-gold text-background"
-                    : "border border-white/12 text-neutral-300 hover:border-accent-gold/40 hover:text-accent-gold"
+                    : "border border-edge text-neutral-300 hover:border-accent-gold/40 hover:text-accent-gold"
                 }`}
               >
-                {t.animalGroupAll}
+                {g.group} <span className="opacity-60">({g.count})</span>
               </Link>
-              {groups.map((g) => (
-                <Link
-                  key={g.group}
-                  href={`${animalsIndexPath(lang)}?group=${encodeURIComponent(g.group)}`}
-                  className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition-colors ${
-                    group === g.group
-                      ? "bg-accent-gold text-background"
-                      : "border border-white/12 text-neutral-300 hover:border-accent-gold/40 hover:text-accent-gold"
-                  }`}
-                >
-                  {g.group} <span className="opacity-60">({g.count})</span>
-                </Link>
+            ))}
+          </nav>
+        )}
+
+        {animals.length === 0 ? (
+          <EmptyNotice>{t.animalsEmpty}</EmptyNotice>
+        ) : (
+          <>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {animals.map((animal) => (
+                <AnimalCard key={animal.id} animal={animal} language={lang} />
               ))}
-            </nav>
-          )}
+            </div>
 
-          {animals.length === 0 ? (
-            <p className="mt-16 rounded-2xl border border-white/8 bg-surface px-6 py-14 text-center text-sm text-neutral-400">
-              {t.animalsEmpty}
-            </p>
-          ) : (
-            <>
-              <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {animals.map((animal) => (
-                  <AnimalCard key={animal.id} animal={animal} language={lang} />
-                ))}
-              </div>
-
-              {listing && (
-                <Pagination
-                  page={listing.page}
-                  totalPages={listing.totalPages}
-                  basePath={animalsIndexPath(lang)}
-                  extraQuery={{ group }}
-                  labels={{
-                    previous: getStrings(lang).blog.previous,
-                    next: getStrings(lang).blog.next,
-                    status: getStrings(lang)
-                      .blog.pageStatus.replace("{page}", String(listing.page))
-                      .replace("{total}", String(listing.totalPages)),
-                  }}
-                />
-              )}
-            </>
-          )}
-        </div>
-      </main>
+            {listing && (
+              <Pagination
+                page={listing.page}
+                totalPages={listing.totalPages}
+                basePath={animalsIndexPath(lang)}
+                extraQuery={{ group }}
+                labels={{
+                  previous: getStrings(lang).blog.previous,
+                  next: getStrings(lang).blog.next,
+                  status: getStrings(lang)
+                    .blog.pageStatus.replace("{page}", String(listing.page))
+                    .replace("{total}", String(listing.totalPages)),
+                }}
+              />
+            )}
+          </>
+        )}
+      </ContentPage>
     </LegalPageShell>
   );
 }

@@ -114,7 +114,7 @@ function ErrorsSectionContent() {
                 const stack = e.metadata.stack ? String(e.metadata.stack) : null;
                 const isOpen = expanded === e.id;
                 return (
-                  <li key={e.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+                  <li key={e.id} className="rounded-xl border border-edge bg-white/[0.02] p-3">
                     <button
                       type="button"
                       onClick={() => setExpanded(isOpen ? null : e.id)}
@@ -131,7 +131,7 @@ function ErrorsSectionContent() {
                       </span>
                     </button>
                     {isOpen && stack && (
-                      <pre dir="ltr" className="mt-3 max-h-48 overflow-auto rounded-lg bg-black/40 p-3 text-[11px] text-neutral-400">
+                      <pre dir="ltr" className="mt-3 max-h-48 overflow-auto rounded-lg bg-black/40 p-3 text-micro text-neutral-400">
                         {stack}
                       </pre>
                     )}
@@ -200,7 +200,7 @@ function DatabaseSectionContent() {
         {(s) => (
           <>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div className="relative overflow-hidden rounded-3xl border border-white/10 p-6">
+              <div className="relative overflow-hidden rounded-3xl border border-edge p-6">
                 <div className="card-glass absolute inset-0" aria-hidden="true" />
                 <div className="relative">
                   <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-gold/10 text-accent-gold">
@@ -274,7 +274,7 @@ export default function SystemSecurityPage() {
             </PageSection>
 
             <PageSection id="backup" title="النسخ الاحتياطي" subtitle="إدارة النسخ الاحتياطي التلقائي — قادم قريبًا">
-              <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.02] p-10 text-center">
+              <div className="rounded-3xl border border-dashed border-edge-strong bg-white/[0.02] p-10 text-center">
                 <p className="text-sm text-neutral-400">
                   إدارة النسخ الاحتياطي ليست مُفعَّلة بعد — محجوزة لتحسين مستقبلي. Supabase يحتفظ بنسخ احتياطية تلقائية على مستوى
                   المشروع بشكل مستقل عن هذه اللوحة.

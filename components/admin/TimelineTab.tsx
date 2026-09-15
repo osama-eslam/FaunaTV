@@ -348,7 +348,7 @@ export default function TimelineTab({
                       className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors duration-300 ${
                         editingId === row.id
                           ? "border-accent-gold/50 bg-accent-gold/5"
-                          : "border-white/10 bg-white/[0.03] hover:border-white/20"
+                          : "border-edge bg-white/[0.03] hover:border-edge-strong"
                       }`}
                     >
                       <ReorderControls
@@ -403,7 +403,7 @@ export default function TimelineTab({
             {rows.map((row) => (
               <div key={row.id} className="relative">
                 <span
-                  className="absolute top-1.5 -start-[31px] h-3 w-3 rounded-full bg-accent-gold shadow-[0_0_12px_rgba(201,169,106,0.7)]"
+                  className="absolute top-1.5 -start-[31px] h-3 w-3 rounded-full bg-accent-gold shadow-[0_0_12px_rgb(var(--accent-gold-rgb) / 0.7)]"
                   aria-hidden="true"
                 />
                 <div className="flex flex-wrap items-center gap-2">
@@ -414,7 +414,7 @@ export default function TimelineTab({
                     {row.year}
                   </span>
                   {row.badge && (
-                    <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-[11px] text-neutral-300">
+                    <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-micro text-neutral-300">
                       {row.badge}
                     </span>
                   )}

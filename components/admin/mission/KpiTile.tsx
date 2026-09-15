@@ -24,7 +24,7 @@ export function KpiTile({
   const trendPositive = (trendPercent ?? 0) >= 0;
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-white/10 p-6 transition-transform duration-500 ease-[var(--ease-cine)] hover:-translate-y-0.5">
+    <div className="relative overflow-hidden rounded-3xl border border-edge p-6 transition-transform duration-500 ease-[var(--ease-cine)] hover:-translate-y-0.5">
       <div className="card-glass absolute inset-0" aria-hidden="true" />
       <div className="relative">
         <div className="flex items-center justify-between gap-2">
@@ -36,7 +36,7 @@ export function KpiTile({
           {showTrend && (
             <span
               dir="ltr"
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+              className={`shrink-0 rounded-full px-2 py-0.5 text-micro font-bold ${
                 trendPositive ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300"
               }`}
             >

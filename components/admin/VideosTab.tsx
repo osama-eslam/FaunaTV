@@ -79,19 +79,19 @@ function formatMb(bytes: number): string {
  */
 function FileWeightNotice({ probe }: { probe: ProbeResult }) {
   if (probe.state === "loading") {
-    return <p className="mt-2 text-[11px] text-neutral-500">جارٍ فحص حجم الملف…</p>;
+    return <p className="mt-2 text-micro text-neutral-500">جارٍ فحص حجم الملف…</p>;
   }
   if (probe.state === "error") {
-    return <p className="mt-2 text-[11px] text-amber-300/90">{probe.message}</p>;
+    return <p className="mt-2 text-micro text-amber-300/90">{probe.message}</p>;
   }
 
   const heavy = probe.bytes !== null && probe.bytes > LARGE_FILE_BYTES;
   return (
     <div
-      className={`mt-2 rounded-xl border p-2.5 text-[11px] leading-relaxed ${
+      className={`mt-2 rounded-xl border p-2.5 text-micro leading-relaxed ${
         heavy
           ? "border-amber-400/30 bg-amber-500/[0.06] text-amber-200"
-          : "border-white/10 bg-black/30 text-neutral-400"
+          : "border-edge bg-black/30 text-neutral-400"
       }`}
     >
       <p>
@@ -139,7 +139,7 @@ function SourcePreview({
   return (
     <div
       className={`mt-3 flex items-start gap-4 rounded-2xl border p-3 ${
-        unrecognised ? "border-amber-400/30 bg-amber-500/[0.05]" : "border-white/10 bg-black/40"
+        unrecognised ? "border-amber-400/30 bg-amber-500/[0.05]" : "border-edge bg-black/40"
       }`}
     >
       <span className="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black/60">
@@ -149,7 +149,7 @@ function SourcePreview({
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={poster} alt="معاينة الفيديو" className="h-full w-full object-cover" />
         ) : (
-          <span className="text-[10px] text-neutral-600">لا يوجد غلاف</span>
+          <span className="text-nano text-neutral-600">لا يوجد غلاف</span>
         )}
       </span>
       <div className="min-w-0 text-xs text-neutral-400">
@@ -463,7 +463,7 @@ export default function VideosTab({
                 className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors duration-300 ${
                   editingId === row.id
                     ? "border-accent-gold/50 bg-accent-gold/5"
-                    : "border-white/10 bg-white/[0.03] hover:border-white/20"
+                    : "border-edge bg-white/[0.03] hover:border-edge-strong"
                 }`}
               >
                 <ReorderControls
@@ -473,7 +473,7 @@ export default function VideosTab({
                     void reorder(moveItem(rows.map((r) => r.id), from, to))
                   }
                 />
-                <span className="h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black/40">
+                <span className="h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-edge bg-black/40">
                   {(() => {
                     const thumb = videoThumbnail(
                       row.source_url ?? row.youtube_url,
@@ -501,7 +501,7 @@ export default function VideosTab({
                       ? "الحقوق مُقرّة"
                       : "لم يُسجَّل أساس الحقوق لهذا الفيلم بعد"
                   }
-                  className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                  className={`shrink-0 rounded-full border px-2 py-0.5 text-nano font-bold ${
                     row.license_cleared
                       ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300"
                       : "border-amber-400/30 bg-amber-500/10 text-amber-300"
@@ -629,9 +629,9 @@ export default function VideosTab({
               />
             </AdminField>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+          <div className="rounded-2xl border border-edge bg-black/20 p-4">
             <p className="mb-1 text-xs font-bold text-neutral-300">الفيديو العربي</p>
-            <p className="mb-3 text-[11px] leading-relaxed text-neutral-500">
+            <p className="mb-3 text-micro leading-relaxed text-neutral-500">
               أي منصة أو أي رابط: يوتيوب، فيميو، ديلي موشن، فيسبوك، إنستغرام، تيك توك،
               أرشيف الإنترنت، Bunny، Cloudflare — أو رابط مباشر لملف
               <span dir="ltr"> (.mp4 / .webm / .m3u8)</span>. نتعرّف على المنصة تلقائيًا،
@@ -664,7 +664,7 @@ export default function VideosTab({
                 value={draft.poster_url}
                 onChange={(url) => set("poster_url", url)}
               />
-              <p className="mt-1 text-[11px] text-neutral-500">
+              <p className="mt-1 text-micro text-neutral-500">
                 {source?.thumbnail
                   ? "تُستخرج الصورة تلقائيًا من المنصة — املأ هذا الحقل فقط إن أردت غلافًا مختلفًا."
                   : "هذه المنصة لا توفّر صورة غلاف. بدون غلاف ستُستخدم صورة الأسطورة."}
@@ -675,7 +675,7 @@ export default function VideosTab({
           <div className="rounded-2xl border border-violet-400/20 bg-violet-500/5 p-4">
             <p className="mb-3 flex items-center gap-1.5 text-xs font-bold text-neutral-300">
               English Video
-              <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-1.5 py-0.5 text-[9px] font-black text-violet-300">
+              <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-1.5 py-0.5 text-nano font-black text-violet-300">
                 EN
               </span>
               <span className="font-normal text-neutral-500">
@@ -727,7 +727,7 @@ export default function VideosTab({
             }`}
           >
             <p className="mb-1 text-xs font-bold text-neutral-200">حقوق النشر والترخيص</p>
-            <p className="mb-3 text-[11px] leading-relaxed text-neutral-400">
+            <p className="mb-3 text-micro leading-relaxed text-neutral-400">
               فعّل هذا المفتاح إذا كان لديك ترخيص بيع/عرض تجاري لهذا الفيلم، أو كان
               الفيلم ملكية عامة. هذا إقرار منك يُحفظ مع الفيلم في السجل — لا يفتح
               محتوى ولا يغيّر أي صلاحية.
@@ -782,7 +782,7 @@ export default function VideosTab({
           </div>
 
           {/* Chapters editor */}
-          <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
+          <div className="rounded-2xl border border-edge bg-black/30 p-4">
             <div className="flex items-center justify-between">
               <p className="text-sm font-bold text-foreground">فصول الفيديو</p>
               <GhostButton

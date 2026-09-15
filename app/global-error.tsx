@@ -58,7 +58,7 @@ export default function GlobalError({
             <button
               type="button"
               onClick={() => unstable_retry()}
-              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-accent-gold px-8 py-3.5 text-sm font-bold text-background shadow-[0_0_24px_-4px_rgba(201,169,106,0.35)] transition-all duration-300 hover:bg-accent-gold-bright"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-accent-gold px-8 py-3.5 text-sm font-bold text-background shadow-[0_0_24px_-4px_rgb(var(--accent-gold-rgb) / 0.35)] transition-all duration-300 hover:bg-accent-gold-bright"
             >
               إعادة المحاولة
             </button>
@@ -68,7 +68,7 @@ export default function GlobalError({
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full border border-white/12 px-8 py-3.5 text-sm font-bold text-neutral-200 transition-colors duration-300 hover:border-accent-gold/40 hover:text-accent-gold"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full border border-edge px-8 py-3.5 text-sm font-bold text-neutral-200 transition-colors duration-300 hover:border-accent-gold/40 hover:text-accent-gold"
             >
               العودة إلى الرئيسية
             </a>

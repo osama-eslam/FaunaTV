@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbList } from "@/lib/seo/structuredData";
 import Link from "@/components/ui/Link";
 import Badge from "@/components/ui/Badge";
 import RelatedRail from "@/components/blog/RelatedRail";
@@ -86,7 +87,7 @@ function AnimalSide({ animal, language }: { animal: AnimalSummary | null; langua
   if (!animal) return <div className="flex-1" />;
   return (
     <Link href={animalPath(language, animal.translated_slug)} className="group flex-1">
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-white/8 bg-white/[0.03]">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-edge-hairline bg-white/[0.03]">
         {animal.media?.public_url ? (
           <Image
             src={animal.media.public_url}
@@ -136,19 +137,32 @@ export default async function ComparisonProfilePage({ params }: { params: Promis
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": `${canonical}#comparison`,
-    name: comparison.title,
-    description: comparison.seo_description ?? comparison.summary,
-    url: canonical,
-    image: comparison.media?.public_url ?? undefined,
-    about: [comparison.animal_a, comparison.animal_b]
-      .filter((a): a is AnimalSummary => Boolean(a))
-      .map((a) => ({
-        "@type": "Thing",
-        name: a.common_name,
-        alternateName: a.scientific_name ?? undefined,
-      })),
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${canonical}#comparison`,
+        name: comparison.title,
+        description: comparison.seo_description ?? comparison.summary,
+        url: canonical,
+        image: comparison.media?.public_url ?? undefined,
+        breadcrumb: { "@id": `${canonical}#breadcrumb` },
+        about: [comparison.animal_a, comparison.animal_b]
+          .filter((a): a is AnimalSummary => Boolean(a))
+          .map((a) => ({
+            "@type": "Thing",
+            name: a.common_name,
+            alternateName: a.scientific_name ?? undefined,
+          })),
+      },
+      breadcrumbList(
+        lang,
+        [
+          { name: getStrings(lang).knowledge.compareTitle, path: "/compare" },
+          { name: comparison.title },
+        ],
+        `${canonical}#breadcrumb`
+      ),
+    ],
   };
 
   return (
@@ -168,7 +182,7 @@ export default async function ComparisonProfilePage({ params }: { params: Promis
         <article className="relative mx-auto w-full max-w-4xl px-6 pb-28 pt-32 md:px-10 md:pt-44">
           <Link
             href={compareIndexPath(lang)}
-            className="text-[11px] font-bold tracking-[0.28em] text-accent-gold transition-opacity hover:opacity-70"
+            className="text-micro font-bold tracking-[0.28em] text-accent-gold transition-opacity hover:opacity-70"
           >
             {t.compareTitle}
           </Link>
@@ -206,7 +220,7 @@ export default async function ComparisonProfilePage({ params }: { params: Promis
           <ProseSection text={comparison.body} />
 
           {comparison.sources.length > 0 && (
-            <section className="mt-12 rounded-2xl border border-white/8 bg-white/[0.02] p-6">
+            <section className="mt-12 rounded-2xl border border-edge-hairline bg-white/[0.02] p-6">
               <h2 className="font-heading text-sm font-bold tracking-[0.18em] text-neutral-300">Sources</h2>
               <ul className="mt-4 space-y-3 text-xs leading-relaxed text-neutral-500">
                 {comparison.sources.map((source, i) => (

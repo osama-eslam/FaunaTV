@@ -51,10 +51,10 @@ export default function LegalDocumentScreen({
         }}
       />
 
-      <div className="relative mx-auto w-full max-w-7xl px-6 pb-24 pt-32 md:px-10 md:pt-40">
+      <div className="relative wide-container pb-24 pt-32 md:pt-40">
         {/* Breadcrumbs — a real <nav>/<ol>, matching the archive's pattern */}
         <nav aria-label={t.breadcrumbs.nav} className="mb-8">
-          <ol className="flex flex-wrap items-center gap-2 text-[12.5px] font-medium">
+          <ol className="flex flex-wrap items-center gap-2 text-caption font-medium">
             <li>
               <NextLink
                 href={withLang("/", lang)}
@@ -92,7 +92,7 @@ export default function LegalDocumentScreen({
               aria-hidden="true"
               className="h-px w-14 bg-gradient-to-l from-accent-gold to-transparent"
             />
-            <span className="text-[12px] font-bold tracking-[0.28em] text-accent-gold">
+            <span className="text-caption font-bold tracking-[0.28em] text-accent-gold">
               {t.legal.hubEyebrow}
             </span>
           </div>
@@ -101,11 +101,11 @@ export default function LegalDocumentScreen({
             {content.title}
           </h1>
 
-          <p className="mt-6 text-[15px] leading-[1.95] text-neutral-400 md:text-lg">
+          <p className="mt-6 text-body leading-[1.95] text-neutral-400 md:text-lg">
             {content.summary}
           </p>
 
-          <p className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[12.5px] text-neutral-400">
+          <p className="mt-7 inline-flex items-center gap-2 rounded-full border border-edge bg-white/[0.03] px-4 py-2 text-caption text-neutral-400">
             <ClockIcon className="h-3.5 w-3.5 text-accent-gold/70" />
             <span>{t.legal.updatedLabel}</span>
             <time dateTime={doc.updated} className="font-semibold text-neutral-200">
@@ -123,7 +123,7 @@ export default function LegalDocumentScreen({
               <section key={section.id} aria-labelledby={section.id} className="scroll-mt-28">
                 <h2
                   id={section.id}
-                  className="scroll-mt-28 font-heading text-2xl leading-tight font-black text-white md:text-[28px]"
+                  className="scroll-mt-28 font-heading text-h3 leading-heading font-black text-white"
                 >
                   {section.heading}
                 </h2>
@@ -132,7 +132,7 @@ export default function LegalDocumentScreen({
                 </div>
 
                 {section.subsections?.map((sub) => (
-                  <div key={sub.id} className="mt-8 border-s-2 border-white/10 ps-5 md:ps-6">
+                  <div key={sub.id} className="mt-8 border-s-2 border-edge ps-5 md:ps-6">
                     <h3
                       id={sub.id}
                       className="scroll-mt-28 font-heading text-lg font-bold text-white md:text-xl"
@@ -158,19 +158,19 @@ export default function LegalDocumentScreen({
 
         {/* Related documents */}
         {related.length > 0 && (
-          <section aria-labelledby="related-documents" className="mt-24 border-t border-white/10 pt-14">
+          <section aria-labelledby="related-documents" className="mt-24 border-t border-edge pt-14">
             <div className="flex items-center gap-3">
               <span
                 aria-hidden="true"
                 className="h-px w-10 bg-gradient-to-l from-accent-gold/45 to-transparent"
               />
-              <span className="text-[11px] font-bold tracking-[0.26em] text-accent-gold/70">
+              <span className="text-micro font-bold tracking-[0.26em] text-accent-gold/70">
                 {t.legal.relatedEyebrow}
               </span>
             </div>
             <h2
               id="related-documents"
-              className="mt-3 font-heading text-2xl font-black text-white md:text-[28px]"
+              className="mt-3 font-heading text-h3 font-black text-white"
             >
               {t.legal.relatedTitle}
             </h2>
@@ -180,15 +180,15 @@ export default function LegalDocumentScreen({
                 <li key={item.slug}>
                   <NextLink
                     href={withLang(legalPath(item.slug), lang)}
-                    className="group flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-all duration-300 hover:border-accent-gold/40 hover:bg-accent-gold/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60"
+                    className="group flex h-full flex-col rounded-2xl border border-edge bg-white/[0.02] p-5 transition-all duration-300 hover:border-accent-gold/40 hover:bg-accent-gold/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60"
                   >
-                    <span className="font-heading text-[15px] font-bold text-white transition-colors duration-300 group-hover:text-accent-gold">
+                    <span className="font-heading text-body font-bold text-white transition-colors duration-300 group-hover:text-accent-gold">
                       {item.content[lang].short}
                     </span>
-                    <span className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-neutral-500">
+                    <span className="mt-2 line-clamp-3 text-caption leading-relaxed text-neutral-500">
                       {item.content[lang].summary}
                     </span>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-accent-gold/80">
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-caption font-semibold text-accent-gold/80">
                       {t.legal.readDocument}
                       <ChevronIcon direction="left" className="h-3 w-3" />
                     </span>

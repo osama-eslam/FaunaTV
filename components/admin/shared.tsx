@@ -239,7 +239,7 @@ export function LegendAccordionGroup({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition-colors duration-300">
+    <div className="overflow-hidden rounded-2xl border border-edge bg-white/[0.03] transition-colors duration-300">
       <button
         type="button"
         aria-expanded={open}
@@ -263,7 +263,7 @@ export function LegendAccordionGroup({
         </span>
       </button>
       {open && (
-        <div className="space-y-3 border-t border-white/10 p-3 ps-6">
+        <div className="space-y-3 border-t border-edge p-3 ps-6">
           {children}
         </div>
       )}

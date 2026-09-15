@@ -85,18 +85,18 @@ export default function LegalDirectory({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={labels.filterPlaceholder}
           aria-label={labels.filterAria}
-          className="w-full rounded-full border border-white/12 bg-white/[0.03] py-3.5 pe-5 ps-12 text-sm text-foreground backdrop-blur-xl transition-colors duration-300 placeholder:text-neutral-500 focus:border-accent-gold/60 focus:outline-none"
+          className="w-full rounded-full border border-edge bg-white/[0.03] py-3.5 pe-5 ps-12 text-sm text-foreground backdrop-blur-xl transition-colors duration-300 placeholder:text-neutral-500 focus:border-accent-gold/60 focus:outline-none"
         />
       </div>
 
       {/* Announced politely so a screen-reader user filtering the list hears
           the result count change without the focus leaving the input. */}
-      <p aria-live="polite" className="mt-3 text-[12.5px] text-neutral-500">
+      <p aria-live="polite" className="mt-3 text-caption text-neutral-500">
         {(total === 1 ? labels.count.one : labels.count.other).replace("{n}", String(total))}
       </p>
 
       {total === 0 ? (
-        <p className="mt-12 rounded-2xl border border-dashed border-white/12 bg-white/[0.02] px-6 py-10 text-center text-sm text-neutral-400">
+        <p className="mt-12 rounded-2xl border border-dashed border-edge bg-white/[0.02] px-6 py-10 text-center text-sm text-neutral-400">
           {labels.noResults}
         </p>
       ) : (
@@ -105,7 +105,7 @@ export default function LegalDirectory({
             <section key={group.id} aria-labelledby={`group-${group.id}`}>
               <h2
                 id={`group-${group.id}`}
-                className="font-heading text-2xl font-black text-white md:text-[28px]"
+                className="font-heading text-h3 font-black text-white"
               >
                 {group.title}
               </h2>
@@ -118,15 +118,15 @@ export default function LegalDirectory({
                   <li key={entry.slug}>
                     <NextLink
                       href={withLang(legalPath(entry.slug), lang)}
-                      className="group flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-gold/40 hover:bg-accent-gold/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60 md:p-6"
+                      className="group flex h-full flex-col rounded-2xl border border-edge bg-white/[0.02] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-gold/40 hover:bg-accent-gold/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60 md:p-6"
                     >
                       <span className="font-heading text-base font-bold text-white transition-colors duration-300 group-hover:text-accent-gold">
                         {entry.short}
                       </span>
-                      <span className="mt-2.5 flex-1 text-[13.5px] leading-[1.75] text-neutral-500">
+                      <span className="mt-2.5 flex-1 text-caption leading-[1.75] text-neutral-500">
                         {entry.summary}
                       </span>
-                      <span className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-accent-gold/80">
+                      <span className="mt-5 inline-flex items-center gap-1.5 text-caption font-semibold text-accent-gold/80">
                         <ChevronIcon direction="left" className="h-3 w-3" />
                       </span>
                     </NextLink>

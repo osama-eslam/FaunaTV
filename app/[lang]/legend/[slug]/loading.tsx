@@ -9,7 +9,7 @@ export default function Loading() {
           <div className="skeleton h-6 w-48 rounded-md" />
         </div>
       </div>
-      <div className="mx-auto mt-14 w-full max-w-7xl space-y-6 px-4 pb-24 sm:px-6 lg:px-8">
+      <div className="wide-container mt-14 space-y-6 pb-24">
         <div className="skeleton h-10 w-56 rounded-lg" />
         <div className="skeleton h-48 rounded-3xl" />
         <div className="skeleton h-48 rounded-3xl" />

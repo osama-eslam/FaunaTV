@@ -22,7 +22,7 @@ export default function AccessDeniedPage() {
             "radial-gradient(ellipse 60% 45% at 50% 0%, rgba(239,68,68,0.25) 0%, transparent 65%)",
         }}
       />
-      <div className="relative w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-8 shadow-2xl backdrop-blur-xl">
+      <div className="relative w-full max-w-md rounded-3xl border border-edge bg-white/[0.03] p-8 shadow-2xl backdrop-blur-xl">
         <h1 className="font-heading text-2xl font-black text-red-300">
           الصفحة غير متاحة — غير مصرّح لك
         </h1>

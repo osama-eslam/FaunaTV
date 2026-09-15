@@ -17,7 +17,7 @@ export default function LegendRelated({ items }: { items: ShelfCardData[] }) {
 
   return (
     <section className="relative py-16 md:py-24">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="wide-container">
         <header className="mb-10 flex items-end justify-between gap-6 md:mb-14">
           <SectionHeading
             className="min-w-0"

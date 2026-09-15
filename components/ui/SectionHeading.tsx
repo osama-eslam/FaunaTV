@@ -1,24 +1,37 @@
+import Eyebrow from "./Eyebrow";
+
+/**
+ * The heading block that opens every content section: gold eyebrow, title,
+ * optional subtitle.
+ *
+ * The three scales used to hard-code their own font sizes — `text-2xl
+ * md:text-[28px]`, `text-3xl md:text-[36px]`, `text-4xl md:text-6xl` — which
+ * is three unrelated pairs of numbers and two breakpoint jumps per heading.
+ * They now name a step on the shared fluid scale instead, so a section title
+ * is the same size wherever it appears and grows continuously with the
+ * viewport rather than snapping at `md`.
+ *
+ * The eyebrow is delegated to <Eyebrow> rather than reimplemented here; see
+ * the note in that file about the three copies this consolidates.
+ */
 const SCALE = {
   compact: {
     gap: "mb-2.5",
-    eyebrow: "text-[10px] font-bold tracking-[0.24em] text-accent-gold/70",
-    dash: "h-px w-8 bg-gradient-to-l from-accent-gold/45 to-transparent",
-    title: "font-heading text-2xl leading-tight font-black text-white md:text-[28px]",
-    subtitleWrap: "mt-2 text-sm leading-relaxed text-neutral-400",
+    eyebrow: "sm",
+    title: "text-h3",
+    subtitle: "mt-2 text-caption leading-body text-neutral-400",
   },
   standard: {
     gap: "mb-3",
-    eyebrow: "text-[11px] font-bold tracking-[0.26em] text-accent-gold/70",
-    dash: "h-px w-10 bg-gradient-to-l from-accent-gold/45 to-transparent",
-    title: "font-heading text-3xl leading-tight font-black text-white md:text-[36px]",
-    subtitleWrap: "mt-3 text-sm leading-relaxed text-neutral-400",
+    eyebrow: "md",
+    title: "text-h2",
+    subtitle: "mt-3 text-body leading-body text-neutral-400",
   },
   headline: {
     gap: "mb-5",
-    eyebrow: "text-[12px] font-bold tracking-[0.28em] text-accent-gold",
-    dash: "h-px w-14 bg-gradient-to-l from-accent-gold to-transparent",
-    title: "font-heading text-4xl leading-[1.2] font-black text-white md:text-6xl",
-    subtitleWrap: "mt-5 max-w-2xl text-sm leading-[2] text-neutral-400 md:text-base",
+    eyebrow: "lg",
+    title: "text-display",
+    subtitle: "mt-5 max-w-2xl text-lede leading-body text-neutral-400",
   },
 } as const;
 
@@ -39,14 +52,11 @@ export default function SectionHeading({
 
   return (
     <div className={className}>
-      <div className={`flex items-center gap-3 ${s.gap}`}>
-        <span aria-hidden="true" className={s.dash} />
-        <span className={s.eyebrow}>{eyebrow}</span>
-      </div>
+      <Eyebrow label={eyebrow} size={s.eyebrow} className={s.gap} />
 
-      <h2 className={s.title}>{title}</h2>
+      <h2 className={`font-heading font-black leading-heading text-white ${s.title}`}>{title}</h2>
 
-      {subtitle && <p className={s.subtitleWrap}>{subtitle}</p>}
+      {subtitle && <p className={s.subtitle}>{subtitle}</p>}
     </div>
   );
 }

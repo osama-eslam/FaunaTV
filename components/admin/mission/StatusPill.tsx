@@ -35,7 +35,7 @@ export function StatusPill({
       />
       <div className="min-w-0">
         <p className="truncate text-xs font-bold text-white">{label}</p>
-        <p className="truncate text-[10px] opacity-80">
+        <p className="truncate text-nano opacity-80">
           {STATUS_LABELS[status]}
           {latencyMs != null && ` · ${latencyMs}ms`}
         </p>

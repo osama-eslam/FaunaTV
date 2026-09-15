@@ -334,6 +334,40 @@ export function BookIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
+/**
+ * Comparisons. A balance scale — two pans hanging from a beam — because the
+ * comparisons section is explicitly about weighing documented evidence, not
+ * about declaring a winner. Solid bowls so it reads clearly at 20px and below.
+ */
+export function ScaleIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">
+      <path d="M3 6h18" strokeLinecap="round" />
+      <path d="M12 6v15" strokeLinecap="round" />
+      <path d="M12 21h6.5" strokeLinecap="round" />
+      <path d="M4 6v3" strokeLinecap="round" />
+      <path d="M20 6v3" strokeLinecap="round" />
+      <path d="M1.8 9a2.2 2.2 0 0 0 4.4 0" strokeLinecap="round" />
+      <path d="M17.8 9a2.2 2.2 0 0 0 4.4 0" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * Events. A page-a-day calendar — the events hub is organized around dated,
+ * documented moments in wildlife history, so the glyph is a date, not a
+ * generic document.
+ */
+export function CalendarIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+      <path d="M3.5 9.5h17" strokeLinecap="round" />
+      <path d="M8 3v4M16 3v4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function CheckIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className={className} aria-hidden="true">

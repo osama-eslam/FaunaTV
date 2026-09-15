@@ -99,14 +99,14 @@ export default function LegalConsent({
             showError ? "outline outline-2 outline-offset-2 outline-red-400/70" : ""
           }`}
         />
-        <span className="text-[12.5px] leading-[1.85] text-neutral-400">
+        <span className="text-caption leading-[1.85] text-neutral-400">
           {c.registerLead} {links}
           {c.suffix}
         </span>
       </label>
 
       {showError && (
-        <p id={`${id}-error`} role="alert" className="mt-2 ps-7 text-[12.5px] text-red-300">
+        <p id={`${id}-error`} role="alert" className="mt-2 ps-7 text-caption text-red-300">
           {c.required}
         </p>
       )}

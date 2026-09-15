@@ -110,14 +110,14 @@ export default async function LegalHubPage({
           }}
         />
 
-        <div className="relative mx-auto w-full max-w-7xl px-6 pb-28 pt-32 md:px-10 md:pt-44">
+        <div className="wide-container relative pb-28 pt-32 md:pt-44">
           <header className="max-w-3xl">
             <div className="flex items-center gap-3">
               <span
                 aria-hidden="true"
                 className="h-px w-14 bg-gradient-to-l from-accent-gold to-transparent"
               />
-              <span className="text-[12px] font-bold tracking-[0.28em] text-accent-gold">
+              <span className="text-caption font-bold tracking-[0.28em] text-accent-gold">
                 {t.legal.hubEyebrow}
               </span>
             </div>
@@ -126,11 +126,11 @@ export default async function LegalHubPage({
               {t.legal.hubTitle}
             </h1>
 
-            <p className="mt-6 text-[15px] leading-[1.95] text-neutral-400 md:text-lg">
+            <p className="mt-6 text-body leading-[1.95] text-neutral-400 md:text-lg">
               {t.legal.hubSubtitle}
             </p>
 
-            <p className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[12.5px] text-neutral-400">
+            <p className="mt-7 inline-flex items-center gap-2 rounded-full border border-edge bg-white/[0.03] px-4 py-2 text-caption text-neutral-400">
               <ClockIcon className="h-3.5 w-3.5 text-accent-gold/70" />
               <span>{t.legal.lastReviewed}</span>
               <time dateTime={updated} className="font-semibold text-neutral-200">

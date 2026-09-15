@@ -22,7 +22,7 @@ export default function HomeCTA({ legendsCount }: { legendsCount: number }) {
       <div className="relative mx-auto max-w-2xl px-6">
         <div className="mb-6 flex items-center justify-center gap-3">
           <span className="h-px w-12 bg-gradient-to-l from-accent-gold/70 to-transparent" />
-          <span className="text-[10px] font-bold tracking-[0.32em] text-accent-gold/90">
+          <span className="text-nano font-bold tracking-[0.32em] text-accent-gold/90">
             {t.home.cta.eyebrow}
           </span>
           <span className="h-px w-12 bg-gradient-to-r from-accent-gold/70 to-transparent" />

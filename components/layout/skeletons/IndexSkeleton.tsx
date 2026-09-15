@@ -30,7 +30,7 @@ export default function IndexSkeleton({
 
   return (
     <div className="relative z-10 flex-1" aria-busy="true" aria-label="Loading">
-      <div className="relative mx-auto w-full max-w-6xl px-6 pb-28 pt-32 md:px-10 md:pt-44">
+      <div className="relative reading-container pb-28 pt-32 md:pt-44">
         <div className="max-w-3xl">
           <div className="skeleton h-4 w-24 rounded-md" />
           <div className="skeleton mt-5 h-11 w-72 rounded-lg md:h-12 md:w-96" />
@@ -38,7 +38,7 @@ export default function IndexSkeleton({
         </div>
 
         {showPills && (
-          <div className="mt-10 flex flex-wrap gap-2 border-b border-white/8 pb-8">
+          <div className="mt-10 flex flex-wrap gap-2 border-b border-edge-hairline pb-8">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="skeleton h-8 w-24 rounded-full" />
             ))}
@@ -47,7 +47,7 @@ export default function IndexSkeleton({
 
         <div className={`mt-10 grid gap-6 sm:grid-cols-2 ${gridColsClass}`}>
           {Array.from({ length: cards }).map((_, i) => (
-            <div key={i} className="overflow-hidden rounded-2xl border border-white/8 bg-surface">
+            <div key={i} className="overflow-hidden rounded-2xl border border-edge-hairline bg-surface">
               <div className="skeleton aspect-[4/3] w-full" />
               <div className="space-y-2.5 p-4">
                 <div className="skeleton h-4 w-3/4 rounded-md" />

@@ -80,7 +80,7 @@ export default function ConfirmDialog({
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border border-white/10 bg-background/95 p-6 shadow-2xl backdrop-blur-xl"
+            className="w-full max-w-md rounded-3xl border border-edge bg-background/95 p-6 shadow-2xl backdrop-blur-xl"
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="dialog-title"
@@ -95,7 +95,7 @@ export default function ConfirmDialog({
               <button
                 type="button"
                 onClick={onCancel}
-                className="rounded-full border border-white/15 bg-white/5 px-5 py-2 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:text-foreground"
+                className="rounded-full border border-edge-strong bg-white/5 px-5 py-2 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:text-foreground"
               >
                 إلغاء
               </button>

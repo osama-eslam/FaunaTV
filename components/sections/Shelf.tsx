@@ -37,7 +37,7 @@ export default function Shelf({
 
   return (
     <section id={id} ref={revealRef} className="reveal relative scroll-mt-24 py-11 md:py-14">
-      <div className="mx-auto w-full max-w-[1500px] px-6 md:px-10">
+      <div className="page-container">
         <header className="mb-6 flex items-end justify-between gap-6">
           <SectionHeading className="min-w-0" eyebrow={eyebrow} title={title} subtitle={subtitle} />
           {trailingLabel && (

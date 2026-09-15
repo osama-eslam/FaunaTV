@@ -480,6 +480,9 @@ export function getSiteSections(feed: HomeFeed, lang: Language): { id: string; t
   if (feed.mixedDiscover.length > 0) items.push({ id: "discover", title: nav.discover });
   if (feed.categoryBanners.length > 0) items.push({ id: "worlds", title: nav.worlds });
   if (feed.documentaryShelf.length > 0) items.push({ id: "documentaries", title: nav.documentaries });
+  // The knowledge hub wraps live sections (encyclopedia / comparisons /
+  // events) rather than a dynamic shelf, so it is always reachable.
+  items.push({ id: "knowledge", title: nav.knowledge });
   return items;
 }
 

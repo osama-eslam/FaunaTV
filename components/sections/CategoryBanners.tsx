@@ -25,7 +25,7 @@ export default function CategoryBanners({ banners }: { banners: CategoryBanner[]
     <section id="worlds" className="relative scroll-mt-24 border-t border-white/[0.04] py-16 md:py-20">
       <div
         ref={revealRef}
-        className="reveal mx-auto w-full max-w-[1500px] px-6 md:px-10"
+        className="reveal page-container"
       >
         <SectionHeading
           className="mb-10 md:mb-14"

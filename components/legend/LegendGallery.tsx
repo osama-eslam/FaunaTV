@@ -39,7 +39,7 @@ export default function LegendGallery({ chapters }: { chapters: LegendPageData["
 
   return (
     <section className="relative py-16 md:py-24">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="wide-container">
         <Eyebrow label={t.legendPage.gallery.eyebrow} className="mb-10 md:mb-14" />
 
         <div
@@ -49,7 +49,7 @@ export default function LegendGallery({ chapters }: { chapters: LegendPageData["
           {images.map(([url, title], i) => (
             <div
               key={url}
-              className={`reveal-stagger group relative overflow-hidden rounded-2xl border border-white/10 shadow-[var(--shadow-cine-sm)] transition-shadow duration-500 ease-[var(--ease-cine)] hover:shadow-[var(--shadow-cine-md)] ${
+              className={`reveal-stagger group relative overflow-hidden rounded-2xl border border-edge shadow-[var(--shadow-cine-sm)] transition-shadow duration-500 ease-[var(--ease-cine)] hover:shadow-[var(--shadow-cine-md)] ${
                 revealed ? "reveal-in" : ""
               } ${SPAN_PATTERN[i % SPAN_PATTERN.length]}`}
               style={{ "--stagger-index": Math.min(i, 8) } as CSSProperties}

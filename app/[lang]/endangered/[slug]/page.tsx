@@ -76,7 +76,10 @@ export default async function EndangeredDetailPage({ params }: { params: Promise
 
   return (
     <LegalPageShell initialFeedData={feed}>
-      <JsonLd data={buildJsonLd(post, canonicalUrl(endangeredPath(lang, post.slug)))} />
+      <JsonLd data={buildJsonLd(post, canonicalUrl(endangeredPath(lang, post.slug)), {
+          name: getStrings(lang).knowledge.endangeredTitle,
+          path: "/endangered",
+        })} />
 
       <main className="relative z-10 flex-1">
         <div

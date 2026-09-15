@@ -34,12 +34,12 @@ export default function HeroStats({
           <div className="text-center">
             <div
               dir="ltr"
-              className="font-heading text-2xl leading-none font-black text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.9)] sm:text-[28px]"
+              className="font-heading text-h3 leading-none font-black text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.9)]"
             >
               <StatValue target={item.value} />
               <span className="text-accent-gold">+</span>
             </div>
-            <div className="mt-2 text-[10.5px] font-semibold tracking-[0.14em] text-neutral-400 sm:text-[11.5px]">
+            <div className="mt-2 text-nano font-semibold tracking-[0.14em] text-neutral-400 sm:text-micro">
               {item.label}
             </div>
           </div>

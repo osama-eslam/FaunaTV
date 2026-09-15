@@ -21,6 +21,7 @@ const ar = {
     discover: "استكشف",
     worlds: "العوالم",
     documentaries: "الوثائقيات",
+    knowledge: "المعرفة",
   },
   header: {
     homeAria: "فاونا تيفي — الصفحة الرئيسية",
@@ -142,6 +143,27 @@ const ar = {
       description: (count: number) => `${count} أسطورة موثّقة تنتظر من يكتشف قصتها الكاملة.`,
       exploreCta: "استكشف الأساطير",
       documentariesCta: "شاهد الوثائقيات",
+    },
+    knowledge: {
+      eyebrow: "منصة المعرفة",
+      title: "مكتبة المعرفة البرية",
+      subtitle:
+        "موسوعة موثّقة ومقارنات وأحداث بارزة في الحياة البرية — بعيدة عن العناوين المثيرة، قريبة من العلم الموثّق.",
+      animals: {
+        label: "دليل الحيوانات",
+        lede: "ملفات موثّقة لكل كائن — التصنيف، والموئل، والسلوك، والقياسات الحقيقية كما توثّقها المصادر العلمية.",
+        cta: "تصفّح الموسوعة",
+      },
+      compare: {
+        label: "مقارنات الحيوانات",
+        lede: "مواجهات علمية بين الأنواع المتقاربة، تُرتَّب وفق قياسات موثّقة تكشف الفروق الحقيقية بلا ضجيج.",
+        cta: "شاهد المقارنات",
+      },
+      events: {
+        label: "أحداث برية مشهورة",
+        lede: "وقائع صارت جزءًا من تاريخ الحياة البرية، موثّقة بالزمان والمكان والأثر.",
+        cta: "استكشف الأحداث",
+      },
     },
   },
   shelfRow: { prev: "السابق", next: "التالي" },
@@ -582,6 +604,7 @@ const en = {
     discover: "Discover",
     worlds: "Worlds",
     documentaries: "Documentaries",
+    knowledge: "Knowledge",
   },
   header: {
     homeAria: "FaunaTV — Home",
@@ -685,6 +708,27 @@ const en = {
       description: (count: number) => `${count} documented legends await whoever discovers their full story.`,
       exploreCta: "Explore the Legends",
       documentariesCta: "Watch Documentaries",
+    },
+    knowledge: {
+      eyebrow: "Knowledge Hub",
+      title: "Wildlife Knowledge Library",
+      subtitle:
+        "A documented encyclopedia, species comparisons, and major events in wildlife history — built from verified science, never from sensational headlines.",
+      animals: {
+        label: "Animal Guide",
+        lede: "Documented profiles for every species: taxonomy, habitat, behaviour and real measurements — sourced from scientific records.",
+        cta: "Browse the Encyclopedia",
+      },
+      compare: {
+        label: "Animal Comparisons",
+        lede: "Head-to-head wildlife comparisons organised around documented measurements, revealing the real differences without manufactured drama.",
+        cta: "See the Comparisons",
+      },
+      events: {
+        label: "Famous Wildlife Events",
+        lede: "Documented moments that shaped how science and the public understand wildlife — by date, place and impact.",
+        cta: "Explore the Events",
+      },
     },
   },
   shelfRow: { prev: "Previous", next: "Next" },

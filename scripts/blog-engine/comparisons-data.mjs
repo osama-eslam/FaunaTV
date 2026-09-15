@@ -2058,46 +2058,7 @@ export const COMPARISONS = [
     },
   },
 
-  // ===========================================================================
-  {
-    slug: "green-anaconda-vs-burmese-python",
-    animalASlug: "green-anaconda",
-    animalBSlug: "burmese-python",
-    imageQueries: ["green anaconda and Burmese python comparison", "Eunectes murinus Python bivittatus", "constrictor snake comparison"],
-    sources: [
-      { title: "IUCN Red List assessments, Eunectes murinus and Python bivittatus", publisher: "IUCN" },
-    ],
-    en: {
-      title: "Green Anaconda vs Burmese Python", slug: "green-anaconda-vs-burmese-python",
-      summary: "Two of the world's heaviest non-venomous constrictor snakes — one a semi-aquatic Amazonian giant and the largest snake by weight, the other a large African-Asian python now infamous as an invasive species in Florida.",
-      keyDifferences:
-        "The green anaconda is the heaviest snake in the world, reaching up to about 227 kg and over 5 metres, while the Burmese python reaches up to about 120 kg and 5.8 metres, and is generally smaller and lighter for its length. The anaconda is semi-aquatic, spending much of its time in South American rivers and swamps where it hunts capybaras, caimans and deer; the Burmese python is more terrestrial and semi-arboreal, found in Southeast Asian forests and, since escaping captivity, in the Florida Everglades. The anaconda's eyes and nostrils sit on top of its head for breathing while submerged, while the Burmese python has a more rounded head with heat-sensing pits along its jaws.",
-      similarities:
-        "Both are non-venomous constrictors that kill prey by coiling around it and squeezing until it suffocates, both grow to immense sizes, and both are capable of taking prey far larger than their own heads.",
-      body:
-        "The green anaconda and Burmese python are both among the world's most massive snakes and both are constrictors, yet they differ in ecology. The anaconda, of the Amazon and Orinoco basins, is the heaviest living snake, and its semi-aquatic life lets it ambush large mammals and even caimans that come to drink at the water's edge. The Burmese python, native to Southeast Asia, is both an impressive constrictor and a major conservation problem where introduced: in southern Florida it has established a large breeding population that preys on native mammals and birds. Both species are classified as threatened in their native ranges — the anaconda is Least Concern but the Burmese python is Vulnerable — yet in Florida the python's invasiveness has made it a target of management rather than protection.",
-      seoTitle: "Green Anaconda vs Burmese Python: Amazon Giant vs Invader",
-      seoDescription: "A factual green anaconda vs Burmese python comparison: heaviest snake versus introduced giant — no fabricated winner.",
-      keywords: ["green anaconda vs burmese python", "constrictor comparison", "giant snake comparison"],
-      imageAlt: "A green anaconda and a Burmese python shown side by side",
-    },
-    ar: {
-      title: "الأناكوندا الخضراء مقابل البايثون البورمي", slug: "green-anaconda-vs-burmese-python",
-      summary: "اثنان من أضخم الثعابين العاصرة غير السامة في العالم — أحدهما عملاق أمازوني شبه مائي وأثقل ثعبان وزنًا، والآخر بايثون آسيوي كبير سيئ الصيت الآن كنوع غازٍ في فلوريدا.",
-      keyDifferences:
-        "الأناكوندا الخضراء أثقل ثعبان في العالم، تصل إلى نحو 227 كجم وأكثر من 5 أمتار، بينما يبلغ البايثون البورمي نحو 120 كجم و5.8 متر، وهو عادة أصغر وأخف لطوله. الأناكوندا شبه مائية، تقضي وقتًا طويلًا في أنهار ومستنقعات أمريكا الجنوبية حيث تصطاد الكابيبارا والكيمن والأيائل؛ البايثون البورمي أكثر أرضية وشبه شجري، يوجد في غابات جنوب شرق آسيا، ومنذ هروبه من الأسر، في إيفرغلادز فلوريدا. عينا الأناكوندا ومنخراها فوق قمة رأسها للتنفس أثناء الغمر، بينما للبايثون البورمي رأس أكثر استدارة بحفر حساسة للحرارة على طول فكيه.",
-      similarities:
-        "كلاهما عاصر غير سام يقتل الفريسة بالالتفاف حولها والضغط حتى تختنق، وكلاهما ينمو إلى أحجام هائلة، وكلاهما قادر على أخذ فريسة أكبر بكثير من رأسه.",
-      body:
-        "الأناكوندا الخضراء والبايثون البورمي كلاهما من أضخم الثعابين في العالم وكلاهما عاصر، ومع ذلك يختلفان في البيئة. الأناكوندا، من حوضي الأمازون وأورينوكو، أثقل ثعبان حي، وحياتها شبه المائية تتيح لها كمين الثدييات الكبيرة وحتى الكيمن التي تأتي لتشرب عند حافة الماء. البايثون البورمي، الأصيل في جنوب شرق آسيا، عاصر مثير للإعجاب ومشكلة حفظ كبرى حيث أُدخل: في جنوب فلوريدا أسس مجتمعًا متكاثرًا كبيرًا يفترس الثدييات والطيور المحلية. كلا النوعين مصنف مهددًا في مداه الأصلي — الأناكوندا «أقل خطورة» لكن البايثون البورمي «معرض للخطر» — ومع ذلك في فلوريدا جعلت غزوية البايثون منه هدفًا للإدارة لا الحماية.",
-      seoTitle: "الأناكوندا الخضراء مقابل البايثون البورمي: عملاق الأمازون مقابل الغازي",
-      seoDescription: "مقارنة واقعية بين الأناكوندا الخضراء والبايثون البورمي: أثقل ثعبان مقابل العملاق المُدخَل — دون فائز مختلق.",
-      keywords: ["الأناكوندا الخضراء مقابل البايثون البورمي", "مقارنة الثعابين العاصرة"],
-      imageAlt: "أناكوندا خضراء وبايثون بورمي معروضان جنبًا إلى جنب",
-    },
-  },
-
-  // ===========================================================================
+// ===========================================================================
   {
     slug: "black-mamba-vs-western-diamondback-rattlesnake",
     animalASlug: "black-mamba",
@@ -2639,7 +2600,207 @@ export const COMPARISONS = [
       seoTitle: "فرس البحر مقابل السمكة الأسد: الأنبوبي اللطيف مقابل الغازي السام",
       seoDescription: "مقارنة واقعية بين فرس البحر والسمكة الأسد: سمكة صغيرة منتصبة أنبوبية الخطم مقابل مفترس مخطّط سام — دون فائز مختلق.",
       keywords: ["فرس البحر مقابل السمكة الأسد", "مقارنة أسماك الشعاب"],
-      imageAlt: "فرس بحر وسمكة أسد معروضان جنبًا إلى جنب",
+imageAlt: "فرس بحر وسمكة أسد معروضان جنبًا إلى جنب",
+    },
+  },
+
+  // ===========================================================================
+  {
+    slug: "african-elephant-vs-asian-elephant",
+    animalASlug: "african-bush-elephant",
+    animalBSlug: "asian-elephant",
+    imageQueries: ["African elephant and Asian elephant comparison", "Loxodonta africana Elephas maximus", "elephant ear size difference"],
+    sources: [
+      { title: "IUCN Red List assessments, Loxodonta africana and Elephas maximus", publisher: "IUCN" },
+      { title: "Elefantoid species comparison", publisher: "San Diego Zoo Wildlife Alliance" },
+    ],
+    en: {
+      title: "African Elephant vs Asian Elephant", slug: "african-elephant-vs-asian-elephant",
+      summary: "The two living branches of the elephant family tree — one the largest land animal on Earth, the other the biggest in Asia — separated by millions of years of evolution and thousands of kilometres, yet far more alike in body and mind than their appearance suggests.",
+      keyDifferences:
+        "The African bush elephant is the larger: documented shoulder height of 2.5–3.4 m and head-body length to 7.5 m, with ears shaped roughly like the African continent and a gently concave back; the Asian elephant stands 2.0–3.2 m at the shoulder, reaches about 5.5–6.4 m in head-body length, and has smaller, rounded ears and a domed or convex back. African elephants (both sexes) normally carry visible tusks, while among Asian elephants tusks are mostly a male trait and many bulls grow none. The African trunk ends in two finger-like tips, the Asian trunk in one. Socially, African bush elephants form tightly matriarch-led family units in which the oldest female leads, whereas Asian elephant societies are looser, smaller 'fission–fusion' groups that split and reunite. Their ranges do not overlap: the African bush elephant lives across sub-Saharan Africa, the Asian elephant in fragmented pockets of South and Southeast Asia.",
+      similarities:
+        "Both are warm-blooded 'pachyderm' proboscideans with a prehensile trunk of tens of thousands of muscles, both communicate partly in infrasound below human hearing, both endure the longest gestation of any mammal (about 18–22 months, with the African slightly longer) and a roughly 60–70-year lifespan, both are powerful swimmers, and both are IUCN-listed Endangered — the African savanna (bush) species since the 2021 split, the Asian elephant for decades.",
+      body:
+        "African and Asian elephants last shared a common ancestor millions of years ago, and the comparison between them is one of the genuinely fascinating in the animal world because the differences are visible at a glance. The African bush elephant holds the title of the largest living land animal, standing higher, longer and heavier than its Asian relative, who is nevertheless Asia's biggest land mammal. The most reliable field marks are the ears — the African's large, continent-shaped ear versus the Asian's smaller, rounded one — the back's line, concave versus domed, and the trunk's tip, which ends in two grasping 'fingers' in the African species and one in the Asian. Behaviourally they echo each other: both form deeply bonded social groups, both learn from their elders, both grieve and both shape the landscape by breaking trails and scattering seeds. What separates them most today is a human story: the Asian elephant lives alongside the densest human populations on Earth and survives on a fraction of its historical range, while the larger African species is hit hardest by the ivory trade, with both classified Endangered.",
+      seoTitle: "African vs Asian Elephant: Key Differences Explained",
+      seoDescription: "A factual African vs Asian elephant comparison: documented size, ears, trunk, tusks, social structure, range and conservation status.",
+      keywords: ["african vs asian elephant", "elephant comparison", "elephant species differences", "asian elephant vs african elephant"],
+      imageAlt: "An African bush elephant and an Asian elephant shown side by side",
+    },
+    ar: {
+      title: "الفيل الأفريقي مقابل الفيل الآسيوي", slug: "african-elephant-vs-asian-elephant",
+      summary: "فرعان على قيد الحياة من شجرة عائلة الفيلة — أحدهما أكبر حيوان بري على وجه الأرض، والآخر أكبر حيوان في آسيا — يفصل بينهما ملايين السنين وآلاف الكيلومترات، ومع ذلك أكثر تشابهًا في الجسد والعقل مما يوحي به مظهرهما.",
+      keyDifferences:
+        "الفيل الأفريقي (فيل السافانا) هو الأكبر: ارتفاع موثق 2.5–3.4 م عند الكتف وطول رأس–جسم يصل 7.5 م، بآذان على شكل خريطة أفريقيا تقريبًا وظهر مقعر بلطف؛ أما الفيل الآسيوي فيقف 2.0–3.2 م عند الكتف ويصل طول رأسه–جسمه نحو 5.5–6.4 م، وله آذان أصغر مستديرة وظهر محدب. تمتلك الفيلة الأفريقية (الإناث والذكور) أنيابًا مرئية عادةً، بينما الأنياب عند الآسيويين صفة ذكورية غالبًا، وكثير من الذكور لا ينمو لهم ناب. وينتهي خرطوم الأفريقي بطرفين إصبعيين، والآسيوي بطرف واحد. اجتماعيًا، تشكل الفيلة الأفريقية وحدات عائلية صارمة تقودها الأنثى الأكبر، بينما مجتمعات الآسيويين مجموعات 'انشطار–اندماج' أصغر وأرخى تفترق وتتجمع. ولا يتداخل مداهما: يعيش الأفريقي عبر أفريقيا جنوب الصحراء، والآسيوي في جيوب متجزأة في جنوب وجنوب شرق آسيا.",
+      similarities:
+        "كلاهما 'كثير المظهر' من رتبة الخرطوميات بخرطوم قابل للإمساك من عشرات آلاف العضلات، ويتواصلان جزئيًا بموجات تحت صوتية دون مجال سمع البشر، ويتحملان أطول حمل عند الثدييات (نحو 18–22 شهرًا، مع ميل الأفريقي للطول)، وعمرًا يبلغ نحو 60–70 عامًا، وكلاهما سبّاح قوي، وكلاهما مدرج «مهددًا بالانقراض» في القائمة الحمراء — النوع الأفريقي (فيل السافانا) منذ تقسيم 2021، والآسيوي منذ عقود.",
+      body:
+        "تقاسم الفيلان الأفريقي والآسيوي سلفًا مشتركًا قبل ملايين السنين، والمقارنة بينهما من أكثر مقارنات عالم الحيوان إمتاعًا لأن الفروق ظاهرة للعين. يحتفظ الفيل الأفريقي بلقب أكبر حيوان بري على وجه الأرض، أطول وأثقل وأعلى من قريبه الآسيوي، الذي يظل مع ذلك أكبر الثدييات البرية في آسيا. أكثر علامات التمييز موثوقية هي الآذان — الأذن الأفريقية الكبيرة على شكل القارة مقابل الأذن الآسيوية الأصغر المستديرة — وخط الظهر، المقعر مقابِل المحدب، وطرف الخرطوم الذي ينتهي بـ'إصبعين' ملتقطين عند الأفريقي وواحد عند الآسيوي. سلوكيًا يعكس كل منهما الآخر: كلاهما يكوّن مجموعات اجتماعية عميقة الترابط، ويتعلم من الكبار، ويحزن، ويشكل المشهد الطبيعي بكسر الممرات ونثر البذور. وما يفرق بينهما اليوم أشد ما يكون قصة بشرية: يعيش الآسيوي وسط أشد تجمعات بشرية اكتظاظًا على الأرض ويبقى على كسر من نطاقه التاريخي، بينما يُصاب الأفريقي الأكبر بشدة من تجارة العاج، وكلاهما مصنف مهددًا بالانقراض.",
+      seoTitle: "الفيل الأفريقي مقابل الفيل الآسيوي: الفروق الأساسية",
+      seoDescription: "مقارنة واقعية بين الفيل الأفريقي والآسيوي: الحجم الموثق والآذان والخرطوم والأنياب والبنية الاجتماعية والمدى وحالة الحفظ.",
+      keywords: ["الأفريقي مقابل الآسيوي الفيل", "مقارنة الفيلة", "فروق أنواع الفيلة", "الفيل الآسيوي مقابل الأفريقي"],
+      imageAlt: "فيل أفريقي وفيل آسيوي معروضان جنبًا إلى جنب",
+    },
+  },
+
+  // ===========================================================================
+  {
+    slug: "ostrich-vs-emu",
+    animalASlug: "ostrich",
+    animalBSlug: "emu",
+    imageQueries: ["ostrich and emu comparison", "Struthio camelus Dromaius novaehollandiae", "large flightless birds ostrich emu"],
+    sources: [
+      { title: "IUCN Red List assessments, Struthio camelus and Dromaius novaehollandiae", publisher: "IUCN / BirdLife" },
+      { title: "Ratite biology comparison", publisher: "Britannica" },
+    ],
+    en: {
+      title: "Ostrich vs Emu", slug: "ostrich-vs-emu",
+      summary: "The two tallest birds on Earth, and the only birds with running, kicking legs built to outrun lions and dingoes — one Africa's two-toed giant, the other Australia's three-toed speedster, separated by oceans but shaping very similar lives.",
+      keyDifferences:
+        "The ostrich is the largest and tallest living bird: up to 2.8 m tall and 45–156 kg, with two toes, a sprint estimated near 70 km/h, and the largest eggs of any living bird (1.3–1.4 kg each). The emu is the second-tallest bird at up to about 1.9 m and 23–58 kg, has three toes, sprints at about 48 km/h, and lays green eggs of up to about 680 g. The ostrich relies on speed in open country and a kick that can kill a lion; the emu adds strong swimming and a two-metre vertical leap. Their ranges do not overlap — the ostrich is native to sub-Saharan Africa, the emu to Australia — and while the ostrich scatters into loose flocks, the emu is usually seen alone or in small family parties.",
+      similarities:
+        "Both are flightless 'ratite' birds built for running, both defend themselves with powerful kicks, both incubate via the male (the ostrich taking the night shift, the emu the full eight weeks), both feed on plants plus insects, both swallow stones to grind food in the gizzard, and both are IUCN Least Concern with healthy wild populations.",
+      body:
+        "Ostriches and emus never meet in the wild, yet they evolved the same unconventional answer to a life without flight: become a fast, powerful runner. The ostrich, king of the record books, is the taller and heavier — its two-toed foot is the only one of its kind among living birds and springs it along at roughly 70 km/h when fleeing predators, with a kick strong enough to break a lion's skull. The emu, Australia's tallest native bird, is the lighter, shorter sprinter, reaching about 48 km/h, but it adds talents the ostrich never needed: it swims strongly, leaps two metres straight up, and is the only bird with true calf muscles driving its stride. Family duties echo closely: the male ostrich takes the night incubation in the communal nest and both parents raise the chicks, while the male emu single-handedly incubates the clutch for eight weeks, eating almost nothing and losing up to a third of his body weight. Where their records diverge is conservation — an Australian army famously lost a machine-gun cull against the emu in 1932, and both species remain common today, with the Arabian ostrich the only recent extinction in the group.",
+      seoTitle: "Ostrich vs Emu: Size, Speed & Real Differences",
+      seoDescription: "A factual ostrich vs emu comparison: the two tallest birds on Earth, documented height, weight, speed, eggs and incubation roles.",
+      keywords: ["ostrich vs emu", "flightless bird comparison", "ratite comparison", "largest birds"],
+      imageAlt: "An ostrich and an emu shown side by side",
+    },
+    ar: {
+      title: "النعامة مقابل الإيمو", slug: "ostrich-vs-emu",
+      summary: "أطول طائرين على وجه الأرض، والطائران الوحيدان بساقين عدوّتين ركلّيتين صُممتا ليتفوقا على الأسود وكلاب الدنغو — عملاق أفريقيا ذو الإصبعين، وحصان أستراليا السريع ذو الأصابع الثلاثة، تفصل بينهما المحيطات لكنهما يصوغان حياتين متشابهتين جدًا.",
+      keyDifferences:
+        "النعامة أكبر وأطول طائر حي: ارتفاع حتى 2.8 م ووزن 45–156 كجم، بإصبعين، وعدو تقديري قرب 70 كم/س، وأكبر بيض عند أي طائر حي (1.3–1.4 كجم للبيضة). الإيمو ثاني أطول الطيور قدًّ حتى نحو 1.9 م و23–58 كجم، وله ثلاثة أصابع، ويجري بسرعة نحو 48 كم/س، ويضع بيضًا أخضر يصل وزنه نحو 680 جم. تعتمد النعامة على السرعة في الأراضي المفتوحة وركلة تقتل الأسد؛ ويضيف الإيمو سباحة قوية وقفزة عمودية مترين. ولا يتداخل مداهما — النعامة أصيلة في أفريقيا جنوب الصحراء، والإيمو في أستراليا — وبينما تتفرق النعامة في أسراب فضفاضة، يُشاهد الإيمو عادةً منفردًا أو في جماعات عائلية صغيرة.",
+      similarities:
+        "كلاهما طائر 'لاتعري' لا يطير مبني للعدو، ويدافعان عن نفسيهما بركلات قوية، ويقوم الذكر بالحضانة فيهما (النعامة في الوردية الليلية، والإيمو الأسابيع الثمانية كاملة)، ويتغذيان على النباتات والحشرات معًا، ويبتلعان حصوات لطحن الطعام في القانصة، وكلاهما في القائمة الحمراء ضمن «الأقل خطورة» بجمهرات برية سليمة.",
+      body:
+        "لا يلتقي النعام والإيمو في البرية أبدًا، لكنهما توصلا إلى الإجابة غير التقليدية نفسها لحياة بلا طيران: كن عدوًا سريعًا قويًا. النعامة ملكة سجلات الأرقام، أطول وأثقل — قدمها ذات الإصبعين هي الوحيدة من نوعها بين الطيور الحية، تطلقها انطلاقًا بنحو 70 كم/س هربًا من المفترسات، بركلة تكسر جمجمة الأسد. الإيمو، أطول طائر أصلي في أستراليا، هو العدّاء الأخف والأقصر قوامًا، يبلغ نحو 48 كم/س، لكنه يضيف مواهب لم تحتجها النعامة يومًا: يسبح بقوة، ويقفز مترين عموديًا، وهو الطائر الوحيد صاحب عضلات ساق حقيقية تقود خطوته. ويتبادلان أدوار العائلة بصدى قريب: يحضن ذكر النعامة البيض في الوردية الليلية في العش الجماعي ويربي الصغار الأبوان معًا، بينما يحضن ذكر الإيمو البيض منفردًا ثمانية أسابيع، شبه صائم، ويفقد حتى ثلث وزنه. وأما أين تختلف سجلاتهما ففي صونه: جيش أسترالي خسر حملة رشاشات ضد الإيمو عام 1932، وكلاهما ما زال شائعًا اليوم، وكانت النعامة العربية الانقراض الحديثة الوحيدة في المجموعة.",
+      seoTitle: "النعامة مقابل الإيمو: الحجم والسرعة والفروق الحقيقية",
+      seoDescription: "مقارنة واقعية بين النعامة والإيمو: أطول طائرين على الأرض من حيث الارتفاع والوزن والسرعة والبيض وأدوار الحضانة الموثقة.",
+      keywords: ["النعامة مقابل الإيمو", "مقارنة الطيور غير الطائرة", "مقارنة الرتيت", "اكبر الطيور"],
+      imageAlt: "نعامة وإيمو معروضان جنبًا إلى جنب",
+    },
+  },
+
+  // ===========================================================================
+  {
+    slug: "scorpion-vs-tarantula",
+    animalASlug: "fat-tailed-scorpion",
+    animalBSlug: "goliath-birdeater",
+    imageQueries: ["Androctonus australis fat-tailed scorpion", "Goliath birdeater Theraphosa blondi tarantula", "desert scorpion", "tarantula Theraphosa"],
+    sources: [
+      { title: "Androctonus australis venom review", publisher: "Toxicon / ScienceDirect" },
+      { title: "Theraphosa blondi biology", publisher: "Britannica" },
+    ],
+    en: {
+      title: "Scorpion vs Tarantula", slug: "scorpion-vs-tarantula",
+      summary: "Two of the most feared eight-legged predators alive, though the fear is real only from one side: the North African fat-tailed scorpion packs one of the deadliest venoms on Earth, while the Amazon's Goliath birdeater — the biggest spider by weight — is mostly a heavyweight by size.",
+      keyDifferences:
+        "The fat-tailed scorpion (Androctonus australis) reaches about 8–10 cm, is armed with a thick, arched tail ending in a venomous stinger, and carries a neurotoxic, cardiotoxic venom with a mouse LD50 of about 0.32 mg/kg — among the most potent of any scorpion and responsible for more human deaths in North Africa than any other species. The Goliath birdeater (Theraphosa blondi) is far heavier at up to about 175 g with a 9–13 cm body and a 20–30 cm leg span, but its venom is not dangerous to healthy humans; its real defence is flicked clouds of barbed, itching hairs. The scorpion is an old-line ambush hunter of desert nights; the tarantula is a burrow-based ambusher of the Amazonian forest floor. Their ranges do not overlap at all.",
+      similarities:
+        "Both are arachnids (Class Arachnida), both are eight-legged venomous invertebrate predators that hunt insects and small vertebrates, both are principally nocturnal ambush hunters, both defend themselves when cornered, and both are wildly over-feared relative to the actual threat they pose to people outside medical settings.",
+      body:
+        "Scorpions and tarantulas are the two archetypes of the feared 'creepy-crawly', and the honest comparison is bemusing: the scorpion is genuinely one of the most venomous animals alive while the 'giant' spider beside it is medically mild. The fat-tailed scorpion, a stocky North African species, compensates for its modest 10 cm with the enormous muscles of its tail and a sting it can swing over its head in any direction; its venom mixture of neurotoxins, cardiotoxins and myotoxins gives it a reputation as the most deadly scorpion in North Africa. The Goliath birdeater is a physical record-holder instead — the heaviest, longest-bodied spider on Earth, with fangs long enough to bite through a frog's skull, yet its sting-like bite is merely unpleasant to people, and it much prefers flicking irritating hairs at an enemy. Both are small-island predators in ecosystems we never see: scorpions mostly hunt by vibration and touch in the desert dark, tarantulas by the same senses across the rainforest floor. Neither species seeks out humans, and interacting with them safely — or fearing them accurately — depends entirely on knowing which of the two is which.",
+      seoTitle: "Scorpion vs Tarantula: Venom, Size & Real Danger",
+      seoDescription: "A factual scorpion vs tarantula comparison: the deadly fat-tailed scorpion versus the heavy but mild Goliath birdeater — the real venom gap.",
+      keywords: ["scorpion vs tarantula", "scorpion spider comparison", "deadliest scorpion", "goliath birdeater venom"],
+      imageAlt: "A fat-tailed scorpion and a Goliath birdeater tarantula shown side by side",
+    },
+    ar: {
+      title: "العقرب مقابل الرتيلاء", slug: "scorpion-vs-tarantula",
+      summary: "اثنان من أكثر مفترسات ثماني الأرجل إثارة للرعب على قيد الحياة، وإن كان الرعب حقيقيًا من جانب واحد فقط: عقرب شمال أفريقيا صاحب الذيل السميك يحمل أحد أفتك السموم على الأرض، بينما الرتيلاء العملاقة آكلة الطيور في الأمازون — أثقل عنكبوت وزنًا — معظَم قوتها في الحجم لا السمية.",
+      keyDifferences:
+        "العقرب صاحب الذيل السميك (Androctonus australis) يصل إلى نحو 8–10 سم، ومسلح بذيل سميك مقوس ينتهي بحمة لاسعة، ويحمل سمًّا عصبيًا وقلبيًا وعضليًا بقيمة LD50 عند الفأر نحو 0.32 ملجم/كجم — من بين أقوى سموم العقارب وأكثرها تسببًا في وفيات بشرية بشمال أفريقيا من أي نوع آخر. الرتيلاء العملاقة آكلة الطيور (Theraphosa blondi) أثقل بكثير حتى نحو 175 جم، بجسم 9–13 سم وامتداد أرجل 20–30 سم، لكن سمّها غير خطير على إنسان سليم؛ ودفاعها الحقيقي قذف غيمٍ من شعيرات شائكة مثيرة للحكة. العقرب صياد كمين عريق في ليالي الصحراء؛ والرتيلاء صائدة كمين في جحرها بأرضية غابات الأمازون. ومداهما لا يتداخل أصلًا.",
+      similarities:
+        "كلاهما من العنكبوتيات (طائفة Arachnida)، وكلاهما مفترس لا فقاري ثماني الأرجل سام يصطاد الحشرات والفقاريات الصغيرة، وكلاهما صياد كمين ليلي أساسًا، وكلاهما يدافع عن نفسه عند محاصرته، وكلاهما مُفرط في التخويف مقارنة بالتهديد الحقيقي للإنسان خارج السياقات الطبية.",
+      body:
+        "العقارب والرتيلاوات هما النمطان الأولان للدبيب المخيف، والمقارنة الصادقة بينهما مدهشة: فالعقرب سام بشكل حقيقي من أخطر حيوانات الأرض، بينما 'العنكبوت العملاق' إلى جانبه معتدل طبياً. العقرب صاحب الذيل السميك، النوع الشمال أفريقي الممتلئ، يعوّض عن طوله المتواضع البالغ 10 سم بعضلات ذيله الهائلة ولدغة يستطيع أرجحتها فوق رأسه بأي اتجاه؛ ومزيج سمّه من السموم العصبية والقلبية والعضلية يمنحه سمعة أفتك عقارب شمال أفريقيا. أما الرتيلاء العملاقة آكلة الطيور فصاحبة أرقام فيزيائية: أثقل وأطول عنكبوت جسمًا على الأرض، بأنياب تكفي لاختراق جمجمة ضفدع، غير أن لدغتها الشبيهة باللسعة مزعجة للإنسان فقط، وهي تفضل قذف شعيرات مهيجة على خصمها. كلاهما مفترس في عالم منعزل لا نراه: العقرب يصطاد بالاهتزاز واللمس في ظلمة الصحراء، والرتيلاء بالحواس نفسها عبر أرضية الغابة. لا يبحث أي منهما عن الإنسان، والتعامل معهما بأمان — أو الخوف منهما بدقة — يعتمد كليًا على معرفة أيهما هو أي.",
+      seoTitle: "العقرب مقابل الرتيلاء: السم والحجم والخطر الحقيقي",
+      seoDescription: "مقارنة واقعية بين العقرب والرتيلاء: العقرب القاتل صاحب الذيل السميك مقابل الرتيلاء العملاقة غير الخطيرة — فجوة السم الحقيقية.",
+      keywords: ["العقرب مقابل الرتيلاء", "مقارنة العقرب والعنكبوت", "اخطر عقرب", "سم الرتيلاء العملاقة"],
+      imageAlt: "عقرب سميك الذيل ورتيلاء عملاقة آكلة للطيور معروضان جنبًا إلى جنب",
+    },
+  },
+
+  // ===========================================================================
+  {
+    slug: "cheetah-vs-leopard",
+    animalASlug: "cheetah",
+    animalBSlug: "leopard",
+    imageQueries: ["cheetah and leopard comparison", "Acinonyx jubatus Panthera pardus", "cheetah spots leopard rosettes"],
+    sources: [
+      { title: "IUCN Red List assessments, Acinonyx jubatus and Panthera pardus", publisher: "IUCN" },
+      { title: "Wilson, A.M. et al. (2013) — Locomotion dynamics of hunting in wild cheetahs, Nature 498", publisher: "Nature Portfolio" },
+    ],
+    en: {
+      title: "Cheetah vs Leopard", slug: "cheetah-vs-leopard",
+      summary: "Africa's two great spotted cats, frequently confused and genuinely opposite in design: the cheetah a slender daylight sprinter built to outrun prey on open savannah, the leopard a stocky, powerful, climbing ambusher built to outwit anything in almost any habitat.",
+      keyDifferences:
+        "The cheetah is built for speed: a light frame of 21–72 kg (most adults 35–65 kg), a deep chest, a flexible spine and a long tail, semi-retractable claws like sprint spikes, a top sprint of about 104 km/h on a captive straight track — though GPS-collar research on wild hunts shows top speed is rarely reached — and black 'tear lines' running from the eyes. The leopard is built for power: 20–90 kg with stockier, heavier forequarters, fully retractable claws, a top sprint of about 58 km/h, and rosette-shaped spots rather than solid dots. The cheetah hunts by day over open ground and abandons a chase within 20–30 seconds before overheating; the leopard hunts mostly by night, stalks and ambushes, and routinely hauls kills heavier than itself into trees. Their status in the same way: both IUCN Vulnerable, the cheetah with a population in the low thousands, the leopard with a shrinking but far larger range.",
+      similarities:
+        "Both are large spotted African felids that prey largely on medium-sized antelope, both are threatened by habitat fragmentation and conflict with livestock farmers, both have suffered heavy cub mortality for similar reasons, and both are far faster than a human over a short distance — though for entirely different reasons.",
+      body:
+        "Cheetah and leopard are Africa's most misidentified pair, so alike at a glance that many guides hedge until the animal covers its ground, yet they are opposites in nearly every measurable way. The cheetah is the racing greyhound of the cat world: light, deep-chested, sprung like a whip, its claws unsheathed as running grips and its hunts GPS-recorded at modest speeds with bursts rarely hitting the famous maximum, because in reality manoeuvrability and braking decide the kill. The leopard is the powerlifter: short-muzzled, heavy-boned and muscular, with broadly retractable claws, rosettes that vanish into shadow at dusk, and a documented habit of dragging prey twice its own weight up into trees. The daily lives are equally distinct — the cheetah patrols open savannah by daylight and loses a large share of kills to lions and hyenas; the leopard is a solitary, mostly nocturnal ambusher found in rainforest, desert and the edges of cities, thanks to a diet of almost anything. Both are IUCN Vulnerable, and the cheetah, with only a few thousand left, is the rarer of the two — while the leopard, far more widespread, still ranges over less than a third of its historical ground.",
+      seoTitle: "Cheetah vs Leopard: Speed, Build & Real Differences",
+      seoDescription: "A factual cheetah vs leopard comparison: documented size, sprint speed, claws, hunting strategy, range and conservation status.",
+      keywords: ["cheetah vs leopard", "cheetah leopard difference", "spotted big cats", "cheetah speed leopard"],
+      imageAlt: "A cheetah and a leopard shown side by side",
+    },
+    ar: {
+      title: "الفهد الصياد مقابل النمر المرقط", slug: "cheetah-vs-leopard",
+      summary: "أشهر قطّين مفلوقين في أفريقيا، يخلط بينهما كثيرًا وهما في الحقيقة تطبيقان متضادان للتصميم: الفهد الصياد عدّاء نحيل نهاري مبني ليتفوق على فريسته في السافانا المفتوحة، والنمر المرقط كمّين قوي ممتلئ متسلق مبني ليغالب أي شيء في أي موئل تقريبًا.",
+      keyDifferences:
+        "الفهد الصياد مبني للسرعة: هيكل خفيف 21–72 كجم (معظم البالغين 35–65 كجم)، وصدر عميق وعمود فقري مرن وذيل طويل، ومخالب شبه قابلة للطيّ كمسامير العدو، وعدو أقصى يبلغ نحو 104 كم/س على مسار أسير مستقيم — مع أن أبحاث الياقات المعتمدة على الأقمار الاصطناعية على مطاردات برية تُظهر أن السرعة القصوى نادرًا ما تُبلَغ — وخطوط 'دموع' سوداء تنحدر من العينين. النمر المرقط مبني للقوة: 20–90 كجم بأطراف أمامية ممتلئة أثقل، ومخالب قابلة للطيّ بالكامل، وعدو أقصى نحو 58 كم/س، وعلامات وردية (rosettes) بدل النقط الصماء. يصطاد الفهد نهارًا في الأراضي المفتوحة ويتخلى عن المطاردة خلال 20–30 ثانية قبل أن يسخن؛ والنمر يصطاد ليلًا غالبًا، يتربص ويسدد كمينًا، ويرفع فريسته التي قد تزن ضعف وزنه إلى الأشجار عادةً. ووضعهما محفوظًا متشابه: كلاهما في القائمة الحمراء «معرض للخطر»، الفهد بجمهرة تبلغ بضعة آلاف، والنمر بمدى يتقلص لكنه أكبر بكثير.",
+      similarities:
+        "كلاهما قطّ أفريقي كبير مرقط يفترس غالبًا الظباء متوسطة الحجم، وكلاهما مهدد بتجزئة الموئل وبالصراع مع مربي الماشية، وكلاهما يعاني نسبة وفيات صغار عالية لأسباب متقاربة، وكلاهما أسرع من أي إنسان بمسافة قصيرة — وإن لأسباب مختلفة كليًا.",
+      body:
+        "الفهد الصياد والنمر المرقط هما أكثر زوج من الحيوانات الأفريقية يُخطأ في تمييزه، متشابهان للوهلة حتى يتردد المرشدون في الحكم قبل أن يقطع الحيوان أرضه، لكنهما نقيضان في كل قياس تقريبًا. الفهد هو السلوقي المُسابق في عالم القطط: خفيف، عميق الصدر، مطلق كالسوط، مخالبه مكشوفة كمقابض عدو، ومطارداته مسجلة بأشرطة GPS بسرعات معتدلة مع اندفاعات نادرًا ما تبلغ الحديث الشهير الأقصى، لأن المناورة والكبح هما اللذان يقرران القتل في الواقع. النمر هو رافع الأثقال: قصير الخطم، ثقيل العظام، عضلي، بمخالب قابلة للطيّ على نطاق واسع، وعُلوْمات وردية تختفي في الظل عند الغسق، وعادة موثقة لنقل فريسة تزن مثلي وزنه إلى الأشجار. والحياتان اليوميتان متباينتان بنفس الحدة — الفهد يدور في السافانا المفتوحة نهارًا ويخسر حصة كبيرة من فرائسه للأسود والضباع؛ والنمر كمّين منفرد ليلي غالبًا يوجَد في الغابات المطيرة والصحراء وأطراف المدن، بفضل غذاء من كل شيء تقريبًا. كلاهما «معرض للخطر» في القائمة الحمراء، والفهد — الذي لم يبق منه سوى بضعة آلاف — هو الأندر بينهما؛ بينما النمر، الأوسع انتشارًا بكثير، ما زال يمدى على أقل من ثلث أراضيه التاريخية.",
+      seoTitle: "الفهد الصياد مقابل النمر المرقط: السرعة والبنية والفروق الحقيقية",
+      seoDescription: "مقارنة واقعية بين الفهد الصياد والنمر المرقط: الحجم الموثق، سرعة العدو، المخالب، إستراتيجية الصيد، المدى وحالة الحفظ.",
+      keywords: ["الفهد الصياد مقابل النمر المرقط", "الفرق بين الفهد والنمر", "القطط الكبيرة المرقطة", "سرعة الفهد والنمر"],
+      imageAlt: "فهد صياد ونمر مرقط معروضان جنبًا إلى جنب",
+    },
+  },
+
+  // ===========================================================================
+  {
+    slug: "green-anaconda-vs-burmese-python",
+    animalASlug: "green-anaconda",
+    animalBSlug: "burmese-python",
+    imageQueries: ["green anaconda and Burmese python", "Eunectes murinus Python bivittatus", "giant constrictor comparison"],
+    sources: [
+      { title: "IUCN Red List assessments, Eunectes murinus and Python bivittatus", publisher: "IUCN" },
+      { title: "Boid/Pythonid size and ecology reviews", publisher: "USGS / peer-reviewed summaries" },
+    ],
+    en: {
+      title: "Green Anaconda vs Burmese Python", slug: "green-anaconda-vs-burmese-python",
+      summary: "The largest snakes alive — but they set different records: the South American green anaconda is the heaviest snake on Earth, while the Burmese python, a big Asian constrictor, stretches among the longest — and is now a devastating invasive predator in Florida.",
+      keyDifferences:
+        "The green anaconda (Eunectes murinus) is the heaviest living snake at 30–227 kg documented, with females dramatically larger than males, a 3.0–5.5 m body built thick around a semi-aquatic life in South American rivers and swamps, and live birth. The Burmese python (Python bivittatus) is more slender and climbs and swims a broad wetland niche in Asia, reaching a documented 3–5.8 m with typical adults 3–5 m, lays 10–60 eggs that the female incubates by coiling around them, and is IUCN Vulnerable in its shrinking native range — yet invasive in the Florida Everglades, where escapees have established a huge and ecologically damaging population. The two never meet naturally, separated by an ocean.",
+      similarities:
+        "Both are among the largest snakes in existence, both are powerful non-venomous constrictors that kill prey — from rodents to deer — by tightening until circulation and breathing stop rather than by crushing, both are strongly semi-aquatic ambush predators with eyes and nostrils placed high on the head for watching while almost submerged, and both are solitary outside breeding.",
+      body:
+        "Green anaconda and Burmese python are the two heavyweights of the snake world, and each holds a different record. The green anaconda takes the title for mass: heaviest snake alive, with well-documented females of over 100 kg in its flooded South American grassland-river world, where it lies in wait for capybaras and caimans that wander drinkward. The Burmese python's claim is length: a long, heat-pit-sensing constrictor of Asian wetlands whose biggest documented individuals approach 5.8 m, though reports of far longer specimens remain unverified. Both kill by constriction the same verified way — clamping around the chest until blood flow and breathing stop — and both are strikingly good swimmers. Their fates diverge dramatically: the anaconda remains a Least Concern giant of a remote basin, while the Burmese python is Vulnerable in Asia yet runs wild in the Everglades as one of the most damaging invasive vertebrates in North America, able to swallow white-tailed deer and alligators. For sheer size, the anaconda outweighs; in the record book, the python out-lengthens — and no wild encounter ties them, because they live an ocean apart.",
+      seoTitle: "Green Anaconda vs Burmese Python: Weight, Length & Range",
+      seoDescription: "A factual green anaconda vs Burmese python comparison: documented weight and length records, constriction, live birth versus eggs, and the Florida invasion.",
+      keywords: ["green anaconda vs burmese python", "giant snake comparison", "heaviest snake", "python anaconda difference"],
+      imageAlt: "A green anaconda and a Burmese python shown side by side",
+    },
+    ar: {
+      title: "الأناكوندا الخضراء مقابل البايثون البورمي", slug: "green-anaconda-vs-burmese-python",
+      summary: "أكبر الأفاعي الحية — لكن كلًا منهما يحمل رقمًا مختلفًا: الأناكوندا الخضراء في أمريكا الجنوبية أثقل أفعى على الأرض، بينما البايثون البورمي، الخناق الآسيوي الضخم، من أطولها — وهو اليوم مفترس غازٍ مدمر في فلوريدا.",
+      keyDifferences:
+        "الأناكوندا الخضراء (Eunectes murinus) أثقل أفعى حية بوزن موثق 30–227 كجم، والإناث أكبر من الذكور بشكل درامي، وجسم 3.0–5.5 م سميك مبني حول حياة شبه مائية في أنهار ومستنقعات أمريكا الجنوبية، وتلد صغارًا حية. البايثون البورمي (Python bivittatus) أرشق ويسبح ويتسلق في موئل أراضٍ رطبة واسع في آسيا، ويبلغ طولًا موثقًا 3–5.8 م بمعدل بالغين 3–5 م، وتضع الأنثى 10–60 بيضة تحضنها بالالتفاف حولها، وهو في القائمة الحمراء «معرض للخطر» في نطاقه الآسيوي المتقلص — غير أنه غازٍ في مستنقعات إيفرغلادز بفلوريدا، حيث أسّس هاربون من تربية الأسْر جمهرة ضخمة مدمرة بيئيًا. لا يلتقي الاثنان طبيعيًا أبدًا، بينهما محيط.",
+      similarities:
+        "كلاهما من أكبر الأفاعي وجودًا، وكلاهما خانق قوي غير سام يقتل فريسته — من القوارض إلى الأيائل — بالشد حتى يتوقف الدوران والتنفس لا بالسحق، وكلاهما كمّين شبه مائي قوي بعينين ومنخرين أعلى الرأس ليرقب وهو شبه مغمور، وكلاهما منعزل خارج موسم التكاثر.",
+      body:
+        "الأناكوندا الخضراء والبايثون البورمي هما ثقلا العالم الأفْعُوَاني، وكلاهما يحمل رقمًا مختلفًا. تأخذ الأناكوندا الخضراء لقب الكتلة: أثقل أفعى حية، بإناث موثقة تتجاوز 100 كجم في عالمها العشبي النهري المغمور بأمريكا الجنوبية، حيث تتربص للكابيبارا والكيمنات القاصدة الماء. وادعاء البايثون البورمي هو الطول: خانق طويل حساسٌ للحرارة في الأراضي الرطبة الآسيوية، تقارب أكبر أفراده الموثقة 5.8 م، وإن كانت روايات الأفراد الأطول غير مثبتة. وكلاهما يقتل بالخنق الطريقة الموثقة نفسها — بالتشبث حول الصدر حتى يتوقف جريان الدم والتنفس — وكلاهما سبّاح مذهل. ويتشعب مصيرهما بشدة: تبقى الأناكوندا عملاق «أقل خطورة» في حوض بعيد، بينما البايثون البورمي معرض للخطر في آسيا ويجوب إيفرغلادز بلا ضوابط بوصفه من أخطر الفقاريات الغازية في أمريكا الشمالية، قادرًا على ابتلاع أيل أبيض الذيل وتماسيح. في الكتلة، تتجاوز الأناكوندا؛ وفي سجل الأرقام، يزيد البايثون طولًا — ولا تجمعهما مواجهة برية لأن بحرًا يفصل بين حياتيهما.",
+      seoTitle: "الأناكوندا الخضراء مقابل البايثون البورمي: الوزن والطول والمدى",
+      seoDescription: "مقارنة واقعية بين الأناكوندا الخضراء والبايثون البورمي: سجلات الوزن والطول الموثقة، الخنق، الولادة الحية مقابل البيض، وغزو فلوريدا.",
+      keywords: ["الاناكوندا الخضراء مقابل البايثون البورمي", "مقارنة الافاعي العملاقة", "اثقل افعى", "الفرق بين البايثون والاناكوندا"],
+      imageAlt: "أناكوندا خضراء وبايثون بورمي معروضان جنبًا إلى جنب",
     },
   },
 ];

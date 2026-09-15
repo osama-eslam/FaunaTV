@@ -65,19 +65,19 @@ export default function LegalContactPanel({ lang }: { lang: Language }) {
   return (
     <section
       aria-labelledby="legal-contact"
-      className="mt-24 rounded-3xl border border-white/10 bg-white/[0.02] p-8 md:p-12"
+      className="mt-24 rounded-3xl border border-edge bg-white/[0.02] p-8 md:p-12"
     >
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
           className="h-px w-10 bg-gradient-to-l from-accent-gold/45 to-transparent"
         />
-        <span className="text-[11px] font-bold tracking-[0.26em] text-accent-gold/70">
+        <span className="text-micro font-bold tracking-[0.26em] text-accent-gold/70">
           {t.legal.contactEyebrow}
         </span>
       </div>
 
-      <h2 id="legal-contact" className="mt-3 font-heading text-2xl font-black text-white md:text-[32px]">
+      <h2 id="legal-contact" className="mt-3 font-heading text-h3 font-black text-white">
         {t.legal.contactTitle}
       </h2>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400">
@@ -89,21 +89,21 @@ export default function LegalContactPanel({ lang }: { lang: Language }) {
           <li key={channel.email}>
             <a
               href={`mailto:${LEGAL_EMAILS[channel.email]}`}
-              className="group flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-all duration-300 hover:border-accent-gold/40 hover:bg-accent-gold/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60 md:p-6"
+              className="group flex h-full flex-col rounded-2xl border border-edge bg-white/[0.02] p-5 transition-all duration-300 hover:border-accent-gold/40 hover:bg-accent-gold/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60 md:p-6"
             >
-              <span className="font-heading text-[15px] font-bold text-white transition-colors duration-300 group-hover:text-accent-gold">
+              <span className="font-heading text-body font-bold text-white transition-colors duration-300 group-hover:text-accent-gold">
                 {channel.label[lang]}
               </span>
               <span
                 dir="ltr"
-                className="mt-1.5 text-[13.5px] font-semibold text-accent-gold/90 [unicode-bidi:isolate]"
+                className="mt-1.5 text-caption font-semibold text-accent-gold/90 [unicode-bidi:isolate]"
               >
                 {LEGAL_EMAILS[channel.email]}
               </span>
-              <span className="mt-3 flex-1 text-[13px] leading-[1.75] text-neutral-500">
+              <span className="mt-3 flex-1 text-caption leading-[1.75] text-neutral-500">
                 {channel.description[lang]}
               </span>
-              <span className="mt-4 inline-flex items-center gap-2 text-[12px] text-neutral-400">
+              <span className="mt-4 inline-flex items-center gap-2 text-caption text-neutral-400">
                 <ClockIcon className="h-3.5 w-3.5 text-accent-gold/60" />
                 <span className="text-neutral-500">{t.legal.responseLabel}:</span>
                 <span className="font-semibold text-neutral-300">

@@ -26,7 +26,7 @@ export default function CategoryScreen({
   const t = useT();
 
   return (
-    <main className="mx-auto w-full max-w-[1500px] px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+    <main className="page-container py-14 md:py-20">
       <header className="max-w-3xl">
         <Eyebrow label={t.categoryPage.eyebrow} />
 
@@ -35,12 +35,12 @@ export default function CategoryScreen({
         </h1>
 
         {description && (
-          <p className="mt-4 text-[15px] leading-[1.9] text-neutral-400">{description}</p>
+          <p className="mt-4 text-body leading-[1.9] text-neutral-400">{description}</p>
         )}
 
         <div className="mt-6">
           {items.length > 0 && (
-            <span className="text-[12.5px] text-neutral-500">
+            <span className="text-caption text-neutral-500">
               {t.categoryPage.itemCount(items.length)}
             </span>
           )}
@@ -52,16 +52,16 @@ export default function CategoryScreen({
            exists from the moment it is created, and its first item arrives
            later. The public homepage hides empty sections entirely — this page
            is reachable by direct link, so it explains itself instead. */
-        <div className="mt-14 rounded-[24px] border border-dashed border-white/12 bg-white/[0.02] px-6 py-20 text-center">
+        <div className="mt-14 rounded-[24px] border border-dashed border-edge bg-white/[0.02] px-6 py-20 text-center">
           <p className="font-heading text-lg font-black text-white">
             {t.categoryPage.emptyTitle}
           </p>
-          <p className="mx-auto mt-3 max-w-md text-[13.5px] leading-relaxed text-neutral-400">
+          <p className="mx-auto mt-3 max-w-md text-caption leading-relaxed text-neutral-400">
             {t.categoryPage.emptyBody}
           </p>
           <Link
             href="/"
-            className="mt-7 inline-flex rounded-full border border-white/15 px-5 py-2 text-[12.5px] font-bold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
+            className="mt-7 inline-flex rounded-full border border-edge-strong px-5 py-2 text-caption font-bold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
           >
             {t.categoryPage.backToHome}
           </Link>

@@ -156,14 +156,14 @@ export default async function ContactPage({
           }}
         />
 
-        <div className="relative mx-auto w-full max-w-6xl px-6 pb-28 pt-32 md:px-10 md:pt-44">
+        <div className="relative reading-container pb-28 pt-32 md:pt-44">
           <header className="max-w-3xl">
             <div className="flex items-center gap-3">
               <span
                 aria-hidden="true"
                 className="h-px w-14 bg-gradient-to-l from-accent-gold to-transparent"
               />
-              <span className="text-[12px] font-bold tracking-[0.28em] text-accent-gold">
+              <span className="text-caption font-bold tracking-[0.28em] text-accent-gold">
                 {t.contactPage.eyebrow}
               </span>
             </div>
@@ -172,7 +172,7 @@ export default async function ContactPage({
               {t.contactPage.title}
             </h1>
 
-            <p className="mt-6 text-[15px] leading-[1.95] text-neutral-400 md:text-lg">
+            <p className="mt-6 text-body leading-[1.95] text-neutral-400 md:text-lg">
               {t.contactPage.subtitle}
             </p>
           </header>
@@ -184,19 +184,19 @@ export default async function ContactPage({
                 <>
                   <span className="flex items-center gap-2.5">
                     <Icon className="h-4 w-4 shrink-0 text-accent-gold/70" />
-                    <span className="text-[11px] font-bold tracking-[0.2em] text-neutral-500 uppercase">
+                    <span className="text-micro font-bold tracking-[0.2em] text-neutral-500 uppercase">
                       {label}
                     </span>
                   </span>
                   <span
                     dir={ltr ? "ltr" : undefined}
-                    className={`mt-4 font-heading text-[19px] font-black text-white transition-colors duration-300 group-hover:text-accent-gold ${
+                    className={`mt-4 font-heading text-h4 font-black text-white transition-colors duration-300 group-hover:text-accent-gold ${
                       ltr ? "[unicode-bidi:isolate]" : ""
                     }`}
                   >
                     {value}
                   </span>
-                  <span className="mt-3 text-[13px] leading-[1.7] text-neutral-500">
+                  <span className="mt-3 text-caption leading-[1.7] text-neutral-500">
                     {note}
                   </span>
                 </>
@@ -207,12 +207,12 @@ export default async function ContactPage({
                   {href ? (
                     <a
                       href={href}
-                      className="group flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition-all duration-300 hover:border-accent-gold/40 hover:bg-accent-gold/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60"
+                      className="group flex h-full flex-col rounded-2xl border border-edge bg-white/[0.02] p-6 transition-all duration-300 hover:border-accent-gold/40 hover:bg-accent-gold/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60"
                     >
                       {body}
                     </a>
                   ) : (
-                    <div className="group flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.02] p-6">
+                    <div className="group flex h-full flex-col rounded-2xl border border-edge bg-white/[0.02] p-6">
                       {body}
                     </div>
                   )}
@@ -224,16 +224,16 @@ export default async function ContactPage({
           {/* ---- Response times ---------------------------------------- */}
           <section
             aria-labelledby="contact-response"
-            className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-6 md:p-7"
+            className="mt-6 rounded-2xl border border-edge bg-white/[0.02] p-6 md:p-7"
           >
             <h2
               id="contact-response"
-              className="flex items-center gap-2.5 font-heading text-[16px] font-bold text-white"
+              className="flex items-center gap-2.5 font-heading text-h4 font-bold text-white"
             >
               <ClockIcon className="h-4 w-4 shrink-0 text-accent-gold/70" />
               {t.contactPage.responseTitle}
             </h2>
-            <p className="mt-3 text-[13.5px] leading-[1.85] text-neutral-400">
+            <p className="mt-3 text-caption leading-[1.85] text-neutral-400">
               {t.contactPage.responseBody}
             </p>
           </section>

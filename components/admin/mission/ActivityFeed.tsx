@@ -20,7 +20,7 @@ export function ActivityFeed({ items }: { items: ActivityFeedItem[] }) {
         >
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${KIND_DOT_COLOR[item.kind] ?? "bg-neutral-500"}`} />
           <span className="min-w-0 flex-1 truncate text-xs text-neutral-300">{item.label}</span>
-          <span dir="ltr" className="shrink-0 text-[10px] text-neutral-500">
+          <span dir="ltr" className="shrink-0 text-nano text-neutral-500">
             {new Date(item.occurred_at).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })}
           </span>
         </li>

@@ -47,7 +47,7 @@ function CategoryRail({ section }: { section: CategorySection }) {
       ref={revealRef}
       className="reveal relative scroll-mt-24 border-t border-white/[0.04] py-14 md:py-18"
     >
-      <div className="mx-auto w-full max-w-[1500px] px-6 md:px-10">
+      <div className="page-container">
         <header className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
             <SectionHeading
@@ -56,7 +56,7 @@ function CategoryRail({ section }: { section: CategorySection }) {
               scale="compact"
             />
             {section.description && (
-              <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-neutral-500">
+              <p className="mt-2 max-w-xl text-caption leading-relaxed text-neutral-500">
                 {section.description}
               </p>
             )}
@@ -64,7 +64,7 @@ function CategoryRail({ section }: { section: CategorySection }) {
 
           <Link
             href={section.href}
-            className="group inline-flex shrink-0 items-center gap-2 pb-1 text-[12.5px] font-bold text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+            className="group inline-flex shrink-0 items-center gap-2 pb-1 text-caption font-bold text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
           >
             {t.categoryPage.seeAll}
             <ArrowIcon className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" />

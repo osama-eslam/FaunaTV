@@ -10,7 +10,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-foreground placeholder:text-neutral-500 transition-colors duration-300 focus:border-accent-gold/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background ${props.className ?? ""}`}
+      className={`w-full rounded-xl border border-edge-strong bg-white/5 px-4 py-3 text-sm text-foreground placeholder:text-neutral-500 transition-colors duration-300 focus:border-accent-gold/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background ${props.className ?? ""}`}
     />
   );
 }

@@ -83,7 +83,7 @@ function PreferencesDialog({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-labelledby="consent-dialog-title"
         tabIndex={-1}
-        className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/12 bg-[#111] p-6 shadow-2xl focus:outline-none md:p-8"
+        className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-edge bg-[#111] p-6 shadow-2xl focus:outline-none md:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <h2
@@ -96,48 +96,48 @@ function PreferencesDialog({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={onClose}
             aria-label={t.consent.dialogClose}
-            className="shrink-0 rounded-full border border-white/12 p-2 text-neutral-400 transition-colors duration-300 hover:border-accent-gold/40 hover:text-accent-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60"
+            className="shrink-0 rounded-full border border-edge p-2 text-neutral-400 transition-colors duration-300 hover:border-accent-gold/40 hover:text-accent-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/60"
           >
             <CloseIcon className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="mt-3 text-[13.5px] leading-relaxed text-neutral-400">
+        <p className="mt-3 text-caption leading-relaxed text-neutral-400">
           {t.consent.dialogIntro}
         </p>
 
         <div className="mt-6 space-y-3">
           {/* Essential — shown as a locked control rather than hidden, so the
               reader can see what runs regardless of their choice. */}
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+          <div className="rounded-2xl border border-edge bg-white/[0.02] p-4">
             <div className="flex items-center justify-between gap-4">
-              <p className="font-heading text-[15px] font-bold text-white">
+              <p className="font-heading text-body font-bold text-white">
                 {t.consent.essentialTitle}
               </p>
-              <span className="shrink-0 rounded-full border border-white/12 px-3 py-1 text-[11px] font-semibold text-neutral-400">
+              <span className="shrink-0 rounded-full border border-edge px-3 py-1 text-micro font-semibold text-neutral-400">
                 {t.consent.alwaysOn}
               </span>
             </div>
-            <p className="mt-2 text-[13px] leading-relaxed text-neutral-500">
+            <p className="mt-2 text-caption leading-relaxed text-neutral-500">
               {t.consent.essentialBody}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+          <div className="rounded-2xl border border-edge bg-white/[0.02] p-4">
             <div className="flex items-center justify-between gap-4">
-              <p className="font-heading text-[15px] font-bold text-white">
+              <p className="font-heading text-body font-bold text-white">
                 {t.consent.analyticsTitle}
               </p>
-              <span className="shrink-0 rounded-full border border-white/12 px-3 py-1 text-[11px] font-semibold text-neutral-400">
+              <span className="shrink-0 rounded-full border border-edge px-3 py-1 text-micro font-semibold text-neutral-400">
                 {t.consent.alwaysOn}
               </span>
             </div>
-            <p className="mt-2 text-[13px] leading-relaxed text-neutral-500">
+            <p className="mt-2 text-caption leading-relaxed text-neutral-500">
               {t.consent.analyticsBody}
             </p>
           </div>
 
-          <label className="flex cursor-pointer gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition-colors duration-300 hover:border-accent-gold/30 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-gold/60">
+          <label className="flex cursor-pointer gap-4 rounded-2xl border border-edge bg-white/[0.02] p-4 transition-colors duration-300 hover:border-accent-gold/30 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-gold/60">
             <input
               type="checkbox"
               checked={advertising}
@@ -145,10 +145,10 @@ function PreferencesDialog({ onClose }: { onClose: () => void }) {
               className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent-gold)] focus-visible:outline-none"
             />
             <span className="min-w-0">
-              <span className="block font-heading text-[15px] font-bold text-white">
+              <span className="block font-heading text-body font-bold text-white">
                 {t.consent.advertisingTitle}
               </span>
-              <span className="mt-2 block text-[13px] leading-relaxed text-neutral-500">
+              <span className="mt-2 block text-caption leading-relaxed text-neutral-500">
                 {t.consent.advertisingBody}
               </span>
             </span>
@@ -158,7 +158,7 @@ function PreferencesDialog({ onClose }: { onClose: () => void }) {
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Link
             href="/legal/cookies"
-            className="rounded-md text-[13px] font-medium text-accent-gold underline decoration-accent-gold/35 underline-offset-4 transition-colors duration-300 hover:decoration-accent-gold"
+            className="rounded-md text-caption font-medium text-accent-gold underline decoration-accent-gold/35 underline-offset-4 transition-colors duration-300 hover:decoration-accent-gold"
           >
             {t.consent.readPolicy}
           </Link>
@@ -196,12 +196,12 @@ export default function ConsentBanner() {
           aria-label={t.consent.bannerAria}
           className="fixed inset-x-0 bottom-0 z-[90] p-4 md:p-6"
         >
-          <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 rounded-3xl border border-white/12 bg-[#0f0f0f]/95 p-6 shadow-2xl backdrop-blur-xl md:flex-row md:items-center md:gap-8 md:p-7">
+          <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 rounded-3xl border border-edge bg-[#0f0f0f]/95 p-6 shadow-2xl backdrop-blur-xl md:flex-row md:items-center md:gap-8 md:p-7">
             <div className="min-w-0 flex-1">
               <p className="font-heading text-base font-black text-white">
                 {t.consent.bannerTitle}
               </p>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-neutral-400">
+              <p className="mt-2 text-caption leading-relaxed text-neutral-400">
                 {t.consent.bannerBody}{" "}
                 <Link
                   href="/legal/cookies"

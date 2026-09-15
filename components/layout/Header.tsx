@@ -72,7 +72,7 @@ export default function Header({
             : "border-b border-transparent bg-gradient-to-b from-black/45 via-black/10 to-transparent"
         }`}
       >
-        <div className="mx-auto flex h-[76px] max-w-[1500px] items-center justify-between gap-10 px-6 md:px-10">
+        <div className="page-container flex h-[76px] items-center justify-between gap-10">
           <Link
             href="/"
             className="group flex shrink-0 items-center gap-3 outline-none"
@@ -80,11 +80,11 @@ export default function Header({
           >
             <Logo
               size={48}
-              className="shadow-[0_0_10px_rgba(201,169,106,0.35)] transition-[transform,box-shadow] duration-500 ease-[var(--ease-cine)] group-hover:scale-110 group-hover:shadow-[0_0_16px_rgba(201,169,106,0.6)]"
+              className="shadow-[0_0_10px_rgb(var(--accent-gold-rgb) / 0.35)] transition-[transform,box-shadow] duration-500 ease-[var(--ease-cine)] group-hover:scale-110 group-hover:shadow-[0_0_16px_rgb(var(--accent-gold-rgb) / 0.6)]"
             />
             <Wordmark
               label={t.brand}
-              className="text-[15px] text-white transition-colors duration-300 group-hover:text-accent-gold"
+              className="text-body text-white transition-colors duration-300 group-hover:text-accent-gold"
             />
           </Link>
 
@@ -93,7 +93,7 @@ export default function Header({
               <Link
                 key={section.id}
                 href={`/#${section.id}`}
-                className="group/link relative truncate rounded-full px-4.5 py-2.5 text-[13px] font-semibold tracking-[0.01em] text-neutral-400 transition-colors duration-300 hover:text-white"
+                className="group/link relative truncate rounded-full px-4.5 py-2.5 text-caption font-semibold tracking-[0.01em] text-neutral-400 transition-colors duration-300 hover:text-white"
               >
                 <span
                   aria-hidden="true"
@@ -197,13 +197,13 @@ function MobileNav({
         onClick={onClose}
       />
       <div
-        className="absolute inset-y-0 end-0 flex w-[84%] max-w-sm flex-col border-s border-white/10 bg-background px-7 pt-7 pb-8 shadow-[-50px_0_100px_-40px_rgba(0,0,0,0.95)]"
+        className="absolute inset-y-0 end-0 flex w-[84%] max-w-sm flex-col border-s border-edge bg-background px-7 pt-7 pb-8 shadow-[-50px_0_100px_-40px_rgba(0,0,0,0.95)]"
         style={{ animation: "panel-in 0.45s var(--ease-cine) both" }}
       >
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2.5">
             <Logo size={36} />
-            <Wordmark label={t.brand} className="text-[13px] text-accent-gold" />
+            <Wordmark label={t.brand} className="text-caption text-accent-gold" />
           </span>
           <button
             type="button"
@@ -234,7 +234,7 @@ function MobileNav({
         <Link
           href={user ? "/profile" : "/login"}
           onClick={onClose}
-          className="mt-4 flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
+          className="mt-4 flex items-center gap-3 rounded-full border border-edge-strong bg-white/5 px-5 py-3.5 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
         >
           <UserIcon className="h-4 w-4 shrink-0" />
           {user ? t.header.profileAria : t.header.loginAria}
@@ -243,7 +243,7 @@ function MobileNav({
         <button
           type="button"
           onClick={onSearch}
-          className="mt-4 flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
+          className="mt-4 flex items-center gap-3 rounded-full border border-edge-strong bg-white/5 px-5 py-3.5 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
         >
           <SearchIcon className="h-4 w-4 shrink-0" />
           {t.header.searchAria}

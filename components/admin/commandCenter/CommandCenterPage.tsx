@@ -93,11 +93,11 @@ function PerformanceStrip() {
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {Object.entries(averages).map(([name, value]) => (
-                <div key={name} className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-center">
+                <div key={name} className="rounded-xl border border-edge bg-white/[0.02] px-3 py-2 text-center">
                   <p dir="ltr" className="font-heading text-lg font-black text-white">
                     {Math.round(value * 100) / 100}
                   </p>
-                  <p className="text-[10px] text-neutral-500">{name}</p>
+                  <p className="text-nano text-neutral-500">{name}</p>
                 </div>
               ))}
             </div>
@@ -220,17 +220,17 @@ export default function CommandCenterPage() {
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <div className="text-center">
                   <p dir="ltr" className="font-heading text-2xl font-black text-white">{s.avg_session_seconds}s</p>
-                  <p className="mt-1 flex items-center justify-center gap-1 text-[11px] text-neutral-500">
+                  <p className="mt-1 flex items-center justify-center gap-1 text-micro text-neutral-500">
                     <ClockIcon className="h-3 w-3" /> متوسط الجلسة
                   </p>
                 </div>
                 <div className="text-center">
                   <p dir="ltr" className="font-heading text-2xl font-black text-white">{s.bounce_rate_percent}%</p>
-                  <p className="mt-1 text-[11px] text-neutral-500">معدل الارتداد</p>
+                  <p className="mt-1 text-micro text-neutral-500">معدل الارتداد</p>
                 </div>
                 <div className="text-center">
                   <p dir="ltr" className="font-heading text-2xl font-black text-white">{s.returning_users}</p>
-                  <p className="mt-1 text-[11px] text-neutral-500">مستخدمون عائدون</p>
+                  <p className="mt-1 text-micro text-neutral-500">مستخدمون عائدون</p>
                 </div>
               </div>
             )}

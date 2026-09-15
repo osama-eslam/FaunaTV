@@ -13,8 +13,9 @@ import { upsertAnimal } from "./lib/knowledge-core.mjs";
 import { ANIMALS } from "./animals-data.mjs";
 import { ANIMALS_BATCH2A } from "./animals-batch2a-data.mjs";
 import { ANIMALS_BATCH2B } from "./animals-batch2b-data.mjs";
+import { ANIMALS_BATCH3 } from "./animals-batch3-data.mjs";
 
-const ALL_ANIMALS = [...ANIMALS, ...ANIMALS_BATCH2A, ...ANIMALS_BATCH2B];
+const ALL_ANIMALS = [...ANIMALS, ...ANIMALS_BATCH2A, ...ANIMALS_BATCH2B, ...ANIMALS_BATCH3];
 
 function arg(name) {
   const i = process.argv.indexOf(`--${name}`);

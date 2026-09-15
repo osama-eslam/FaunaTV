@@ -111,7 +111,7 @@ export default function BlogImageEditor({
   };
 
   const caption = currentAttribution ? (
-    <figcaption className="mt-3 text-[11px] leading-relaxed text-neutral-500">
+    <figcaption className="mt-3 text-micro leading-relaxed text-neutral-500">
       {imageCreditPrefix}{" "}
       {currentSourcePage ? (
         <a
@@ -138,7 +138,7 @@ export default function BlogImageEditor({
           width={currentImageWidth ?? 1200}
           height={currentImageHeight ?? 675}
           priority
-          className="w-full rounded-2xl border border-white/8 object-cover"
+          className="w-full rounded-2xl border border-edge-hairline object-cover"
         />
         {caption}
       </figure>
@@ -157,10 +157,10 @@ export default function BlogImageEditor({
             width={currentImageWidth ?? 1200}
             height={currentImageHeight ?? 675}
             priority
-            className="w-full rounded-2xl border border-white/8 object-cover"
+            className="w-full rounded-2xl border border-edge-hairline object-cover"
           />
         ) : (
-          <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] text-sm text-neutral-500">
+          <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-edge-strong bg-white/[0.02] text-sm text-neutral-500">
             لا توجد صورة مميزة
           </div>
         )}
@@ -178,7 +178,7 @@ export default function BlogImageEditor({
         </button>
 
         {showMenu && (
-          <div className="absolute right-3 top-14 z-20 w-44 overflow-hidden rounded-xl border border-white/10 bg-neutral-900/95 shadow-xl backdrop-blur-md">
+          <div className="absolute right-3 top-14 z-20 w-44 overflow-hidden rounded-xl border border-edge bg-neutral-900/95 shadow-xl backdrop-blur-md">
             <button
               type="button"
               onClick={() => fileInput.current?.click()}

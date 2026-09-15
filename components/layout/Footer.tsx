@@ -49,7 +49,7 @@ export default function Footer({
   const worlds = feed.categoryBanners;
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-black">
+    <footer className="relative overflow-hidden border-t border-edge bg-black">
       {/* Faint gold aura rising from the bottom edge */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 h-64 opacity-[0.07]"
@@ -62,16 +62,16 @@ export default function Footer({
 
       <div
         ref={revealRef}
-        className="reveal relative mx-auto w-full max-w-7xl px-6 py-16 md:px-10 md:py-20"
+        className="reveal relative wide-container py-16 md:py-20"
       >
         <div className="grid gap-14 lg:grid-cols-[1.1fr_1.9fr] lg:gap-20">
           {/* Brand + newsletter + social */}
           <div>
             <div className="flex items-center gap-3">
-              <Logo size={56} className="shadow-[0_0_16px_rgba(201,169,106,0.35)]" />
+              <Logo size={56} className="shadow-[0_0_16px_rgb(var(--accent-gold-rgb) / 0.35)]" />
               <Wordmark
                 label={t.brand}
-                className="text-2xl text-white [text-shadow:0_0_24px_rgba(201,169,106,0.35)]"
+                className="text-2xl text-white [text-shadow:0_0_24px_rgb(var(--accent-gold-rgb) / 0.35)]"
               />
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-400">
@@ -86,7 +86,7 @@ export default function Footer({
               <p className="text-sm font-bold text-foreground">
                 {t.footer.newsletterTitle}
               </p>
-              <div className="mt-3 flex items-center gap-2 rounded-full border border-white/15 bg-white/5 p-1.5 backdrop-blur-xl transition-colors duration-300 focus-within:border-accent-gold/60">
+              <div className="mt-3 flex items-center gap-2 rounded-full border border-edge-strong bg-white/5 p-1.5 backdrop-blur-xl transition-colors duration-300 focus-within:border-accent-gold/60">
                 <input
                   type="email"
                   required
@@ -108,7 +108,7 @@ export default function Footer({
                   type="button"
                   title={`${label} — ${t.footer.comingSoon}`}
                   aria-label={`${label} — ${t.footer.comingSoon}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.03] text-neutral-400 transition-all duration-300 hover:border-accent-gold/50 hover:bg-accent-gold/[0.08] hover:text-accent-gold"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-edge bg-white/[0.03] text-neutral-400 transition-all duration-300 hover:border-accent-gold/50 hover:bg-accent-gold/[0.08] hover:text-accent-gold"
                 >
                   <Icon className="h-[17px] w-[17px]" />
                 </button>
@@ -141,6 +141,30 @@ export default function Footer({
                 ))}
                 <li>
                   <Link
+                    href="/animals"
+                    className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+                  >
+                    {t.knowledge.animalsTitle}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/compare"
+                    className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+                  >
+                    {t.knowledge.compareTitle}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/events"
+                    className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+                  >
+                    {t.knowledge.eventsTitle}
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     href="/super-admin"
                     className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
                   >
@@ -161,7 +185,7 @@ export default function Footer({
                         className="group flex items-baseline gap-2 text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
                       >
                         <span className="truncate">{world.title}</span>
-                        <span className="shrink-0 text-[11px] text-neutral-500 transition-colors duration-300 group-hover:text-accent-gold/60">
+                        <span className="shrink-0 text-micro text-neutral-500 transition-colors duration-300 group-hover:text-accent-gold/60">
                           {world.count}
                         </span>
                       </Link>
@@ -192,7 +216,7 @@ export default function Footer({
         </div>
 
         {/* Community — placeholder for a feature not built yet */}
-        <div className="mt-14 flex flex-col items-start justify-between gap-5 rounded-2xl border border-dashed border-white/12 bg-white/[0.02] px-6 py-6 sm:flex-row sm:items-center md:px-8">
+        <div className="mt-14 flex flex-col items-start justify-between gap-5 rounded-2xl border border-dashed border-edge bg-white/[0.02] px-6 py-6 sm:flex-row sm:items-center md:px-8">
           <div>
             <div className="flex items-center gap-2.5">
               <p className="text-sm font-bold text-foreground">{t.footer.communityTitle}</p>
@@ -215,7 +239,7 @@ export default function Footer({
             Larger type than the row below for the same reason. */}
         <nav
           aria-label={t.footer.companyNavAria}
-          className="mt-12 border-t border-white/10 pt-8"
+          className="mt-12 border-t border-edge pt-8"
         >
           <Eyebrow label={t.footer.companyHeading} />
           <ul className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-3">
@@ -238,7 +262,7 @@ export default function Footer({
             in one click, and readers look for them here. */}
         <nav
           aria-label={t.footer.legalNavAria}
-          className="mt-8 border-t border-white/10 pt-8"
+          className="mt-8 border-t border-edge pt-8"
         >
           <Eyebrow label={t.footer.legalHeading} />
           <ul className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -262,7 +286,7 @@ export default function Footer({
         </nav>
 
         {/* Bottom bar */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-edge pt-6 sm:flex-row">
           <p className="text-xs text-neutral-500">
             © {new Date().getFullYear()} {t.brand} — {t.footer.copyright}
           </p>

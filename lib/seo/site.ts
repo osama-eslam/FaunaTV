@@ -87,10 +87,22 @@ export function absoluteUrl(path: string): string {
  * `<link rel="canonical">` and a JSON-LD `url` alike.
  */
 export function encodePathSegments(path: string): string {
-  return path
+  // A query string is split off first. `listingPath()` produces paths like
+  // `/animals?group=birds&page=2`, and running the segment encoder over one of
+  // those would turn the `?` into %3F and the `&` into %26 — a single literal
+  // path segment rather than a URL with parameters. Everything after the first
+  // `?` is already URL-safe (URLSearchParams wrote it), so it is passed
+  // through untouched.
+  const queryAt = path.indexOf("?");
+  const pathname = queryAt === -1 ? path : path.slice(0, queryAt);
+  const query = queryAt === -1 ? "" : path.slice(queryAt);
+
+  const encoded = pathname
     .split("/")
     .map((segment) => encodeURIComponent(segment))
     .join("/");
+
+  return encoded + query;
 }
 
 /**

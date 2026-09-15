@@ -21,7 +21,7 @@ export default function NewestLegends({ items }: { items: ShelfCardData[] }) {
       ref={revealRef}
       className="reveal relative scroll-mt-24 border-t border-white/[0.04] py-14 md:py-18"
     >
-      <div className="mx-auto w-full max-w-[1500px] px-6 md:px-10">
+      <div className="page-container">
         <header className="mb-7 flex items-end justify-between gap-6">
           <SectionHeading eyebrow={t.home.newest.eyebrow} title={t.home.newest.title} scale="compact" />
           <span className="hidden shrink-0 pb-1 text-xs font-medium text-neutral-500 sm:inline">

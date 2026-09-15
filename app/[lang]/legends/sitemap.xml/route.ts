@@ -1,108 +1,21 @@
-import { getAllPublished } from "../../blog/lib/blog";
-import { SITE_URL } from "@/lib/seo/site";
+import { articleSectionSitemap } from "../../blog/lib/sectionSitemap";
 import { legendPath, legendsIndexPath } from "../../blog/lib/knowledge";
 
 /**
- * The Wildlife Legends sitemap, at /legends/sitemap.xml.
- * Same shape and reasoning as /events/sitemap.xml.
+ * The Legends sitemap, at /legends/sitemap.xml — `blog_articles` rows with
+ * content_kind='legend'. Serialization is shared; see lib/sectionSitemap.ts.
+ *
+ * Note this is the knowledge project's /legends corpus, not the archive's
+ * /legend/<slug> video pages. Those are in the root sitemap.
  */
 
 /** Read on every request — literal, per Next 16 static segment-config analysis. */
 export const revalidate = 0;
 
-/**
- * The host every <loc> is built on.
- *
- * Read from lib/seo/site rather than written literally: this file used to
- * hard-code "https://www.faunatv.com" while NEXT_PUBLIC_SITE_URL — and so the
- * root sitemap, every canonical and every hreflang — is the apex host. Two
- * hosts for one page is how a corpus stops being indexed.
- */
-const SITE = SITE_URL;
-
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-function encodePath(path: string): string {
-  return path
-    .split("/")
-    .map((segment) => encodeURIComponent(segment))
-    .join("/");
-}
-
-export async function GET(): Promise<Response> {
-  const [english, arabic] = await Promise.all([
-    getAllPublished("en", "legend"),
-    getAllPublished("ar", "legend"),
-  ]);
-
-  const urls: string[] = [];
-
-  for (const lang of ["ar", "en"] as const) {
-    urls.push(
-      [
-        "  <url>",
-        `    <loc>${escapeXml(SITE + legendsIndexPath(lang))}</loc>`,
-        `    <xhtml:link rel="alternate" hreflang="ar" href="${escapeXml(SITE + legendsIndexPath("ar"))}"/>`,
-        `    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(SITE + legendsIndexPath("en"))}"/>`,
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(SITE + legendsIndexPath("ar"))}"/>`,
-        "    <changefreq>weekly</changefreq>",
-        "    <priority>0.9</priority>",
-        "  </url>",
-      ].join("\n")
-    );
-  }
-
-  const byGroup = new Map<string, { en?: (typeof english)[number]; ar?: (typeof arabic)[number] }>();
-  for (const row of english) byGroup.set(row.translation_group_id, { ...byGroup.get(row.translation_group_id), en: row });
-  for (const row of arabic) byGroup.set(row.translation_group_id, { ...byGroup.get(row.translation_group_id), ar: row });
-
-  for (const { en, ar } of byGroup.values()) {
-    for (const [lang, row] of [
-      ["en", en],
-      ["ar", ar],
-    ] as const) {
-      if (!row) continue;
-      const loc = escapeXml(SITE + encodePath(legendPath(lang, row.slug)));
-      const counterpart = lang === "en" ? ar : en;
-      const otherLang = lang === "en" ? "ar" : "en";
-
-      const lines = [
-        "  <url>",
-        `    <loc>${loc}</loc>`,
-        `    <lastmod>${escapeXml(new Date(row.updated_at).toISOString())}</lastmod>`,
-        "    <changefreq>weekly</changefreq>",
-        "    <priority>0.8</priority>",
-        `    <xhtml:link rel="alternate" hreflang="${lang}" href="${loc}"/>`,
-      ];
-      if (counterpart) {
-        const otherLoc = escapeXml(SITE + encodePath(legendPath(otherLang, counterpart.slug)));
-        lines.push(`    <xhtml:link rel="alternate" hreflang="${otherLang}" href="${otherLoc}"/>`);
-        lines.push(
-          `    <xhtml:link rel="alternate" hreflang="x-default" href="${lang === "ar" ? loc : otherLoc}"/>`
-        );
-      }
-      lines.push("  </url>");
-      urls.push(lines.join("\n"));
-    }
-  }
-
-  const xml =
-    '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
-    urls.join("\n") +
-    "\n</urlset>\n";
-
-  return new Response(xml, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
+export function GET(): Promise<Response> {
+  return articleSectionSitemap({
+    kind: "legend",
+    indexPath: legendsIndexPath,
+    articlePath: legendPath,
   });
 }

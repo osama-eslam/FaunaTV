@@ -275,6 +275,35 @@ function one<T>(value: T | T[] | null | undefined): T | null {
 
 type Row = Record<string, unknown>;
 
+/**
+ * What the two sitemap slug readers return: the language-neutral fact-row id
+ * that pairs the two translations, the translated slug, a modification date,
+ * and the featured image if the row has one.
+ *
+ * The id is the pairing key on purpose. Animals and comparisons store their
+ * facts once and their prose per language, so two translations of one animal
+ * share an id but nothing else — not a slug, not a title. Pairing on anything
+ * else (position in the result set, for instance) produces hreflang
+ * annotations that point at the wrong page.
+ */
+export interface SitemapEntityRow {
+  id: string;
+  slug: string;
+  updated_at: string;
+  image: { loc: string; title: string | null; caption: string | null } | null;
+}
+
+/** The featured image of an embedded fact row, if it resolved to a URL. */
+function sitemapImage(
+  factRow: Row,
+  title: string | null,
+  caption: string | null
+): SitemapEntityRow["image"] {
+  const media = one(factRow.media as Row | Row[] | null);
+  const loc = media?.public_url as string | undefined;
+  return loc ? { loc, title, caption } : null;
+}
+
 function measurement(row: Row, prefix: string, unit: string): Measurement {
   return {
     min: (row[`${prefix}_min_${unit === "kg" ? "kg" : "cm"}`] as number | null) ?? null,
@@ -386,10 +415,12 @@ export async function getAnimalGroups(): Promise<Array<{ group: string; count: n
  */
 export async function getAllPublishedAnimalSlugs(
   language: Language
-): Promise<Array<{ id: string; slug: string; updated_at: string }>> {
+): Promise<SitemapEntityRow[]> {
   const { data, error } = await db
     .from("blog_animal_translations")
-    .select("slug, animal:animal_id!inner ( id, updated_at, status )")
+    .select(
+      "slug, common_name, image_alt, animal:animal_id!inner ( id, updated_at, status, media:featured_image_id ( public_url ) )"
+    )
     .eq("language", language)
     .eq("animal.status", "published");
 
@@ -397,11 +428,17 @@ export async function getAllPublishedAnimalSlugs(
 
   return (data ?? [])
     .map((r) => {
-      const a = one((r as Row).animal as Row | Row[] | null);
+      const row = r as Row;
+      const a = one(row.animal as Row | Row[] | null);
       if (!a) return null;
-      return { id: a.id as string, slug: (r as Row).slug as string, updated_at: a.updated_at as string };
+      return {
+        id: a.id as string,
+        slug: row.slug as string,
+        updated_at: a.updated_at as string,
+        image: sitemapImage(a, row.common_name as string | null, row.image_alt as string | null),
+      };
     })
-    .filter(Boolean) as Array<{ id: string; slug: string; updated_at: string }>;
+    .filter(Boolean) as SitemapEntityRow[];
 }
 
 /** One published animal by its translated slug, or null. */
@@ -601,10 +638,12 @@ export async function getComparisons(
 /** Every published comparison's slug in one language, paired with its id and `updated_at` — for the sitemap. */
 export async function getAllPublishedComparisonSlugs(
   language: Language
-): Promise<Array<{ id: string; slug: string; updated_at: string }>> {
+): Promise<SitemapEntityRow[]> {
   const { data, error } = await db
     .from("blog_comparison_translations")
-    .select("slug, comparison:comparison_id!inner ( id, updated_at, status )")
+    .select(
+      "slug, title, image_alt, comparison:comparison_id!inner ( id, updated_at, status, media:featured_image_id ( public_url ) )"
+    )
     .eq("language", language)
     .eq("comparison.status", "published");
 
@@ -612,11 +651,17 @@ export async function getAllPublishedComparisonSlugs(
 
   return (data ?? [])
     .map((r) => {
-      const c = one((r as Row).comparison as Row | Row[] | null);
+      const row = r as Row;
+      const c = one(row.comparison as Row | Row[] | null);
       if (!c) return null;
-      return { id: c.id as string, slug: (r as Row).slug as string, updated_at: c.updated_at as string };
+      return {
+        id: c.id as string,
+        slug: row.slug as string,
+        updated_at: c.updated_at as string,
+        image: sitemapImage(c, row.title as string | null, row.image_alt as string | null),
+      };
     })
-    .filter(Boolean) as Array<{ id: string; slug: string; updated_at: string }>;
+    .filter(Boolean) as SitemapEntityRow[];
 }
 
 export async function getComparison(language: Language, slug: string): Promise<Comparison | null> {

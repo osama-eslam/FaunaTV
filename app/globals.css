@@ -17,6 +17,17 @@
   --foreground: #ffffff;
   --accent-gold: #c9a96a;
   --accent-gold-bright: #ddc08a;
+
+  /* The gold as bare channels, so any component can mix its own alpha with
+     `rgb(var(--accent-gold-rgb) / 0.35)`.
+
+     This exists because twenty-one files had `rgba(201, 169, 106, …)` written
+     out by hand in an inline style or a shadow. Every one of them is the brand
+     gold, and none of them would have followed if the brand colour changed —
+     the token above would have moved and the literals would have stayed,
+     leaving the site two slightly different golds. */
+  --accent-gold-rgb: 201 169 106;
+
   --glass-bg: rgba(15, 15, 15, 0.35);
   /* A deliberately distinct near-black for card/chrome surfaces (PosterCard,
      VideoCard, ShelfRow arrows) — one step lighter than the page background
@@ -32,7 +43,101 @@
   --shadow-cine-sm: 0 12px 32px -16px rgba(0, 0, 0, 0.65);
   --shadow-cine-md: 0 24px 56px -20px rgba(0, 0, 0, 0.75);
   --shadow-cine-lg: 0 40px 90px -24px rgba(0, 0, 0, 0.85);
-  --shadow-cine-glow: 0 0 40px -8px rgba(201, 169, 106, 0.35);
+  --shadow-cine-glow: 0 0 40px -8px rgb(var(--accent-gold-rgb) / 0.35);
+
+  /* ---------------------------------------------------------------- */
+  /* Type scale                                                        */
+  /* ---------------------------------------------------------------- */
+
+  /*
+   * A fluid scale, and the reason it exists is visible in the markup it
+   * replaces: the site was sized with `text-[11px]`, `text-[12.5px]`,
+   * `text-[13.5px]`, `text-[14.5px]`, `text-[28px]` and a dozen more
+   * hand-picked values sitting next to Tailwind's own steps. That is not a
+   * scale — it is a hundred independent decisions, and it is why two headings
+   * that mean the same thing are different sizes on different pages.
+   *
+   * Every step is a `clamp()` between its phone size and its desktop size, so
+   * a heading grows continuously with the viewport instead of snapping once at
+   * the `md:` breakpoint. The middle term is in `vw`, which is what makes it
+   * fluid; the outer two are hard bounds, so nothing runs away on an ultrawide
+   * monitor or collapses on a small phone.
+   *
+   * The ratio is roughly 1.25 (major third) through the body range and opens
+   * up past `--text-h1`, which is the usual shape for a cinematic display
+   * face: tight, even steps where you read, dramatic jumps where you look.
+   */
+  /* The bounds are the sizes the site already used, read off the markup they
+     replace, so nothing is resized by the move to tokens — only the jump in
+     between is removed:
+       display  36 → 64px  (was text-4xl md:text-6xl, 36 → 60)
+       h1       36 → 48px  (was text-4xl md:text-5xl)
+       h2       30 → 36px  (was text-3xl md:text-[36px])
+       h3       24 → 28px  (was text-2xl md:text-[28px])
+       h4       17 → 21px  (was text-lg / text-[17px] / text-[19px])
+     Only the display step is nudged, 60 → 64, because it is the one heading
+     on a page that is meant to be an event. */
+  --text-display: clamp(2.25rem, 1.35rem + 4.5vw, 4rem);
+  --text-h1: clamp(2.25rem, 1.6rem + 2.9vw, 3rem);
+  --text-h2: clamp(1.875rem, 1.6rem + 1.2vw, 2.25rem);
+  --text-h3: clamp(1.5rem, 1.35rem + 0.7vw, 1.75rem);
+  --text-h4: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem);
+  --text-lede: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  --text-body: 0.9375rem;
+  --text-caption: 0.8125rem;
+  --text-micro: 0.6875rem;
+  --text-nano: 0.625rem;
+
+  /* Display type is set tight; body type needs room, doubly so in Arabic,
+     where the script carries tall ascenders and low descenders that collide
+     at the leading a Latin face is comfortable with. */
+  --leading-display: 1.05;
+  --leading-heading: 1.18;
+  --leading-body: 1.75;
+
+  /* The tracked-out gold label motif. One value, used by both Eyebrow and
+     SectionHeading, which had drifted to 0.28em and 0.26em respectively. */
+  --tracking-eyebrow: 0.26em;
+
+  /* ---------------------------------------------------------------- */
+  /* Edges                                                             */
+  /* ---------------------------------------------------------------- */
+
+  /*
+   * Three roles, where the markup had six opacities — white/5, /8, /10, /12,
+   * /15 and /20 — chosen per component with nothing distinguishing them. A
+   * divider and a card border that differ by two percent of alpha are not two
+   * decisions; they are one decision made twice.
+   */
+  --edge-hairline: rgb(255 255 255 / 0.07);
+  --edge: rgb(255 255 255 / 0.12);
+  --edge-strong: rgb(255 255 255 / 0.2);
+  --edge-gold: rgb(var(--accent-gold-rgb) / 0.45);
+
+  /* ---------------------------------------------------------------- */
+  /* Radii and rhythm                                                  */
+  /* ---------------------------------------------------------------- */
+
+  /* Named for what they wrap, not for a t-shirt size, so `rounded-[20px]` and
+     `rounded-[26px]` stop being judgement calls at the call site. */
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+  --radius-control: 0.625rem;
+
+  /* One page gutter and one content width for the whole site. The home page
+     was laid out at max-w-[1500px], the footer at max-w-7xl and every
+     knowledge page at max-w-6xl, so the content column visibly jumped width
+     when a reader moved from the archive into the encyclopedia — the clearest
+     single signal that the two halves were built at different times. */
+  --page-max: 1500px;
+  --wide-max: 80rem;
+  --reading-max: 72rem;
+  --page-gutter: 1.5rem;
+  --page-gutter-lg: 2.5rem;
+
+  /* Vertical rhythm between stacked sections. */
+  --section-gap: clamp(2.75rem, 1.5rem + 4vw, 4.5rem);
+  --section-gap-lg: clamp(4rem, 2rem + 6vw, 7rem);
 }
 
 @theme inline {
@@ -50,6 +155,35 @@
   --shadow-cine-md: var(--shadow-cine-md);
   --shadow-cine-lg: var(--shadow-cine-lg);
   --shadow-cine-glow: var(--shadow-cine-glow);
+
+  /* Exposing the tokens above to Tailwind's utility generator, so the scale is
+     reachable as `text-h2`, `border-edge`, `rounded-card` and so on rather
+     than only through raw `var()` in a style attribute. */
+  --text-display: var(--text-display);
+  --text-h1: var(--text-h1);
+  --text-h2: var(--text-h2);
+  --text-h3: var(--text-h3);
+  --text-h4: var(--text-h4);
+  --text-lede: var(--text-lede);
+  --text-body: var(--text-body);
+  --text-caption: var(--text-caption);
+  --text-micro: var(--text-micro);
+  --text-nano: var(--text-nano);
+
+  --leading-display: var(--leading-display);
+  --leading-heading: var(--leading-heading);
+  --leading-body: var(--leading-body);
+
+  --tracking-eyebrow: var(--tracking-eyebrow);
+
+  --color-edge-hairline: var(--edge-hairline);
+  --color-edge: var(--edge);
+  --color-edge-strong: var(--edge-strong);
+  --color-edge-gold: var(--edge-gold);
+
+  --radius-card: var(--radius-card);
+  --radius-panel: var(--radius-panel);
+  --radius-control: var(--radius-control);
 }
 
 body {
@@ -77,7 +211,7 @@ html {
    breadcrumbs, nav underlines). Components with an explicit `outline-none` +
    `focus-visible:ring-*` pair take over from here. */
 :focus-visible {
-  outline: 2px solid rgba(201, 169, 106, 0.55);
+  outline: 2px solid rgb(var(--accent-gold-rgb) / 0.55);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -146,10 +280,10 @@ html {
 
 @keyframes glow-pulse {
   0%, 100% {
-    box-shadow: 0 0 20px -8px rgba(201, 169, 106, 0.15);
+    box-shadow: 0 0 20px -8px rgb(var(--accent-gold-rgb) / 0.15);
   }
   50% {
-    box-shadow: 0 0 32px -6px rgba(201, 169, 106, 0.3);
+    box-shadow: 0 0 32px -6px rgb(var(--accent-gold-rgb) / 0.3);
   }
 }
 
@@ -185,6 +319,121 @@ html {
 
 .animate-suggestion-in {
   animation: suggestion-in 0.3s var(--ease-cine) both;
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout primitives                                                   */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The site's content column. One gutter, one max width, applied the same way
+ * on every page — the archive, the encyclopedia and the footer each used to
+ * pick their own, so the column visibly changed width as a reader moved
+ * between them.
+ *
+ * `padding-inline` rather than `padding-left/right`: the site serves Arabic
+ * from the unprefixed URLs with `dir="rtl"`, and a logical property is the
+ * only kind that stays correct in both directions.
+ */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--page-max);
+  padding-inline: var(--page-gutter);
+
+  @media (width >= 48rem) {
+    padding-inline: var(--page-gutter-lg);
+  }
+}
+
+/*
+ * The middle tier: legend pages, the footer and the legal documents, which
+ * carry wide media but are not the home page's full-bleed rails.
+ *
+ * Its existence is the point of the three-tier set. The site had five
+ * container recipes — `max-w-[1500px] px-6 md:px-10`, `max-w-7xl px-6
+ * md:px-10`, `max-w-7xl px-4 sm:px-6 lg:px-8`, `max-w-6xl px-6 md:px-10` and
+ * assorted one-offs — which is not three deliberate tiers but five accidents,
+ * two of them the same width with different gutters. Three named tiers with
+ * one gutter is the same design intent, stated once.
+ */
+@utility wide-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--wide-max);
+  padding-inline: var(--page-gutter);
+
+  @media (width >= 48rem) {
+    padding-inline: var(--page-gutter-lg);
+  }
+}
+
+/* The narrowest column, for pages that are mostly prose and cards — the
+   knowledge listings, About, Contact. */
+@utility reading-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--reading-max);
+  padding-inline: var(--page-gutter);
+
+  @media (width >= 48rem) {
+    padding-inline: var(--page-gutter-lg);
+  }
+}
+
+/* Vertical rhythm for a stacked content section. */
+@utility section-y {
+  padding-block: var(--section-gap);
+}
+
+@utility section-y-lg {
+  padding-block: var(--section-gap-lg);
+}
+
+/*
+ * Gold that moves across the letterforms instead of sitting flat on them.
+ *
+ * Used for the one display heading on a page, never for a run of them: the
+ * effect reads as "this is the title" precisely because nothing else on the
+ * page has it. Falls back to a solid fill wherever background-clip:text is
+ * unsupported, so the text is never invisible.
+ */
+.text-gold-gradient {
+  color: var(--accent-gold-bright);
+
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    background: linear-gradient(
+      100deg,
+      var(--accent-gold) 0%,
+      var(--accent-gold-bright) 38%,
+      #fff6e2 52%,
+      var(--accent-gold-bright) 66%,
+      var(--accent-gold) 100%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+}
+
+/* The hairline rule that opens a page header — a gold dash fading into the
+   page rather than a full-width divider. Mirrors correctly under RTL because
+   the gradient runs along the inline axis. */
+.eyebrow-dash {
+  height: 1px;
+  background: linear-gradient(
+    to left,
+    rgb(var(--accent-gold-rgb) / 0.7) 0%,
+    transparent 100%
+  );
+}
+
+[dir="ltr"] .eyebrow-dash {
+  background: linear-gradient(
+    to right,
+    rgb(var(--accent-gold-rgb) / 0.7) 0%,
+    transparent 100%
+  );
 }
 
 @utility scrollbar-none {
@@ -309,10 +558,10 @@ html {
 @keyframes digits-glow {
   0%,
   100% {
-    text-shadow: 0 0 24px rgba(201, 169, 106, 0.25);
+    text-shadow: 0 0 24px rgb(var(--accent-gold-rgb) / 0.25);
   }
   50% {
-    text-shadow: 0 0 44px rgba(201, 169, 106, 0.5);
+    text-shadow: 0 0 44px rgb(var(--accent-gold-rgb) / 0.5);
   }
 }
 

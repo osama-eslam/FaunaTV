@@ -15,7 +15,7 @@ export default function LegendQuickFacts({ legend }: { legend: LegendPageData["l
       className="reveal relative overflow-hidden border-y border-white/[0.06] bg-white/[0.02]"
     >
       <div className="ambient-glow pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-x-10 gap-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="relative wide-container flex flex-wrap items-center justify-center gap-x-10 gap-y-6 py-8">
         {stats.map(([key, value], i) => (
           <div key={key} className="flex items-center gap-10">
             {i > 0 && (

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { LocalizationStatus } from "@/lib/localizationStatus";
 
 const inputClass =
-  "w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-sm text-foreground placeholder:text-neutral-500 transition-colors duration-300 focus:border-accent-gold/60 focus:outline-none";
+  "w-full rounded-xl border border-edge-strong bg-black/40 px-4 py-2.5 text-sm text-foreground placeholder:text-neutral-500 transition-colors duration-300 focus:border-accent-gold/60 focus:outline-none";
 
 export function AdminField({
   label,
@@ -35,7 +35,7 @@ export function AdminFieldEn({
     <label className="block">
       <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-neutral-400">
         {label}
-        <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-1.5 py-0.5 text-[9px] font-black text-violet-300">
+        <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-1.5 py-0.5 text-nano font-black text-violet-300">
           EN
         </span>
       </span>
@@ -79,7 +79,7 @@ export function ToggleSwitch({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-white/15 bg-black/40 px-4 py-2.5">
+    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-edge-strong bg-black/40 px-4 py-2.5">
       <span className="text-xs font-bold text-neutral-300">{label}</span>
       <button
         type="button"
@@ -108,7 +108,7 @@ export function GoldButton({
     <button
       type="button"
       {...props}
-      className={`rounded-full bg-accent-gold px-5 py-2.5 text-sm font-bold text-background shadow-[0_0_20px_rgba(201,169,106,0.3)] transition-all duration-300 hover:bg-accent-gold-bright disabled:cursor-not-allowed disabled:opacity-50 ${props.className ?? ""}`}
+      className={`rounded-full bg-accent-gold px-5 py-2.5 text-sm font-bold text-background shadow-[0_0_20px_rgb(var(--accent-gold-rgb) / 0.3)] transition-all duration-300 hover:bg-accent-gold-bright disabled:cursor-not-allowed disabled:opacity-50 ${props.className ?? ""}`}
     >
       {children}
     </button>
@@ -139,7 +139,7 @@ export function GhostButton({
     <button
       type="button"
       {...props}
-      className={`rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold disabled:cursor-not-allowed disabled:opacity-50 ${props.className ?? ""}`}
+      className={`rounded-full border border-edge-strong bg-white/5 px-4 py-2 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold disabled:cursor-not-allowed disabled:opacity-50 ${props.className ?? ""}`}
     >
       {children}
     </button>
@@ -170,7 +170,7 @@ export function GlassPanel({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-3xl border border-white/10 p-5 shadow-2xl md:p-6 ${className}`}
+      className={`relative overflow-hidden rounded-3xl border border-edge p-5 shadow-2xl md:p-6 ${className}`}
     >
       <div className="card-glass absolute inset-0" aria-hidden="true" />
       <div className="relative">{children}</div>
@@ -180,7 +180,7 @@ export function GlassPanel({
 
 export function EmptyState({ message }: { message: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center text-sm text-neutral-500">
+    <div className="rounded-2xl border border-dashed border-edge-strong bg-white/[0.02] p-8 text-center text-sm text-neutral-500">
       {message}
     </div>
   );
@@ -192,7 +192,7 @@ export function LoadingRows() {
       {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className="h-16 animate-pulse rounded-2xl border border-white/5 bg-white/[0.04]"
+          className="h-16 animate-pulse rounded-2xl border border-edge-hairline bg-white/[0.04]"
         />
       ))}
     </div>
@@ -202,7 +202,7 @@ export function LoadingRows() {
 const LOCALIZATION_BADGE_STYLES: Record<LocalizationStatus, string> = {
   complete: "border-emerald-400/30 bg-emerald-500/10 text-emerald-300",
   partial: "border-amber-400/30 bg-amber-500/10 text-amber-300",
-  none: "border-white/15 bg-white/5 text-neutral-500",
+  none: "border-edge-strong bg-white/5 text-neutral-500",
 };
 
 const LOCALIZATION_BADGE_LABELS: Record<LocalizationStatus, string> = {
@@ -222,7 +222,7 @@ export function LocalizationBadge({
   return (
     <span
       dir="ltr"
-      className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap ${LOCALIZATION_BADGE_STYLES[status]} ${className}`}
+      className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-nano font-bold whitespace-nowrap ${LOCALIZATION_BADGE_STYLES[status]} ${className}`}
     >
       {LOCALIZATION_BADGE_LABELS[status]}
     </span>
@@ -241,7 +241,7 @@ export function IncompleteBadge({
   return (
     <span
       title={`ناقص: ${missing.join("، ")}`}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap text-red-300 ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-nano font-bold whitespace-nowrap text-red-300 ${className}`}
     >
       ⚠ غير مكتمل
     </span>
@@ -262,7 +262,7 @@ export function AdminPremiumTag({ className = "" }: { className?: string }) {
   return (
     <span
       title="محتوى مميز — يتطلب اشتراكًا"
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-gold/40 bg-accent-gold/10 px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap text-accent-gold ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-gold/40 bg-accent-gold/10 px-2.5 py-0.5 text-nano font-bold whitespace-nowrap text-accent-gold ${className}`}
     >
       ♛ مميز
     </span>
@@ -293,14 +293,14 @@ export function TierChip({
   const idleClass =
     tone === "gold"
       ? "border-accent-gold/25 text-accent-gold/70 hover:border-accent-gold/45 hover:text-accent-gold"
-      : "border-white/10 text-neutral-400 hover:border-white/25 hover:text-foreground";
+      : "border-edge text-neutral-400 hover:border-white/25 hover:text-foreground";
 
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-bold transition-colors duration-300 ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-micro font-bold transition-colors duration-300 ${
         active ? activeClass : idleClass
       }`}
     >
@@ -323,7 +323,7 @@ export function LocalizationProgressBar({
   const percent = total > 0 ? Math.round((filled / total) * 100) : 0;
   return (
     <div
-      className={`rounded-2xl border border-white/10 bg-white/[0.03] p-4 ${className}`}
+      className={`rounded-2xl border border-edge bg-white/[0.03] p-4 ${className}`}
     >
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold text-neutral-300">Localization Progress</p>

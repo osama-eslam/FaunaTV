@@ -76,7 +76,10 @@ export default async function ExtinctDetailPage({ params }: { params: Promise<Pa
 
   return (
     <LegalPageShell initialFeedData={feed}>
-      <JsonLd data={buildJsonLd(post, canonicalUrl(extinctPath(lang, post.slug)))} />
+      <JsonLd data={buildJsonLd(post, canonicalUrl(extinctPath(lang, post.slug)), {
+          name: getStrings(lang).knowledge.extinctTitle,
+          path: "/extinct",
+        })} />
 
       <main className="relative z-10 flex-1">
         <div

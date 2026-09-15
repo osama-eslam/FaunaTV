@@ -220,7 +220,7 @@ export default function WorldMultiSelect({
       </AdminField>
 
       {open && !creating && !editingCoverForId && (
-        <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-white/15 bg-background/95 shadow-2xl backdrop-blur-xl">
+        <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-edge-strong bg-background/95 shadow-2xl backdrop-blur-xl">
           {worlds.rows.length > 0 && (
             <LocalizationProgressBar
               filled={localizationProgress.filled}
@@ -303,7 +303,7 @@ export default function WorldMultiSelect({
             <button
               type="button"
               onClick={startCreate}
-              className="block w-full border-t border-white/10 px-3 py-2.5 text-start text-sm font-semibold text-accent-gold transition-colors duration-200 hover:bg-accent-gold/10"
+              className="block w-full border-t border-edge px-3 py-2.5 text-start text-sm font-semibold text-accent-gold transition-colors duration-200 hover:bg-accent-gold/10"
             >
               + إنشاء عالم جديد باسم «{query.trim()}»
             </button>
@@ -312,7 +312,7 @@ export default function WorldMultiSelect({
       )}
 
       {open && creating && (
-        <div className="absolute z-20 mt-1 w-full space-y-3 rounded-xl border border-white/15 bg-background/95 p-4 shadow-2xl backdrop-blur-xl">
+        <div className="absolute z-20 mt-1 w-full space-y-3 rounded-xl border border-edge-strong bg-background/95 p-4 shadow-2xl backdrop-blur-xl">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-bold text-neutral-300">عالم جديد</p>
             <LocalizationBadge status={newWorldLocalizationStatus} />
@@ -362,7 +362,7 @@ export default function WorldMultiSelect({
       )}
 
       {open && editingCoverForId && editingCoverWorld && (
-        <div className="absolute z-20 mt-1 w-full space-y-3 rounded-xl border border-white/15 bg-background/95 p-4 shadow-2xl backdrop-blur-xl">
+        <div className="absolute z-20 mt-1 w-full space-y-3 rounded-xl border border-edge-strong bg-background/95 p-4 shadow-2xl backdrop-blur-xl">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-bold text-neutral-300">تعديل عالم</p>
             <LocalizationBadge status={editWorldLocalizationStatus} />

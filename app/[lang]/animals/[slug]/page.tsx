@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbList } from "@/lib/seo/structuredData";
 import Link from "@/components/ui/Link";
 import RelatedRail from "@/components/blog/RelatedRail";
 import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
@@ -81,8 +82,8 @@ export async function generateMetadata({
 function Fact({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
-    <div className="flex flex-col gap-0.5 border-b border-white/8 py-3">
-      <dt className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">{label}</dt>
+    <div className="flex flex-col gap-0.5 border-b border-edge-hairline py-3">
+      <dt className="text-micro font-bold uppercase tracking-wide text-neutral-500">{label}</dt>
       <dd className="text-sm text-neutral-200">{value}</dd>
     </div>
   );
@@ -120,15 +121,32 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
   // the tag can never disagree. See canonicalUrl().
   const canonical = canonicalUrl(animalPath(lang, animal.translated_slug));
 
+  // One graph rather than a lone Thing: the animal itself, and the breadcrumb
+  // trail Home → Animal Guide → this animal. The page had no BreadcrumbList at
+  // all, so a result for it showed the raw URL where a legend page showed a
+  // labelled path.
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Thing",
-    "@id": `${canonical}#animal`,
-    name: animal.common_name,
-    alternateName: animal.scientific_name ?? undefined,
-    description: animal.seo_description ?? animal.summary,
-    url: canonical,
-    image: animal.media?.public_url ?? undefined,
+    "@graph": [
+      {
+        "@type": "Thing",
+        "@id": `${canonical}#animal`,
+        name: animal.common_name,
+        alternateName: animal.scientific_name ?? undefined,
+        description: animal.seo_description ?? animal.summary,
+        url: canonical,
+        image: animal.media?.public_url ?? undefined,
+        breadcrumb: { "@id": `${canonical}#breadcrumb` },
+      },
+      breadcrumbList(
+        lang,
+        [
+          { name: getStrings(lang).knowledge.animalsTitle, path: "/animals" },
+          { name: animal.common_name },
+        ],
+        `${canonical}#breadcrumb`
+      ),
+    ],
   };
 
   return (
@@ -148,7 +166,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
         <article className="relative mx-auto w-full max-w-4xl px-6 pb-28 pt-32 md:px-10 md:pt-44">
           <Link
             href={animalsIndexPath(lang)}
-            className="text-[11px] font-bold tracking-[0.28em] text-accent-gold transition-opacity hover:opacity-70"
+            className="text-micro font-bold tracking-[0.28em] text-accent-gold transition-opacity hover:opacity-70"
           >
             {t.animalsTitle}
           </Link>
@@ -161,7 +179,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
               <p className="mt-2 text-base italic text-neutral-400">{animal.scientific_name}</p>
             )}
             {animal.conservation_status && (
-              <span className="mt-4 inline-block rounded-full bg-accent-gold px-3 py-1 text-[11px] font-bold text-background">
+              <span className="mt-4 inline-block rounded-full bg-accent-gold px-3 py-1 text-micro font-bold text-background">
                 {t.conservationStatusLabel}: {animal.conservation_status}
               </span>
             )}
@@ -175,11 +193,11 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
                 width={animal.media.width ?? 1200}
                 height={animal.media.height ?? 800}
                 priority
-                className="w-full rounded-2xl border border-white/8 object-cover"
+                className="w-full rounded-2xl border border-edge-hairline object-cover"
               />
               {/* Attribution is the condition under which most Commons images may legally appear here. */}
               {animal.media.attribution && (
-                <figcaption className="mt-3 text-[11px] leading-relaxed text-neutral-500">
+                <figcaption className="mt-3 text-micro leading-relaxed text-neutral-500">
                   {animal.media.source_page ? (
                     <a
                       href={animal.media.source_page}
@@ -278,7 +296,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
           )}
 
           {animal.sources.length > 0 && (
-            <section className="mt-12 rounded-2xl border border-white/8 bg-white/[0.02] p-6">
+            <section className="mt-12 rounded-2xl border border-edge-hairline bg-white/[0.02] p-6">
               <h2 className="font-heading text-sm font-bold tracking-[0.18em] text-neutral-300">Sources</h2>
               <ul className="mt-4 space-y-3 text-xs leading-relaxed text-neutral-500">
                 {animal.sources.map((source, i) => (

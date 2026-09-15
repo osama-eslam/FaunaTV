@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import EmptyNotice from "@/components/ui/EmptyNotice";
+import ContentPage from "@/components/layout/ContentPage";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import PostCard from "@/components/blog/PostCard";
 import Pagination from "@/components/blog/Pagination";
-import Eyebrow from "@/components/ui/Eyebrow";
 import Link from "@/components/ui/Link";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
@@ -19,7 +20,16 @@ import {
   readPageParam,
   listingPath,
 } from "@/lib/seo/site";
-import { blogBasePath, getPostsByTag, PAGE_SIZE, type PostList } from "../../lib/blog";
+import {
+  blogBasePath,
+  getPostsByTag,
+  getTag,
+  tagName,
+  PAGE_SIZE,
+  type PostList,
+} from "../../lib/blog";
+import { postListingGraph } from "../../lib/listingJsonLd";
+import JsonLd from "@/components/seo/JsonLd";
 
 /**
  * Articles under one tag.
@@ -50,9 +60,13 @@ export async function generateMetadata({
   const page = readPageParam(query.page);
   const path = listingPath(`/blog/tag/${slug}`, { page: page > 1 ? page : undefined });
 
-  const base = `${t.tagHeading}: ${slug}`;
+  // The tag's display name in the reader's language, not the ASCII slug the
+  // URL is keyed on — see getTag() in lib/blog.ts.
+  const name = tagName(await getTag(slug), lang, slug);
+
+  const base = `${t.tagHeading}: ${name}`;
   const title = page > 1 ? `${base} — ${t.pageSuffix(page)}` : base;
-  const description = clampDescription(`${t.title} — ${slug}. ${t.lede}`);
+  const description = clampDescription(`${t.title} — ${name}. ${t.lede}`);
 
   return {
     title,
@@ -88,8 +102,14 @@ export default async function BlogTagPage({
   const feed = await getHomeFeedForHydration();
 
   let listing: PostList | null = null;
+  let name = slug;
   try {
-    listing = await getPostsByTag(lang, slug, page, PAGE_SIZE);
+    const [rows, tag] = await Promise.all([
+      getPostsByTag(lang, slug, page, PAGE_SIZE),
+      getTag(slug),
+    ]);
+    listing = rows;
+    name = tagName(tag, lang, slug);
   } catch (error) {
     console.error(`[blog] could not read posts for tag "${slug}"`, error);
   }
@@ -102,60 +122,58 @@ export default async function BlogTagPage({
 
   return (
     <LegalPageShell initialFeedData={feed}>
-      <main className="relative z-10 flex-1">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-[0.15]"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 100% at 50% 0%, var(--accent-gold) 0%, transparent 70%)",
-          }}
-        />
+      {/* The archive is a collection of articles under one tag, and its
+          breadcrumb runs Home → Blog → tag rather than stopping at Home. */}
+      <JsonLd
+        data={postListingGraph({
+          lang,
+          basePath: `/blog/tag/${slug}`,
+          page,
+          title: `${t.tagHeading}: ${name}`,
+          lede: `${t.title} — ${name}. ${t.lede}`,
+          posts,
+          trail: [{ name: t.title, path: "/blog" }, { name }],
+        })}
+      />
+      <ContentPage
+        eyebrow={t.tagHeading}
+        title={name}
+        headerExtra={
+          <Link
+            href={blogBasePath(lang)}
+            className="mt-5 inline-block text-body font-semibold text-neutral-400 transition-colors hover:text-accent-gold"
+          >
+            {t.backToBlog}
+          </Link>
+        }
+      >
+        {posts.length === 0 ? (
+          <EmptyNotice>{listing ? t.emptyTag : t.unavailable}</EmptyNotice>
+        ) : (
+          <>
+            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {posts.map((post) => (
+                <PostCard key={post.id} post={post} language={lang} />
+              ))}
+            </div>
 
-        <div className="relative mx-auto w-full max-w-6xl px-6 pb-28 pt-32 md:px-10 md:pt-44">
-          <header className="max-w-3xl">
-            <Eyebrow label={t.tagHeading} />
-            <h1 className="mt-5 font-heading text-4xl font-black leading-tight text-white md:text-5xl">
-              {posts[0] ? slug : slug}
-            </h1>
-            <Link
-              href={blogBasePath(lang)}
-              className="mt-5 inline-block text-sm font-semibold text-neutral-400 transition-colors hover:text-accent-gold"
-            >
-              {t.backToBlog}
-            </Link>
-          </header>
-
-          {posts.length === 0 ? (
-            <p className="mt-16 rounded-2xl border border-white/8 bg-surface px-6 py-14 text-center text-sm text-neutral-400">
-              {listing ? t.emptyTag : t.unavailable}
-            </p>
-          ) : (
-            <>
-              <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {posts.map((post) => (
-                  <PostCard key={post.id} post={post} language={lang} />
-                ))}
-              </div>
-
-              {listing && (
-                <Pagination
-                  page={listing.page}
-                  totalPages={listing.totalPages}
-                  basePath={`/blog/tag/${slug}`}
-                  labels={{
-                    previous: t.previous,
-                    next: t.next,
-                    status: t.pageStatus
-                      .replace("{page}", String(listing.page))
-                      .replace("{total}", String(listing.totalPages)),
-                  }}
-                />
-              )}
-            </>
-          )}
-        </div>
-      </main>
+            {listing && (
+              <Pagination
+                page={listing.page}
+                totalPages={listing.totalPages}
+                basePath={`/blog/tag/${slug}`}
+                labels={{
+                  previous: t.previous,
+                  next: t.next,
+                  status: t.pageStatus
+                    .replace("{page}", String(listing.page))
+                    .replace("{total}", String(listing.totalPages)),
+                }}
+              />
+            )}
+          </>
+        )}
+      </ContentPage>
     </LegalPageShell>
   );
 }

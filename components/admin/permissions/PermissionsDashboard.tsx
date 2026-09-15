@@ -176,7 +176,7 @@ export default function PermissionsDashboard() {
                 className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors duration-300 ${
                   editingId === row.id
                     ? "border-accent-gold/50 bg-accent-gold/5"
-                    : "border-white/10 bg-white/[0.03] hover:border-white/20"
+                    : "border-edge bg-white/[0.03] hover:border-edge-strong"
                 }`}
               >
                 <div className="min-w-0 flex-1">
@@ -187,7 +187,7 @@ export default function PermissionsDashboard() {
                   </p>
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-nano font-bold ${
                     row.status === "active" ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300"
                   }`}
                 >
@@ -250,7 +250,7 @@ export default function PermissionsDashboard() {
           />
 
           <div
-            className={`grid gap-2 rounded-2xl border border-white/10 bg-black/20 p-4 sm:grid-cols-2 ${
+            className={`grid gap-2 rounded-2xl border border-edge bg-black/20 p-4 sm:grid-cols-2 ${
               draft.customize ? "" : "opacity-50"
             }`}
           >
@@ -261,7 +261,7 @@ export default function PermissionsDashboard() {
                   disabled={!draft.customize}
                   checked={draft.permissions.includes(permission)}
                   onChange={() => togglePermission(permission)}
-                  className="h-4 w-4 rounded border-white/20 bg-black/50 accent-[--color-accent-gold]"
+                  className="h-4 w-4 rounded border-edge-strong bg-black/50 accent-[--color-accent-gold]"
                 />
                 {PERMISSION_LABELS[permission].ar}
               </label>

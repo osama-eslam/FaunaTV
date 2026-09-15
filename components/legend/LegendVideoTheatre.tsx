@@ -103,13 +103,13 @@ function QualityMenu({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={label}
-        className="rounded-full border border-white/15 bg-black/60 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md transition-colors duration-300 hover:border-white/30 hover:bg-black/80"
+        className="rounded-full border border-edge-strong bg-black/60 px-3 py-1.5 text-micro font-bold text-white backdrop-blur-md transition-colors duration-300 hover:border-white/30 hover:bg-black/80"
       >
         {current}
       </button>
 
       {open && (
-        <ul className="absolute top-full start-0 mt-2 min-w-[9rem] overflow-hidden rounded-xl border border-white/15 bg-black/90 py-1 backdrop-blur-md">
+        <ul className="absolute top-full start-0 mt-2 min-w-[9rem] overflow-hidden rounded-xl border border-edge-strong bg-black/90 py-1 backdrop-blur-md">
           <li>
             <button
               type="button"
@@ -117,7 +117,7 @@ function QualityMenu({
                 onChange("auto");
                 setOpen(false);
               }}
-              className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-[11px] transition-colors duration-200 hover:bg-white/10 ${
+              className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-micro transition-colors duration-200 hover:bg-white/10 ${
                 quality === "auto" ? "font-bold text-accent-gold" : "text-neutral-300"
               }`}
             >
@@ -133,7 +133,7 @@ function QualityMenu({
                   onChange(rendition.height);
                   setOpen(false);
                 }}
-                className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-[11px] transition-colors duration-200 hover:bg-white/10 ${
+                className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-micro transition-colors duration-200 hover:bg-white/10 ${
                   quality === rendition.height
                     ? "font-bold text-accent-gold"
                     : "text-neutral-300"
@@ -177,7 +177,7 @@ function FullscreenButton({ targetRef }: { targetRef: React.RefObject<HTMLDivEle
       type="button"
       onClick={toggle}
       aria-label={isFullscreen ? t.legendPage.theatre.exitFullscreen : t.legendPage.theatre.enterFullscreen}
-      className="absolute top-3 end-3 z-20 rounded-full border border-white/15 bg-black/60 p-2.5 text-white backdrop-blur-md transition-all duration-300 hover:border-white/30 hover:bg-black/80"
+      className="absolute top-3 end-3 z-20 rounded-full border border-edge-strong bg-black/60 p-2.5 text-white backdrop-blur-md transition-all duration-300 hover:border-white/30 hover:bg-black/80"
     >
       {isFullscreen ? <CollapseIcon /> : <ExpandIcon />}
     </button>
@@ -353,7 +353,7 @@ export default function LegendVideoTheatre({
       id="theatre"
       className="reveal relative scroll-mt-24 py-16 md:py-24"
     >
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="wide-container">
         <Eyebrow label={t.legendPage.theatre.eyebrow} className="mb-10 md:mb-14" />
 
         <div className="relative">
@@ -372,7 +372,7 @@ export default function LegendVideoTheatre({
             >
               <div
                 ref={frameRef}
-                className="relative aspect-video w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-black shadow-[0_40px_90px_-20px_rgba(0,0,0,0.9)]"
+                className="relative aspect-video w-full overflow-hidden rounded-[1.75rem] border border-edge bg-black shadow-[0_40px_90px_-20px_rgba(0,0,0,0.9)]"
               >
                 {source?.kind === "file" ? (
                   // A media file we serve to the browser directly. Native
@@ -421,7 +421,7 @@ export default function LegendVideoTheatre({
                           href={source.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-white transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
+                          className="rounded-full border border-edge-strong px-4 py-2 text-xs font-bold text-white transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
                         >
                           {t.legendPage.theatre.openDirect}
                         </a>
@@ -463,7 +463,7 @@ export default function LegendVideoTheatre({
                   {active.audio_lang === "en" && (
                     <span
                       title={t.legendPage.theatre.audioEnglishOnlyAria}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-neutral-200"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-edge-strong bg-white/[0.06] px-2.5 py-1 text-micro font-semibold text-neutral-200"
                     >
                       <GlobeIcon className="h-3 w-3 text-neutral-400" />
                       {t.legendPage.theatre.audioEnglishOnly}
@@ -498,7 +498,7 @@ export default function LegendVideoTheatre({
                           className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-start transition-colors duration-300 ${
                             isCurrent
                               ? "border-accent-gold/40 bg-white/[0.06]"
-                              : "border-white/5 bg-white/[0.03] hover:border-white/15"
+                              : "border-edge-hairline bg-white/[0.03] hover:border-edge-strong"
                           }`}
                         >
                           <span dir="ltr" className="shrink-0 font-mono text-xs font-bold text-accent-gold">

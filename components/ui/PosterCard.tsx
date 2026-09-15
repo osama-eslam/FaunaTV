@@ -101,7 +101,7 @@ function PosterCardComponent({
         style={{ aspectRatio: "2 / 3" }}
         className={`relative overflow-hidden border bg-surface transition-[transform,border-color,box-shadow] duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1.5 ${
           isIcon
-            ? "rounded-[20px] border-white/[0.09] shadow-[0_22px_48px_-22px_rgba(0,0,0,0.75)] group-hover:border-accent-gold/55 group-hover:shadow-[0_40px_84px_-28px_rgba(0,0,0,0.85),0_0_60px_-24px_rgba(201,169,106,0.3)]"
+            ? "rounded-[20px] border-white/[0.09] shadow-[0_22px_48px_-22px_rgba(0,0,0,0.75)] group-hover:border-accent-gold/55 group-hover:shadow-[0_40px_84px_-28px_rgba(0,0,0,0.85),0_0_60px_-24px_rgb(var(--accent-gold-rgb) / 0.3)]"
             : `rounded-[18px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.7)] group-hover:shadow-[0_34px_70px_-26px_rgba(0,0,0,0.8)] ${
                 isLarge
                   ? "border-white/[0.08] group-hover:border-accent-gold/45"
@@ -151,8 +151,8 @@ function PosterCardComponent({
             <span
               className={
                 isIcon
-                  ? "mb-3.5 inline-flex items-center rounded-full border border-accent-gold/25 bg-black/35 px-3 py-1 text-[9px] font-bold tracking-[0.16em] text-accent-gold backdrop-blur-md"
-                  : "mb-3 inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[9.5px] font-bold tracking-[0.14em] text-accent-gold/95 backdrop-blur-md"
+                  ? "mb-3.5 inline-flex items-center rounded-full border border-accent-gold/25 bg-black/35 px-3 py-1 text-nano font-bold tracking-[0.16em] text-accent-gold backdrop-blur-md"
+                  : "mb-3 inline-flex items-center rounded-full border border-edge-strong bg-white/10 px-2.5 py-1 text-nano font-bold tracking-[0.14em] text-accent-gold/95 backdrop-blur-md"
               }
             >
               {item.badge || item.kicker}
@@ -165,7 +165,7 @@ function PosterCardComponent({
                   : isLarge
                     ? "text-[23px]"
                     : variant === "compact"
-                      ? "text-[15px]"
+                      ? "text-body"
                       : "text-[20px]"
               }`}
             >
@@ -176,7 +176,7 @@ function PosterCardComponent({
               <div className={isIcon ? "h-[21px] overflow-hidden" : "h-[19px] overflow-hidden"}>
                 <p
                   className={`translate-y-1 pt-1.5 tracking-[0.01em] text-neutral-400/95 italic opacity-0 transition-[opacity,transform] duration-700 ease-[var(--ease-cine)] group-hover:translate-y-0 group-hover:opacity-100 ${
-                    isIcon ? "text-[12.5px] leading-[21px]" : "text-[11.5px] leading-[19px]"
+                    isIcon ? "text-caption leading-[21px]" : "text-micro leading-[19px]"
                   }`}
                 >
                   {item.subtitle}

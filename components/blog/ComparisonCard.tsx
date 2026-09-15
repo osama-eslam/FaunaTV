@@ -1,5 +1,4 @@
-import Image from "next/image";
-import Link from "@/components/ui/Link";
+import ContentCard, { CardImage } from "@/components/ui/ContentCard";
 import { comparePath } from "@/app/[lang]/blog/lib/knowledge";
 import type { ComparisonSummary } from "@/app/[lang]/blog/lib/knowledge";
 import type { Language } from "@/app/[lang]/blog/lib/blog";
@@ -8,6 +7,10 @@ import type { Language } from "@/app/[lang]/blog/lib/blog";
  * One comparison in a listing (the /compare index). Shows both animals'
  * thumbnails split across the card rather than a single featured image, so
  * the "A vs B" framing is visible before the reader even clicks through.
+ *
+ * The split pair is passed to <ContentCard> as `mediaSlot`, which replaces the
+ * single image but keeps every other part of the shared card — shell,
+ * elevation, hover choreography and title treatment.
  */
 export default function ComparisonCard({
   comparison,
@@ -18,46 +21,45 @@ export default function ComparisonCard({
   language: Language;
   vsLabel: string;
 }) {
-  const href = comparePath(language, comparison.translated_slug);
-  const a = comparison.animal_a;
-  const b = comparison.animal_b;
-
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/8 bg-surface transition-colors duration-500 hover:border-accent-gold/35">
-      <Link href={href} className="relative block aspect-[16/9] w-full overflow-hidden" aria-label={comparison.title}>
-        <div className="absolute inset-0 grid grid-cols-2">
-          {[a, b].map((animal, i) => (
-            <div key={i} className="relative overflow-hidden bg-white/[0.03]">
-              {animal?.media?.public_url ? (
-                <Image
-                  src={animal.media.public_url}
-                  alt={animal.image_alt ?? ""}
-                  fill
+    <ContentCard
+      href={comparePath(language, comparison.translated_slug)}
+      label={comparison.title}
+      title={comparison.title}
+      mediaSlot={
+        <>
+          <div className="absolute inset-0 grid grid-cols-2">
+            {[comparison.animal_a, comparison.animal_b].map((animal, i) => (
+              <div key={i} className="relative overflow-hidden bg-white/[0.03]">
+                <CardImage
+                  media={{ src: animal?.media?.public_url, alt: animal?.image_alt }}
                   sizes="(max-width: 768px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-700 ease-cine group-hover:scale-[1.03]"
                 />
-              ) : (
-                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-accent-gold/12 to-transparent" />
-              )}
-            </div>
-          ))}
-        </div>
-        <span
-          aria-hidden="true"
-          className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background text-[11px] font-black uppercase tracking-wide text-accent-gold shadow-lg"
-        >
-          {vsLabel}
-        </span>
-      </Link>
+              </div>
+            ))}
+          </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <h2 className="font-heading text-lg font-bold leading-snug text-white transition-colors duration-300 group-hover:text-accent-gold">
-          <Link href={href}>{comparison.title}</Link>
-        </h2>
-        {comparison.summary && (
-          <p className="line-clamp-2 text-sm leading-relaxed text-neutral-400">{comparison.summary}</p>
-        )}
-      </div>
-    </article>
+          {/* The seam between the two portraits, and the badge that names the
+              framing. A hairline rather than a gap so the pair still reads as
+              one image. */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-edge-hairline"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-edge-gold bg-background text-micro font-black uppercase tracking-wide text-accent-gold shadow-cine-sm"
+          >
+            {vsLabel}
+          </span>
+        </>
+      }
+    >
+      {comparison.summary && (
+        <p className="line-clamp-2 text-body leading-body text-neutral-400">
+          {comparison.summary}
+        </p>
+      )}
+    </ContentCard>
   );
 }

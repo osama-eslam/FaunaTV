@@ -114,7 +114,7 @@ function ComparisonChip({
   return (
     <Link
       href={comparePath(language, comparison.translated_slug)}
-      className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-neutral-200 transition-colors hover:border-accent-gold/40 hover:text-accent-gold"
+      className="inline-flex items-center gap-2 rounded-full border border-edge bg-white/[0.04] px-4 py-2 text-sm font-semibold text-neutral-200 transition-colors hover:border-accent-gold/40 hover:text-accent-gold"
     >
       {comparison.title}
     </Link>

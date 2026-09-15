@@ -266,7 +266,7 @@ export default function StoryTab({
                       className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors duration-300 ${
                         editingId === row.id
                           ? "border-accent-gold/50 bg-accent-gold/5"
-                          : "border-white/10 bg-white/[0.03] hover:border-white/20"
+                          : "border-edge bg-white/[0.03] hover:border-edge-strong"
                       }`}
                     >
                       <ReorderControls
@@ -407,7 +407,7 @@ export default function StoryTab({
         </div>
 
         {showPreview && (
-          <div className="mt-6 rounded-2xl border border-white/10 bg-background/90 p-6">
+          <div className="mt-6 rounded-2xl border border-edge bg-background/90 p-6">
             <p className="mb-4 text-xs font-bold text-neutral-500">
               معاينة بأسلوب الكتاب
             </p>
@@ -420,7 +420,7 @@ export default function StoryTab({
               </h4>
               <div className="mx-auto mt-3 h-px w-24 bg-gradient-to-l from-transparent via-accent-gold/60 to-transparent" />
               {draft.image_url && (
-                <div className="mt-5 overflow-hidden rounded-2xl border border-white/10">
+                <div className="mt-5 overflow-hidden rounded-2xl border border-edge">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={draft.image_url}

@@ -41,10 +41,10 @@ export default function FeaturedDocumentary({ items }: { items: ShelfCardData[] 
 
   return (
     <section className="relative py-6 md:py-8">
-      <div className="mx-auto w-full max-w-[1500px] px-6 md:px-10">
+      <div className="page-container">
         <div
           ref={revealRef}
-          className="reveal relative overflow-hidden rounded-[32px] border border-white/10 shadow-[0_50px_110px_-36px_rgba(0,0,0,1)]"
+          className="reveal relative overflow-hidden rounded-[32px] border border-edge shadow-[0_50px_110px_-36px_rgba(0,0,0,1)]"
         >
           <div className="relative h-[62vh] min-h-[480px] w-full md:h-[78vh]">
             {/* Keying on the active legend restarts the fade-up animation
@@ -84,7 +84,7 @@ export default function FeaturedDocumentary({ items }: { items: ShelfCardData[] 
                 <div className="w-full max-w-3xl p-8 md:p-16">
                   <div className="mb-5 flex items-center gap-3">
                     <Badge>{item.badge || item.kicker}</Badge>
-                    <span className="text-[11px] font-bold tracking-[0.24em] text-white/60">
+                    <span className="text-micro font-bold tracking-[0.24em] text-white/60">
                       {t.home.featured.badge}
                     </span>
                   </div>

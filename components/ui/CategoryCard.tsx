@@ -57,7 +57,7 @@ export default function CategoryCard({
               aria-hidden="true"
               className="mb-3 block h-[3px] w-10 rounded-full bg-accent-gold/85 transition-all duration-700 ease-[var(--ease-cine)] group-hover:w-16"
             />
-            <h3 className="font-heading text-2xl leading-tight font-black text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.95)] md:text-[32px]">
+            <h3 className="font-heading text-h3 leading-heading font-black text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.95)]">
               {title}
             </h3>
           </div>

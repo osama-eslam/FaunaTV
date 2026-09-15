@@ -40,8 +40,8 @@ export default function Breadcrumbs({
       aria-label={t.breadcrumbs.nav}
       className="absolute inset-x-0 top-0 z-20 px-6 pt-[92px] md:px-10"
     >
-      <div className="mx-auto w-full max-w-[1500px]">
-        <ol className="flex w-fit max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[12.5px] font-medium backdrop-blur-md">
+      <div className="mx-auto w-full max-w-[var(--page-max)]">
+        <ol className="flex w-fit max-w-full items-center gap-2 rounded-full border border-edge bg-white/[0.04] px-4 py-2 text-caption font-medium backdrop-blur-md">
           {crumbs.map((crumb, i) => {
             const isLast = i === crumbs.length - 1;
             return (
