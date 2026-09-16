@@ -1,4 +1,5 @@
 import Eyebrow from "./Eyebrow";
+import LuxeTitle from "./LuxeTitle";
 
 /**
  * The heading block that opens every content section: gold eyebrow, title,
@@ -54,9 +55,16 @@ export default function SectionHeading({
     <div className={className}>
       <Eyebrow label={eyebrow} size={s.eyebrow} className={s.gap} />
 
-      <h2 className={`font-heading font-black leading-heading text-white ${s.title}`}>{title}</h2>
+      <h2
+        className={`font-heading font-black leading-heading tracking-[-0.01em] text-white ${s.title} ${
+          scale === "compact" ? "" : "text-silk"
+        }`}
+      >
+        {scale === "headline" ? <LuxeTitle title={title} /> : title}
+      </h2>
 
       {subtitle && <p className={s.subtitle}>{subtitle}</p>}
     </div>
   );
 }
+

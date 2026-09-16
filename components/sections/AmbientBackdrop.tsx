@@ -107,8 +107,8 @@ function AmbientLayer({ ambient }: { ambient: Ambient }) {
       </AnimatePresence>
 
       {/* Permanent scrim — guarantees contrast whatever art is showing. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-background/75 to-background" />
-      <div className="ambient-vignette absolute inset-0" />
+      <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/25 to-background/55" />
+      <div className="luxe-vignette absolute inset-0 opacity-70" />
     </div>
   );
 }

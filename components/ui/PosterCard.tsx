@@ -6,6 +6,7 @@ import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
 import { useAmbient } from "@/components/sections/AmbientBackdrop";
 import type { ShelfCardData } from "@/lib/useHomeFeed";
+import { useTiltHandlers } from "@/lib/fx";
 
 export type CardVariant = "icon" | "collection" | "compact" | "feature";
 
@@ -31,28 +32,18 @@ const FRAME: Record<CardVariant, { box: string; sizes: string }> = {
   },
 };
 
-const GLOW: Record<CardVariant, string> = {
-  icon: "-inset-3 -z-10 rounded-[26px] bg-accent-gold/20 blur-2xl",
-  collection: "-inset-2 -z-10 rounded-[22px] bg-accent-gold/15 blur-xl",
-  compact: "-inset-1.5 -z-10 rounded-[20px] bg-accent-gold/12 blur-lg",
-  feature: "-inset-3 -z-10 rounded-[24px] bg-accent-gold/20 blur-2xl",
+const TITLE: Record<CardVariant, string> = {
+  icon: "text-[25px]",
+  feature: "text-[23px]",
+  collection: "text-[19px]",
+  compact: "text-body",
 };
 
-// Shared cinematic falloff used by collection/compact/feature — unchanged.
-const BASE_GRADIENT =
-  "bg-[linear-gradient(to_top,var(--background)_0%,rgba(13,13,13,0.86)_16%,rgba(13,13,13,0.5)_36%,rgba(13,13,13,0.16)_58%,transparent_80%)]";
-const HOVER_GRADIENT =
-  "bg-[linear-gradient(to_top,rgba(13,13,13,0.96)_0%,rgba(13,13,13,0.6)_42%,transparent_82%)]";
-
-// The Legendary Characters ("icon") variant gets its own, even more
-// restrained falloff — true black only hugs the very bottom edge (where the
-// badge/title actually sit), and the rest of the portrait is left clear.
-// These icons are meant to be seen, not veiled.
-const ICON_BASE_GRADIENT =
-  "bg-[linear-gradient(to_top,var(--background)_0%,rgba(13,13,13,0.72)_10%,rgba(13,13,13,0.32)_24%,rgba(13,13,13,0.08)_40%,transparent_58%)]";
-const ICON_HOVER_GRADIENT =
-  "bg-[linear-gradient(to_top,rgba(13,13,13,0.88)_0%,rgba(13,13,13,0.38)_28%,transparent_58%)]";
-
+/**
+ * The portrait card: artwork edge to edge, a lit champagne bevel, a glass
+ * caption plate that rises on hover, and a 3D tilt with a pointer-following
+ * specular light and gold hairline.
+ */
 function PosterCardComponent({
   item,
   variant = "collection",
@@ -61,13 +52,11 @@ function PosterCardComponent({
   variant?: CardVariant;
 }) {
   const ambient = useAmbient();
+  const tilt = useTiltHandlers(variant === "compact" ? 5 : 9);
   const frame = FRAME[variant];
-  const glow = GLOW[variant];
-  const isIcon = variant === "icon";
-  // "feature" (the World page's grid) gets the same generous text treatment
-  // as "icon" (the legendary-characters shelf) — both are the largest cards
-  // on the site and read best with the bigger heading/padding.
-  const isLarge = isIcon || variant === "feature";
+  const isLarge = variant === "icon" || variant === "feature";
+  const isCompact = variant === "compact";
+  const radius = isLarge ? "rounded-[24px]" : "rounded-[20px]";
 
   const take = () => ambient.focus(item.id, item.backdrop);
   const drop = () => ambient.release(item.id);
@@ -76,44 +65,24 @@ function PosterCardComponent({
     <Link
       href={item.href}
       data-card
-      className={`group relative block shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background ${
-        isIcon ? "rounded-[20px]" : "rounded-[18px]"
-      } ${frame.box}`}
+      className={`luxe-tilt group relative block shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background ${radius} ${frame.box}`}
       onMouseEnter={take}
       onMouseLeave={drop}
+      onPointerMove={tilt.onPointerMove}
+      onPointerLeave={tilt.onPointerLeave}
       onFocus={take}
       onBlur={drop}
     >
+      {/* Gold bloom underneath — only on hover, so a whole shelf never glows. */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute ${glow} animate-glow-breathe opacity-25`}
-      />
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute ${glow} opacity-0 transition-all duration-700 ease-[var(--ease-cine)] ${
-          isIcon ? "group-hover:opacity-80" : "group-hover:opacity-60"
-        }`}
+        className={`pointer-events-none absolute -inset-4 -z-10 ${radius} bg-[radial-gradient(60%_60%_at_50%_60%,rgb(var(--accent-gold-rgb)/0.35),transparent_70%)] opacity-0 blur-2xl transition-opacity duration-700 ease-[var(--ease-cine)] group-hover:opacity-100`}
       />
 
-      {/* The portrait IS the card — no separate image block, no boxed info
-          panel beneath it. Everything below overlays directly on the art. */}
       <article
         style={{ aspectRatio: "2 / 3" }}
-        className={`relative overflow-hidden border bg-surface transition-[transform,border-color,box-shadow] duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1.5 ${
-          isIcon
-            ? "rounded-[20px] border-white/[0.09] shadow-[0_22px_48px_-22px_rgba(0,0,0,0.75)] group-hover:border-accent-gold/55 group-hover:shadow-[0_40px_84px_-28px_rgba(0,0,0,0.85),0_0_60px_-24px_rgb(var(--accent-gold-rgb) / 0.3)]"
-            : `rounded-[18px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.7)] group-hover:shadow-[0_34px_70px_-26px_rgba(0,0,0,0.8)] ${
-                isLarge
-                  ? "border-white/[0.08] group-hover:border-accent-gold/45"
-                  : "border-white/[0.06] group-hover:border-accent-gold/30"
-              }`
-        }`}
+        className={`relative overflow-hidden bg-[#0c0c0f] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] group-hover:shadow-[0_50px_90px_-30px_rgba(0,0,0,0.95)] ${radius}`}
       >
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100"
-          aria-hidden="true"
-        />
-
         <Image
           src={item.image}
           unoptimized={needsUnoptimized(item.image)}
@@ -121,70 +90,72 @@ function PosterCardComponent({
           fill
           sizes={frame.sizes}
           loading="lazy"
-          className={`object-cover transition-transform duration-[1400ms] ease-[var(--ease-cine)] ${
-            isLarge ? "group-hover:scale-[1.05]" : "group-hover:scale-[1.04]"
-          }`}
+          className="object-cover transition-[transform,filter] duration-[1400ms] ease-[var(--ease-cine)] saturate-[0.9] group-hover:scale-[1.07] group-hover:saturate-110"
         />
 
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          {/* Faint top vignette for depth only — the artwork itself stays bright. */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/18 via-transparent to-transparent" />
-          <div className={`absolute inset-0 ${isIcon ? ICON_BASE_GRADIENT : BASE_GRADIENT}`} />
-          <div
-            className={`absolute inset-0 ${isIcon ? ICON_HOVER_GRADIENT : HOVER_GRADIENT} opacity-0 transition-opacity duration-700 ease-[var(--ease-cine)] group-hover:opacity-100`}
-          />
+        {/* Grade: a cool top, a deep base. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/95 via-black/55 to-transparent" />
         </div>
 
-        {/* A single, slow light sweep on hover. Reserved for the
-            legendary-characters card — the only thing on the site that is
-            meant to feel like an object rather than a link. */}
-        {isIcon && (
-          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-            <div className="absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent opacity-0 transition-[transform,opacity] duration-[1200ms] ease-[var(--ease-cine)] group-hover:translate-x-[420%] group-hover:opacity-100" />
-          </div>
-        )}
-
-        <div
-          className={`pointer-events-none absolute inset-x-0 bottom-0 ${isIcon ? "p-7" : isLarge ? "p-6" : "p-5"}`}
-        >
-          <div className="transition-transform duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1">
-            <span
-              className={
-                isIcon
-                  ? "mb-3.5 inline-flex items-center rounded-full border border-accent-gold/25 bg-black/35 px-3 py-1 text-nano font-bold tracking-[0.16em] text-accent-gold backdrop-blur-md"
-                  : "mb-3 inline-flex items-center rounded-full border border-edge-strong bg-white/10 px-2.5 py-1 text-nano font-bold tracking-[0.14em] text-accent-gold/95 backdrop-blur-md"
-              }
-            >
-              {item.badge || item.kicker}
+        {/* Top rail: kicker chip + seal. */}
+        <div className={`pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between ${isCompact ? "p-3" : "p-4"}`}>
+          <span className="inline-flex max-w-[75%] items-center gap-1.5 truncate rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-nano font-bold tracking-[0.14em] text-accent-gold-bright backdrop-blur-md">
+            <span aria-hidden="true" className="text-[8px]">
+              ✦
             </span>
+            <span className="truncate">{item.badge || item.kicker}</span>
+          </span>
+          {!isCompact && (
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-accent-gold/40 bg-black/30 text-accent-gold-bright opacity-0 backdrop-blur-md transition-all duration-500 ease-[var(--ease-cine)] group-hover:rotate-45 group-hover:opacity-100"
+            >
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          )}
+        </div>
 
+        {/* Caption. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0">
+          <div
+            className={`transition-transform duration-700 ease-[var(--ease-cine)] ${
+              isCompact ? "p-3.5" : isLarge ? "p-6" : "p-5"
+            } ${isCompact ? "" : "translate-y-3 group-hover:translate-y-0"}`}
+          >
+            <span
+              aria-hidden="true"
+              className="mb-3 block h-px w-8 bg-gradient-to-r from-accent-gold to-transparent transition-[width] duration-700 ease-[var(--ease-cine)] group-hover:w-20 rtl:bg-gradient-to-l"
+            />
             <h3
-              className={`font-heading leading-[1.2] font-black tracking-[-0.01em] text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.95)] ${
-                isIcon
-                  ? "text-[25px]"
-                  : isLarge
-                    ? "text-[23px]"
-                    : variant === "compact"
-                      ? "text-body"
-                      : "text-[20px]"
-              }`}
+              className={`font-heading leading-[1.2] font-black tracking-[-0.01em] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.95)] ${TITLE[variant]}`}
             >
               {item.title}
             </h3>
-
-            {variant !== "compact" && (
-              <div className={isIcon ? "h-[21px] overflow-hidden" : "h-[19px] overflow-hidden"}>
-                <p
-                  className={`translate-y-1 pt-1.5 tracking-[0.01em] text-neutral-400/95 italic opacity-0 transition-[opacity,transform] duration-700 ease-[var(--ease-cine)] group-hover:translate-y-0 group-hover:opacity-100 ${
-                    isIcon ? "text-caption leading-[21px]" : "text-micro leading-[19px]"
-                  }`}
-                >
-                  {item.subtitle}
-                </p>
-              </div>
+            {!isCompact && item.subtitle && (
+              <p
+                className={`mt-2 line-clamp-1 text-neutral-300/80 opacity-0 transition-opacity delay-100 duration-700 ease-[var(--ease-cine)] group-hover:opacity-100 ${
+                  isLarge ? "text-caption" : "text-micro"
+                }`}
+              >
+                {item.subtitle}
+              </p>
             )}
           </div>
         </div>
+
+        <div aria-hidden="true" className="luxe-edge pointer-events-none absolute inset-0 z-10" />
+        <div
+          aria-hidden="true"
+          className="luxe-sheen pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        />
+        <div
+          aria-hidden="true"
+          className="luxe-frame pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        />
       </article>
     </Link>
   );

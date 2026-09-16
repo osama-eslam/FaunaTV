@@ -7,7 +7,7 @@ import SearchOverlay from "./SearchOverlay";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Wordmark from "./Wordmark";
 import Logo from "@/components/ui/Logo";
-import { SearchIcon, MenuIcon, CloseIcon, UserIcon } from "@/components/ui/Icon";
+import { LuxeCloseIcon, LuxeMenuIcon, LuxeSearchIcon, LuxeUserIcon } from "@/components/ui/LuxeIcons";
 import { getSiteSections, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";
 import { useLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
@@ -65,27 +65,35 @@ export default function Header({
 
   return (
     <>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ease-[var(--ease-cine)] ${
-          isScrolled
-            ? "border-b border-white/[0.08] bg-background/80 shadow-[0_16px_40px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl backdrop-saturate-150"
-            : "border-b border-transparent bg-gradient-to-b from-black/45 via-black/10 to-transparent"
-        }`}
-      >
-        <div className="page-container flex h-[76px] items-center justify-between gap-10">
+      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+        <div
+          className={`mx-auto flex h-[68px] max-w-[1400px] items-center justify-between gap-8 rounded-full px-4 transition-[background-color,border-color,box-shadow,padding] duration-700 ease-[var(--ease-cine)] sm:px-6 ${
+            isScrolled
+              ? "glass-luxe glass-luxe-dark"
+              : "border border-transparent bg-transparent"
+          }`}
+        >
           <Link
             href="/"
-            className="group flex shrink-0 items-center gap-3 outline-none"
+            className="group flex shrink-0 items-center gap-3.5 outline-none"
             aria-label={t.header.homeAria}
           >
             <Logo
-              size={48}
-              className="shadow-[0_0_10px_rgb(var(--accent-gold-rgb) / 0.35)] transition-[transform,box-shadow] duration-500 ease-[var(--ease-cine)] group-hover:scale-110 group-hover:shadow-[0_0_16px_rgb(var(--accent-gold-rgb) / 0.6)]"
+              size={isScrolled ? 40 : 46}
+              priority
+              className="transition-[width,height,transform] duration-700 ease-[var(--ease-cine)] group-hover:scale-105"
             />
-            <Wordmark
-              label={t.brand}
-              className="text-body text-white transition-colors duration-300 group-hover:text-accent-gold"
-            />
+            <span className="flex flex-col items-start gap-1">
+              <Wordmark label={t.brand} className="text-[1.15rem] sm:text-[1.3rem]" />
+              <span
+                aria-hidden="true"
+                dir="ltr"
+                className="hidden items-center gap-1.5 font-luxe text-[0.5rem] font-medium tracking-[0.42em] text-accent-gold/75 sm:flex"
+              >
+                <span className="h-px w-3 bg-accent-gold/50" />
+                ARCHIVE OF LEGENDS
+              </span>
+            </span>
           </Link>
 
           <nav className="hidden min-w-0 items-center gap-0.5 md:flex" aria-label={t.header.mainNavAria}>
@@ -93,11 +101,11 @@ export default function Header({
               <Link
                 key={section.id}
                 href={`/#${section.id}`}
-                className="group/link relative truncate rounded-full px-4.5 py-2.5 text-caption font-semibold tracking-[0.01em] text-neutral-400 transition-colors duration-300 hover:text-white"
+                className="group/link relative truncate rounded-full px-4 py-2.5 text-caption font-semibold tracking-[0.02em] text-neutral-300/80 transition-colors duration-300 hover:text-accent-gold-bright"
               >
                 <span
                   aria-hidden="true"
-                  className="absolute inset-0 scale-95 rounded-full bg-white/[0.05] opacity-0 transition-[opacity,transform] duration-300 ease-[var(--ease-cine)] group-hover/link:scale-100 group-hover/link:opacity-100"
+                  className="absolute inset-0 scale-90 rounded-full border border-accent-gold/20 bg-accent-gold/[0.06] opacity-0 transition-[opacity,transform] duration-300 ease-[var(--ease-cine)] group-hover/link:scale-100 group-hover/link:opacity-100"
                 />
                 <span className="relative">{section.title}</span>
                 <span
@@ -108,24 +116,24 @@ export default function Header({
             ))}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2.5">
             <LanguageSwitcher className="hidden sm:inline-flex" />
 
             <Link
               href={user ? "/profile" : "/login"}
               aria-label={user ? t.header.profileAria : t.header.loginAria}
-              className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full text-neutral-400 transition-all duration-300 ease-[var(--ease-cine)] hover:bg-white/[0.08] hover:text-accent-gold active:scale-90 sm:flex"
+              className="icon-orb hidden! sm:inline-flex!"
             >
-              <UserIcon className="h-[19px] w-[19px]" />
+              <LuxeUserIcon className="h-5 w-5" />
             </Link>
 
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label={t.header.searchAria}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neutral-400 transition-all duration-300 ease-[var(--ease-cine)] hover:bg-white/[0.08] hover:text-accent-gold active:scale-90"
+              className="icon-orb"
             >
-              <SearchIcon className="h-[19px] w-[19px]" />
+              <LuxeSearchIcon className="h-5 w-5" />
             </button>
 
             <button
@@ -133,9 +141,9 @@ export default function Header({
               onClick={() => setMenuOpen(true)}
               aria-label={t.header.openMenuAria}
               aria-expanded={menuOpen}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neutral-400 transition-all duration-300 ease-[var(--ease-cine)] hover:bg-white/[0.08] hover:text-accent-gold active:scale-90 md:hidden"
+              className="icon-orb md:hidden!"
             >
-              <MenuIcon className="h-5 w-5" />
+              <LuxeMenuIcon className="h-5 w-5" />
             </button>
           </div>
         </div>
@@ -197,21 +205,21 @@ function MobileNav({
         onClick={onClose}
       />
       <div
-        className="absolute inset-y-0 end-0 flex w-[84%] max-w-sm flex-col border-s border-edge bg-background px-7 pt-7 pb-8 shadow-[-50px_0_100px_-40px_rgba(0,0,0,0.95)]"
+        className="absolute inset-y-0 end-0 flex w-[84%] max-w-sm flex-col border-s border-edge bg-[#0b0b0e]/85 backdrop-blur-2xl px-7 pt-7 pb-8 shadow-[-50px_0_100px_-40px_rgba(0,0,0,0.95)]"
         style={{ animation: "panel-in 0.45s var(--ease-cine) both" }}
       >
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2.5">
-            <Logo size={36} />
-            <Wordmark label={t.brand} className="text-caption text-accent-gold" />
+            <Logo size={38} />
+            <Wordmark label={t.brand} className="text-lg" />
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.header.closeMenuAria}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 transition-colors duration-300 hover:bg-white/10 hover:text-white"
+            className="icon-orb"
           >
-            <CloseIcon className="h-5 w-5" />
+            <LuxeCloseIcon className="h-5 w-5" />
           </button>
         </div>
 
@@ -229,23 +237,23 @@ function MobileNav({
           ))}
         </nav>
 
-        <LanguageSwitcher className="mt-8 self-start" />
+        <LanguageSwitcher variant="list" className="mt-8" />
 
         <Link
           href={user ? "/profile" : "/login"}
           onClick={onClose}
-          className="mt-4 flex items-center gap-3 rounded-full border border-edge-strong bg-white/5 px-5 py-3.5 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
+          className="btn-ghost-luxe mt-4 flex items-center gap-3 rounded-full px-5 py-3.5 text-sm font-semibold transition-colors duration-300"
         >
-          <UserIcon className="h-4 w-4 shrink-0" />
+          <LuxeUserIcon className="h-5 w-5 shrink-0" />
           {user ? t.header.profileAria : t.header.loginAria}
         </Link>
 
         <button
           type="button"
           onClick={onSearch}
-          className="mt-4 flex items-center gap-3 rounded-full border border-edge-strong bg-white/5 px-5 py-3.5 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
+          className="btn-ghost-luxe mt-4 flex items-center gap-3 rounded-full px-5 py-3.5 text-sm font-semibold transition-colors duration-300"
         >
-          <SearchIcon className="h-4 w-4 shrink-0" />
+          <LuxeSearchIcon className="h-5 w-5 shrink-0" />
           {t.header.searchAria}
         </button>
       </div>

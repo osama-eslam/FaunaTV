@@ -32,7 +32,7 @@ export default function KnowledgeHubs() {
   return (
     <section
       id="knowledge"
-      className="relative scroll-mt-24 border-t border-white/[0.04] py-16 md:py-20"
+      className="relative scroll-mt-24 py-16 md:py-20"
     >
       <div
         ref={revealRef}
@@ -50,7 +50,7 @@ export default function KnowledgeHubs() {
             <Link
               key={id}
               href={href}
-              className={`reveal-stagger group relative overflow-hidden rounded-[20px] border border-white/[0.07] bg-surface p-8 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] outline-none transition-[transform,border-color,box-shadow] duration-700 ease-[var(--ease-cine)] hover:-translate-y-2 hover:border-accent-gold/45 hover:shadow-[0_44px_90px_-26px_rgba(0,0,0,1)] focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background md:p-10 ${
+              className={`luxe-card reveal-stagger group relative overflow-hidden rounded-[28px] p-8 outline-none transition-transform duration-700 ease-[var(--ease-cine)] hover:-translate-y-2 focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background md:p-10 ${
                 revealed ? "reveal-in" : ""
               }`}
               style={{ "--stagger-index": Math.min(i, 2) } as CSSProperties}
@@ -67,11 +67,15 @@ export default function KnowledgeHubs() {
                 className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100"
               />
 
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-accent-gold/30 bg-accent-gold/[0.08] text-accent-gold shadow-[0_0_24px_-8px_rgb(var(--accent-gold-rgb) / 0.5)] transition-all duration-500 ease-[var(--ease-cine)] group-hover:scale-110 group-hover:bg-accent-gold group-hover:text-background group-hover:shadow-[0_0_32px_-6px_rgba(221,192,138,0.6)]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-20 -end-20 h-48 w-48 rounded-full bg-accent-gold/[0.1] blur-[60px] transition-opacity duration-700 group-hover:opacity-100 opacity-50"
+              />
+              <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-accent-gold/30 bg-accent-gold/[0.08] text-accent-gold-bright transition-all duration-700 ease-[var(--ease-cine)] group-hover:rotate-[8deg] group-hover:scale-110 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-[#f6e3b8] group-hover:via-[#d9b778] group-hover:to-[#b48b4f] group-hover:text-[#120e07] group-hover:shadow-[0_12px_32px_-8px_rgb(var(--accent-gold-rgb)/0.8)]">
                 <Icon className="h-6 w-6" />
               </div>
 
-              <h3 className="mt-7 font-heading text-2xl leading-tight font-black text-white">
+              <h3 className="text-silk mt-8 font-heading text-3xl leading-tight font-black">
                 {k[id].label}
               </h3>
 

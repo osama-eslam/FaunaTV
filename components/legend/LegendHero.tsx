@@ -32,12 +32,12 @@ function HeroCopy({
         </div>
       )}
 
-      <h1 className="animate-fade-up text-glow mt-5 font-heading text-4xl leading-[1.15] font-black tracking-[-0.01em] text-white [animation-delay:70ms] md:text-6xl lg:text-7xl">
-        {legend.name}
+      <h1 className="mt-5 font-heading text-[clamp(2.5rem,1.4rem+4.5vw,5.5rem)] leading-[1.08] font-black tracking-[-0.02em]">
+        <span className="luxe-word text-silk">{legend.name}</span>
       </h1>
 
       {legend.title && (
-        <p className="animate-fade-up mt-3 max-w-xl text-lg leading-relaxed font-bold text-white/70 [animation-delay:150ms] md:text-2xl">
+        <p className="animate-fade-up text-luxe mt-4 max-w-xl text-lg leading-relaxed font-bold [animation-delay:150ms] md:text-2xl">
           {legend.title}
         </p>
       )}
@@ -67,7 +67,7 @@ function HeroCopy({
           {hasVideos && (
             <Link
               href="#theatre"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-8 py-3.5 text-sm font-bold text-background shadow-[0_10px_28px_-10px_rgba(255,255,255,0.2)] transition-all duration-500 ease-[var(--ease-cine)] hover:scale-[1.025] hover:bg-accent-gold-bright hover:shadow-[0_14px_38px_-10px_rgba(221,192,138,0.42)] active:scale-[0.985]"
+              className="btn-luxe group inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-extrabold transition-transform duration-500 ease-[var(--ease-cine)] hover:scale-[1.03] active:scale-[0.985]"
             >
               <PlayIcon className="h-3.5 w-3.5" />
               {t.legendPage.watchDocumentary}
@@ -76,7 +76,7 @@ function HeroCopy({
           {hasChapters && (
             <Link
               href="#story"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-edge-strong bg-white/[0.04] px-8 py-[13px] text-sm font-bold text-white/90 backdrop-blur-md transition-all duration-500 ease-[var(--ease-cine)] hover:border-accent-gold/50 hover:bg-accent-gold/[0.07] hover:text-accent-gold active:scale-[0.985]"
+              className="btn-ghost-luxe group inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-[13px] text-sm font-bold transition-colors duration-500 active:scale-[0.985]"
             >
               {t.legendPage.readFullStory}
             </Link>
@@ -158,7 +158,7 @@ function BackdropHero({
             className="group absolute inset-0 z-10 h-full w-full cursor-pointer"
           >
             <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/70 bg-white/10 text-white shadow-[0_8px_30px_-6px_rgba(0,0,0,0.5)] backdrop-blur-md transition-all duration-500 ease-[var(--ease-cine)] group-hover:scale-110 group-hover:border-accent-gold/70 group-hover:bg-accent-gold/10">
+              <span className="luxe-ping relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#f6e3b8] via-[#d9b778] to-[#b48b4f] text-[#120e07] shadow-[0_14px_40px_-10px_rgb(var(--accent-gold-rgb)/0.8)] transition-transform duration-500 ease-[var(--ease-cine)] group-hover:scale-110">
                 <PlayIcon className="h-5 w-5 translate-x-[2px]" />
               </span>
               <span className="rounded-full border border-edge-strong bg-black/40 px-4 py-1.5 text-micro font-bold tracking-[0.1em] text-white/90 opacity-0 backdrop-blur-md transition-opacity duration-500 ease-[var(--ease-cine)] group-hover:opacity-100">
@@ -176,7 +176,8 @@ function BackdropHero({
               aria-hidden="true"
               className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-accent-gold/15 opacity-70 blur-2xl"
             />
-            <div className="animate-poster-float relative aspect-[2/3] overflow-hidden rounded-[1.5rem] border-4 border-background shadow-[0_35px_80px_-18px_rgba(0,0,0,0.9)]">
+            <div className="animate-poster-float relative aspect-[2/3] overflow-hidden rounded-[1.75rem] shadow-[0_35px_80px_-18px_rgba(0,0,0,0.9),0_0_60px_-20px_rgb(var(--accent-gold-rgb)/0.45)]">
+              <div aria-hidden="true" className="luxe-edge pointer-events-none absolute inset-0 z-10" />
               <Image
                 src={legend.card_image_url}
                 unoptimized={needsUnoptimized(legend.card_image_url)}
@@ -239,7 +240,8 @@ function PortraitHero({
             aria-hidden="true"
             className="pointer-events-none absolute -inset-5 -z-10 rounded-[2.5rem] bg-accent-gold/15 opacity-70 blur-2xl"
           />
-          <div className="animate-poster-float relative aspect-[2/3] overflow-hidden rounded-[1.75rem] border border-edge shadow-[0_45px_100px_-22px_rgba(0,0,0,0.9)]">
+          <div className="animate-poster-float relative aspect-[2/3] overflow-hidden rounded-[1.75rem] shadow-[0_45px_100px_-22px_rgba(0,0,0,0.9),0_0_60px_-20px_rgb(var(--accent-gold-rgb)/0.45)]">
+              <div aria-hidden="true" className="luxe-edge pointer-events-none absolute inset-0 z-10" />
             <Image
               src={legend.card_image_url}
               unoptimized={needsUnoptimized(legend.card_image_url)}

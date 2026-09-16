@@ -53,17 +53,13 @@ export default function ContentCard({
   children?: React.ReactNode;
 }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-card border border-edge-hairline bg-surface transition-[transform,border-color,box-shadow] duration-500 ease-cine hover:-translate-y-1 hover:border-edge-gold hover:shadow-cine-md">
+    <article className="luxe-card group relative flex flex-col overflow-hidden rounded-[22px] transition-[transform,box-shadow] duration-700 ease-cine hover:-translate-y-2">
       {/* A low gold bloom that fades up under the card on hover. Separate from
           the border so the glow can be soft while the edge stays crisp. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-card opacity-0 shadow-cine-glow transition-opacity duration-500 ease-cine group-hover:opacity-100"
-      />
 
       <Link
         href={href}
-        className={`relative block w-full overflow-hidden bg-white/[0.03] ${aspect}`}
+        className={`relative m-2 mb-0 block overflow-hidden rounded-[16px] bg-white/[0.03] ${aspect}`}
         aria-label={label}
       >
         {mediaSlot ?? <CardImage media={media} sizes={sizes} />}
@@ -72,16 +68,17 @@ export default function ContentCard({
             two meet at a hard horizontal line on every card. */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10"
         />
 
         {mediaOverlay}
       </Link>
 
-      <div className="relative flex flex-1 flex-col gap-3 p-5">
+      <div className="relative flex flex-1 flex-col gap-3 p-5 pt-4">
+        <span aria-hidden="true" className="block h-px w-8 bg-gradient-to-r from-accent-gold to-transparent transition-[width] duration-700 ease-cine group-hover:w-16 rtl:bg-gradient-to-l" />
         {eyebrow}
 
-        <h2 className="font-heading text-h4 font-bold leading-heading text-white transition-colors duration-300 group-hover:text-accent-gold">
+        <h2 className="font-heading text-h4 font-bold leading-heading text-white transition-colors duration-300 group-hover:text-accent-gold-bright">
           <Link href={href}>{title}</Link>
         </h2>
 
@@ -108,7 +105,7 @@ export function CardImage({ media, sizes }: { media?: CardMedia; sizes?: string 
       alt={media.alt ?? ""}
       fill
       sizes={sizes}
-      className="object-cover transition-transform duration-700 ease-cine group-hover:scale-[1.05]"
+      className="object-cover transition-transform duration-[1200ms] ease-cine group-hover:scale-[1.07]"
     />
   );
 }

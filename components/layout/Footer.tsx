@@ -49,7 +49,18 @@ export default function Footer({
   const worlds = feed.categoryBanners;
 
   return (
-    <footer className="relative overflow-hidden border-t border-edge bg-black">
+    <footer className="relative overflow-hidden bg-gradient-to-b from-black/30 via-black/75 to-black backdrop-blur-sm">
+      <div aria-hidden="true" className="luxe-divider absolute inset-x-0 top-0" />
+      {/* An oversized, near-invisible wordmark set into the floor of the page. */}
+      <div
+        aria-hidden="true"
+        dir="ltr"
+        className="pointer-events-none absolute inset-x-0 -bottom-[0.18em] text-center font-luxe font-black tracking-[0.12em] text-[clamp(4rem,16vw,15rem)] leading-none whitespace-nowrap select-none"
+      >
+        <span className="bg-gradient-to-b from-accent-gold/[0.12] via-white/[0.04] to-transparent bg-clip-text text-transparent">
+          FAUNATV
+        </span>
+      </div>
       {/* Faint gold aura rising from the bottom edge */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 h-64 opacity-[0.07]"
@@ -68,11 +79,8 @@ export default function Footer({
           {/* Brand + newsletter + social */}
           <div>
             <div className="flex items-center gap-3">
-              <Logo size={56} className="shadow-[0_0_16px_rgb(var(--accent-gold-rgb) / 0.35)]" />
-              <Wordmark
-                label={t.brand}
-                className="text-2xl text-white [text-shadow:0_0_24px_rgb(var(--accent-gold-rgb) / 0.35)]"
-              />
+              <Logo size={64} />
+              <Wordmark label={t.brand} className="text-[1.9rem]" />
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-400">
               {t.footer.tagline}
@@ -286,7 +294,7 @@ export default function Footer({
         </nav>
 
         {/* Bottom bar */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-edge pt-6 sm:flex-row">
+        <div className="mt-10 mb-[clamp(3rem,12vw,11rem)] flex flex-col items-center justify-between gap-4 border-t border-edge pt-6 sm:flex-row">
           <p className="text-xs text-neutral-500">
             © {new Date().getFullYear()} {t.brand} — {t.footer.copyright}
           </p>

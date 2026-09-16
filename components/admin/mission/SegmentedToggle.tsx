@@ -23,7 +23,7 @@ export function SegmentedToggle<T extends string>({
             onClick={() => onChange(option.value)}
             aria-pressed={isActive}
             className={`rounded-full px-3 py-1.5 text-micro font-bold transition-all duration-300 ${
-              isActive ? "bg-accent-gold text-background" : "text-neutral-400 hover:text-accent-gold"
+              isActive ? "chip-luxe-active" : "text-neutral-400 hover:text-accent-gold"
             }`}
           >
             {option.label}

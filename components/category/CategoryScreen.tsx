@@ -26,11 +26,11 @@ export default function CategoryScreen({
   const t = useT();
 
   return (
-    <main className="page-container py-14 md:py-20">
-      <header className="max-w-3xl">
+    <main className="page-container pt-32 pb-20 md:pt-40">
+      <header className="glass-luxe luxe-page-head relative max-w-none overflow-hidden rounded-[2rem] px-6 py-12 md:px-14 md:py-16">
         <Eyebrow label={t.categoryPage.eyebrow} />
 
-        <h1 className="mt-5 font-heading text-3xl leading-[1.15] font-black text-white md:text-5xl">
+        <h1 className="text-silk mt-6 font-heading text-[clamp(2.4rem,1.6rem+3vw,4rem)] leading-[1.12] font-black">
           {name}
         </h1>
 
@@ -52,7 +52,7 @@ export default function CategoryScreen({
            exists from the moment it is created, and its first item arrives
            later. The public homepage hides empty sections entirely — this page
            is reachable by direct link, so it explains itself instead. */
-        <div className="mt-14 rounded-[24px] border border-dashed border-edge bg-white/[0.02] px-6 py-20 text-center">
+        <div className="glass-luxe mt-14 rounded-[28px] px-6 py-20 text-center">
           <p className="font-heading text-lg font-black text-white">
             {t.categoryPage.emptyTitle}
           </p>
@@ -61,7 +61,7 @@ export default function CategoryScreen({
           </p>
           <Link
             href="/"
-            className="mt-7 inline-flex rounded-full border border-edge-strong px-5 py-2 text-caption font-bold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/50 hover:text-accent-gold"
+            className="btn-ghost-luxe mt-7 inline-flex rounded-full px-6 py-2.5 text-caption font-bold transition-colors duration-300"
           >
             {t.categoryPage.backToHome}
           </Link>

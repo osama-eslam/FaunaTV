@@ -7,6 +7,8 @@ import Link from "@/components/ui/Link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import PosterCard from "@/components/ui/PosterCard";
+import Eyebrow from "@/components/ui/Eyebrow";
+import LuxeTitle from "@/components/ui/LuxeTitle";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
 import { ChevronIcon } from "@/components/ui/Icon";
@@ -99,7 +101,7 @@ export default function WorldScreen({
   const stats = getWorldPresentationStats(world.id, world.items.length, lang);
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       <Header legends={legends} feed={feed} />
 
       <section ref={heroRef} className="reveal relative overflow-hidden">
@@ -127,7 +129,7 @@ export default function WorldScreen({
         <div className="page-container relative z-10 flex min-h-[58vh] flex-col justify-end pt-32 pb-16 md:pb-20 lg:min-h-[64vh]">
           <nav
             aria-label={t.breadcrumbs.nav}
-            className="mb-7 flex w-fit items-center gap-2 rounded-full border border-edge bg-white/[0.04] px-4 py-2 text-caption font-medium backdrop-blur-md"
+            className="glass-luxe mb-7 flex w-fit items-center gap-2 rounded-full px-4 py-2 text-caption font-medium"
           >
             <Link
               href="/"
@@ -139,22 +141,17 @@ export default function WorldScreen({
             <span className="font-bold text-white">{world.title}</span>
           </nav>
 
-          <div className="mb-4 flex items-center gap-3">
-            <span className="h-px w-12 bg-gradient-to-l from-accent-gold to-transparent" />
-            <span className="text-micro font-bold tracking-[0.28em] text-accent-gold">
-              {t.worldPage.eyebrow}
-            </span>
-          </div>
+          <Eyebrow label={t.worldPage.eyebrow} className="mb-5" />
 
-          <h1 className="text-glow text-[clamp(2.25rem,1.1rem+4vw,5.5rem)] leading-[1.05] font-heading font-black tracking-[-0.02em] text-white">
-            {world.title}
+          <h1 className="text-[clamp(2.5rem,1.1rem+5vw,6.5rem)] leading-[1.05] font-heading font-black tracking-[-0.02em]">
+            <LuxeTitle title={world.title} />
           </h1>
 
           <p className="mt-5 max-w-xl text-lede leading-body text-neutral-300/90">
             {t.worldPage.description}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+          <div className="glass-luxe mt-9 flex w-fit flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl px-7 py-4">
             {stats.map((stat, i) => (
               <div key={stat.id} className="flex items-center gap-8">
                 {i > 0 && (
@@ -163,7 +160,7 @@ export default function WorldScreen({
                 <div>
                   <div
                     dir="ltr"
-                    className="font-heading text-2xl leading-none font-black text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.9)]"
+                    className="text-luxe font-heading text-3xl leading-none font-black"
                   >
                     {stat.value}
                   </div>

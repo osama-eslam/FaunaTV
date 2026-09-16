@@ -131,7 +131,7 @@ function LegendContent({
     : undefined;
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       <PageAmbient />
       <Header legends={nav.legends} feed={nav.feed} />
 

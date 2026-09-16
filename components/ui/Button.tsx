@@ -13,12 +13,9 @@ const SIZE: Record<ButtonSize, string> = {
 };
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary:
-    "bg-white text-background shadow-[0_0_24px_-4px_rgba(255,255,255,0.12)] hover:bg-accent-gold-bright hover:shadow-[0_0_32px_-6px_rgba(221,192,138,0.35)] hover:scale-[1.03]",
-  accent:
-    "bg-accent-gold text-background shadow-[0_0_24px_-4px_rgb(var(--accent-gold-rgb) / 0.35)] hover:bg-accent-gold-bright hover:shadow-[0_0_40px_-6px_rgba(221,192,138,0.45)]",
-  secondary:
-    "border border-edge-strong text-white/90 hover:border-accent-gold/50 hover:text-accent-gold hover:shadow-[0_0_24px_-8px_rgb(var(--accent-gold-rgb) / 0.25)]",
+  primary: "btn-luxe hover:scale-[1.03] active:scale-[0.98]",
+  accent: "btn-luxe hover:scale-[1.03] active:scale-[0.98]",
+  secondary: "btn-ghost-luxe active:scale-[0.98]",
   ghost:
     "border border-edge-strong bg-white/5 text-neutral-300 hover:border-accent-gold/60 hover:text-accent-gold hover:bg-accent-gold/[0.06]",
 };

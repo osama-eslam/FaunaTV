@@ -152,14 +152,14 @@ export default async function AnimalsIndexPage({
         {groups.length > 0 && (
           <nav
             aria-label={t.animalGroupAll}
-            className="mt-10 flex flex-wrap gap-2 border-b border-edge-hairline pb-8"
+            className="mt-10 flex flex-wrap gap-2.5"
           >
             <Link
               href={animalsIndexPath(lang)}
               className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                 !group
-                  ? "bg-accent-gold text-background"
-                  : "border border-edge text-neutral-300 hover:border-accent-gold/40 hover:text-accent-gold"
+                  ? "chip-luxe-active"
+                  : "chip-luxe"
               }`}
             >
               {t.animalGroupAll}
@@ -170,8 +170,8 @@ export default async function AnimalsIndexPage({
                 href={`${animalsIndexPath(lang)}?group=${encodeURIComponent(g.group)}`}
                 className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition-colors ${
                   group === g.group
-                    ? "bg-accent-gold text-background"
-                    : "border border-edge text-neutral-300 hover:border-accent-gold/40 hover:text-accent-gold"
+                    ? "chip-luxe-active"
+                    : "chip-luxe"
                 }`}
               >
                 {g.group} <span className="opacity-60">({g.count})</span>

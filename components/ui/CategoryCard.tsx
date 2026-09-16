@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { needsUnoptimized } from "@/lib/imageSource";
 import Link from "@/components/ui/Link";
+import { useTiltHandlers } from "@/lib/fx";
 
 /**
  * A large, cinematic doorway card for the Worlds shelf — deliberately bigger
@@ -19,18 +20,21 @@ export default function CategoryCard({
   image: string;
   href: string;
 }) {
+  const tilt = useTiltHandlers(5);
   return (
     <Link
+      onPointerMove={tilt.onPointerMove}
+      onPointerLeave={tilt.onPointerLeave}
       href={href}
       data-card
-      className="group relative block w-[300px] shrink-0 overflow-hidden rounded-[20px] border border-white/[0.07] bg-surface shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] outline-none transition-[transform,border-color,box-shadow] duration-700 ease-[var(--ease-cine)] hover:-translate-y-2 hover:border-accent-gold/45 hover:shadow-[0_44px_90px_-26px_rgba(0,0,0,1)] focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:w-[380px] md:w-[460px] lg:w-[560px] xl:w-[620px]"
+      className="luxe-tilt group relative block w-[300px] shrink-0 rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:w-[380px] md:w-[460px] lg:w-[560px] xl:w-[620px]"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-3 -z-10 rounded-[26px] bg-accent-gold/20 opacity-0 blur-2xl transition-opacity duration-700 ease-[var(--ease-cine)] group-hover:opacity-60"
+        className="pointer-events-none absolute -inset-4 -z-10 rounded-[32px] bg-[radial-gradient(60%_60%_at_50%_60%,rgb(var(--accent-gold-rgb)/0.35),transparent_70%)] opacity-0 blur-2xl transition-opacity duration-700 ease-[var(--ease-cine)] group-hover:opacity-100"
       />
 
-      <div className="relative w-full" style={{ aspectRatio: "16 / 10" }}>
+      <article className="relative w-full overflow-hidden rounded-[28px] bg-[#0c0c0f] shadow-[0_30px_60px_-28px_rgba(0,0,0,0.95)]" style={{ aspectRatio: "16 / 10" }}>
         <Image
           src={image}
           unoptimized={needsUnoptimized(image)}
@@ -46,7 +50,7 @@ export default function CategoryCard({
         />
 
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/45 via-55% to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 via-55% to-transparent" />
           <div className="absolute inset-0 bg-black/20 transition-opacity duration-700 group-hover:opacity-0" />
           <div className="absolute inset-0 bg-gradient-to-t from-accent-gold/[0.04] to-transparent" />
         </div>
@@ -55,14 +59,34 @@ export default function CategoryCard({
           <div className="transition-transform duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1">
             <span
               aria-hidden="true"
-              className="mb-3 block h-[3px] w-10 rounded-full bg-accent-gold/85 transition-all duration-700 ease-[var(--ease-cine)] group-hover:w-16"
+              className="mb-4 block h-px w-12 bg-gradient-to-r from-accent-gold to-transparent transition-[width] duration-700 ease-[var(--ease-cine)] group-hover:w-28 rtl:bg-gradient-to-l"
             />
-            <h3 className="font-heading text-h3 leading-heading font-black text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.95)]">
-              {title}
-            </h3>
+            <div className="flex items-end justify-between gap-4">
+              <h3 className="font-heading text-h2 leading-heading font-black text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.95)]">
+                {title}
+              </h3>
+              <span
+                aria-hidden="true"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-accent-gold/40 bg-black/40 text-accent-gold-bright backdrop-blur-md transition-all duration-700 ease-[var(--ease-cine)] group-hover:rotate-45 group-hover:border-transparent group-hover:bg-accent-gold group-hover:text-black"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+
+        <div aria-hidden="true" className="luxe-edge pointer-events-none absolute inset-0 z-10" />
+        <div
+          aria-hidden="true"
+          className="luxe-sheen pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        />
+        <div
+          aria-hidden="true"
+          className="luxe-frame pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        />
+      </article>
     </Link>
   );
 }

@@ -44,7 +44,7 @@ export default function FeaturedDocumentary({ items }: { items: ShelfCardData[] 
       <div className="page-container">
         <div
           ref={revealRef}
-          className="reveal relative overflow-hidden rounded-[32px] border border-edge shadow-[0_50px_110px_-36px_rgba(0,0,0,1)]"
+          className="reveal border-luxe border-luxe-over relative overflow-hidden rounded-[40px] shadow-[0_50px_110px_-36px_rgba(0,0,0,1),0_0_80px_-40px_rgb(var(--accent-gold-rgb)/0.5)]"
         >
           <div className="relative h-[62vh] min-h-[480px] w-full md:h-[78vh]">
             {/* Keying on the active legend restarts the fade-up animation
@@ -57,16 +57,17 @@ export default function FeaturedDocumentary({ items }: { items: ShelfCardData[] 
                 alt=""
                 fill
                 sizes="100vw"
-                className="object-cover"
+                className="hero-kenburns object-cover"
               />
               <div className="hero-grade absolute inset-0" aria-hidden="true" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/10 to-transparent rtl:bg-gradient-to-l" aria-hidden="true" />
 
               {items.length > 1 && !prefersReducedMotion && (
                 <button
                   type="button"
                   onClick={() => setIsPaused(!isPaused)}
                   aria-label={isPaused ? "Resume slideshow" : "Pause slideshow"}
-                  className="absolute top-6 end-6 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white/60 transition-all duration-300 hover:bg-black/60 hover:text-white focus-visible:ring-2 focus-visible:ring-accent-gold/50"
+                  className="glass-luxe glass-luxe-dark absolute top-6 end-6 z-10 flex h-11 w-11 items-center justify-center rounded-full text-accent-gold-bright transition-all duration-300 hover:scale-110 focus-visible:ring-2 focus-visible:ring-accent-gold/50"
                 >
                   {isPaused ? (
                     <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24">
@@ -89,19 +90,19 @@ export default function FeaturedDocumentary({ items }: { items: ShelfCardData[] 
                     </span>
                   </div>
 
-                  <h2 className="font-heading text-4xl leading-[1.2] font-black text-white md:text-6xl">
+                  <h2 className="text-silk font-heading text-5xl leading-[1.1] font-black md:text-7xl">
                     {item.title}
                   </h2>
 
                   {item.subtitle && (
-                    <p className="mt-4 max-w-xl text-sm leading-[2] font-semibold text-accent-gold italic md:text-lg">
+                    <p className="mt-4 max-w-xl text-sm leading-[2] font-semibold text-accent-gold-bright italic md:text-lg">
                       {item.subtitle}
                     </p>
                   )}
 
                   <Link
                     href={item.href}
-                    className="mt-10 inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-8 py-3.5 text-sm font-bold text-background shadow-[0_10px_28px_-10px_rgba(255,255,255,0.2)] transition-all duration-500 ease-[var(--ease-cine)] hover:scale-[1.025] hover:bg-accent-gold-bright hover:shadow-[0_14px_38px_-10px_rgba(221,192,138,0.42)] active:scale-[0.985]"
+                    className="btn-luxe mt-10 inline-flex items-center justify-center gap-2.5 rounded-full px-9 py-4 text-sm font-extrabold transition-transform duration-500 ease-[var(--ease-cine)] hover:scale-[1.03] active:scale-[0.985]"
                   >
                     <ArrowIcon direction="left" className="h-3.5 w-3.5" />
                     {t.home.featured.cta}

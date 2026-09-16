@@ -1,4 +1,5 @@
 import Eyebrow from "@/components/ui/Eyebrow";
+import LuxeTitle from "@/components/ui/LuxeTitle";
 
 /**
  * The `<main>` of every knowledge page — the seven section listings, the tag
@@ -39,28 +40,33 @@ export default function ContentPage({
 }) {
   return (
     <main className="relative isolate z-10 flex-1">
-      {/*
-        The gold aura that bleeds down from the masthead. `pointer-events-none`
-        matters: it spans the full width over the top 460px of the page, which
-        is exactly where the first row of links sits.
-      */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[460px] opacity-[0.15]"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 100% at 50% 0%, var(--accent-gold) 0%, transparent 70%)",
-        }}
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_60%_90%_at_50%_0%,rgb(var(--accent-gold-rgb)/0.16),transparent_70%)]"
       />
 
-      <div className="reading-container relative pb-28 pt-32 md:pt-44">
-        <header className="max-w-3xl">
-          <Eyebrow label={eyebrow} size="lg" />
-          <h1 className="mt-5 font-heading text-h1 font-black leading-heading text-white">
-            {title}
-          </h1>
-          {lede && <p className="mt-5 text-lede leading-body text-neutral-400">{lede}</p>}
-          {headerExtra}
+      <div className="reading-container relative pb-28 pt-32 md:pt-40">
+        <header className="glass-luxe luxe-page-head relative overflow-hidden rounded-[2rem] px-6 py-12 md:px-14 md:py-16">
+          {/* A slow orbit and a soft light set into the masthead corner. */}
+          <div
+            aria-hidden="true"
+            className="luxe-orbit pointer-events-none absolute top-0 left-full -z-10 aspect-square w-[520px] rounded-full border border-accent-gold/[0.14] rtl:left-0"
+          >
+            <span className="absolute top-1/2 left-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-gold-bright shadow-[0_0_14px_3px_rgb(var(--accent-gold-rgb)/0.7)]" />
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -end-24 -z-10 h-72 w-72 rounded-full bg-accent-gold/[0.12] blur-[80px]"
+          />
+
+          <div className="max-w-3xl">
+            <Eyebrow label={eyebrow} size="lg" />
+            <h1 className="mt-6 font-heading text-[clamp(2.4rem,1.6rem+3vw,4rem)] font-black leading-[1.12] tracking-[-0.015em]">
+              <LuxeTitle title={title} />
+            </h1>
+            {lede && <p className="mt-6 max-w-2xl text-lede leading-body text-neutral-300/80">{lede}</p>}
+            {headerExtra}
+          </div>
         </header>
 
         {children}

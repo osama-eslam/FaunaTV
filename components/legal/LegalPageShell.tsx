@@ -26,7 +26,7 @@ export default function LegalPageShell({
   const { legends, feed } = useHomeFeed(initialFeedData);
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-background">
+    <div className="relative flex min-h-screen flex-col">
       <Header legends={legends} feed={feed} />
       {children}
       <Footer legends={legends} feed={feed} />

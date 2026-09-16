@@ -101,6 +101,10 @@ const ar = {
     noResults: (query: string) => `لا توجد نتائج مطابقة لـ "${query}". جرّب كلمة أخرى.`,
     footerNote: "أقسام قادمة قريبًا إلى الأرشيف: مقالات موسّعة، وعالم أعماق المحيط.",
     groups: { legend: "الأساطير", category: "الفئات", video: "الفيديوهات" },
+    eyebrow: "البحث في الأرشيف",
+    popular: "عمليات بحث رائجة",
+    clear: "مسح البحث",
+    hints: { navigate: "للتنقل", open: "للفتح", close: "للإغلاق" },
   },
   breadcrumbs: { nav: "مسار التصفح" },
   hero: {
@@ -109,6 +113,9 @@ const ar = {
     searchPlaceholder: "ابحث عن أسطورة... أسد، نمر، قرش، وثائقي، عالم...",
     exploreCta: "ابدأ الاستكشاف",
     documentariesCta: "شاهد الوثائقيات",
+    eyebrow: "أرشيف سينمائي لأساطير البرية",
+    scrollHint: "مرّر للاكتشاف",
+    marquee: ["أسود", "نمور", "أسماك القرش", "الذئاب", "الفيلة", "النسور", "الدببة", "الحيتان"],
   },
   home: {
     emptyTitle: "الأرشيف قيد التوثيق حاليًا",
@@ -666,6 +673,10 @@ const en = {
     noResults: (query: string) => `No results match "${query}". Try another word.`,
     footerNote: "Coming soon to the archive: long-form articles, and the Ocean Depths world.",
     groups: { legend: "Legends", category: "Categories", video: "Videos" },
+    eyebrow: "Search the archive",
+    popular: "Popular searches",
+    clear: "Clear search",
+    hints: { navigate: "to navigate", open: "to open", close: "to close" },
   },
   breadcrumbs: { nav: "Breadcrumb" },
   hero: {
@@ -674,6 +685,9 @@ const en = {
     searchPlaceholder: "Search for a legend... lion, tiger, shark, documentary, world...",
     exploreCta: "Start Exploring",
     documentariesCta: "Watch Documentaries",
+    eyebrow: "A cinematic archive of the wild's legends",
+    scrollHint: "Scroll to discover",
+    marquee: ["Lions", "Tigers", "Sharks", "Wolves", "Elephants", "Eagles", "Bears", "Whales"],
   },
   home: {
     emptyTitle: "The archive is being documented",

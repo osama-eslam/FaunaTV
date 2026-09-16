@@ -3,6 +3,11 @@
 import Link from "@/components/ui/Link";
 import NotFoundScene from "./NotFoundScene";
 import { useT } from "@/lib/i18n/useT";
+import { useLanguage } from "@/lib/i18n/language";
+import Logo from "@/components/ui/Logo";
+import LuxeTitle from "@/components/ui/LuxeTitle";
+import { ArrowIcon } from "@/components/ui/Icon";
+import Wordmark from "./Wordmark";
 
 /**
  * Body of the 404 page — a Client Component so it can read the active
@@ -23,38 +28,55 @@ const SECTIONS: Array<{ href: string; labelKey: "animalsTitle" | "compareTitle" 
 
 export default function NotFoundView() {
   const t = useT();
+  const { lang } = useLanguage();
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
-      <NotFoundScene />
-
-      <h1 className="mt-8 font-heading text-2xl font-black text-foreground md:text-3xl">
-        {t.notFound.title}
-      </h1>
-      <p className="mt-3 max-w-md text-base leading-relaxed text-neutral-400">{t.notFound.body}</p>
-
-      <Link
-        href="/"
-        className="mt-8 inline-flex items-center justify-center gap-2.5 rounded-full bg-accent-gold px-8 py-3.5 text-sm font-bold text-background shadow-[0_0_24px_-4px_rgb(var(--accent-gold-rgb) / 0.35)] transition-all duration-300 hover:bg-accent-gold-bright"
-      >
-        {t.notFound.cta}
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-20 text-center">
+      <Link href="/" aria-label={t.header.homeAria} className="group mb-10 flex items-center gap-3">
+        <Logo size={40} />
+        <Wordmark label={t.brand} className="text-lg" />
       </Link>
 
-      <div className="mt-14 w-full max-w-lg border-t border-edge-hairline pt-8">
-        <p className="text-micro font-bold uppercase tracking-[0.2em] text-neutral-500">
-          {t.notFound.suggestionsHeading}
+      <NotFoundScene />
+
+      <div className="glass-luxe border-luxe relative mt-10 w-full max-w-xl rounded-[2rem] px-6 py-10 md:px-10">
+        <span className="animate-fade-up inline-flex items-center gap-2 text-micro font-bold tracking-[0.3em] text-accent-gold-bright [animation-delay:700ms]">
+          <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-accent-gold" />
+          {t.notFound.eyebrow}
+          <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-accent-gold" />
+        </span>
+        <h1 className="animate-fade-up mt-4 font-heading text-3xl font-black md:text-4xl [animation-delay:800ms]">
+          <LuxeTitle title={t.notFound.title} />
+        </h1>
+        <p className="animate-fade-up mx-auto mt-4 max-w-md text-body leading-body text-neutral-300/80 [animation-delay:900ms]">
+          {t.notFound.body}
         </p>
-        <nav aria-label={t.notFound.suggestionsHeading} className="mt-5 flex flex-wrap justify-center gap-2.5">
-          {SECTIONS.map((section) => (
-            <Link
-              key={section.href}
-              href={section.href}
-              className="rounded-full border border-edge px-4 py-2 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/40 hover:text-accent-gold"
-            >
-              {t.knowledge[section.labelKey]}
-            </Link>
-          ))}
-        </nav>
+
+        <Link
+          href="/"
+          className="btn-luxe animate-fade-up mt-8 inline-flex items-center justify-center gap-3 rounded-full py-3 ps-8 pe-3 text-sm font-extrabold transition-transform duration-500 hover:scale-[1.03] [animation-delay:1000ms]"
+        >
+          {t.notFound.cta}
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/85 text-accent-gold-bright">
+            <ArrowIcon direction={lang === "ar" ? "left" : "right"} className="h-3.5 w-3.5" />
+          </span>
+        </Link>
+
+        <div className="mt-10 border-t border-white/[0.07] pt-7">
+          <p className="text-micro font-bold tracking-[0.2em] text-neutral-500">{t.notFound.suggestionsHeading}</p>
+          <nav aria-label={t.notFound.suggestionsHeading} className="mt-5 flex flex-wrap justify-center gap-2.5">
+            {SECTIONS.map((section, i) => (
+              <Link
+                key={section.href}
+                href={section.href}
+                style={{ animationDelay: `${1100 + i * 80}ms` }}
+                className="chip-luxe animate-suggestion-in rounded-full px-5 py-2 text-sm font-semibold"
+              >
+                {t.knowledge[section.labelKey]}
+              </Link>
+            ))}
+          </nav>
+        </div>
       </div>
     </div>
   );

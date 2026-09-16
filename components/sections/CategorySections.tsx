@@ -45,7 +45,7 @@ function CategoryRail({ section }: { section: CategorySection }) {
     <section
       id={section.slug}
       ref={revealRef}
-      className="reveal relative scroll-mt-24 border-t border-white/[0.04] py-14 md:py-18"
+      className="reveal relative scroll-mt-24 py-14 md:py-18"
     >
       <div className="page-container">
         <header className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">

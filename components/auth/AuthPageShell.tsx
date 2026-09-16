@@ -9,7 +9,7 @@ export default function AuthPageShell({ children }: { children: React.ReactNode 
   const { legends, feed } = useHomeFeed();
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-background">
+    <div className="relative flex min-h-screen flex-col">
       <Header legends={legends} feed={feed} />
       <main className="flex flex-1 items-center justify-center px-4 py-32">{children}</main>
       <Footer legends={legends} feed={feed} />

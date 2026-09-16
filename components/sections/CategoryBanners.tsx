@@ -22,7 +22,7 @@ export default function CategoryBanners({ banners }: { banners: CategoryBanner[]
   if (banners.length === 0) return null;
 
   return (
-    <section id="worlds" className="relative scroll-mt-24 border-t border-white/[0.04] py-16 md:py-20">
+    <section id="worlds" className="relative scroll-mt-24 py-16 md:py-20">
       <div
         ref={revealRef}
         className="reveal page-container"

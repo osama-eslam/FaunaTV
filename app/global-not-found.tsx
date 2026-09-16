@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Tajawal } from "next/font/google";
+import { Reem_Kufi, Cinzel, Michroma, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { getStrings } from "@/lib/i18n/strings";
 import { SITE_NAME } from "@/lib/seo/site";
 import NotFoundScene from "@/components/layout/NotFoundScene";
@@ -26,10 +26,19 @@ import "./globals.css";
  * link back into the site.
  */
 
-const tajawal = Tajawal({
-  variable: "--font-heading",
+const reemKufi = Reem_Kufi({
+  variable: "--font-heading-ar",
+  subsets: ["arabic"],
+  weight: "variable",
+});
+
+// This file owns its own <html>, so it brings the brand and body faces too.
+const cinzel = Cinzel({ variable: "--font-luxe", subsets: ["latin"], weight: ["700", "900"] });
+const michroma = Michroma({ variable: "--font-wordmark", subsets: ["latin"], weight: ["400"] });
+const plexArabic = IBM_Plex_Sans_Arabic({
+  variable: "--font-body",
   subsets: ["arabic", "latin"],
-  weight: ["700", "900"],
+  weight: ["400", "500", "700"],
 });
 
 export const metadata: Metadata = {
@@ -51,15 +60,19 @@ export default function GlobalNotFound() {
   const t = getStrings("ar");
 
   return (
-    <html lang="ar" dir="rtl" className={`${tajawal.variable} h-full antialiased`}>
-      <body className="min-h-full bg-background font-sans">
+    <html lang="ar" dir="rtl" className={`${reemKufi.variable} ${cinzel.variable} ${michroma.variable} ${plexArabic.variable} h-full antialiased`}>
+      <body className="min-h-full font-sans">
+        <div aria-hidden="true" className="nf-backdrop">
+          <div className="luxe-grid absolute inset-0" />
+          <div className="hero-grain absolute inset-0" />
+        </div>
         <div className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
           <NotFoundScene />
 
-          <h1 className="mt-8 font-heading text-2xl font-black text-foreground md:text-3xl">
+          <h1 className="text-silk mt-10 font-heading text-3xl font-black md:text-4xl">
             {t.notFound.title}
           </h1>
-          <p className="mt-3 max-w-md text-base leading-relaxed text-neutral-400">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-neutral-300/80">
             {t.notFound.body}
           </p>
 
@@ -71,12 +84,12 @@ export default function GlobalNotFound() {
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/"
-            className="mt-8 inline-flex items-center justify-center rounded-full bg-accent-gold px-8 py-3.5 text-sm font-bold text-background shadow-[0_0_24px_-4px_rgb(var(--accent-gold-rgb) / 0.35)] transition-all duration-300 hover:bg-accent-gold-bright"
+            className="btn-luxe mt-8 inline-flex items-center justify-center rounded-full px-9 py-3.5 text-sm font-extrabold transition-transform duration-300 hover:scale-[1.03]"
           >
             {t.notFound.cta}
           </a>
 
-          <div className="mt-14 w-full max-w-lg border-t border-edge-hairline pt-8">
+          <div className="glass-luxe mt-12 w-full max-w-lg rounded-[1.75rem] px-6 py-7">
             <p className="text-micro font-bold uppercase tracking-[0.2em] text-neutral-500">
               {t.notFound.suggestionsHeading}
             </p>
@@ -85,7 +98,7 @@ export default function GlobalNotFound() {
                 <a
                   key={section.href}
                   href={section.href}
-                  className="rounded-full border border-edge px-4 py-2 text-sm font-semibold text-neutral-300 transition-colors duration-300 hover:border-accent-gold/40 hover:text-accent-gold"
+                  className="chip-luxe rounded-full px-5 py-2 text-sm font-semibold"
                 >
                   {section.label}
                 </a>

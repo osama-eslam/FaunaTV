@@ -7,6 +7,7 @@ import Link from "@/components/ui/Link";
 import Badge from "./Badge";
 import { PlayIcon } from "./Icon";
 import { useT } from "@/lib/i18n/useT";
+import { useTiltHandlers } from "@/lib/fx";
 
 type VideoCardBase = {
   title: string;
@@ -44,10 +45,8 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
   return (
     <article
       style={{ aspectRatio: "16 / 9" }}
-      className={`relative overflow-hidden rounded-[16px] border bg-surface shadow-[0_16px_36px_-18px_rgba(0,0,0,0.7)] transition-[transform,border-color,box-shadow] duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1.5 group-hover:shadow-[0_30px_64px_-24px_rgba(0,0,0,0.8)] ${
-        isActive
-          ? "border-accent-gold/60 shadow-[0_0_30px_-8px_rgb(var(--accent-gold-rgb) / 0.3)]"
-          : "border-white/[0.06] group-hover:border-accent-gold/30"
+      className={`relative overflow-hidden rounded-[20px] bg-[#0c0c0f] shadow-[0_24px_50px_-26px_rgba(0,0,0,0.9)] group-hover:shadow-[0_44px_80px_-30px_rgba(0,0,0,0.95),0_0_50px_-24px_rgb(var(--accent-gold-rgb)/0.4)] ${
+        isActive ? "ring-1 ring-accent-gold/70" : ""
       }`}
     >
       <div
@@ -86,8 +85,8 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
       </div>
 
       {!isActive && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-500 ease-[var(--ease-cine)] group-hover:scale-100 group-hover:opacity-100">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/70 bg-white/10 text-white shadow-[0_8px_30px_-6px_rgba(0,0,0,0.5)] backdrop-blur-md transition-transform duration-500 ease-[var(--ease-cine)] group-hover:scale-110">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-500 ease-[var(--ease-cine)] scale-90 group-hover:scale-100 group-hover:opacity-100">
+          <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#f6e3b8] via-[#d9b778] to-[#b48b4f] text-[#120e07] shadow-[0_14px_40px_-10px_rgb(var(--accent-gold-rgb)/0.8)] transition-transform duration-500 ease-[var(--ease-cine)] luxe-ping group-hover:scale-110">
             <PlayIcon className="h-5 w-5 translate-x-[1px]" />
           </span>
         </div>
@@ -111,7 +110,7 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
         <div className="transition-transform duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1">
           {badge && (
-            <span className="mb-2.5 inline-flex items-center rounded-full border border-edge-strong bg-white/10 px-2.5 py-1 text-nano font-bold tracking-[0.14em] text-accent-gold/95 backdrop-blur-md">
+            <span className="mb-2.5 inline-flex items-center rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-nano font-bold tracking-[0.14em] text-accent-gold-bright backdrop-blur-md">
               {badge}
             </span>
           )}
@@ -125,6 +124,16 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
           )}
         </div>
       </div>
+
+      <div aria-hidden="true" className="luxe-edge pointer-events-none absolute inset-0 z-10" />
+      <div
+        aria-hidden="true"
+        className="luxe-sheen pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+      />
+      <div
+        aria-hidden="true"
+        className="luxe-frame pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+      />
     </article>
   );
 }
@@ -132,13 +141,16 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
 function VideoCardComponent(props: LinkVideoCard | ButtonVideoCard) {
   const size = props.size ?? "lg";
   const frame = FRAME[size];
+  const tilt = useTiltHandlers(6);
 
   if (props.href) {
     return (
       <Link
         href={props.href}
         data-card
-        className={`group relative block shrink-0 rounded-[16px] outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background ${frame.box}`}
+        onPointerMove={tilt.onPointerMove}
+        onPointerLeave={tilt.onPointerLeave}
+        className={`luxe-tilt group relative block shrink-0 rounded-[20px] outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background ${frame.box}`}
       >
         <CardBody {...props} />
       </Link>
@@ -151,7 +163,9 @@ function VideoCardComponent(props: LinkVideoCard | ButtonVideoCard) {
       onClick={props.onSelect}
       aria-current={props.isActive ? "true" : undefined}
       data-card
-      className={`group relative block shrink-0 rounded-[16px] text-start outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background ${frame.box}`}
+      onPointerMove={tilt.onPointerMove}
+        onPointerLeave={tilt.onPointerLeave}
+        className={`luxe-tilt group relative block shrink-0 rounded-[20px] text-start outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background ${frame.box}`}
     >
       <CardBody {...props} />
     </button>

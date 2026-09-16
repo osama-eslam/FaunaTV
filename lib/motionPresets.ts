@@ -101,13 +101,18 @@ export function useParallax<T extends HTMLElement>(strength = 0.12) {
  */
 export function useGridReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const [revealed, setRevealed] = useState(
-    () => typeof IntersectionObserver === "undefined"
-  );
+  // Always false on the first render, on the server and the client alike —
+  // deriving it from `typeof IntersectionObserver` made the server render
+  // every grid as revealed and the client as hidden, a hydration mismatch.
+  const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = requestAnimationFrame(() => setRevealed(true));
+      return () => cancelAnimationFrame(frame);
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {

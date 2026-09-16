@@ -19,7 +19,7 @@ export default function DocumentaryReel({ items }: { items: ShelfCardData[] }) {
     <section
       id="documentaries"
       ref={revealRef}
-      className="reveal relative scroll-mt-24 overflow-hidden border-t border-white/[0.04] py-16 md:py-24"
+      className="reveal relative scroll-mt-24 overflow-hidden py-16 md:py-24"
     >
       <div
         className="pointer-events-none absolute inset-x-0 top-0 flex justify-center gap-5 opacity-[0.06]"

@@ -3,7 +3,7 @@ export type BadgeTone = "accent" | "neutral" | "solid";
 const TONE: Record<BadgeTone, string> = {
   accent: "border border-accent-gold/40 bg-accent-gold/10 text-accent-gold",
   neutral: "border border-edge-strong bg-white/[0.06] text-neutral-200",
-  solid: "bg-accent-gold text-background",
+  solid: "chip-luxe-active",
 };
 
 export default function Badge({

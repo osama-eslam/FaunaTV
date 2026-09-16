@@ -19,7 +19,7 @@ export default function DiscoverChapter({ items }: { items: ShelfCardData[] }) {
     <section
       id="discover"
       ref={revealRef}
-      className="reveal relative scroll-mt-24 border-t border-white/[0.04] py-16 md:py-20"
+      className="reveal relative scroll-mt-24 py-16 md:py-20"
     >
       <div className="page-container">
         <div className="mb-10 grid gap-6 md:grid-cols-[1fr_1.3fr] md:gap-16">

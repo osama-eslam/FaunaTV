@@ -19,7 +19,7 @@ export default function NewestLegends({ items }: { items: ShelfCardData[] }) {
     <section
       id="newest"
       ref={revealRef}
-      className="reveal relative scroll-mt-24 border-t border-white/[0.04] py-14 md:py-18"
+      className="reveal relative scroll-mt-24 py-14 md:py-18"
     >
       <div className="page-container">
         <header className="mb-7 flex items-end justify-between gap-6">

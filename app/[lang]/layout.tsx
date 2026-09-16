@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Tajawal, Readex_Pro, Michroma } from "next/font/google";
+import { Reem_Kufi, Playfair_Display, IBM_Plex_Sans_Arabic, Michroma, Cinzel } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import PageTransition from "@/components/layout/PageTransition";
@@ -10,6 +10,8 @@ import ErrorTracker from "@/components/analytics/ErrorTracker";
 import ConsentProvider from "@/components/consent/ConsentProvider";
 import ConsentBanner from "@/components/consent/ConsentBanner";
 import AdsLoader from "@/components/ads/AdsLoader";
+import LuxeBackground from "@/components/fx/LuxeBackground";
+import LuxeCursor from "@/components/fx/LuxeCursor";
 import { dirFor } from "@/lib/i18n/dir";
 import {
   SITE_URL,
@@ -25,22 +27,44 @@ import {
 } from "@/lib/seo/site";
 import "../globals.css";
 
-const tajawal = Tajawal({
-  variable: "--font-heading",
-  subsets: ["arabic", "latin"],
-  weight: ["700", "800", "900"],
+/**
+ * Headings are two faces in one stack (see `--font-heading` in globals.css):
+ * Latin glyphs set in Playfair Display, Arabic glyphs fall through to Reem
+ * Kufi.
+ *
+ * Reem Kufi — a refined geometric Kufi, the most architectural of the Arabic
+ * display faces; variable up to 700, which is what `font-black` resolves to.
+ */
+const reemKufi = Reem_Kufi({
+  variable: "--font-heading-ar",
+  subsets: ["arabic"],
+  weight: "variable",
+  display: "swap",
 });
 
 /**
- * The wordmark face — the logo only, never body or headings.
+ * Playfair Display — high-contrast editorial serif for Latin headings, the
+ * register of luxury print, with a true 900.
  *
- * Michroma is a wide geometric techno sans, which is the family the supplied
- * FAUNATV artwork belongs to: monoline strokes of even weight, squared
- * counters, and flat angled cuts on the apex of the A.
+ * `adjustFontFallback: false` is load-bearing: the generated metric fallback
+ * is `local("Times New Roman")`, which carries Arabic glyphs on Windows and
+ * would claim every Arabic heading before Reem Kufi was ever consulted.
+ */
+const playfair = Playfair_Display({
+  variable: "--font-heading-en",
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: [],
+});
+
+/**
+ * The instrument face — small Latin HUD labels only (REC · 4K, CTRL K),
+ * never body or headings. Michroma is a wide geometric techno sans.
  *
- * **Latin only.** It ships no Arabic glyphs, which is why it is scoped to the
- * wordmark and not attached to `--font-heading`. Putting it there would make
- * every Arabic heading on the site fall back to a system font.
+ * **Latin only.** It ships no Arabic glyphs, which is why it is scoped to
+ * those labels and not attached to `--font-heading`.
  */
 const michroma = Michroma({
   variable: "--font-wordmark",
@@ -49,10 +73,27 @@ const michroma = Michroma({
   display: "swap",
 });
 
-const readexPro = Readex_Pro({
+/**
+ * The brand face — FAUNATV itself. Cinzel is drawn from Roman inscriptional
+ * capitals, the letterform family of luxury marques; Latin only, which is fine
+ * because the wordmark is always Latin (see components/layout/Wordmark.tsx).
+ */
+const cinzel = Cinzel({
+  variable: "--font-luxe",
+  subsets: ["latin"],
+  weight: ["500", "700", "900"],
+  display: "swap",
+});
+
+/**
+ * Body copy — IBM Plex Sans Arabic: a precise, highly legible text face whose
+ * Arabic and Latin were drawn together, so mixed-language lines sit evenly.
+ */
+const plexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-body",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
 });
 
 /**
@@ -139,7 +180,7 @@ export default async function LangLayout({
       lang={lang}
       dir={dirFor(lang)}
       data-scroll-behavior="smooth"
-      className={`${tajawal.variable} ${readexPro.variable} ${michroma.variable} h-full antialiased`}
+      className={`${reemKufi.variable} ${playfair.variable} ${plexArabic.variable} ${michroma.variable} ${cinzel.variable} h-full antialiased`}
     >
       <head>
         {/* TikTok site verification */}
@@ -155,7 +196,7 @@ export default async function LangLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-background font-sans">
+      <body className="relative min-h-full flex flex-col font-sans">
         {/* Google Consent Mode v2 defaults.
 
             `beforeInteractive` puts this in the document head ahead of all
@@ -191,6 +232,10 @@ export default async function LangLayout({
             language, so the old blocking boot script that patched <html> from
             localStorage is gone — it would have fought the server-rendered
             value and flashed the wrong direction on every /en page. */}
+        {/* The living backdrop sits outside PageTransition so it never fades
+            or restarts on navigation — the page moves, the light does not. */}
+        <LuxeBackground />
+        <LuxeCursor />
         <SiteJsonLd lang={lang} />
         <ErrorTracker />
         <ConsentProvider>

@@ -10,6 +10,7 @@ import CategorySections from "@/components/sections/CategorySections";
 import KnowledgeHubs from "@/components/sections/KnowledgeHubs";
 import HomeCTA from "@/components/sections/HomeCTA";
 import EmptyState from "@/components/ui/EmptyState";
+import BrandDivider from "@/components/ui/BrandDivider";
 import type { HomeFeed } from "@/lib/useHomeFeed";
 import { useT } from "@/lib/i18n/useT";
 
@@ -60,6 +61,7 @@ export default function HomeSections({
     <div className="relative">
       <LegendsShowcase items={feed.legendaryIcons} />
       <FeaturedDocumentary items={feed.legendaryIcons} />
+      <BrandDivider numeral="II" />
       <DiscoverChapter items={feed.mixedDiscover} />
       <CategoryBanners banners={feed.categoryBanners} />
       <NewestLegends items={feed.recentlyAdded} />
@@ -67,8 +69,10 @@ export default function HomeSections({
           the discovery flow, not the thing the homepage opens with. Renders
           nothing until a section actually has content. */}
       <CategorySections sections={feed.categorySections} />
+      <BrandDivider numeral="III" />
       <KnowledgeHubs />
       <DocumentaryReel items={feed.documentaryShelf} />
+      <BrandDivider numeral="IV" />
       <HomeCTA legendsCount={legendsCount} />
     </div>
   );

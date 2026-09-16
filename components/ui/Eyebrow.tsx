@@ -29,6 +29,10 @@ export default function Eyebrow({
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       <span aria-hidden="true" className={`eyebrow-dash ${scale.dash}`} />
+      <span
+        aria-hidden="true"
+        className="h-1 w-1 shrink-0 rotate-45 bg-accent-gold shadow-[0_0_8px_rgb(var(--accent-gold-rgb)/0.9)]"
+      />
       <span className={`font-bold tracking-eyebrow ${scale.label}`}>{label}</span>
     </div>
   );

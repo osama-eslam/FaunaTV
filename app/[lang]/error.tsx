@@ -40,24 +40,24 @@ export default function LangError({
 
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-6 py-24 text-center">
-      <NotFoundScene code="⚠" />
+      <NotFoundScene code="!" />
 
-      <h1 className="mt-8 font-heading text-2xl font-black text-foreground md:text-3xl">
+      <h1 className="text-silk mt-10 font-heading text-3xl font-black md:text-4xl">
         {t.errorPage.title}
       </h1>
-      <p className="mt-3 max-w-md text-base leading-relaxed text-neutral-400">{t.errorPage.body}</p>
+      <p className="mt-4 max-w-md text-base leading-relaxed text-neutral-300/80">{t.errorPage.body}</p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
           onClick={() => unstable_retry()}
-          className="inline-flex items-center justify-center gap-2.5 rounded-full bg-accent-gold px-8 py-3.5 text-sm font-bold text-background shadow-[0_0_24px_-4px_rgb(var(--accent-gold-rgb) / 0.35)] transition-all duration-300 hover:bg-accent-gold-bright"
+          className="btn-luxe inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-extrabold transition-transform duration-300 hover:scale-[1.03]"
         >
           {t.errorPage.retry}
         </button>
         <Link
           href="/"
-          className="inline-flex items-center justify-center gap-2.5 rounded-full border border-edge px-8 py-3.5 text-sm font-bold text-neutral-200 transition-colors duration-300 hover:border-accent-gold/40 hover:text-accent-gold"
+          className="btn-ghost-luxe inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-bold transition-colors duration-300"
         >
           {t.errorPage.home}
         </Link>

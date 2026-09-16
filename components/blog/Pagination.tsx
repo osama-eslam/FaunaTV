@@ -44,13 +44,13 @@ export default function Pagination({
   return (
     <nav
       aria-label={labels.status}
-      className="mt-14 flex items-center justify-between gap-4 border-t border-edge-hairline pt-6"
+      className="glass-luxe mt-14 flex items-center justify-between gap-4 rounded-full p-2"
     >
       {page > 1 ? (
         <Link
           href={href(page - 1)}
           rel="prev"
-          className="text-sm font-semibold text-neutral-300 transition-colors hover:text-accent-gold"
+          className="btn-ghost-luxe rounded-full px-6 py-2.5 text-sm font-bold transition-colors"
         >
           {labels.previous}
         </Link>
@@ -58,13 +58,13 @@ export default function Pagination({
         <span />
       )}
 
-      <span className="text-xs font-semibold tracking-wide text-neutral-500">{labels.status}</span>
+      <span className="text-xs font-semibold tracking-[0.2em] text-accent-gold/80">{labels.status}</span>
 
       {page < totalPages ? (
         <Link
           href={href(page + 1)}
           rel="next"
-          className="text-sm font-semibold text-neutral-300 transition-colors hover:text-accent-gold"
+          className="btn-ghost-luxe rounded-full px-6 py-2.5 text-sm font-bold transition-colors"
         >
           {labels.next}
         </Link>

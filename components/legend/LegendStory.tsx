@@ -24,7 +24,7 @@ function ChapterCard({
   return (
     <article
       ref={revealRef}
-      className="reveal relative overflow-hidden rounded-2xl border border-edge"
+      className="reveal relative overflow-hidden rounded-[2rem] border border-white/[0.08] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)]"
     >
       <div className="card-glass absolute inset-0" aria-hidden="true" />
       {chapter.image_url && (
@@ -42,13 +42,13 @@ function ChapterCard({
       <div className="p-6 md:p-12">
         <div className="mx-auto max-w-[68ch]">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-accent-gold/70 font-heading text-sm font-black text-accent-gold">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f6e3b8] via-[#d9b778] to-[#b48b4f] font-heading text-sm font-black text-[#120e07] shadow-[0_8px_24px_-8px_rgb(var(--accent-gold-rgb)/0.8)]">
               {chapter.chapter_number}
             </span>
             <Tag>{t.legendPage.story.chapterOf(index + 1, total)}</Tag>
           </div>
 
-          <h3 className="mt-5 font-heading text-2xl leading-tight font-black text-white md:text-3xl">
+          <h3 className="text-silk mt-5 font-heading text-2xl leading-tight font-black md:text-4xl">
             {chapter.title}
           </h3>
 
@@ -66,7 +66,7 @@ function ChapterCard({
                 className="ambient-glow pointer-events-none absolute -inset-4 -z-10 opacity-80 blur-xl"
                 aria-hidden="true"
               />
-              <blockquote className="relative border-s-4 border-accent-gold bg-white/[0.03] px-6 py-5 text-lg leading-relaxed font-semibold text-accent-gold italic">
+              <blockquote className="relative rounded-2xl border-s-2 border-accent-gold bg-accent-gold/[0.05] px-7 py-6 text-lg leading-relaxed font-semibold text-accent-gold-bright italic">
                 <span
                   className="absolute -top-3 -start-1 text-4xl text-accent-gold/30"
                   aria-hidden="true"

@@ -71,11 +71,11 @@ export default function ShelfRow({
   return (
     <div className="group/row relative">
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 z-20 w-20 bg-gradient-to-r from-background to-transparent opacity-90"
+        className="pointer-events-none absolute inset-y-0 left-0 z-20 w-16 bg-gradient-to-r from-background/80 to-transparent"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-y-0 right-0 z-20 w-20 bg-gradient-to-l from-background to-transparent opacity-90"
+        className="pointer-events-none absolute inset-y-0 right-0 z-20 w-16 bg-gradient-to-l from-background/80 to-transparent"
         aria-hidden="true"
       />
 
@@ -123,7 +123,7 @@ function Arrow({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`absolute top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-edge bg-surface text-white/75 opacity-0 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] transition-all duration-300 ease-[var(--ease-cine)] hover:border-accent-gold/50 hover:bg-accent-gold/10 hover:text-accent-gold hover:shadow-[0_4px_20px_-4px_rgb(var(--accent-gold-rgb) / 0.2)] focus-visible:opacity-100 group-hover/row:opacity-100 ${
+      className={`glass-luxe glass-luxe-dark absolute top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-accent-gold-bright opacity-0 transition-all duration-500 ease-[var(--ease-cine)] hover:scale-110 hover:text-white focus-visible:opacity-100 group-hover/row:opacity-100 ${
         side === "left" ? "left-1" : "right-1"
       }`}
     >

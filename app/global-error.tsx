@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Tajawal } from "next/font/google";
+import { Reem_Kufi, Cinzel, Michroma } from "next/font/google";
 import { trackError } from "@/lib/analytics/track";
 import NotFoundScene from "@/components/layout/NotFoundScene";
 import "./globals.css";
@@ -24,11 +24,14 @@ import "./globals.css";
  * trackError, matching app/[lang]/error.tsx's rule.
  */
 
-const tajawal = Tajawal({
-  variable: "--font-heading",
-  subsets: ["arabic", "latin"],
-  weight: ["700", "900"],
+const reemKufi = Reem_Kufi({
+  variable: "--font-heading-ar",
+  subsets: ["arabic"],
+  weight: "variable",
 });
+
+const cinzel = Cinzel({ variable: "--font-luxe", subsets: ["latin"], weight: ["700", "900"] });
+const michroma = Michroma({ variable: "--font-wordmark", subsets: ["latin"], weight: ["400"] });
 
 export default function GlobalError({
   error,
@@ -42,15 +45,18 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang="ar" dir="rtl" className={`${tajawal.variable} h-full antialiased`}>
-      <body className="min-h-full bg-background font-sans">
+    <html lang="ar" dir="rtl" className={`${reemKufi.variable} ${cinzel.variable} ${michroma.variable} h-full antialiased`}>
+      <body className="min-h-full font-sans">
+        <div aria-hidden="true" className="nf-backdrop">
+          <div className="luxe-grid absolute inset-0" />
+        </div>
         <div className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
-          <NotFoundScene code="⚠" />
+          <NotFoundScene code="!" />
 
-          <h1 className="mt-8 font-heading text-2xl font-black text-foreground md:text-3xl">
+          <h1 className="text-silk mt-10 font-heading text-3xl font-black md:text-4xl">
             حدث خطأ غير متوقع
           </h1>
-          <p className="mt-3 max-w-md text-base leading-relaxed text-neutral-400">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-neutral-300/80">
             نعتذر عن هذا الخلل. حاول مرة أخرى أو عد إلى الرئيسية.
           </p>
 
@@ -58,7 +64,7 @@ export default function GlobalError({
             <button
               type="button"
               onClick={() => unstable_retry()}
-              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-accent-gold px-8 py-3.5 text-sm font-bold text-background shadow-[0_0_24px_-4px_rgb(var(--accent-gold-rgb) / 0.35)] transition-all duration-300 hover:bg-accent-gold-bright"
+              className="btn-luxe inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-extrabold transition-transform duration-300 hover:scale-[1.03]"
             >
               إعادة المحاولة
             </button>
@@ -68,7 +74,7 @@ export default function GlobalError({
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full border border-edge px-8 py-3.5 text-sm font-bold text-neutral-200 transition-colors duration-300 hover:border-accent-gold/40 hover:text-accent-gold"
+              className="btn-ghost-luxe inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-bold transition-colors duration-300"
             >
               العودة إلى الرئيسية
             </a>
