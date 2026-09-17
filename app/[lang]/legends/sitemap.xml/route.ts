@@ -9,18 +9,8 @@ import { legendPath, legendsIndexPath } from "../../blog/lib/knowledge";
  * /legend/<slug> video pages. Those are in the root sitemap.
  */
 
-/**
- * Cached for an hour — the same window as the root sitemap. It was rebuilt on
- * every fetch, which took seconds and bought nothing: crawlers read a sitemap
- * a few times a day. The literal is required by Next 16's static analysis, and
- * the empty generateStaticParams lets this dynamic segment be cached at all
- * without querying the database during the build.
- */
-export const revalidate = 3600;
-
-export function generateStaticParams() {
-  return [];
-}
+/** Read on every request — literal, per Next 16 static segment-config analysis. */
+export const revalidate = 0;
 
 export function GET(): Promise<Response> {
   return articleSectionSitemap({
