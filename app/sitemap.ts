@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { LANGS, absoluteUrl, clampDescription, localizedPath } from "@/lib/seo/site";
 import { legendBasePath } from "@/lib/seo/legendMetadata";
+import { escapeXml, xmlMediaUrl } from "@/lib/seo/sitemapXml";
 import { getCategories } from "@/lib/categories";
 import { DOCUMENTS, legalPath } from "@/lib/legal/registry";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
@@ -62,8 +63,17 @@ function encodePath(path: string): string {
     .join("/");
 }
 
+/**
+ * escapeXml is a no-op on today's output (encodePath leaves no `&`, `<` or `>`)
+ * but keeps <loc> and hreflang safe if SITE_URL or the encoding ever changes.
+ *
+ * Everything else Next writes verbatim too — image URLs, video titles and
+ * descriptions — and those are admin-supplied, so each is escaped where it is
+ * built below. A hotlinked artwork URL with a raw `&` in its query string is
+ * exactly what broke this sitemap in Search Console.
+ */
 function urlFor(path: string): string {
-  return absoluteUrl(encodePath(path));
+  return escapeXml(absoluteUrl(encodePath(path)));
 }
 
 /** hreflang set for a page, every reference percent-encoded like the <loc>s. */
@@ -148,7 +158,7 @@ type Side = { path: string; image?: string | null } | null;
 /** `images` for an entry, or nothing at all when the row has no picture. */
 function imagesOf(side: Side): { images?: string[] } {
   const loc = side?.image?.trim();
-  return loc ? { images: [loc] } : {};
+  return loc ? { images: [xmlMediaUrl(loc)] } : {};
 }
 
 type BlogRow = {
@@ -300,10 +310,11 @@ function legendVideos(legend: LegendRow, videos: LegendVideoRow[], lang: (typeof
     if (!thumbnail) continue;
     seen.add(id);
     entries.push({
-      title: (arabic ? video.title : video.title_en ?? video.title)?.trim() || pageTitle,
-      description: clampDescription(description, 2048),
-      thumbnail_loc: thumbnail,
-      player_loc: `https://www.youtube.com/embed/${id}`,
+      title: escapeXml((arabic ? video.title : video.title_en ?? video.title)?.trim() || pageTitle),
+      // Clamped before escaping, so an entity is never cut in half.
+      description: escapeXml(clampDescription(description, 2048)),
+      thumbnail_loc: xmlMediaUrl(thumbnail),
+      player_loc: xmlMediaUrl(`https://www.youtube.com/embed/${encodeURIComponent(id)}`),
       family_friendly: "yes" as const,
       requires_subscription: legend.is_premium ? ("yes" as const) : ("no" as const),
       publication_date: legend.created_at ?? undefined,
@@ -422,7 +433,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // backdrop follows when it is a genuinely different file.
     const images = [row.card_image_url, row.backdrop_image_url]
       .map((url) => url?.trim())
-      .filter((url): url is string => Boolean(url));
+      .filter((url): url is string => Boolean(url))
+      .map(xmlMediaUrl);
 
     const path = legendBasePath(row.category, row.slug);
     const rowVideos = videosByLegend.get(row.id) ?? [];

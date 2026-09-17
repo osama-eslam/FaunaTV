@@ -118,6 +118,19 @@ function encodeAbsoluteUrl(url: string): string {
   }
 }
 
+/**
+ * An absolute media URL ready to sit inside an XML element: percent-encoded
+ * where needed, then XML-escaped so a query string's `&` becomes `&amp;`.
+ *
+ * Exported for app/sitemap.ts. Next's built-in sitemap serializer writes every
+ * value verbatim, so a hotlinked artwork URL like `…?resize=770&quality=80`
+ * produced invalid XML ("EntityRef: expecting ';'") and Search Console
+ * rejected the whole root sitemap.
+ */
+export function xmlMediaUrl(url: string): string {
+  return escapeXml(encodeAbsoluteUrl(url));
+}
+
 /** ISO 8601 `lastmod`, or null for a value that is missing or unparseable. */
 function isoDate(value: string | Date | null | undefined): string | null {
   if (!value) return null;
