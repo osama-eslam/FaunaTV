@@ -9,7 +9,7 @@ import {
   type TimelineRow,
 } from "@/lib/supabase";
 import { legendHref, type ShelfCardData } from "@/lib/useHomeFeed";
-import { hashSalt, shuffleTail } from "@/lib/randomize";
+import { hashSalt, shuffleTail, useSessionSeed } from "@/lib/randomize";
 import { useLanguage, type Language } from "@/lib/i18n/language";
 import { categoryLabel } from "@/lib/i18n/strings";
 import { pickNullableText, pickText } from "@/lib/i18n/pick";
@@ -97,13 +97,14 @@ function buildRelated(
   rows: RelatedRow[],
   subCategory: string | null,
   salt: number,
-  lang: Language
+  lang: Language,
+  seed: number
 ): ShelfCardData[] {
   const sameWorld = rows.filter((row) => row.sub_category === subCategory);
   const rest = rows.filter((row) => row.sub_category !== subCategory);
   const ordered = [
-    ...shuffleTail(sameWorld, (row) => row.is_featured, salt),
-    ...shuffleTail(rest, (row) => row.is_featured, salt + 1),
+    ...shuffleTail(sameWorld, (row) => row.is_featured, seed, salt),
+    ...shuffleTail(rest, (row) => row.is_featured, seed, salt + 1),
   ];
 
   return ordered.slice(0, RELATED_LIMIT).map((row) => {
@@ -198,13 +199,17 @@ async function fetchLegendData(
 }
 
 /** Projects a raw fetch result onto the active language — legend/videos/chapters/timeline fields resolved, related rail rebuilt from its raw candidate rows. */
-function localizeLegendPageData(raw: RawLegendData, lang: Language): LegendPageData {
+function localizeLegendPageData(
+  raw: RawLegendData,
+  lang: Language,
+  seed: number
+): LegendPageData {
   return {
     legend: localizeLegend(raw.legend, lang),
     videos: raw.videos.map((video) => localizeVideo(video, lang)),
     chapters: raw.chapters.map((chapter) => localizeChapter(chapter, lang)),
     timeline: raw.timeline.map((event) => localizeTimelineEvent(event, lang)),
-    related: buildRelated(raw.relatedRows, raw.legend.sub_category, hashSalt(raw.legend.slug), lang),
+    related: buildRelated(raw.relatedRows, raw.legend.sub_category, hashSalt(raw.legend.slug), lang, seed),
   };
 }
 
@@ -310,6 +315,7 @@ function loadLegendData(
  */
 export function useLegendData(slug: string, initialData?: RawLegendData) {
   const { lang } = useLanguage();
+  const shuffleSeed = useSessionSeed();
   const [settled, setSettled] = useState<{
     slug: string;
     tick: number;
@@ -363,9 +369,9 @@ export function useLegendData(slug: string, initialData?: RawLegendData) {
     const rawState: RawSettledState | { status: "loading" } =
       fresh ?? (seed ? { status: "ready", data: seed } : { status: "loading" });
     return rawState.status === "ready"
-      ? { status: "ready", data: localizeLegendPageData(rawState.data, lang) }
+      ? { status: "ready", data: localizeLegendPageData(rawState.data, lang, shuffleSeed) }
       : rawState;
-  }, [settled, slug, fetchTick, lang, warm, initialData]);
+  }, [settled, slug, fetchTick, lang, shuffleSeed, warm, initialData]);
 
   const retry = useCallback(() => {
     legendPromises.delete(slug);

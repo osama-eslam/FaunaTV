@@ -20,6 +20,7 @@ import LegendTimeline from "./LegendTimeline";
 import LegendVideoTheatre from "./LegendVideoTheatre";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
+import { useSessionSeed } from "@/lib/randomize";
 import { useTrackLegendView } from "@/lib/auth/useTrackActivity";
 
 const LegendRelated = dynamic(() => import("./LegendRelated"), {
@@ -196,6 +197,7 @@ export default function LegendScreen({
   const { state, retry } = useLegendData(slug, initialData);
   const { legends: fetchedLegends, feed: fetchedFeed } = useHomeFeed();
   const { lang } = useLanguage();
+  const seed = useSessionSeed();
   const t = useT();
 
   // Use server-provided feed data if available (prevents hydration mismatch)
@@ -207,7 +209,8 @@ export default function LegendScreen({
         initialFeedData.videos,
         initialFeedData.worlds,
         initialFeedData.legendWorlds,
-        lang
+        lang,
+        seed
       )
     : fetchedFeed;
 

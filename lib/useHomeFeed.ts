@@ -9,7 +9,7 @@ import {
   type WorldRow,
 } from "@/lib/supabase";
 import { videoThumbnail } from "@/lib/videoSource";
-import { hashSalt, seededPick, shuffleTail } from "@/lib/randomize";
+import { hashSalt, seededPick, shuffleTail, useSessionSeed } from "@/lib/randomize";
 import { CARD_COLUMNS_PUBLIC } from "@/lib/legendColumns";
 import { toCard, legendHref, type ShelfCardData, type LegendCardRow } from "@/lib/cardProjection";
 import { useLanguage, type Language } from "@/lib/i18n/language";
@@ -187,7 +187,7 @@ function featuredFirst(rows: LegendCardRow[]): LegendCardRow[] {
  * `"use client"` module — see the header there. Only the ordering, shuffling
  * and localization are applied here.
  */
-function buildWorldGroups(rest: LegendCardRow[], lang: Language) {
+function buildWorldGroups(rest: LegendCardRow[], lang: Language, seed: number) {
   const groups = bucketLegendsByWorld(rest);
 
   return [...groups]
@@ -203,7 +203,7 @@ function buildWorldGroups(rest: LegendCardRow[], lang: Language) {
         // across every visit.
         key,
         title,
-        items: shuffleTail(featuredFirst(items), (row) => row.is_featured, hashSalt(key)),
+        items: shuffleTail(featuredFirst(items), (row) => row.is_featured, seed, hashSalt(key)),
       };
     })
     .sort((a, b) => groupRank(a.key) - groupRank(b.key));
@@ -267,6 +267,8 @@ export function buildFeed(
   worlds: WorldRow[],
   legendWorlds: LegendWorldLink[],
   lang: Language,
+  /** Shuffle seed — from useSessionSeed(), so server and hydration agree. */
+  seed: number,
   /**
    * Optional so the two existing call sites keep working. Without it there
    * are simply no premium rails — which is the correct degradation, not a
@@ -285,12 +287,13 @@ export function buildFeed(
   const legendaryIcons = shuffleTail(
     featuredFirst(ordinary.filter((legend) => legend.category === "predators")),
     (legend) => legend.is_featured,
+    seed,
     hashSalt("legendary-icons")
   ).map((row) => toCard(row, lang, categories));
 
   // Same candidate set the world route resolves its ids against — shared so a
   // legacy world can never exist on one side and 404 on the other.
-  const rawWorldGroups = buildWorldGroups(worldGroupCandidates(legends, premiumSlugs), lang);
+  const rawWorldGroups = buildWorldGroups(worldGroupCandidates(legends, premiumSlugs), lang, seed);
 
   // The interleaved "discover" rail is intentionally left as-is — it only
   // ever reflects the legacy sub_category grouping, not explicit Worlds.
@@ -339,6 +342,7 @@ export function buildFeed(
     const orderedItems = shuffleTail(
       featuredFirst(items),
       (row) => row.is_featured,
+      seed,
       hashSalt(world.id)
     );
     explicitWorldGroups.push({
@@ -388,7 +392,7 @@ export function buildFeed(
   // legend, rather than always freezing on the first one found.
   const featuredCandidates = documentedVideos.filter((video) => video.legends!.is_featured);
   const featuredVideo =
-    seededPick(featuredCandidates, hashSalt("featured-documentary")) ??
+    seededPick(featuredCandidates, seed, hashSalt("featured-documentary")) ??
     [...documentedVideos].sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ??
     null;
 
@@ -413,6 +417,7 @@ export function buildFeed(
   const documentaryShelf: ShelfCardData[] = shuffleTail(
     documentedVideos.filter((video) => video.id !== featuredVideo?.id),
     (video) => video.legends!.is_featured,
+    seed,
     hashSalt("documentary-shelf")
   )
     .map((video) => {
@@ -679,6 +684,7 @@ export function useHomeFeed(initialData?: RawFeed) {
   const state: FeedState = raw ? { status: "ready", ...raw } : { status: "loading" };
 
   const { lang } = useLanguage();
+  const seed = useSessionSeed();
   const rawLegends = state.status === "ready" ? state.legends : EMPTY_LEGENDS;
   const videos = state.status === "ready" ? state.videos : EMPTY_VIDEOS;
   const worlds = state.status === "ready" ? state.worlds : EMPTY_WORLDS;
@@ -691,8 +697,8 @@ export function useHomeFeed(initialData?: RawFeed) {
   const categories = state.status === "ready" ? state.categories : EMPTY_CATEGORIES;
 
   const feed = useMemo(
-    () => buildFeed(rawLegends, videos, worlds, legendWorlds, lang, categories),
-    [rawLegends, videos, worlds, legendWorlds, lang, categories]
+    () => buildFeed(rawLegends, videos, worlds, legendWorlds, lang, seed, categories),
+    [rawLegends, videos, worlds, legendWorlds, lang, seed, categories]
   );
 
   // The raw card rows, re-projected onto the active language — the shape
