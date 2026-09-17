@@ -43,6 +43,7 @@ export default function Logo({
       <span className="relative block h-full w-full overflow-hidden rounded-full">
         <Image
           src="/icon.png"
+          unoptimized
           alt=""
           fill
           priority={priority}

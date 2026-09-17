@@ -29,7 +29,7 @@ import {
   animalPath,
   ANIMALS_PAGE_SIZE,
   type AnimalList,
-} from "../blog/lib/knowledge";
+} from "../../blog/lib/knowledge";
 
 /**
  * The animal encyclopedia index.

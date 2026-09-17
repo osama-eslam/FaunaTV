@@ -19,19 +19,31 @@ import {
   readPageParam,
   listingPath,
 } from "@/lib/seo/site";
-import { postListingGraph } from "../blog/lib/listingJsonLd";
-import { getPosts, PAGE_SIZE, type PostList } from "../blog/lib/blog";
-import { endangeredIndexPath } from "../blog/lib/knowledge";
+import { postListingGraph } from "../lib/listingJsonLd";
+import { getPosts, PAGE_SIZE, type PostList } from "../lib/blog";
 
 /**
- * The Endangered Animals index — content_kind='endangered' rows from the same
- * blog_articles table the blog itself reads, same architecture as /events.
+ * The blog index.
+ *
+ * Lives under app/[lang]/ like every other page: that is where the root layout
+ * is, and next.config.ts rewrites the unprefixed `/blog` onto `/ar/blog`
+ * internally, so the address bar still reads `/blog`.
+ *
+ * Articles are per-language rows in the blog's own Supabase project, so this
+ * listing shows Arabic articles on /blog and English ones on /en/blog. The two
+ * are different articles, not two renderings of one.
  */
 
-/** Read on every request — literal, per Next 16 static segment-config analysis. */
+/**
+ * Read on every request — see BLOG_REVALIDATE in ./lib/blog.
+ *
+ * Written as a literal, not a re-export of that constant, because Next 16
+ * evaluates route segment config statically at build time: an imported binding
+ * here fails the build with "Invalid segment configuration export detected".
+ */
 export const revalidate = 0;
 
-const PATH = "/endangered";
+const PATH = "/blog";
 
 export async function generateMetadata({
   params,
@@ -42,15 +54,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const [{ lang: langParam }, query] = await Promise.all([params, searchParams]);
   const lang = resolveRouteLang(langParam);
-  const t = getStrings(lang).knowledge;
-  const description = clampDescription(t.endangeredLede);
+  const t = getStrings(lang).blog;
+  const description = clampDescription(t.lede);
 
+  // Page 2 is not a duplicate of page 1, so it canonicalises to itself and
+  // carries its own title — see listingPath() in lib/seo/site.ts.
   const page = readPageParam(query.page);
   const path = listingPath(PATH, { page: page > 1 ? page : undefined });
-  const title =
-    page > 1
-      ? `${t.endangeredTitle} — ${getStrings(lang).blog.pageSuffix(page)}`
-      : t.endangeredTitle;
+  const title = page > 1 ? `${t.title} — ${t.pageSuffix(page)}` : t.title;
 
   return {
     title,
@@ -71,7 +82,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function EndangeredIndexPage({
+export default async function BlogIndexPage({
   params,
   searchParams,
 }: {
@@ -80,19 +91,21 @@ export default async function EndangeredIndexPage({
 }) {
   const [{ lang: langParam }, query] = await Promise.all([params, searchParams]);
   const lang = resolveRouteLang(langParam);
-  const t = getStrings(lang).knowledge;
+  const t = getStrings(lang).blog;
   const page = readPageParam(query.page);
 
   const feed = await getHomeFeedForHydration();
 
+  // A database hiccup should cost the reader the article list, not the whole
+  // page: header, footer and every internal link out of here still render.
   let listing: PostList | null = null;
   try {
-    listing = await getPosts(lang, page, PAGE_SIZE, "endangered");
+    listing = await getPosts(lang, page, PAGE_SIZE);
   } catch (error) {
-    console.error("[endangered] could not read the endangered list", error);
+    console.error("[blog] could not read the post list", error);
   }
 
-  const endangered = listing?.posts ?? [];
+  const posts = listing?.posts ?? [];
 
   return (
     <LegalPageShell initialFeedData={feed}>
@@ -103,23 +116,23 @@ export default async function EndangeredIndexPage({
           lang,
           basePath: PATH,
           page,
-          title: t.endangeredTitle,
-          lede: t.endangeredLede,
-          posts: endangered,
+          title: t.title,
+          lede: t.lede,
+          posts: posts,
         })}
       />
       <ContentPage
-        eyebrow={t.endangeredEyebrow}
-        title={t.endangeredTitle}
-        lede={t.endangeredLede}
+        eyebrow={t.eyebrow}
+        title={t.title}
+        lede={t.lede}
       >
 
-        {endangered.length === 0 ? (
-          <EmptyNotice>{t.endangeredEmpty}</EmptyNotice>
+        {posts.length === 0 ? (
+          <EmptyNotice>{listing ? t.empty : t.unavailable}</EmptyNotice>
         ) : (
           <>
             <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {endangered.map((post) => (
+              {posts.map((post) => (
                 <PostCard key={post.id} post={post} language={lang} />
               ))}
             </div>
@@ -128,12 +141,12 @@ export default async function EndangeredIndexPage({
               <Pagination
                 page={listing.page}
                 totalPages={listing.totalPages}
-                basePath={endangeredIndexPath(lang)}
+                basePath={PATH}
                 labels={{
-                  previous: getStrings(lang).blog.previous,
-                  next: getStrings(lang).blog.next,
-                  status: getStrings(lang)
-                    .blog.pageStatus.replace("{page}", String(listing.page))
+                  previous: t.previous,
+                  next: t.next,
+                  status: t.pageStatus
+                    .replace("{page}", String(listing.page))
                     .replace("{total}", String(listing.totalPages)),
                 }}
               />

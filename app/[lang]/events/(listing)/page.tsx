@@ -19,21 +19,19 @@ import {
   readPageParam,
   listingPath,
 } from "@/lib/seo/site";
-import { postListingGraph } from "../blog/lib/listingJsonLd";
-import { getPosts, PAGE_SIZE, type PostList } from "../blog/lib/blog";
-import { legendsIndexPath } from "../blog/lib/knowledge";
+import { postListingGraph } from "../../blog/lib/listingJsonLd";
+import { getPosts, PAGE_SIZE, type PostList } from "../../blog/lib/blog";
+import { eventsIndexPath } from "../../blog/lib/knowledge";
 
 /**
- * The Wildlife Legends index — content_kind='legend' rows from the same
- * blog_articles table the blog itself reads. These are the individual
- * animals whose stories Fauna TV has documentaries about; WatchOnFaunaTv
- * appears on the detail page wherever faunatv_legend_slug is confirmed.
+ * The Wildlife Events index — content_kind='event' rows from the same
+ * blog_articles table the blog itself reads, same architecture as /blog.
  */
 
 /** Read on every request — literal, per Next 16 static segment-config analysis. */
 export const revalidate = 0;
 
-const PATH = "/legends";
+const PATH = "/events";
 
 export async function generateMetadata({
   params,
@@ -45,14 +43,14 @@ export async function generateMetadata({
   const [{ lang: langParam }, query] = await Promise.all([params, searchParams]);
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
-  const description = clampDescription(t.legendsLede);
+  const description = clampDescription(t.eventsLede);
 
   // Page 2 is not a duplicate of page 1, so it canonicalises to itself and
   // carries its own title — see listingPath() in lib/seo/site.ts.
   const page = readPageParam(query.page);
   const path = listingPath(PATH, { page: page > 1 ? page : undefined });
   const title =
-    page > 1 ? `${t.legendsTitle} — ${getStrings(lang).blog.pageSuffix(page)}` : t.legendsTitle;
+    page > 1 ? `${t.eventsTitle} — ${getStrings(lang).blog.pageSuffix(page)}` : t.eventsTitle;
 
   return {
     title,
@@ -73,7 +71,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function LegendsIndexPage({
+export default async function EventsIndexPage({
   params,
   searchParams,
 }: {
@@ -89,12 +87,12 @@ export default async function LegendsIndexPage({
 
   let listing: PostList | null = null;
   try {
-    listing = await getPosts(lang, page, PAGE_SIZE, "legend");
+    listing = await getPosts(lang, page, PAGE_SIZE, "event");
   } catch (error) {
-    console.error("[legends] could not read the legend list", error);
+    console.error("[events] could not read the event list", error);
   }
 
-  const legends = listing?.posts ?? [];
+  const events = listing?.posts ?? [];
 
   return (
     <LegalPageShell initialFeedData={feed}>
@@ -105,23 +103,23 @@ export default async function LegendsIndexPage({
           lang,
           basePath: PATH,
           page,
-          title: t.legendsTitle,
-          lede: t.legendsLede,
-          posts: legends,
+          title: t.eventsTitle,
+          lede: t.eventsLede,
+          posts: events,
         })}
       />
       <ContentPage
-        eyebrow={t.legendsEyebrow}
-        title={t.legendsTitle}
-        lede={t.legendsLede}
+        eyebrow={t.eventsEyebrow}
+        title={t.eventsTitle}
+        lede={t.eventsLede}
       >
 
-        {legends.length === 0 ? (
-          <EmptyNotice>{t.legendsEmpty}</EmptyNotice>
+        {events.length === 0 ? (
+          <EmptyNotice>{t.eventsEmpty}</EmptyNotice>
         ) : (
           <>
             <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {legends.map((post) => (
+              {events.map((post) => (
                 <PostCard key={post.id} post={post} language={lang} />
               ))}
             </div>
@@ -130,7 +128,7 @@ export default async function LegendsIndexPage({
               <Pagination
                 page={listing.page}
                 totalPages={listing.totalPages}
-                basePath={legendsIndexPath(lang)}
+                basePath={eventsIndexPath(lang)}
                 labels={{
                   previous: getStrings(lang).blog.previous,
                   next: getStrings(lang).blog.next,

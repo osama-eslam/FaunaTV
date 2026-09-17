@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
@@ -53,11 +54,12 @@ export const db = createClient(url, key, {
 });
 
 /**
- * Every blog page reads on each request.
+ * Listing pages (which read `?page=`) render on each request. Detail pages are
+ * cached for 300 seconds instead — see the `revalidate` export on any
+ * app/[lang]/<section>/[slug]/page.tsx.
  *
- * Declared here as the single statement of the policy, but each route writes
- * the literal `export const revalidate = 0` itself: Next 16 evaluates route
- * segment config statically and rejects an imported binding.
+ * Each route writes its literal itself: Next 16 evaluates route segment
+ * config statically and rejects an imported binding.
  */
 export const BLOG_REVALIDATE = 0;
 
@@ -355,7 +357,7 @@ export async function postGone(
 }
 
 /** One published article, or null. */
-export async function getPost(
+export const getPost = cache(async function getPost(
   language: Language,
   slug: string,
   kind: ContentKind = "article"
@@ -392,7 +394,7 @@ export async function getPost(
     .filter(Boolean);
 
   return post;
-}
+});
 
 /**
  * The same article in the other language.
@@ -404,7 +406,7 @@ export async function getPost(
  * tag may rest on, and a future rename of one language alone would silently
  * produce a wrong hreflang pair if this guessed.
  */
-export async function getTranslation(
+export const getTranslation = cache(async function getTranslation(
   translationGroupId: string,
   language: Language
 ): Promise<{ slug: string; language: Language } | null> {
@@ -417,7 +419,7 @@ export async function getTranslation(
     .maybeSingle();
 
   return (data as { slug: string; language: Language } | null) ?? null;
-}
+});
 
 /**
  * Related reading.

@@ -47,9 +47,10 @@ const ADSENSE_FRAME_ORIGINS = [
 /**
  * Content Security Policy.
  *
- * `script-src` lists one third party: the Google AdSense loader. Analytics stay
- * first-party — rows written straight to Supabase over XHR
- * (lib/analytics/track.ts) — and web-vitals ships inside the bundle. The
+ * `script-src` lists two third parties: the Google AdSense loader and GA4's
+ * gtag.js. The in-house analytics stay first-party — rows written straight to
+ * Supabase over XHR (lib/analytics/track.ts) — and web-vitals ships inside the
+ * bundle. The
  * Supabase origin and cdn.jsdelivr.net that used to sit here were never serving
  * a script — Supabase is an XHR target and belongs in `connect-src`, and
  * nothing on the site has ever loaded from jsdelivr.
@@ -74,14 +75,28 @@ const ADSENSE_FRAME_ORIGINS = [
  * supplied and can point at any host; narrowing it would break existing rows.
  * It carries no weight in the Observatory score.
  */
+/**
+ * Google Analytics 4 (gtag.js), loaded in app/[lang]/layout.tsx. The loader
+ * comes from googletagmanager.com and hits go to the regional
+ * *.google-analytics.com collectors. Neither was allowlisted, so the browser
+ * refused the loader and not one page view was ever recorded.
+ */
+const GA_SCRIPT_ORIGINS = "https://www.googletagmanager.com";
+const GA_CONNECT_ORIGINS = [
+  "https://www.googletagmanager.com",
+  "https://www.google-analytics.com",
+  "https://*.google-analytics.com",
+  "https://*.analytics.google.com",
+].join(" ");
+
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS} ${GA_SCRIPT_ORIGINS}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https:",
   "font-src 'self' data:",
   // ws: is the dev server's hot-reload socket.
-  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS}${isDev ? " ws:" : ""}`,
+  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS} ${GA_CONNECT_ORIGINS}${isDev ? " ws:" : ""}`,
   // The hero background clips are same-origin files under /videos, but a
   // documentary can now be a direct .mp4/.webm/.m3u8 on any host an editor
   // pastes (see lib/videoSource.ts), and blob: covers media the browser
@@ -136,10 +151,9 @@ const nextConfig: NextConfig = {
 
   images: {
     /**
-     * Every image is served straight from its source — no resizing, no format
-     * conversion, no /_next/image in front of it.
+     * No image goes through /_next/image.
      *
-     * Not a preference. The Vercel project exhausted its 5,000 image
+     * The Vercel project exhausted its 5,000 image
      * transformations, and the optimizer's response to that is not a graceful
      * fallback: a source it has never transformed before answers
      *
@@ -159,19 +173,27 @@ const nextConfig: NextConfig = {
      * each — over 2,700 distinct optimizer URLs in one document — and the
      * ambient layer requests the same artwork a second time at quality 30.
      *
-     * The trade this accepts: originals go to the browser at full size (the
-     * 5MB upload ceiling in lib/supabase.ts is now also the worst case on the
-     * wire), no WebP/AVIF conversion, and a worse LCP. Supabase egress becomes
-     * the ceiling that Vercel's transformation count used to be.
+     * The interim fix was `unoptimized: true`, which sent every original to the
+     * browser at full size — ~180 uploads on the homepage, some of them 2000px
+     * PNGs near 1MB. The decoded-bitmap memory of all that is what froze and
+     * then crashed phones on a fast scroll.
      *
-     * To undo: delete this flag. `qualities` and `remotePatterns` below are
-     * kept current for exactly that reason — they are inert while this is true
-     * (an unoptimized image never consults them) and correct the moment it is
-     * removed. Before undoing, cut deviceSizes/imageSizes down to the widths
-     * the `sizes` strings in components/ui/PosterCard.tsx actually ask for, or
-     * the same quota goes the same way.
+     * So Vercel's optimizer stays out of the path, and Supabase resizes
+     * instead: a custom loader (lib/imageLoader.ts) rewrites Storage URLs to
+     * Supabase's transformation endpoint, which bills per distinct source image
+     * rather than per width. Sources it cannot resize are marked `unoptimized`
+     * at the call site (lib/imageSource.ts). With a custom loader
+     * `remotePatterns` is not enforced; it is kept current so the default
+     * loader could be restored without surprises.
      */
-    unoptimized: true,
+    loader: "custom",
+    loaderFile: "./lib/imageLoader.ts",
+    // Every width here becomes one srcset candidate on every <img>, and the
+    // homepage carries ~200 of them, so the list is kept short: enough steps
+    // for a 168–460px card at 1x–3x and a full-bleed hero. No 3840 —
+    // Supabase caps a transformation at 2500px wide anyway.
+    imageSizes: [256, 384],
+    deviceSizes: [640, 828, 1080, 1920],
 
     // Next.js 16 requires every `quality` used in the app to be allowlisted.
     // 30 is the deliberately low-fidelity source behind the ambient layer,

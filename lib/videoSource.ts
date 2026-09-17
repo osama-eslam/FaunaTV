@@ -489,6 +489,18 @@ export function videoThumbnail(
   posterOverride?: string | null
 ): string | null {
   const override = posterOverride?.trim();
-  if (override) return override;
+  // An override that is itself a video file is skipped, not trusted. One row
+  // carried a 239MB Wikimedia .webm as its poster; rendered in an <img>, the
+  // phone started downloading the whole film the moment the card scrolled into
+  // view, and mobile browsers crashed.
+  if (override && !isVideoFileUrl(override)) return override;
   return resolveVideoSource(rawUrl)?.thumbnail ?? null;
+}
+
+/** True when a URL's path ends in one of the native video/manifest extensions. */
+export function isVideoFileUrl(raw: string): boolean {
+  const url = parse(raw);
+  if (!url) return false;
+  const path = url.pathname.toLowerCase();
+  return FILE_EXTENSIONS.some((ext) => path.endsWith(ext));
 }

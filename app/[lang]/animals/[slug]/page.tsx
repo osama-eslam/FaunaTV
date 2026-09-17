@@ -8,7 +8,7 @@ import RelatedRail from "@/components/blog/RelatedRail";
 import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
-import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
+import { SITE_URL, canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
 import {
   animalPath,
   animalsIndexPath,
@@ -19,8 +19,23 @@ import {
   type Measurement,
 } from "../../blog/lib/knowledge";
 
-/** Read on every request — literal, per Next 16 static segment-config analysis. */
-export const revalidate = 0;
+/**
+ * Cached and served from the edge, regenerated at most every five minutes.
+ * It used to render on every request, so each crawler hit waited on a database
+ * round-trip — slow responses are what make Googlebot lower its crawl rate.
+ * Nothing on the page reads the visitor's session. The literal is required:
+ * Next 16 evaluates segment config statically.
+ */
+export const revalidate = 300;
+
+/**
+ * Empty on purpose: nothing is prerendered at build time, and every slug —
+ * including one published after the deploy — renders on its first visit and
+ * is then cached. Without this export a dynamic segment is never cached.
+ */
+export function generateStaticParams() {
+  return [];
+}
 
 type Params = { lang: string; slug: string };
 
@@ -30,6 +45,24 @@ function formatMeasurement(m: Measurement, unitLabel: string, unknownLabel: stri
   if (m.max != null) return `${m.max} ${unitLabel}`;
   if (m.min != null) return `${m.min} ${unitLabel}`;
   return m.note ?? unknownLabel;
+}
+
+/**
+ * The page title, phrased the way people search.
+ *
+ * Arabic readers overwhelmingly search "معلومات عن الأسد" rather than the
+ * generator's "الأسد (Panthera leo): حقائق…", and the title is the strongest
+ * on-page signal Google weighs against a query. The prefix is added in code so
+ * the whole corpus benefits without regenerating a row; a title an editor has
+ * already phrased that way is left alone.
+ */
+function animalTitle(
+  lang: "ar" | "en",
+  animal: { seo_title: string | null; common_name: string }
+): string {
+  const base = animal.seo_title ?? animal.common_name;
+  if (lang !== "ar" || base.includes("معلومات")) return base;
+  return `معلومات عن ${base}`;
 }
 
 export async function generateMetadata({
@@ -42,7 +75,7 @@ export async function generateMetadata({
   const animal = await getAnimal(lang, decodeURIComponent(slug));
   if (!animal) return {};
 
-  const title = animal.seo_title ?? animal.common_name;
+  const title = animalTitle(lang, animal);
   const description = animal.seo_description ?? animal.summary;
 
   // Canonical is computed, never read from the row's `canonical_url` column:
@@ -125,18 +158,58 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
   // trail Home → Animal Guide → this animal. The page had no BreadcrumbList at
   // all, so a result for it showed the raw URL where a legend page showed a
   // labelled path.
+  //
+  // The page itself is an Article *about* the animal. A lone Thing is not a
+  // type Google builds any result feature from; an Article with a headline,
+  // image, dates and a publisher is, and it ties the page to the site's
+  // Organization and WebSite nodes (SiteJsonLd) so the entity graph connects.
+  const image = animal.media?.public_url
+    ? {
+        "@type": "ImageObject",
+        url: animal.media.public_url,
+        width: animal.media.width ?? undefined,
+        height: animal.media.height ?? undefined,
+        caption: animal.image_alt ?? undefined,
+        creditText: animal.media.attribution ?? undefined,
+      }
+    : undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${canonical}#article`,
+        headline: animalTitle(lang, animal).slice(0, 110),
+        description: animal.seo_description ?? animal.summary,
+        inLanguage: lang,
+        url: canonical,
+        mainEntityOfPage: canonical,
+        image,
+        datePublished: animal.published_at ?? undefined,
+        dateModified: animal.updated_at,
+        keywords: animal.keywords?.length ? animal.keywords.join(", ") : undefined,
+        author: { "@id": `${SITE_URL}/#organization` },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${canonical}#animal` },
+        breadcrumb: { "@id": `${canonical}#breadcrumb` },
+        citation: animal.sources.length
+          ? animal.sources.map((source) => ({
+              "@type": "CreativeWork",
+              name: source.title,
+              url: source.url ?? undefined,
+              publisher: source.publisher ?? undefined,
+            }))
+          : undefined,
+      },
       {
         "@type": "Thing",
         "@id": `${canonical}#animal`,
         name: animal.common_name,
         alternateName: animal.scientific_name ?? undefined,
-        description: animal.seo_description ?? animal.summary,
-        url: canonical,
+        description: animal.summary,
         image: animal.media?.public_url ?? undefined,
-        breadcrumb: { "@id": `${canonical}#breadcrumb` },
+        subjectOf: { "@id": `${canonical}#article` },
       },
       breadcrumbList(
         lang,

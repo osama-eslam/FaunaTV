@@ -19,19 +19,19 @@ import {
   readPageParam,
   listingPath,
 } from "@/lib/seo/site";
-import { postListingGraph } from "../blog/lib/listingJsonLd";
-import { getPosts, PAGE_SIZE, type PostList } from "../blog/lib/blog";
-import { extinctIndexPath } from "../blog/lib/knowledge";
+import { postListingGraph } from "../../blog/lib/listingJsonLd";
+import { getPosts, PAGE_SIZE, type PostList } from "../../blog/lib/blog";
+import { endangeredIndexPath } from "../../blog/lib/knowledge";
 
 /**
- * The Extinct Animals index — content_kind='extinct' rows from the same
+ * The Endangered Animals index — content_kind='endangered' rows from the same
  * blog_articles table the blog itself reads, same architecture as /events.
  */
 
 /** Read on every request — literal, per Next 16 static segment-config analysis. */
 export const revalidate = 0;
 
-const PATH = "/extinct";
+const PATH = "/endangered";
 
 export async function generateMetadata({
   params,
@@ -43,12 +43,14 @@ export async function generateMetadata({
   const [{ lang: langParam }, query] = await Promise.all([params, searchParams]);
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
-  const description = clampDescription(t.extinctLede);
+  const description = clampDescription(t.endangeredLede);
 
   const page = readPageParam(query.page);
   const path = listingPath(PATH, { page: page > 1 ? page : undefined });
   const title =
-    page > 1 ? `${t.extinctTitle} — ${getStrings(lang).blog.pageSuffix(page)}` : t.extinctTitle;
+    page > 1
+      ? `${t.endangeredTitle} — ${getStrings(lang).blog.pageSuffix(page)}`
+      : t.endangeredTitle;
 
   return {
     title,
@@ -69,7 +71,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ExtinctIndexPage({
+export default async function EndangeredIndexPage({
   params,
   searchParams,
 }: {
@@ -85,12 +87,12 @@ export default async function ExtinctIndexPage({
 
   let listing: PostList | null = null;
   try {
-    listing = await getPosts(lang, page, PAGE_SIZE, "extinct");
+    listing = await getPosts(lang, page, PAGE_SIZE, "endangered");
   } catch (error) {
-    console.error("[extinct] could not read the extinct list", error);
+    console.error("[endangered] could not read the endangered list", error);
   }
 
-  const extinct = listing?.posts ?? [];
+  const endangered = listing?.posts ?? [];
 
   return (
     <LegalPageShell initialFeedData={feed}>
@@ -101,23 +103,23 @@ export default async function ExtinctIndexPage({
           lang,
           basePath: PATH,
           page,
-          title: t.extinctTitle,
-          lede: t.extinctLede,
-          posts: extinct,
+          title: t.endangeredTitle,
+          lede: t.endangeredLede,
+          posts: endangered,
         })}
       />
       <ContentPage
-        eyebrow={t.extinctEyebrow}
-        title={t.extinctTitle}
-        lede={t.extinctLede}
+        eyebrow={t.endangeredEyebrow}
+        title={t.endangeredTitle}
+        lede={t.endangeredLede}
       >
 
-        {extinct.length === 0 ? (
-          <EmptyNotice>{t.extinctEmpty}</EmptyNotice>
+        {endangered.length === 0 ? (
+          <EmptyNotice>{t.endangeredEmpty}</EmptyNotice>
         ) : (
           <>
             <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {extinct.map((post) => (
+              {endangered.map((post) => (
                 <PostCard key={post.id} post={post} language={lang} />
               ))}
             </div>
@@ -126,7 +128,7 @@ export default async function ExtinctIndexPage({
               <Pagination
                 page={listing.page}
                 totalPages={listing.totalPages}
-                basePath={extinctIndexPath(lang)}
+                basePath={endangeredIndexPath(lang)}
                 labels={{
                   previous: getStrings(lang).blog.previous,
                   next: getStrings(lang).blog.next,

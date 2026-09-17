@@ -14,9 +14,17 @@ import { useEffect, useRef } from "react";
  *     the softness comes from the upscale rather than from a blur filter;
  *   - the device pixel ratio is capped, and the mote count scales with the
  *     viewport area and is capped too;
+ *   - each mote's halo is a pre-rendered sprite, not a gradient allocated per
+ *     mote per frame;
  *   - the loop stops entirely while the tab is hidden;
- *   - under prefers-reduced-motion a single still frame is drawn and nothing
- *     is scheduled after it.
+ *   - under prefers-reduced-motion, on touch screens and on low-end hardware a
+ *     single still frame is drawn and nothing is scheduled after it.
+ *
+ * The still frame on phones is not optional polish. A full-screen canvas
+ * redrawn sixty times a second sits *behind* every frosted (backdrop-filter)
+ * surface on the page, so each frame forced the phone to re-blur every glass
+ * card too — while it was also scrolling. That is what froze and crashed
+ * mobile browsers on a fast scroll.
  */
 
 type Mote = {
@@ -74,8 +82,30 @@ export default function LuxeBackground() {
     const actx = aurora.getContext("2d");
     if (!actx) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const lowEnd = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
+    // "still" = draw once, never loop.
+    const still =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches || coarse || lowEnd;
+
+    // One soft halo per tint, drawn once. Scaling a sprite with drawImage is a
+    // texture copy; a fresh radial gradient per mote per frame was not.
+    const SPRITE = 64;
+    const sprites = MOTE_TINTS.map(([r, g, b]) => {
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = SPRITE;
+      const sctx = sprite.getContext("2d");
+      if (sctx) {
+        const half = SPRITE / 2;
+        const halo = sctx.createRadialGradient(half, half, 0, half, half, half);
+        halo.addColorStop(0, `rgba(${r},${g},${b},0.35)`);
+        halo.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        sctx.fillStyle = halo;
+        sctx.fillRect(0, 0, SPRITE, SPRITE);
+      }
+      return sprite;
+    });
 
     let w = 0;
     let h = 0;
@@ -112,13 +142,16 @@ export default function LuxeBackground() {
     };
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      // A phone's address bar showing and hiding changes innerHeight on every
+      // change of scroll direction. The canvas is CSS-sized to fill its box, so
+      // a height-only change just stretches the (blurry) frame slightly —
+      // re-allocating and redrawing it mid-scroll bought nothing.
+      if (coarse && w === window.innerWidth && h > 0) return;
+      dpr = Math.min(window.devicePixelRatio || 1, still ? 1 : MAX_DPR);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
       aurora.width = Math.max(1, Math.round(w / 4));
       aurora.height = Math.max(1, Math.round(h / 4));
       seed();
@@ -218,13 +251,9 @@ export default function LuxeBackground() {
         const rad = m.r * (1 + tw * 0.4);
 
         // Soft halo, then a bright core.
-        const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad * 5);
-        halo.addColorStop(0, `rgba(${r},${g},${b},${a * 0.35})`);
-        halo.addColorStop(1, `rgba(${r},${g},${b},0)`);
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(sx, sy, rad * 5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = Math.min(1, a);
+        ctx.drawImage(sprites[m.hue], sx - rad * 5, sy - rad * 5, rad * 10, rad * 10);
+        ctx.globalAlpha = 1;
 
         ctx.fillStyle = `rgba(${r},${g},${b},${Math.min(1, a + 0.15)})`;
         ctx.beginPath();
@@ -264,7 +293,7 @@ export default function LuxeBackground() {
     };
 
     const start = () => {
-      if (running || reduced) return;
+      if (running || still) return;
       running = true;
       last = performance.now();
       raf = requestAnimationFrame(frame);
@@ -301,12 +330,12 @@ export default function LuxeBackground() {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         resize();
-        if (reduced) frame(performance.now());
+        if (still) frame(performance.now());
       }, 120);
     };
 
     resize();
-    if (reduced) frame(performance.now());
+    if (still) frame(performance.now());
     else start();
 
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -328,7 +357,7 @@ export default function LuxeBackground() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <canvas ref={canvasRef} className="absolute inset-0 block" />
+      <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
       {/* A faint architectural grid that fades out towards the edges. */}
       <div className="luxe-grid absolute inset-0" />
       <div className="hero-grain absolute inset-0" />

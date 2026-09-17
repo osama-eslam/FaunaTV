@@ -3,7 +3,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import ContentPage from "@/components/layout/ContentPage";
 import EmptyNotice from "@/components/ui/EmptyNotice";
 import LegalPageShell from "@/components/legal/LegalPageShell";
-import PostCard from "@/components/blog/PostCard";
+import ComparisonCard from "@/components/blog/ComparisonCard";
 import Pagination from "@/components/blog/Pagination";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
@@ -19,19 +19,25 @@ import {
   readPageParam,
   listingPath,
 } from "@/lib/seo/site";
-import { postListingGraph } from "../blog/lib/listingJsonLd";
-import { getPosts, PAGE_SIZE, type PostList } from "../blog/lib/blog";
-import { eventsIndexPath } from "../blog/lib/knowledge";
+import { collectionPageGraph } from "@/lib/seo/structuredData";
+import {
+  getComparisons,
+  compareIndexPath,
+  comparePath,
+  COMPARISONS_PAGE_SIZE,
+  type ComparisonList,
+} from "../../blog/lib/knowledge";
 
 /**
- * The Wildlife Events index — content_kind='event' rows from the same
- * blog_articles table the blog itself reads, same architecture as /blog.
+ * The animal comparisons index — same architecture as /animals: lives under
+ * app/[lang]/, rewritten onto /ar or /en by next.config.ts, reusing the site
+ * chrome and card/pagination components.
  */
 
 /** Read on every request — literal, per Next 16 static segment-config analysis. */
 export const revalidate = 0;
 
-const PATH = "/events";
+const PATH = "/compare";
 
 export async function generateMetadata({
   params,
@@ -43,14 +49,14 @@ export async function generateMetadata({
   const [{ lang: langParam }, query] = await Promise.all([params, searchParams]);
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
-  const description = clampDescription(t.eventsLede);
+  const description = clampDescription(t.compareLede);
 
   // Page 2 is not a duplicate of page 1, so it canonicalises to itself and
   // carries its own title — see listingPath() in lib/seo/site.ts.
   const page = readPageParam(query.page);
   const path = listingPath(PATH, { page: page > 1 ? page : undefined });
   const title =
-    page > 1 ? `${t.eventsTitle} — ${getStrings(lang).blog.pageSuffix(page)}` : t.eventsTitle;
+    page > 1 ? `${t.compareTitle} — ${getStrings(lang).blog.pageSuffix(page)}` : t.compareTitle;
 
   return {
     title,
@@ -71,7 +77,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function EventsIndexPage({
+export default async function CompareIndexPage({
   params,
   searchParams,
 }: {
@@ -85,42 +91,46 @@ export default async function EventsIndexPage({
 
   const feed = await getHomeFeedForHydration();
 
-  let listing: PostList | null = null;
+  // A database hiccup costs the listing, not the whole page.
+  let listing: ComparisonList | null = null;
   try {
-    listing = await getPosts(lang, page, PAGE_SIZE, "event");
+    listing = await getComparisons(lang, { page, pageSize: COMPARISONS_PAGE_SIZE });
   } catch (error) {
-    console.error("[events] could not read the event list", error);
+    console.error("[compare] could not read the comparison list", error);
   }
 
-  const events = listing?.posts ?? [];
+  const comparisons = listing?.comparisons ?? [];
+
+  const graph = collectionPageGraph({
+    lang,
+    path: listingPath(PATH, { page: page > 1 ? page : undefined }),
+    name: t.compareTitle,
+    description: clampDescription(t.compareLede),
+    trail: [{ name: t.compareTitle }],
+    startPosition: (page - 1) * COMPARISONS_PAGE_SIZE + 1,
+    items: comparisons.map((comparison) => ({
+      name: comparison.title,
+      path: comparePath(lang, comparison.translated_slug),
+      image: comparison.media?.public_url,
+    })),
+  });
 
   return (
     <LegalPageShell initialFeedData={feed}>
-      {/* CollectionPage + ItemList + BreadcrumbList for this exact page of the
-          listing — see lib/seo/structuredData.ts. */}
-      <JsonLd
-        data={postListingGraph({
-          lang,
-          basePath: PATH,
-          page,
-          title: t.eventsTitle,
-          lede: t.eventsLede,
-          posts: events,
-        })}
-      />
+      <JsonLd data={graph} />
       <ContentPage
-        eyebrow={t.eventsEyebrow}
-        title={t.eventsTitle}
-        lede={t.eventsLede}
+        eyebrow={t.compareEyebrow}
+        title={t.compareTitle}
+        lede={t.compareLede}
       >
 
-        {events.length === 0 ? (
-          <EmptyNotice>{t.eventsEmpty}</EmptyNotice>
+        {comparisons.length === 0 ? (
+          <EmptyNotice>{t.compareEmpty}</EmptyNotice>
         ) : (
           <>
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {events.map((post) => (
-                <PostCard key={post.id} post={post} language={lang} />
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {comparisons.map((comparison) => (
+                <ComparisonCard key={comparison.id} comparison={comparison} language={lang} vsLabel={t.compareVs} />
               ))}
             </div>
 
@@ -128,7 +138,7 @@ export default async function EventsIndexPage({
               <Pagination
                 page={listing.page}
                 totalPages={listing.totalPages}
-                basePath={eventsIndexPath(lang)}
+                basePath={compareIndexPath(lang)}
                 labels={{
                   previous: getStrings(lang).blog.previous,
                   next: getStrings(lang).blog.next,

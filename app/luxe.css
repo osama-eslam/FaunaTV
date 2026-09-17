@@ -1243,3 +1243,39 @@ html body {
     transform: none;
   }
 }
+
+/* ---- Touch devices: no live blur --------------------------------- */
+
+/* A backdrop-filter is re-computed whenever anything behind it moves, and on
+   a scrolling page that is every frame, for every frosted element on screen —
+   the glass plate and badge on each card, the chips, the header. On phones
+   that work outran the GPU, which is what made the site stutter and then
+   crash on a fast scroll. Touch devices get the same surfaces, slightly more
+   opaque, without the blur. Unlayered and !important so it also beats
+   Tailwind's backdrop-blur-* utilities. */
+@media (hover: none), (pointer: coarse) {
+  :root {
+    --surface: rgb(17 17 21 / 0.9);
+  }
+
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .luxe-plate {
+    background: linear-gradient(180deg, rgb(12 12 15 / 0.6), rgb(8 8 10 / 0.92));
+  }
+
+  .luxe-card {
+    background: linear-gradient(160deg, rgb(24 24 28 / 0.92), rgb(14 14 17 / 0.92) 60%);
+  }
+
+  /* The artwork's resting desaturation is a per-image filter, repainted as
+     each card scrolls; on a phone the difference is not visible. */
+  [data-card] img {
+    filter: none !important;
+  }
+}

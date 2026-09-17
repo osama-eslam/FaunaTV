@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
   db,
@@ -442,7 +443,7 @@ export async function getAllPublishedAnimalSlugs(
 }
 
 /** One published animal by its translated slug, or null. */
-export async function getAnimal(language: Language, slug: string): Promise<Animal | null> {
+export const getAnimal = cache(async function getAnimal(language: Language, slug: string): Promise<Animal | null> {
   const { data, error } = await db
     .from("blog_animal_translations")
     .select(`${ANIMAL_TR}, animal:animal_id!inner ( ${ANIMAL_FACTS}, status )`)
@@ -503,7 +504,7 @@ export async function getAnimal(language: Language, slug: string): Promise<Anima
     updated_at: row.updated_at as string,
     published_at: (row.published_at as string | null) ?? null,
   };
-}
+});
 
 /**
  * The counterpart translation of an animal, for hreflang.
@@ -664,7 +665,7 @@ export async function getAllPublishedComparisonSlugs(
     .filter(Boolean) as SitemapEntityRow[];
 }
 
-export async function getComparison(language: Language, slug: string): Promise<Comparison | null> {
+export const getComparison = cache(async function getComparison(language: Language, slug: string): Promise<Comparison | null> {
   const { data, error } = await db
     .from("blog_comparison_translations")
     .select(`${COMPARISON_TR}, comparison:comparison_id!inner ( ${COMPARISON_FACTS}, status )`)
@@ -706,7 +707,7 @@ export async function getComparison(language: Language, slug: string): Promise<C
     updated_at: cmp.updated_at as string,
     published_at: (cmp.published_at as string | null) ?? null,
   };
-}
+});
 
 export async function getComparisonTranslation(
   comparisonId: string,

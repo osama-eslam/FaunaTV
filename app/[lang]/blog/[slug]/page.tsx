@@ -22,10 +22,22 @@ import {
 } from "../lib/blog";
 
 /**
- * Read on every request — see BLOG_REVALIDATE in ../lib/blog. Written as a
- * literal because Next 16 evaluates route segment config statically.
+ * Cached and served from the edge, regenerated at most every five minutes.
+ * It used to render on every request, so each crawler hit waited on a database
+ * round-trip — slow responses are what make Googlebot lower its crawl rate.
+ * Nothing on the page reads the visitor's session. The literal is required:
+ * Next 16 evaluates segment config statically.
  */
-export const revalidate = 0;
+export const revalidate = 300;
+
+/**
+ * Empty on purpose: nothing is prerendered at build time, and every slug —
+ * including one published after the deploy — renders on its first visit and
+ * is then cached. Without this export a dynamic segment is never cached.
+ */
+export function generateStaticParams() {
+  return [];
+}
 
 type Params = { lang: string; slug: string };
 
