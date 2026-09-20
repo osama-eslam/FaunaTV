@@ -4,13 +4,19 @@ import type { CSSProperties } from "react";
 import { useGridReveal, useReveal } from "@/lib/motionPresets";
 import Link from "@/components/ui/Link";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { ArrowIcon, BookIcon, ScaleIcon, CalendarIcon } from "@/components/ui/Icon";
+import { ArrowIcon, BookIcon, ScaleIcon, CalendarIcon, WaveIcon } from "@/components/ui/Icon";
 import { useT } from "@/lib/i18n/useT";
 
 const HUBS = [
   { id: "animals" as const, href: "/animals", Icon: BookIcon },
   { id: "compare" as const, href: "/compare", Icon: ScaleIcon },
   { id: "events" as const, href: "/events", Icon: CalendarIcon },
+  // The ocean section. It sits with the hubs rather than with the category
+  // shelves because that is what it is — a way into the whole corpus for one
+  // subject — and because this row is the only place on the home page that
+  // links to a standalone section at all. Without an entry here /ocean would
+  // be reachable only from the sitemap.
+  { id: "ocean" as const, href: "/ocean", Icon: WaveIcon },
 ];
 
 /**
@@ -45,7 +51,10 @@ export default function KnowledgeHubs() {
           subtitle={k.subtitle}
         />
 
-        <div ref={gridRef} className="grid gap-6 lg:grid-cols-3">
+        {/* Four across on a wide screen, two on a tablet. The row was
+            `lg:grid-cols-3` while there were three hubs; a fourth card would
+            otherwise have dropped onto a second row on its own. */}
+        <div ref={gridRef} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {HUBS.map(({ id, href, Icon }, i) => (
             <Link
               key={id}
@@ -53,7 +62,7 @@ export default function KnowledgeHubs() {
               className={`luxe-card reveal-stagger group relative overflow-hidden rounded-[28px] p-8 outline-none transition-transform duration-700 ease-[var(--ease-cine)] hover:-translate-y-2 focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background md:p-10 ${
                 revealed ? "reveal-in" : ""
               }`}
-              style={{ "--stagger-index": Math.min(i, 2) } as CSSProperties}
+              style={{ "--stagger-index": Math.min(i, HUBS.length - 1) } as CSSProperties}
             >
               {/* Gold aura — only on hover to avoid competing with the section's own ambient glow */}
               <div

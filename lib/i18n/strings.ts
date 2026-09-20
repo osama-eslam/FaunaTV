@@ -174,6 +174,16 @@ const ar = {
         lede: "وقائع صارت جزءًا من تاريخ الحياة البرية، موثّقة بالزمان والمكان والأثر.",
         cta: "استكشف الأحداث",
       },
+      /**
+       * The fourth hub. Unlike the three above it, /ocean is not one corpus —
+       * it gathers all of them for a single subject — so its copy promises a
+       * place rather than a catalogue.
+       */
+      ocean: {
+        label: "عالم المحيط",
+        lede: "كل ما وثّقناه تحت سطح الماء — أساطير وأنواع وأحداث ومقالات — في رحلة واحدة من السطح إلى القاع.",
+        cta: "انزل إلى الأعماق",
+      },
     },
   },
   shelfRow: { prev: "السابق", next: "التالي" },
@@ -603,6 +613,186 @@ const ar = {
     imageCreditPrefix: "الصورة:",
     tagsHeading: "الوسوم",
   },
+
+  /**
+   * /ocean — the marine section.
+   *
+   * The page is told as a descent, so the copy is organised by depth zone
+   * rather than by content type: each band names a real layer of the water
+   * column and the material that band carries. The depths are the accepted
+   * oceanographic boundaries, not decoration — they are read out on the page
+   * and a reader who knows them would notice if they were invented.
+   */
+  ocean: {
+    eyebrow: "عالم المحيط",
+    title: "المحيط",
+    tagline: "سبعون بالمئة من الكوكب، وأقل من ربعه مرسوم.",
+    lede: "كل ما وثّقته فاونا تيفي تحت سطح الماء، مرتّبًا كما يُرى فعلًا: نزولًا. من الضوء الذي يخترق الأمتار الأولى، حتى العتمة الدائمة في القاع.",
+    /** وصف صفحة قصير للميتا ولنتائج البحث. */
+    description:
+      "قسم المحيط في فاونا تيفي: أساطير بحرية موثّقة، ملفات أنواع، مواجهات، أحداث، أنواع منقرضة ومهددة، ومقالات مطوّلة — في رحلة واحدة من السطح إلى القاع.",
+    scrollCue: "انزل",
+    depthMeterAria: "مؤشر العمق",
+    depthUnit: "م",
+    surfaceDepth: "السطح",
+
+    /** أرقام الرأس — كلها محسوبة من المحتوى المنشور فعلًا، لا أرقام تقديرية. */
+    stats: {
+      legends: "أسطورة بحرية",
+      species: "ملف نوع",
+      records: "سجلًا موثّقًا",
+      worlds: "عالمًا بحريًا",
+    },
+
+    zones: {
+      surface: "السطح",
+      sunlight: "منطقة الضوء",
+      twilight: "منطقة الشفق",
+      midnight: "منطقة منتصف الليل",
+      abyss: "الهاوية",
+      ascent: "الصعود",
+    },
+
+    legends: {
+      eyebrow: "منطقة الضوء · 0–200 م",
+      title: "حيث ما زال الضوء يصل",
+      lede: "الطبقة التي تجري فيها معظم الحياة التي نعرفها. هنا تبدأ أساطير المحيط التي وثّقها الأرشيف.",
+      cta: "كل أساطير المحيط",
+      empty: "لا توجد أساطير بحرية منشورة بعد.",
+    },
+
+    worlds: {
+      eyebrow: "تيارات",
+      title: "عوالم تحت الماء",
+      lede: "مجموعات كاملة بُنيت حول البحر — كل واحدة لها بابها الخاص.",
+      countSuffix: "أسطورة",
+    },
+
+    species: {
+      eyebrow: "منطقة الشفق · 200–1000 م",
+      title: "سكّان العمود المائي",
+      lede: "ملفات أنواع مبنية على قياسات موثّقة: التصنيف والموئل والسلوك، بلا أرقام مختلقة.",
+      cta: "الموسوعة كاملة",
+      empty: "لا توجد ملفات أنواع بحرية منشورة بعد.",
+      /** أسماء المجموعات — تُعرض كما يفكّر بها القارئ، لكن كل واحدة تقابل رتبة حقيقية. */
+      clades: {
+        cetaceans: "الحيتان والدلافين",
+        sharks: "القروش والشفنين",
+        mammals: "ثدييات البحر",
+        invertebrates: "اللافقاريات",
+        seabirds: "طيور البحر",
+        reptiles: "زواحف البحر",
+        fish: "الأسماك",
+      },
+      statusAria: "حالة الحفظ",
+    },
+
+    duels: {
+      eyebrow: "منطقة منتصف الليل · 1000–4000 م",
+      title: "مواجهات",
+      lede: "مقارنات مبنية على قياسات حقيقية، لا على تصنيفات فوز مختلقة — وأكثرها إثارة هي التي يلتقي فيها البحر بما هو خارجه.",
+      cta: "كل المقارنات",
+      versus: "مقابل",
+    },
+
+    events: {
+      eyebrow: "السجل",
+      title: "ما حدث بالفعل",
+      lede: "وقائع بحرية موثّقة — بتواريخها ومواقعها ومصادرها.",
+      cta: "كل الأحداث",
+    },
+
+    abyss: {
+      eyebrow: "الهاوية · 4000 م فما دون",
+      title: "ما فُقد، وما يكاد",
+      lede: "أعمق نقطة في الصفحة تحمل أثقل ما فيها: أنواع بحرية اختفت نهائيًا، وأخرى ما زالت هنا لكن بالكاد.",
+      extinctHeading: "اختفت",
+      extinctCta: "كل الأنواع المنقرضة",
+      endangeredHeading: "ما زالت هنا",
+      endangeredCta: "كل الأنواع المهددة",
+    },
+
+    dispatches: {
+      eyebrow: "الصعود",
+      title: "قراءات من البحر",
+      lede: "تحقيقات ومقالات مطوّلة تأخذها معك وأنت تعود إلى السطح.",
+      cta: "كل المقالات",
+    },
+
+
+    /**
+     * /category/ocean — the archive surface.
+     *
+     * Separate copy from the bands above, because the two ocean surfaces are
+     * doing different jobs and must not sound like each other: the descent
+     * narrates a journey downward, while this page presents a collection. The
+     * headings here name what is on a shelf, not where the reader is.
+     */
+    archive: {
+      eyebrow: "أرشيف المحيط",
+      lede: "كل ما يخص البحار داخل فاونا تيفي في مكان واحد — الأساطير، والأنواع، والمواجهات، والوقائع، والقراءات.",
+      open: "افتح الملف",
+      openStage: "شاهد الأسطورة",
+
+      featuredEyebrow: "الواجهة",
+      railEyebrow: "المختارات",
+      featuredTitle: "أبرز ما في الأعماق",
+      featuredLede: "الأعمال التي اختارها المحرّرون لتفتح بها القسم — معروضة بحجمها الكامل، لا مصغّرة في شبكة.",
+
+      allEyebrow: "الأرشيف الكامل",
+      allTitle: "كل أساطير المحيط",
+      allLede: "بقية السجل البحري، مرتّبة بالأحدث.",
+
+      speciesEyebrow: "سجل الأنواع",
+      speciesTitle: "من يسكن هذه المياه",
+      speciesLede: "ملفات أنواع بحرية مبنية على قياسات موثّقة — التصنيف والموئل والسلوك، بلا أرقام مختلقة.",
+
+      duelsEyebrow: "وجهًا لوجه",
+      duelsTitle: "حين يلتقي البحر بما هو خارجه",
+      duelsLede: "مقارنات مبنية على قياسات حقيقية لا على تصنيفات فوز مختلقة.",
+
+      eventsEyebrow: "الوقائع",
+      eventsTitle: "ما حدث بالفعل في البحر",
+      eventsLede: "أحداث بحرية موثّقة بتواريخها ومواقعها ومصادرها.",
+
+      abyssEyebrow: "الهاوية",
+      abyssTitle: "ما فُقد، وما يكاد",
+      abyssLede: "أنواع بحرية اختفت نهائيًا، وأخرى ما زالت هنا لكن بالكاد.",
+
+      readingEyebrow: "قراءات",
+      readingTitle: "تحقيقات من عالم البحار",
+      readingLede: "مقالات مطوّلة عن المحيط وما يعيش فيه.",
+
+      worldsEyebrow: "عوالم",
+      worldsTitle: "مجموعات بحرية كاملة",
+
+      /** علامة على لوحة النوع المنقرض — لا تاريخ نشر ولا وقت قراءة، فهما أقل ما يعني القارئ هنا. */
+      gone: "انقرض",
+      read: "اقرأ",
+      /** يُقرأ بجانب مؤشر الخطورة على بطاقة النوع المهدد. */
+      riskLabel: "درجة الخطر",
+
+      /**
+       * تصنيفات الاتحاد الدولي لصون الطبيعة (IUCN)، مكتوبة بالكامل.
+       * الرمز وحده لا يعني شيئًا لمن لا يعرفه، وهذا أهم حقل في ملف النوع.
+       */
+      iucn: {
+        LC: "غير مهدد",
+        NT: "قريب من الخطر",
+        VU: "معرّض للخطر",
+        EN: "مهدد بالانقراض",
+        CR: "مهدد بشدة",
+        EW: "منقرض في البرية",
+        EX: "منقرض",
+        DD: "بيانات غير كافية",
+        NE: "لم يُقيَّم",
+      },
+    },
+
+    /** يُعرض حين تفشل قراءة قسم بعينه — الصفحة تبقى، والقسم وحده يعتذر. */
+    sectionUnavailable: "تعذّر تحميل هذا القسم الآن.",
+    readingMinutes: (n: number) => `${n} دقيقة قراءة`,
+  },
 };
 
 const en = {
@@ -753,6 +943,12 @@ const en = {
         label: "Famous Wildlife Events",
         lede: "Documented moments that shaped how science and the public understand wildlife — by date, place and impact.",
         cta: "Explore the Events",
+      },
+      /** See the note on the Arabic block. */
+      ocean: {
+        label: "The Ocean World",
+        lede: "Everything documented below the waterline — legends, species, events and long reads — as one descent from the surface to the floor.",
+        cta: "Begin the Descent",
       },
     },
   },
@@ -1127,6 +1323,172 @@ const en = {
     sourcesHeading: "Sources",
     imageCreditPrefix: "Image:",
     tagsHeading: "Tags",
+  },
+
+  /** /ocean — see the note on the Arabic block for how this copy is organised. */
+  ocean: {
+    eyebrow: "The Ocean World",
+    title: "The Ocean",
+    tagline: "Seventy percent of the planet. Less than a quarter of it mapped.",
+    lede: "Everything FaunaTV has documented below the waterline, arranged the way it is actually seen: descending. From the light that reaches the first few metres to the permanent dark on the floor.",
+    /** Short page description for metadata and search results. */
+    description:
+      "The ocean section of FaunaTV: documented marine legends, species files, confrontations, events, extinct and endangered species, and long reads — as one descent from the surface to the floor.",
+    scrollCue: "Descend",
+    depthMeterAria: "Depth indicator",
+    depthUnit: "m",
+    surfaceDepth: "Surface",
+
+    /** Header figures — every one counted from published content, none estimated. */
+    stats: {
+      legends: "marine legends",
+      species: "species files",
+      records: "documented records",
+      worlds: "marine worlds",
+    },
+
+    zones: {
+      surface: "Surface",
+      sunlight: "Sunlight Zone",
+      twilight: "Twilight Zone",
+      midnight: "Midnight Zone",
+      abyss: "The Abyss",
+      ascent: "The Ascent",
+    },
+
+    legends: {
+      eyebrow: "Sunlight Zone · 0–200 m",
+      title: "Where the light still reaches",
+      lede: "The layer that carries most of the life anyone has seen. This is where the archive's ocean legends begin.",
+      cta: "All ocean legends",
+      empty: "No marine legends published yet.",
+    },
+
+    worlds: {
+      eyebrow: "Currents",
+      title: "Worlds under the water",
+      lede: "Whole collections built around the sea — each one with its own way in.",
+      countSuffix: "legends",
+    },
+
+    species: {
+      eyebrow: "Twilight Zone · 200–1,000 m",
+      title: "Who lives in the water column",
+      lede: "Species files built on documented measurements: taxonomy, habitat and behaviour, with no invented figures.",
+      cta: "The full encyclopedia",
+      empty: "No marine species files published yet.",
+      /** Grouping names — worded the way a reader thinks, each mapped to a real rank. */
+      clades: {
+        cetaceans: "Whales & Dolphins",
+        sharks: "Sharks & Rays",
+        mammals: "Sea Mammals",
+        invertebrates: "Invertebrates",
+        seabirds: "Seabirds",
+        reptiles: "Sea Reptiles",
+        fish: "Fish",
+      },
+      statusAria: "Conservation status",
+    },
+
+    duels: {
+      eyebrow: "Midnight Zone · 1,000–4,000 m",
+      title: "Confrontations",
+      lede: "Comparisons built on real measurements rather than invented win records — and the most interesting are the ones where the sea meets everything outside it.",
+      cta: "All comparisons",
+      versus: "vs",
+    },
+
+    events: {
+      eyebrow: "The Record",
+      title: "What actually happened",
+      lede: "Documented marine events — with their dates, their locations and their sources.",
+      cta: "All events",
+    },
+
+    abyss: {
+      eyebrow: "The Abyss · 4,000 m and below",
+      title: "What was lost, and what nearly is",
+      lede: "The deepest point on the page carries its heaviest material: marine species that are gone for good, and others still here but barely.",
+      extinctHeading: "Gone",
+      extinctCta: "All extinct species",
+      endangeredHeading: "Still here",
+      endangeredCta: "All endangered species",
+    },
+
+    dispatches: {
+      eyebrow: "The Ascent",
+      title: "Reading from the sea",
+      lede: "Investigations and long reads to take with you on the way back up.",
+      cta: "All articles",
+    },
+
+
+    /** /category/ocean — see the note on the Arabic block. */
+    archive: {
+      eyebrow: "The Ocean Archive",
+      lede: "Everything marine in FaunaTV in one place — the legends, the species, the confrontations, the record and the reading.",
+      open: "Open the file",
+      openStage: "Watch the legend",
+
+      featuredEyebrow: "The Front",
+      railEyebrow: "Selected",
+      featuredTitle: "The best of the deep",
+      featuredLede: "The work the editors chose to open this section with — shown at full size rather than shrunk into a grid.",
+
+      allEyebrow: "The Full Archive",
+      allTitle: "Every ocean legend",
+      allLede: "The rest of the marine record, newest first.",
+
+      speciesEyebrow: "Species Register",
+      speciesTitle: "Who lives in these waters",
+      speciesLede: "Marine species files built on documented measurements — taxonomy, habitat and behaviour, with no invented figures.",
+
+      duelsEyebrow: "Face to Face",
+      duelsTitle: "Where the sea meets everything else",
+      duelsLede: "Comparisons built on real measurements rather than invented win records.",
+
+      eventsEyebrow: "The Record",
+      eventsTitle: "What actually happened at sea",
+      eventsLede: "Documented marine events, with their dates, their locations and their sources.",
+
+      abyssEyebrow: "The Abyss",
+      abyssTitle: "What was lost, and what nearly is",
+      abyssLede: "Marine species gone for good, and others still here but barely.",
+
+      readingEyebrow: "Reading",
+      readingTitle: "Investigations from the sea",
+      readingLede: "Long reads about the ocean and what lives in it.",
+
+      worldsEyebrow: "Worlds",
+      worldsTitle: "Entire marine collections",
+
+      /** Marked on an extinct species' plate — no publication date and no reading time, which are the least of what a reader wants there. */
+      gone: "Extinct",
+      read: "Read",
+      /** Read beside the severity gauge on an endangered species' card. */
+      riskLabel: "Risk level",
+
+      /**
+       * The IUCN grades, written out. The two-letter code means nothing to
+       * someone who does not already know it, and this is the single most
+       * important field on a species file.
+       */
+      iucn: {
+        LC: "Least Concern",
+        NT: "Near Threatened",
+        VU: "Vulnerable",
+        EN: "Endangered",
+        CR: "Critically Endangered",
+        EW: "Extinct in the Wild",
+        EX: "Extinct",
+        DD: "Data Deficient",
+        NE: "Not Evaluated",
+      },
+    },
+
+    /** Shown when one section's read fails — the page stays, only that band apologises. */
+    sectionUnavailable: "This section could not be loaded right now.",
+    readingMinutes: (n: number) => `${n} min read`,
   },
 } satisfies typeof ar;
 

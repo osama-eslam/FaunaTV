@@ -368,6 +368,23 @@ export function CalendarIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
+/**
+ * The ocean. Three stacked swells rather than a fish or a droplet: the section
+ * is about the water column itself — the descent through it is the whole idea
+ * — and a single creature would stand for one band of a page that has six.
+ */
+export function WaveIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} className={className} aria-hidden="true">
+      <path
+        d="M2.5 7.5c2-1.8 3.7-1.8 5.6 0s3.7 1.8 5.6 0 3.7-1.8 5.6 0M2.5 12.6c2-1.8 3.7-1.8 5.6 0s3.7 1.8 5.6 0 3.7-1.8 5.6 0M2.5 17.7c2-1.8 3.7-1.8 5.6 0s3.7 1.8 5.6 0 3.7-1.8 5.6 0"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function CheckIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className={className} aria-hidden="true">

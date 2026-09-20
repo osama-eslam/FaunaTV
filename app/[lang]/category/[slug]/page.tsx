@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryScreen from "@/components/category/CategoryScreen";
+import LegalPageShell from "@/components/legal/LegalPageShell";
+import OceanArchiveScreen from "@/components/ocean/OceanArchiveScreen";
 import JsonLd from "@/components/seo/JsonLd";
+import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { getOceanWorld } from "@/lib/ocean/content";
+import { OCEAN_CATEGORY_SLUG } from "@/lib/ocean/marine";
+import { animalPath, comparePath } from "@/app/[lang]/blog/lib/knowledge";
+import { postPath } from "@/app/[lang]/blog/lib/blog";
 import { collectionPageGraph } from "@/lib/seo/structuredData";
 import { getCategories, getCategory, categoryName, categoryDescription } from "@/lib/categories";
 import { getLegendsInCategory } from "@/lib/categoryContent";
@@ -130,10 +137,94 @@ export default async function CategoryPage({
   // the legend and world routes.
   if (!category) notFound();
 
+  const name = categoryName(category, lang);
+
+  /*
+   * The ocean section gets its own surface.
+   *
+   * ------------------------------------------------------------------
+   * Why one category is special-cased here
+   * ------------------------------------------------------------------
+   * Every other category is a set of legends and nothing else, which the
+   * shared grid presents perfectly well. Ocean is not: the site also holds
+   * thirty-nine marine species files, six comparisons, and marine events,
+   * extinctions and long reads — all of it in a second Supabase project, none
+   * of it a legend, and none of it reachable from this page before now. A
+   * generic component cannot show material that only one category has.
+   *
+   * The branch is deliberately the whole extent of the special case. It reads
+   * a different aggregate and renders a different screen, and everything
+   * around it — the 404 guard, the metadata, the revalidate window, the
+   * canonical — is the same code every other section runs. A new category
+   * created in the admin panel tomorrow still needs no deploy.
+   */
+  if (category.slug === OCEAN_CATEGORY_SLUG) {
+    // Needed anyway for the header and footer, and `cache()`d, so handing it
+    // to the aggregator saves the worlds/links reads from running twice.
+    const feed = await getHomeFeedForHydration();
+    const world = await getOceanWorld(lang, feed, {
+      // A dedicated section page can carry more of each kind than a band on
+      // the descent does — this is the page a reader came to the sea for.
+      articles: 10,
+      events: 10,
+      extinct: 6,
+      endangered: 6,
+    });
+
+    /*
+     * The ItemList names every destination on the page, not just the legends.
+     * That is the entire argument for this page existing: it is the one URL
+     * that ties the site's marine material together, and a crawler should see
+     * it linking outward to species files, comparisons and articles rather
+     * than looking like a second copy of the legend listing.
+     */
+    const oceanJsonLd = collectionPageGraph({
+      lang,
+      path: `/category/${category.slug}`,
+      name,
+      description: describe(lang, categoryDescription(category, lang) ?? name),
+      trail: [{ name }],
+      items: [
+        ...world.legends.map((item) => ({
+          name: item.title,
+          path: localizedPath(item.href, lang),
+          image: item.image,
+        })),
+        ...world.species.map((item) => ({
+          name: item.name,
+          path: animalPath(lang, item.slug),
+          image: item.image,
+        })),
+        ...world.duels.map((item) => ({
+          name: item.title,
+          path: comparePath(lang, item.slug),
+          image: null,
+        })),
+        ...[...world.events, ...world.extinct, ...world.endangered, ...world.articles].map(
+          (post) => ({
+            name: post.title,
+            path: postPath(lang, post.content_kind, post.slug),
+            image: post.media?.public_url ?? null,
+          })
+        ),
+      ],
+    });
+
+    return (
+      <LegalPageShell initialFeedData={feed}>
+        <JsonLd data={oceanJsonLd} />
+        <OceanArchiveScreen
+          name={name}
+          description={categoryDescription(category, lang)}
+          world={world}
+          lang={lang}
+        />
+      </LegalPageShell>
+    );
+  }
+
   const rows = await getLegendsInCategory(category.slug);
   const items = rows.map((row) => toCard(row, lang, categories));
-
-  const name = categoryName(category, lang);
 
   /**
    * The category hubs were the last major page type on the site emitting no
