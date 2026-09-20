@@ -11,13 +11,25 @@ import { buildLegendMetadata } from "@/lib/seo/legendMetadata";
 import { resolveRouteLang } from "@/lib/seo/site";
 
 /**
- * Cached and served from the edge, regenerated at most every five minutes.
- * It used to render on every request, so each crawler hit waited on a database
- * round-trip — slow responses are what make Googlebot lower its crawl rate.
+ * Cached and served from the edge, regenerated at most once an hour.
+ *
+ * Raised from five minutes. With ~1,200 detail pages, a five-minute window
+ * meant the first visitor to any given page after five minutes of quiet paid
+ * for a full cold re-render — measured at 1.7s for a blog article and 5.3s for
+ * an animal profile, because each one re-runs its Supabase reads. Those cold
+ * renders are what "the site hangs" felt like on a page nobody had opened
+ * recently, and at this corpus size they were the common case rather than the
+ * rare one.
+ *
+ * An hour is safe here because this is an archive: articles and species files
+ * are written by scripts/blog-engine in batches, not edited continuously. When
+ * something does need to go live immediately, revalidate it by tag rather than
+ * shortening this window for every page on the site.
+ *
  * Nothing on the page reads the visitor's session. The literal is required:
  * Next 16 evaluates segment config statically.
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /**
  * Empty on purpose: nothing is prerendered at build time, and every slug —

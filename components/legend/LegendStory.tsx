@@ -5,6 +5,8 @@ import Tag from "@/components/ui/Tag";
 import Eyebrow from "@/components/ui/Eyebrow";
 import type { LegendPageData } from "@/lib/useLegendData";
 import { useT } from "@/lib/i18n/useT";
+import { useLanguage } from "@/lib/i18n/language";
+import Localized from "@/components/i18n/Localized";
 import { useTrackChapterRead } from "@/lib/auth/useTrackActivity";
 
 /** One reveal-on-scroll chapter — a full editorial spread with its own numeral, image and pull-quote. */
@@ -19,6 +21,7 @@ function ChapterCard({
 }) {
   const revealRef = useReveal<HTMLElement>();
   const t = useT();
+  const { lang } = useLanguage();
   useTrackChapterRead(chapter.id, revealRef);
 
   return (
@@ -48,8 +51,16 @@ function ChapterCard({
             <Tag>{t.legendPage.story.chapterOf(index + 1, total)}</Tag>
           </div>
 
+          {/*
+            The chapter prose is the bulk of an English legend page's
+            indexable text, and it silently fell back to Arabic whenever the
+            `_en` columns were empty. Wrapping it declares what it actually
+            is — see lib/i18n/fallback.ts.
+          */}
           <h3 className="text-silk mt-5 font-heading text-2xl leading-tight font-black md:text-4xl">
-            {chapter.title}
+            <Localized lang={lang} en={chapter.title_en}>
+              {chapter.title}
+            </Localized>
           </h3>
 
           <div className="mt-5 h-px w-16 bg-gradient-to-l from-accent-gold/70 to-transparent" />
@@ -73,7 +84,9 @@ function ChapterCard({
                 >
                   &ldquo;
                 </span>
-                {chapter.quote}
+                <Localized lang={lang} en={chapter.quote_en}>
+                  {chapter.quote}
+                </Localized>
               </blockquote>
             </div>
           )}

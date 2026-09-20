@@ -46,6 +46,9 @@ const ar = {
     quickLinks: "التنقل السريع",
     homeLink: "الواجهة الرئيسية",
     adminLink: "لوحة التحكم",
+    /** Heading over the always-rendered link to the site's other language. */
+    languageHeading: "اللغة",
+    languageNote: "الموقع منشور كاملًا بالعربية والإنجليزية.",
     worldsHeading: "عوالم البرية",
     topLegendsHeading: "أبرز الأساطير",
     communityTitle: "مجتمع المستكشفين",
@@ -285,7 +288,12 @@ const ar = {
   aboutPage: {
     eyebrow: "من نحن",
     title: "أرشيف يوثّق أساطير البرية",
-    lede: "فاونا تيفي أرشيف رقمي عربي يوثّق سير أشهر حيوانات البرية بالاسم والتاريخ والمصدر — لا ملخّصات عامة عن الأنواع، بل قصص أفراد بعينهم عاشوا وتركوا أثرًا مسجّلًا.",
+    // "ثنائي اللغة" rather than the "عربي" this used to say. The English
+    // version of this same page already described FaunaTV as bilingual; the
+    // Arabic one called it an Arabic archive, and it sits on the canonical,
+    // unprefixed, higher-authority tree — so that was the sentence an AI
+    // system found and quoted back when asked what this site is.
+    lede: "فاونا تيفي أرشيف رقمي ثنائي اللغة (عربي وإنجليزي) يوثّق سير أشهر حيوانات البرية بالاسم والتاريخ والمصدر — لا ملخّصات عامة عن الأنواع، بل قصص أفراد بعينهم عاشوا وتركوا أثرًا مسجّلًا.",
     sections: [
       {
         title: "ما الذي نصنعه",
@@ -636,6 +644,9 @@ const en = {
     quickLinks: "Quick Links",
     homeLink: "Home",
     adminLink: "Admin Panel",
+    /** Heading over the always-rendered link to the site's other language. */
+    languageHeading: "Language",
+    languageNote: "This site is published in full in both English and Arabic.",
     worldsHeading: "Worlds of the Wild",
     topLegendsHeading: "Featured Legends",
     communityTitle: "Explorers' Community",

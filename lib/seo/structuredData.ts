@@ -23,7 +23,8 @@
  */
 
 import { getStrings } from "@/lib/i18n/strings";
-import { canonicalUrl, localizedPath, SITE_URL, type MetadataLang } from "./site";
+import { ORGANIZATION_ID, websiteId } from "./entity";
+import { canonicalUrl, localizedPath, type MetadataLang } from "./site";
 
 /** One step in a breadcrumb trail. `path` is site-relative and unlocalized. */
 export interface Crumb {
@@ -103,7 +104,11 @@ export function collectionPageGraph(options: {
         name: options.name,
         description: options.description,
         inLanguage: options.lang,
-        isPartOf: { "@id": `${SITE_URL}/#website` },
+        // The WebSite node for THIS language tree, not a single shared one —
+        // an English listing that declares itself part of the Arabic site is
+        // the contradiction lib/seo/entity.ts exists to remove.
+        isPartOf: { "@id": websiteId(options.lang) },
+        publisher: { "@id": ORGANIZATION_ID },
         breadcrumb: { "@id": `${url}#breadcrumb` },
         mainEntity: { "@id": `${url}#list` },
       },

@@ -26,7 +26,7 @@ export default function AnimalCard({
       label={animal.common_name}
       title={animal.common_name}
       aspect="aspect-[4/3]"
-      media={{ src: animal.media?.public_url, alt: animal.image_alt }}
+      media={{ src: animal.media?.public_url, alt: animal.image_alt ?? animal.common_name }}
       sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"
       mediaOverlay={
         animal.conservation_status && (

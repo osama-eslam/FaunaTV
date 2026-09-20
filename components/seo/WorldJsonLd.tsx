@@ -1,7 +1,8 @@
 import type { WorldRow } from "@/lib/supabase";
 import { localizeWorld } from "@/lib/i18n/localize";
 import { getStrings } from "@/lib/i18n/strings";
-import { SITE_URL, localizedUrl, describe, type MetadataLang } from "@/lib/seo/site";
+import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import { localizedUrl, describe, type MetadataLang } from "@/lib/seo/site";
 import JsonLd from "./JsonLd";
 
 /**
@@ -26,7 +27,10 @@ export default function WorldJsonLd({ world: worldRow, lang }: { world: WorldRow
     description: describe(lang, `${world.name} — ${t.worldPage.description}`),
     url,
     image: world.cover_image_url ?? undefined,
-    isPartOf: { "@id": `${SITE_URL}/#website` },
+    // This language tree's WebSite node, not one shared identifier meaning
+    // two different sites depending on which URL you fetched.
+    isPartOf: { "@id": websiteId(lang) },
+    publisher: { "@id": ORGANIZATION_ID },
     inLanguage: lang,
   };
 

@@ -7,6 +7,8 @@ import Link from "@/components/ui/Link";
 import PostCard from "@/components/blog/PostCard";
 import BlogImageEditor from "@/components/blog/BlogImageEditor";
 import { remarkHeadingId } from "@/components/blog/postMarkdown";
+import { articleMetadata } from "../lib/articleMetadata";
+import type { Language } from "../lib/blog";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
@@ -22,13 +24,25 @@ import {
 } from "../lib/blog";
 
 /**
- * Cached and served from the edge, regenerated at most every five minutes.
- * It used to render on every request, so each crawler hit waited on a database
- * round-trip — slow responses are what make Googlebot lower its crawl rate.
+ * Cached and served from the edge, regenerated at most once an hour.
+ *
+ * Raised from five minutes. With ~1,200 detail pages, a five-minute window
+ * meant the first visitor to any given page after five minutes of quiet paid
+ * for a full cold re-render — measured at 1.7s for a blog article and 5.3s for
+ * an animal profile, because each one re-runs its Supabase reads. Those cold
+ * renders are what "the site hangs" felt like on a page nobody had opened
+ * recently, and at this corpus size they were the common case rather than the
+ * rare one.
+ *
+ * An hour is safe here because this is an archive: articles and species files
+ * are written by scripts/blog-engine in batches, not edited continuously. When
+ * something does need to go live immediately, revalidate it by tag rather than
+ * shortening this window for every page on the site.
+ *
  * Nothing on the page reads the visitor's session. The literal is required:
  * Next 16 evaluates segment config statically.
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /**
  * Empty on purpose: nothing is prerendered at build time, and every slug —
@@ -55,44 +69,11 @@ export async function generateMetadata({
   // not exist at this URL.
   if (!post) return {};
 
-  const title = post.seo_title ?? post.title;
-  const description = post.seo_description ?? post.excerpt;
-
-  // Canonical is computed, never read from the row's `canonical_url` column:
-  // that column was generated against a different host. See canonicalUrl().
-  const canonical = canonicalUrl(articlePath(lang, post.slug));
-
-  // hreflang resolved through the shared translation_group_id rather than by
-  // assuming the slug is the same — Arabic articles carry Arabic slugs.
-  const other = await getTranslation(post.translation_group_id, lang === "en" ? "ar" : "en");
-  const languages: Record<string, string> = { [lang]: canonical };
-  if (other) {
-    const otherLang = lang === "en" ? "ar" : "en";
-    languages[otherLang] = canonicalUrl(articlePath(otherLang, other.slug));
-  }
-  languages["x-default"] = languages.ar ?? canonical;
-
-  return {
-    title,
-    description,
-    alternates: { canonical, languages },
-    openGraph: {
-      title: post.og_title ?? title,
-      description: post.og_description ?? description,
-      url: canonical,
-      type: "article",
-      images: post.media?.public_url ? [post.media.public_url] : undefined,
-      publishedTime: post.published_at ?? undefined,
-      modifiedTime: post.updated_at,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: post.media?.public_url ? [post.media.public_url] : undefined,
-    },
-    keywords: post.keywords?.length ? post.keywords : undefined,
-  };
+  // Canonical, hreflang, Open Graph and the Twitter card all come from one
+  // shared builder — see app/[lang]/blog/lib/articleMetadata.ts for why the
+  // five article routes no longer each keep their own copy.
+  const { metadata } = await articleMetadata({ post, lang, pathFor: articlePath });
+  return metadata;
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<Params> }) {
@@ -113,6 +94,15 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
 
   const related = await getRelated(post);
 
+  // The same article in the other language, when one is published. Passed into
+  // the graph as workTranslation/translationOfWork so the bilingual pairing is
+  // stated in the structured data too, not only in the hreflang tags.
+  const otherLang: Language = lang === "en" ? "ar" : "en";
+  const sibling = await getTranslation(post.translation_group_id, otherLang);
+  const translation = sibling
+    ? { url: canonicalUrl(articlePath(otherLang, sibling.slug)), language: otherLang }
+    : null;
+
   return (
     <LegalPageShell initialFeedData={feed}>
       {/*
@@ -120,10 +110,14 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
         a FAQ. An empty FAQPage node is a structured-data error, not a neutral
         omission.
       */}
-      <JsonLd data={buildJsonLd(post, canonicalUrl(articlePath(lang, post.slug)), {
-          name: getStrings(lang).blog.title,
-          path: "/blog",
-        })} />
+      <JsonLd
+        data={buildJsonLd(
+          post,
+          canonicalUrl(articlePath(lang, post.slug)),
+          { name: getStrings(lang).blog.title, path: "/blog" },
+          translation,
+        )}
+      />
 
       <main className="relative z-10 flex-1">
         <div

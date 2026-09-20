@@ -24,7 +24,13 @@
  * deliberate — pairing correctness is the part that was getting re-invented.
  */
 
-import { LANGS, SITE_URL, localizedPath, type MetadataLang } from "@/lib/seo/site";
+import {
+  LANGS,
+  SITE_URL,
+  localizedPath,
+  xDefaultUrl,
+  type MetadataLang,
+} from "@/lib/seo/site";
 
 export type ChangeFrequency =
   | "always"
@@ -162,11 +168,16 @@ function entryXml(entry: SitemapEntry): string {
   if (entry.priority !== undefined) lines.push(`    <priority>${entry.priority}</priority>`);
 
   // hreflang. Emitted in a fixed language order so the output of two identical
-  // crawls is byte-identical, and x-default always points at Arabic when
-  // Arabic exists — matching the unprefixed canonical the pages themselves
-  // declare. A single-language entry still gets its self-reference plus an
-  // x-default pointing at itself, which is the correct annotation for a page
-  // with no translation rather than a dangling reference to a 404.
+  // crawls is byte-identical. A single-language entry still gets its
+  // self-reference plus an x-default pointing at itself, which is the correct
+  // annotation for a page with no translation rather than a dangling
+  // reference to a 404.
+  //
+  // x-default resolution is delegated to xDefaultUrl() rather than decided
+  // here. It has to be: an x-default in a sitemap that disagrees with the one
+  // in the page's own <head> is a conflict Google resolves by distrusting
+  // both annotations, so the rule lives in exactly one function and all three
+  // emitters call it. See lib/seo/site.ts for why English is the default.
   const alternates = entry.alternates;
   if (alternates) {
     for (const lang of LANGS) {
@@ -176,7 +187,7 @@ function entryXml(entry: SitemapEntry): string {
         `    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(sitemapUrl(path))}"/>`
       );
     }
-    const xDefault = alternates.ar ?? alternates.en;
+    const xDefault = xDefaultUrl({ ar: alternates.ar, en: alternates.en });
     if (xDefault) {
       lines.push(
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(sitemapUrl(xDefault))}"/>`

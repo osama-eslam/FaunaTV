@@ -6,8 +6,10 @@ import { ClockIcon, MailIcon, MapPinIcon } from "@/components/ui/Icon";
 import { getStrings } from "@/lib/i18n/strings";
 import { CONTACT, LEGAL_EMAILS, operatorName } from "@/lib/legal/entity";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
 import {
   SITE_NAME,
+  SITE_URL,
   OG_LOCALE,
   OG_LOCALE_ALTERNATE,
   clampDescription,
@@ -91,11 +93,21 @@ export default async function ContactPage({
     name: t.contactPage.title,
     description: t.contactPage.subtitle,
     inLanguage: lang,
+    isPartOf: { "@id": websiteId(lang) },
+    /*
+      `@id` on the Organization, so this is the SAME entity the site-wide
+      graph describes rather than a second one that merely shares its name.
+      Without the identifier, every page carrying an inline Organization
+      minted a fresh, disconnected copy — and thousands of copies of an
+      entity is the opposite of an entity. The extra properties below are
+      merged into that one node rather than describing a rival.
+    */
     mainEntity: {
       "@type": "Organization",
+      "@id": ORGANIZATION_ID,
       name: SITE_NAME[lang],
       legalName: operatorName(lang),
-      url: localizedUrl("/", lang),
+      url: SITE_URL,
       email: CONTACT.email,
       address: {
         "@type": "PostalAddress",

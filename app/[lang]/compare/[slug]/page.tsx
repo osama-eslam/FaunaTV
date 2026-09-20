@@ -9,7 +9,14 @@ import RelatedRail from "@/components/blog/RelatedRail";
 import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
-import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
+import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import {
+  canonicalUrl,
+  openGraphFor,
+  pairAlternates,
+  resolveRouteLang,
+  twitterFor,
+} from "@/lib/seo/site";
 import {
   animalPath,
   comparePath,
@@ -22,13 +29,25 @@ import {
 } from "../../blog/lib/knowledge";
 
 /**
- * Cached and served from the edge, regenerated at most every five minutes.
- * It used to render on every request, so each crawler hit waited on a database
- * round-trip — slow responses are what make Googlebot lower its crawl rate.
+ * Cached and served from the edge, regenerated at most once an hour.
+ *
+ * Raised from five minutes. With ~1,200 detail pages, a five-minute window
+ * meant the first visitor to any given page after five minutes of quiet paid
+ * for a full cold re-render — measured at 1.7s for a blog article and 5.3s for
+ * an animal profile, because each one re-runs its Supabase reads. Those cold
+ * renders are what "the site hangs" felt like on a page nobody had opened
+ * recently, and at this corpus size they were the common case rather than the
+ * rare one.
+ *
+ * An hour is safe here because this is an archive: articles and species files
+ * are written by scripts/blog-engine in batches, not edited continuously. When
+ * something does need to go live immediately, revalidate it by tag rather than
+ * shortening this window for every page on the site.
+ *
  * Nothing on the page reads the visitor's session. The literal is required:
  * Next 16 evaluates segment config statically.
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /**
  * Empty on purpose: nothing is prerendered at build time, and every slug —
@@ -58,31 +77,33 @@ export async function generateMetadata({
   // that column was generated against a different host. See canonicalUrl().
   const canonical = canonicalUrl(comparePath(lang, comparison.translated_slug));
 
-  const other = await getComparisonTranslation(comparison.id, lang === "en" ? "ar" : "en");
-  const languages: Record<string, string> = { [lang]: canonical };
-  if (other) {
-    const otherLang = lang === "en" ? "ar" : "en";
-    languages[otherLang] = canonicalUrl(comparePath(otherLang, other.slug));
-  }
-  languages["x-default"] = languages.ar ?? canonical;
+  const otherLang = lang === "en" ? "ar" : "en";
+  const other = await getComparisonTranslation(comparison.id, otherLang);
+
+  const languages = pairAlternates({
+    [lang]: canonical,
+    ...(other ? { [otherLang]: canonicalUrl(comparePath(otherLang, other.slug)) } : {}),
+  } as { ar?: string; en?: string });
+
+  const images = comparison.media?.public_url
+    ? [{ url: comparison.media.public_url, alt: comparison.image_alt ?? comparison.title }]
+    : null;
 
   return {
     title,
     description,
     alternates: { canonical, languages },
-    openGraph: {
+    openGraph: openGraphFor({
+      lang,
       title,
       description,
       url: canonical,
       type: "article",
-      images: comparison.media?.public_url ? [comparison.media.public_url] : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: comparison.media?.public_url ? [comparison.media.public_url] : undefined,
-    },
+      images,
+      publishedTime: comparison.published_at,
+      modifiedTime: comparison.updated_at,
+    }),
+    twitter: twitterFor({ title, description, images }),
     keywords: comparison.keywords?.length ? comparison.keywords : undefined,
   };
 }
@@ -160,13 +181,32 @@ export default async function ComparisonProfilePage({ params }: { params: Promis
         description: comparison.seo_description ?? comparison.summary,
         url: canonical,
         image: comparison.media?.public_url ?? undefined,
+        // These three were missing entirely, which left the comparison corpus
+        // as the only section whose pages declared no language and no owner.
+        inLanguage: lang,
+        isPartOf: { "@id": websiteId(lang) },
+        publisher: { "@id": ORGANIZATION_ID },
+        datePublished: comparison.published_at ?? undefined,
+        dateModified: comparison.updated_at,
         breadcrumb: { "@id": `${canonical}#breadcrumb` },
+        /**
+         * The two species being compared, each typed as a taxon and each
+         * pointing at its own profile page through `url`.
+         *
+         * The `url` is the part that matters beyond markup tidiness: it turns
+         * every comparison into a machine-readable edge between two animal
+         * pages, so the species graph is legible to a crawler that only ever
+         * parses JSON-LD and never follows an anchor.
+         */
         about: [comparison.animal_a, comparison.animal_b]
           .filter((a): a is AnimalSummary => Boolean(a))
           .map((a) => ({
             "@type": "Thing",
+            additionalType: "https://schema.org/Taxon",
             name: a.common_name,
             alternateName: a.scientific_name ?? undefined,
+            url: canonicalUrl(animalPath(lang, a.translated_slug)),
+            image: a.media?.public_url ?? undefined,
           })),
       },
       breadcrumbList(

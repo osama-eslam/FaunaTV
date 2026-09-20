@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryScreen from "@/components/category/CategoryScreen";
+import JsonLd from "@/components/seo/JsonLd";
+import { collectionPageGraph } from "@/lib/seo/structuredData";
 import { getCategories, getCategory, categoryName, categoryDescription } from "@/lib/categories";
 import { getLegendsInCategory } from "@/lib/categoryContent";
 import { toCard } from "@/lib/cardProjection";
@@ -16,13 +18,25 @@ import {
 } from "@/lib/seo/site";
 
 /**
- * Cached and served from the edge, regenerated at most every five minutes.
- * It used to render on every request, so each crawler hit waited on a database
- * round-trip — slow responses are what make Googlebot lower its crawl rate.
+ * Cached and served from the edge, regenerated at most once an hour.
+ *
+ * Raised from five minutes. With ~1,200 detail pages, a five-minute window
+ * meant the first visitor to any given page after five minutes of quiet paid
+ * for a full cold re-render — measured at 1.7s for a blog article and 5.3s for
+ * an animal profile, because each one re-runs its Supabase reads. Those cold
+ * renders are what "the site hangs" felt like on a page nobody had opened
+ * recently, and at this corpus size they were the common case rather than the
+ * rare one.
+ *
+ * An hour is safe here because this is an archive: articles and species files
+ * are written by scripts/blog-engine in batches, not edited continuously. When
+ * something does need to go live immediately, revalidate it by tag rather than
+ * shortening this window for every page on the site.
+ *
  * Nothing on the page reads the visitor's session. The literal is required:
  * Next 16 evaluates segment config statically.
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /**
  * Empty on purpose: nothing is prerendered at build time, and every slug —
@@ -119,11 +133,42 @@ export default async function CategoryPage({
   const rows = await getLegendsInCategory(category.slug);
   const items = rows.map((row) => toCard(row, lang, categories));
 
+  const name = categoryName(category, lang);
+
+  /**
+   * The category hubs were the last major page type on the site emitting no
+   * structured data at all — no CollectionPage, no ItemList, no breadcrumb.
+   * They are primary navigation and the entry point to a whole section, so to
+   * a crawler they looked like ordinary prose pages that happen to contain
+   * links, and a result for one showed its bare URL instead of a labelled
+   * path.
+   *
+   * `collectionPageGraph` is the same helper the seven knowledge listings
+   * already use, so a category hub is now described exactly the way /animals
+   * and /blog are — including the `isPartOf` pointing at this language tree's
+   * WebSite node rather than at a single shared one.
+   */
+  const jsonLd = collectionPageGraph({
+    lang,
+    path: `/category/${category.slug}`,
+    name,
+    description: describe(lang, categoryDescription(category, lang) ?? name),
+    trail: [{ name }],
+    items: items.map((item) => ({
+      name: item.title,
+      path: localizedPath(item.href, lang),
+      image: item.image,
+    })),
+  });
+
   return (
-    <CategoryScreen
-      name={categoryName(category, lang)}
-      description={categoryDescription(category, lang)}
-      items={items}
-    />
+    <>
+      <JsonLd data={jsonLd} />
+      <CategoryScreen
+        name={name}
+        description={categoryDescription(category, lang)}
+        items={items}
+      />
+    </>
   );
 }

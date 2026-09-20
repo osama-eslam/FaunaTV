@@ -32,6 +32,13 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...except the example, which holds no secrets and exists precisely to be
+# shared. `.env*` was swallowing it, so the one file documenting every
+# required variable was invisible to everyone but whoever created it — which
+# is how its NEXT_PUBLIC_SITE_URL came to document `www.faunatv.com` while the
+# deployed value is the apex. A canonical-host mismatch is about the most
+# expensive thing an unreviewed example file can cause.
+!.env.example
 
 # vercel
 .vercel

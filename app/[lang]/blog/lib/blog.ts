@@ -2,8 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
-import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
+import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
 import { breadcrumbList } from "@/lib/seo/structuredData";
+import { getStrings } from "@/lib/i18n/strings";
 
 /**
  * The blog's data layer — now reading from Fauna TV's OWN Supabase project.
@@ -566,6 +567,74 @@ export function formatPostDate(iso: string | null, locale: Language): string {
 }
 
 /**
+ * The section an article belongs to, named in its own language.
+ *
+ * Derived from `content_kind` rather than from the route, so the label is
+ * correct wherever the row is rendered and stays correct when a topic is
+ * reclassified between corpora (which scripts/blog-engine/reclassify-content.mjs
+ * does in bulk).
+ */
+export function sectionLabel(post: Pick<Post, "content_kind" | "language">): string {
+  const t = getStrings(post.language);
+  switch (post.content_kind) {
+    case "event":
+      return t.knowledge.eventsTitle;
+    case "legend":
+      return t.knowledge.legendsTitle;
+    case "extinct":
+      return t.knowledge.extinctTitle;
+    case "endangered":
+      return t.knowledge.endangeredTitle;
+    default:
+      return t.blog.title;
+  }
+}
+
+/**
+ * What an article is *about*, typed so that an individual animal is never
+ * mistaken for a whole species.
+ *
+ * This is the distinction the brief is most explicit about, and it is a real
+ * one in the data: the `legend` corpus is the biography of one named animal —
+ * Scarface, the Tsavo man-eaters — while `extinct` and `endangered` are
+ * species-level files. Marking a named individual as a taxon would be an
+ * inaccurate claim about a real subject, so:
+ *
+ *   legend            → a plain `Thing`. Named, particular, not a taxon.
+ *   extinct/endangered→ `Thing` with `additionalType: Taxon`, which says
+ *                       "this subject is a biological taxon" without asserting
+ *                       a rank the row does not record.
+ *   article/event     → no `about` at all. The subject varies per article and
+ *                       is not recorded in a field, and an invented one is
+ *                       worse than a missing one.
+ *
+ * `null` means "emit nothing", which is a deliberate outcome rather than a
+ * gap — see the "do not mark content with inaccurate schema" rule.
+ */
+function articleSubject(post: Post, canonical: string): Record<string, unknown> | null {
+  if (post.content_kind === "legend") {
+    return {
+      "@type": "Thing",
+      "@id": `${canonical}#subject`,
+      name: post.title,
+      description: post.excerpt,
+      subjectOf: { "@id": `${canonical}#article` },
+    };
+  }
+  if (post.content_kind === "extinct" || post.content_kind === "endangered") {
+    return {
+      "@type": "Thing",
+      "@id": `${canonical}#subject`,
+      additionalType: "https://schema.org/Taxon",
+      name: post.title,
+      description: post.excerpt,
+      subjectOf: { "@id": `${canonical}#article` },
+    };
+  }
+  return null;
+}
+
+/**
  * schema.org graph for an article.
  *
  * Built here rather than delivered by a CMS. Emits BlogPosting always, and
@@ -590,13 +659,47 @@ export function buildJsonLd(
    * BreadcrumbList at all, which is why a knowledge page showed a bare URL in
    * a result while a legend page showed a labelled path.
    */
-  section?: { name: string; path: string }
+  section?: { name: string; path: string },
+  /**
+   * The same article in the other language, when one is published.
+   *
+   * Emitted as `workTranslation`/`translationOfWork`, which is schema.org's
+   * own way of saying "these two documents are one work in two languages".
+   * hreflang already says it to Google; this says it to every consumer that
+   * reads the graph and not the `<head>`, which includes most AI crawlers.
+   * Omitted entirely when there is no translation — an article with no English
+   * cut must not claim one.
+   */
+  translation?: { url: string; language: Language } | null
 ): Record<string, unknown> {
+  /**
+   * The featured image as a full ImageObject rather than a bare URL string.
+   *
+   * The bare string was legal but lossy: it discarded the dimensions and the
+   * alt text the row already carries, and Google's image handling reads both.
+   * `representativeOfPage` is the flag that marks this as the picture the page
+   * is *about*, which is what makes it eligible to be the thumbnail.
+   */
+  const image = post.media?.public_url
+    ? {
+        "@type": "ImageObject",
+        url: post.media.public_url,
+        contentUrl: post.media.public_url,
+        width: post.media.width ?? undefined,
+        height: post.media.height ?? undefined,
+        caption: post.featured_image_alt ?? undefined,
+        creditText: post.media.attribution ?? undefined,
+        license: post.media.license ?? undefined,
+        representativeOfPage: true,
+      }
+    : undefined;
+
   const graph: Record<string, unknown>[] = [
     {
       "@type": "BlogPosting",
       "@id": `${canonical}#article`,
       headline: post.seo_title ?? post.title,
+      name: post.title,
       description: post.seo_description ?? post.excerpt,
       inLanguage: post.language,
       datePublished: post.published_at,
@@ -605,13 +708,48 @@ export function buildJsonLd(
       url: canonical,
       wordCount: post.word_count ?? undefined,
       keywords: post.keywords?.length ? post.keywords.join(", ") : undefined,
-      image: post.media?.public_url ? [post.media.public_url] : undefined,
-      author: { "@type": "Organization", name: SITE_NAME.en, url: SITE_URL },
-      publisher: { "@type": "Organization", name: SITE_NAME.en, url: SITE_URL },
+      image,
+      // The section this article belongs to, named in the reader's own
+      // language. It is how a crawler groups /endangered/... apart from
+      // /blog/..., and none of the five article routes declared one.
+      articleSection: sectionLabel(post),
+      /**
+       * `@id` references, not inline nodes.
+       *
+       * These were two anonymous `{"@type":"Organization"}` literals, which
+       * means every article on the site minted its own disconnected publisher
+       * instead of pointing at the one in SiteJsonLd. Thousands of copies of
+       * an entity is the opposite of an entity. Referencing the shared `@id`
+       * also gives Google the publisher `logo` it needs for article results,
+       * which the inline literal never carried.
+       */
+      author: { "@id": ORGANIZATION_ID },
+      publisher: { "@id": ORGANIZATION_ID },
       ...(section ? { breadcrumb: { "@id": `${canonical}#breadcrumb` } } : {}),
-      isPartOf: { "@id": `${SITE_URL}/#website` },
+      isPartOf: { "@id": websiteId(post.language) },
+      ...(post.sources?.length
+        ? {
+            citation: post.sources
+              .filter((source) => source.title || source.url)
+              .map((source) => ({
+                "@type": "CreativeWork",
+                name: source.title ?? source.url,
+                url: source.url ?? undefined,
+                publisher: source.publisher ?? undefined,
+              })),
+          }
+        : {}),
+      ...(translation
+        ? post.language === "ar"
+          ? { workTranslation: { "@id": `${translation.url}#article` } }
+          : { translationOfWork: { "@id": `${translation.url}#article` } }
+        : {}),
+      ...(articleSubject(post, canonical) ? { about: { "@id": `${canonical}#subject` } } : {}),
     },
   ];
+
+  const subject = articleSubject(post, canonical);
+  if (subject) graph.push(subject);
 
   if (section) {
     graph.push(

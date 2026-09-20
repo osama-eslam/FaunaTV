@@ -1,6 +1,12 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
-import { LANGS, absoluteUrl, clampDescription, localizedPath } from "@/lib/seo/site";
+import {
+  LANGS,
+  absoluteUrl,
+  clampDescription,
+  localizedPath,
+  xDefaultUrl,
+} from "@/lib/seo/site";
 import { legendBasePath } from "@/lib/seo/legendMetadata";
 import { escapeXml, xmlMediaUrl } from "@/lib/seo/sitemapXml";
 import { getCategories } from "@/lib/categories";
@@ -76,11 +82,19 @@ function urlFor(path: string): string {
   return escapeXml(absoluteUrl(encodePath(path)));
 }
 
-/** hreflang set for a page, every reference percent-encoded like the <loc>s. */
+/**
+ * hreflang set for a page, every reference percent-encoded like the <loc>s.
+ *
+ * `x-default` comes from xDefaultUrl() rather than being decided here. The
+ * same rule has to produce the same answer in the page's `<head>`, in the
+ * section sitemaps (lib/seo/sitemapXml.ts) and here — an x-default that
+ * differs between a sitemap and a page is a conflict Google resolves by
+ * ignoring both.
+ */
 function alternatesFor(path: string): Record<string, string> {
   const ar = urlFor(path);
   const en = urlFor(localizedPath(path, "en"));
-  return { ar, en, "x-default": ar };
+  return { ar, en, "x-default": xDefaultUrl({ ar, en })! };
 }
 
 /**
@@ -123,7 +137,9 @@ function pairEntries(
     const enUrl = enPath ? urlFor(enPath) : arUrl;
     entries.push({
       url: arUrl,
-      alternates: { languages: { ar: arUrl, en: enUrl, "x-default": arUrl } },
+      alternates: {
+        languages: { ar: arUrl, en: enUrl, "x-default": xDefaultUrl({ ar: arUrl, en: enPath ? enUrl : undefined })! },
+      },
       ...rest,
       ...imagesOf(ar),
     });
@@ -133,7 +149,9 @@ function pairEntries(
     const arUrl = arPath ? urlFor(arPath) : enUrl;
     entries.push({
       url: enUrl,
-      alternates: { languages: { ar: arUrl, en: enUrl, "x-default": arUrl } },
+      alternates: {
+        languages: { ar: arUrl, en: enUrl, "x-default": xDefaultUrl({ ar: arPath ? arUrl : undefined, en: enUrl })! },
+      },
       ...rest,
       ...imagesOf(en),
     });

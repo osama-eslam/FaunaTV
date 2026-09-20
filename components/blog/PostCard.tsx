@@ -30,7 +30,7 @@ export default function PostCard({
       href={postPath(language, post.content_kind, post.slug)}
       label={post.title}
       title={post.title}
-      media={{ src: post.media?.public_url, alt: post.featured_image_alt }}
+      media={{ src: post.media?.public_url, alt: post.featured_image_alt ?? post.title }}
       sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
       eyebrow={
         post.category && (

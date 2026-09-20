@@ -32,7 +32,10 @@ export default function ComparisonCard({
             {[comparison.animal_a, comparison.animal_b].map((animal, i) => (
               <div key={i} className="relative overflow-hidden bg-white/[0.03]">
                 <CardImage
-                  media={{ src: animal?.media?.public_url, alt: animal?.image_alt }}
+                  media={{
+                    src: animal?.media?.public_url,
+                    alt: animal?.image_alt ?? animal?.common_name,
+                  }}
                   sizes="(max-width: 768px) 50vw, 25vw"
                 />
               </div>

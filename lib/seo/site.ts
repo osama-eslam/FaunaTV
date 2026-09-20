@@ -23,30 +23,77 @@ export const SITE_TAGLINE = {
   en: "Wildlife Documentary Archive",
 } as const;
 
+/**
+ * The site's own description of itself — the sentence that ends up in a search
+ * snippet, in an OG preview card, and quoted back by an AI answer engine when
+ * someone asks "what is FaunaTV?".
+ *
+ * Rewritten to describe what the platform ACTUALLY holds. The previous text
+ * ("a cinematic archive documenting … wild legends") described one of seven
+ * sections, and the keyword list narrowed it further to lions in the Maasai
+ * Mara. Both are real parts of the site, but a site that also publishes a
+ * species encyclopedia, head-to-head comparisons, endangered and extinct
+ * species files, documented wildlife events and long-form articles was
+ * declaring roughly a seventh of itself — which is why it was being
+ * summarised as a narrow niche archive.
+ *
+ * Both languages now state the bilingual fact outright. That is not a keyword
+ * play: it is the single most-missed fact about this site, and prose is where
+ * an answer engine reads it.
+ */
 export const SITE_DESCRIPTION = {
-  ar: "فاونا تيفي: منصة سينمائية توثّق القصص الحقيقية الكاملة لأعظم الأساطير البرية في العالم.",
-  en: "FaunaTV: a cinematic archive documenting the complete, true stories of the world's greatest wild legends.",
+  ar: "فاونا تيفي منصة ثنائية اللغة (عربي/إنجليزي) للحياة البرية: موسوعة للحيوانات والأنواع، وأفلام وثائقية، وسير حيوانات بعينها عُرفت بالاسم، ومقارنات بين الأنواع، وملفات للحيوانات المهددة بالانقراض والمنقرضة، ومقالات موثّقة بمصادرها.",
+  en: "FaunaTV is a bilingual (English/Arabic) wildlife platform: an animal and species encyclopedia, wildlife documentaries, biographies of individual named animals, species comparisons, endangered and extinct species files, and sourced long-form articles.",
 } as const;
 
+/**
+ * A one-line form of the above, for places with a hard character budget — the
+ * `<meta name="description">` floor in `describe()`, and the llms.txt header.
+ * Kept under 160 characters in both languages so it is never truncated.
+ */
+export const SITE_SHORT_DESCRIPTION = {
+  ar: "منصة ثنائية اللغة للحياة البرية: موسوعة حيوانات وأنواع، أفلام وثائقية، أساطير برية، مقارنات، وأنواع مهددة ومنقرضة.",
+  en: "A bilingual wildlife platform: animal and species encyclopedia, documentaries, wildlife legends, comparisons, and endangered and extinct species.",
+} as const;
+
+/**
+ * Topic terms for `<meta name="keywords">`.
+ *
+ * Google has ignored this tag since 2009, so its only real readers are Bing,
+ * Yandex and text-extracting AI pipelines — which is precisely why it should
+ * be an honest topical summary rather than a ranking attempt. Every term below
+ * names a section or a subject the site genuinely publishes, and the list is
+ * kept short on purpose: a forty-term list reads as stuffing to the consumers
+ * that still parse it at all.
+ *
+ * The English list previously named one park and one species. It now describes
+ * the platform's real breadth, which is the whole point of the exercise.
+ */
 export const SITE_KEYWORDS = {
   ar: [
-    "أساطير برية",
-    "وثائقيات حيوانات",
-    "قصص حيوانات مفترسة",
-    "أسود إفريقيا",
-    "ماساي مارا",
-    "الحياة البرية",
-    "وثائقي حيوانات",
     "فاونا تيفي",
+    "الحياة البرية",
+    "أفلام وثائقية عن الحيوانات",
+    "معلومات عن الحيوانات",
+    "موسوعة الحيوانات",
+    "حيوانات مفترسة",
+    "أساطير برية",
+    "حيوانات مهددة بالانقراض",
+    "حيوانات منقرضة",
+    "مقارنة بين الحيوانات",
   ],
   en: [
-    "wildlife documentaries",
     "FaunaTV",
-    "African predators",
-    "Maasai Mara",
-    "lion documentaries",
-    "wildlife archive",
-    "nature storytelling",
+    "wildlife",
+    "wildlife documentaries",
+    "animal documentaries",
+    "animal encyclopedia",
+    "animal facts",
+    "predators",
+    "wildlife legends",
+    "endangered species",
+    "extinct animals",
+    "animal comparisons",
   ],
 } as const;
 
@@ -129,18 +176,73 @@ export function localizedUrl(path: string, lang: MetadataLang): string {
 }
 
 /**
- * hreflang set for a page, so a crawler that finds one language can reach the
- * other. x-default points at Arabic, matching the unprefixed canonical.
+ * Which URL `x-default` points at, given the language versions that exist.
+ *
+ * ---------------------------------------------------------------------------
+ * WHY ENGLISH, AND WHY THIS DOES NOT COST ARABIC ANYTHING
+ * ---------------------------------------------------------------------------
+ * `x-default` does not mean "the main version" and it does not mean "the
+ * canonical". It answers exactly one question: which URL should be served to a
+ * user whose language matches NONE of the declared alternates. On this site
+ * that bucket is everyone who is not an Arabic or an English speaker — a
+ * French, Spanish, German, Indonesian or Hindi speaker — and it previously
+ * sent every one of them to a right-to-left Arabic page.
+ *
+ * English is the correct answer for that bucket, and choosing it is
+ * *strictly* additive:
+ *
+ *   - `hreflang="ar"` still points at the Arabic URL, so an Arabic-language
+ *     query still resolves to the Arabic page. Arabic targeting is untouched.
+ *   - `<link rel="canonical">` is unchanged: the Arabic page still claims the
+ *     unprefixed URL and the English page still claims /en.
+ *   - The only traffic that moves is traffic that could not read the page it
+ *     was being sent to.
+ *
+ * When no English translation exists the Arabic URL is the fallback, because
+ * the alternative is pointing `x-default` at a page that does not exist. That
+ * is the "do not create fake alternate relationships" rule applied to the
+ * default itself.
+ *
+ * Changed here and in exactly two other places — `app/sitemap.ts` and
+ * `lib/seo/sitemapXml.ts` — because an `x-default` in a sitemap that
+ * disagrees with the one in the page's `<head>` is a conflict Google resolves
+ * by distrusting both.
+ */
+export function xDefaultUrl(urls: { ar?: string; en?: string }): string | undefined {
+  return urls.en ?? urls.ar;
+}
+
+/**
+ * hreflang set for a page that exists in both languages at the same path —
+ * home, section indexes, category hubs, legends, worlds, legal notices.
  *
  * Absolute URLs, not paths: Google requires fully-qualified hrefs in hreflang
  * annotations, and a relative value there is silently ignored.
  */
 export function languageAlternates(path: string): Record<string, string> {
-  return {
-    ar: localizedUrl(path, "ar"),
-    en: localizedUrl(path, "en"),
-    "x-default": localizedUrl(path, "ar"),
-  };
+  const ar = localizedUrl(path, "ar");
+  const en = localizedUrl(path, "en");
+  return { ar, en, "x-default": xDefaultUrl({ ar, en })! };
+}
+
+/**
+ * hreflang set for a page whose two languages live at genuinely different
+ * slugs — every article, animal, comparison and tag archive.
+ *
+ * Pass only the URLs that really resolve. A language with no translation is
+ * left out of the set entirely rather than pointed at a 404, and `x-default`
+ * then falls back to whichever side does exist.
+ *
+ * This replaces the same six lines copied into all seven detail routes, where
+ * each one also hard-coded `x-default` to Arabic.
+ */
+export function pairAlternates(urls: { ar?: string; en?: string }): Record<string, string> {
+  const languages: Record<string, string> = {};
+  if (urls.ar) languages.ar = urls.ar;
+  if (urls.en) languages.en = urls.en;
+  const fallback = xDefaultUrl(urls);
+  if (fallback) languages["x-default"] = fallback;
+  return languages;
 }
 
 /** Narrows a raw [lang] route segment; anything unexpected falls back to Arabic. */
@@ -201,6 +303,88 @@ export const OG_LOCALE = { ar: "ar_AR", en: "en_US" } as const;
 /** The `og:locale:alternate` value for a page — the language it is *not* in. */
 export const OG_LOCALE_ALTERNATE = { ar: OG_LOCALE.en, en: OG_LOCALE.ar } as const;
 
+/** One image for an OG/Twitter card, with the alt text a crawler reads for it. */
+export interface SocialImage {
+  url: string;
+  alt?: string | null;
+}
+
+/**
+ * The Open Graph block for any page, with the four fields that are NOT
+ * optional for a bilingual site and were missing from most of the site.
+ *
+ * ---------------------------------------------------------------------------
+ * THE BUG THIS EXISTS TO FIX
+ * ---------------------------------------------------------------------------
+ * Next.js merges metadata between segments **shallowly**: a page that exports
+ * an `openGraph` object REPLACES the layout's entirely rather than merging
+ * field by field (see the "Overwriting fields" section of
+ * node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-metadata.md).
+ *
+ * All seven detail routes — animals, blog, compare, events, legends, extinct,
+ * endangered, i.e. the large majority of the site's URLs — set `openGraph`
+ * without `locale`, `alternateLocale` or `siteName`. So every article and
+ * every animal page on the site silently dropped the root layout's
+ * `og:locale`, which is the language signal a social scraper and several AI
+ * crawlers read, and dropped `og:site_name`, which is a brand signal.
+ *
+ * Routing every page through this helper is what makes that structurally
+ * impossible to reintroduce: the language fields are not the caller's to
+ * forget.
+ */
+export function openGraphFor(options: {
+  lang: MetadataLang;
+  title: string;
+  description: string;
+  /** Absolute URL of this page as served in `lang`. */
+  url: string;
+  type?: "website" | "article";
+  images?: SocialImage[] | null;
+  publishedTime?: string | null;
+  modifiedTime?: string | null;
+}) {
+  const images = (options.images ?? []).filter((image) => Boolean(image?.url));
+
+  return {
+    title: options.title,
+    description: options.description,
+    url: options.url,
+    siteName: SITE_NAME[options.lang],
+    type: options.type ?? "website",
+    locale: OG_LOCALE[options.lang],
+    alternateLocale: OG_LOCALE_ALTERNATE[options.lang],
+    ...(images.length
+      ? { images: images.map((image) => ({ url: image.url, alt: image.alt ?? undefined })) }
+      : {}),
+    ...(options.publishedTime ? { publishedTime: options.publishedTime } : {}),
+    ...(options.modifiedTime ? { modifiedTime: options.modifiedTime } : {}),
+  };
+}
+
+/**
+ * The Twitter/X card for any page.
+ *
+ * `images` carried no `alt` anywhere on the site before this. X renders that
+ * alt text for screen-reader users and it is the only description of the
+ * picture a crawler that cannot see it ever receives.
+ */
+export function twitterFor(options: {
+  title: string;
+  description: string;
+  images?: SocialImage[] | null;
+}) {
+  const images = (options.images ?? []).filter((image) => Boolean(image?.url));
+
+  return {
+    card: "summary_large_image" as const,
+    title: options.title,
+    description: options.description,
+    ...(images.length
+      ? { images: images.map((image) => ({ url: image.url, alt: image.alt ?? undefined })) }
+      : {}),
+  };
+}
+
 /**
  * Google truncates a search snippet around 150–160 characters, and a
  * description cut mid-word reads as broken. Trim to the last whole word inside
@@ -226,5 +410,7 @@ export function describe(lang: MetadataLang, ...candidates: (string | null | und
     const text = candidate?.trim();
     if (text) return clampDescription(text);
   }
-  return clampDescription(SITE_DESCRIPTION[lang]);
+  // The short form, not SITE_DESCRIPTION: the full one is deliberately longer
+  // than a snippet budget and would arrive here already truncated mid-clause.
+  return clampDescription(SITE_SHORT_DESCRIPTION[lang]);
 }

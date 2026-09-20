@@ -102,6 +102,17 @@ export function CardImage({ media, sizes }: { media?: CardMedia; sizes?: string 
   return (
     <Image
       src={media.src}
+      /*
+        `?? ""` is still the floor, but the three callers now pass the item's
+        own name as the fallback (see AnimalCard, PostCard, ComparisonCard).
+
+        That matters because `image_alt` / `featured_image_alt` are nullable
+        and frequently null across the corpus, and this is a *content* image —
+        the artwork a card exists to show — not a decorative one. An empty alt
+        on a content image makes it invisible to Google Images and silent to a
+        screen reader, and FaunaTV is a photography-led site whose images are
+        a real share of what it publishes.
+      */
       alt={media.alt ?? ""}
       fill
       sizes={sizes}

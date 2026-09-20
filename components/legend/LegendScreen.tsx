@@ -5,8 +5,7 @@ import { Suspense } from "react";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { RefreshIcon } from "@/components/ui/Icon";
 import { useLegendData, type LegendPageData, type RawLegendData } from "@/lib/useLegendData";
-import { useHomeFeed, buildFeed, type HomeFeed, type LegendCardRow, type VideoWithLegend } from "@/lib/useHomeFeed";
-import type { WorldRow, LegendWorldLink } from "@/lib/supabase";
+import { useHomeFeed, type HomeFeed, type LegendCardRow, type RawFeed } from "@/lib/useHomeFeed";
 import { videoSourceUrl, videoThumbnail } from "@/lib/videoSource";
 import { BRAND_ACCENT } from "@/lib/constants";
 import Header from "@/components/layout/Header";
@@ -19,8 +18,6 @@ import LegendGallery from "./LegendGallery";
 import LegendTimeline from "./LegendTimeline";
 import LegendVideoTheatre from "./LegendVideoTheatre";
 import { useT } from "@/lib/i18n/useT";
-import { useLanguage } from "@/lib/i18n/language";
-import { useSessionSeed } from "@/lib/randomize";
 import { useTrackLegendView } from "@/lib/auth/useTrackActivity";
 
 const LegendRelated = dynamic(() => import("./LegendRelated"), {
@@ -187,32 +184,33 @@ export default function LegendScreen({
   slug: string;
   /** Complete server-fetched page payload — see lib/seo/fetchForMetadata.ts. */
   initialData?: RawLegendData;
-  initialFeedData?: {
-    legends: LegendCardRow[];
-    videos: VideoWithLegend[];
-    worlds: WorldRow[];
-    legendWorlds: LegendWorldLink[];
-  };
+  /**
+   * The nav feed the server already fetched. Typed as the hook's own `RawFeed`
+   * rather than a hand-copied subset — `getHomeFeedForHydration()` returns
+   * exactly that shape, and the narrower local type was silently dropping
+   * `categories`.
+   */
+  initialFeedData?: RawFeed;
 }) {
   const { state, retry } = useLegendData(slug, initialData);
-  const { legends: fetchedLegends, feed: fetchedFeed } = useHomeFeed();
-  const { lang } = useLanguage();
-  const seed = useSessionSeed();
-  const t = useT();
 
-  // Use server-provided feed data if available (prevents hydration mismatch)
-  // Otherwise fall back to fetched data
-  const legends = initialFeedData ? initialFeedData.legends : fetchedLegends;
-  const feed = initialFeedData
-    ? buildFeed(
-        initialFeedData.legends,
-        initialFeedData.videos,
-        initialFeedData.worlds,
-        initialFeedData.legendWorlds,
-        lang,
-        seed
-      )
-    : fetchedFeed;
+  /*
+    `initialFeedData` is passed INTO the hook now.
+
+    It used to be called as bare `useHomeFeed()` while the server's copy was
+    used separately in the ternary below. So every legend page view fired six
+    Supabase requests for a feed it then threw away — on the site's
+    highest-traffic page type, competing with the legend's own data on the
+    same connection pool. Handing the hook the server copy skips the fetch
+    entirely (see the guard in lib/useHomeFeed.ts) and returns the same values
+    the ternary was computing by hand.
+
+    Dropping the hand-rolled `buildFeed(...)` also fixes a real divergence: it
+    omitted `categories`, so which sections counted as premium-by-default was
+    decided differently here than on the homepage.
+  */
+  const { legends, feed } = useHomeFeed(initialFeedData);
+  const t = useT();
 
   const nav: NavData = { legends, feed };
 

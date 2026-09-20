@@ -16,7 +16,8 @@
     "blog:slugs": "node scripts/blog-engine/latinize-slugs.mjs",
     "blog:animals": "node scripts/blog-engine/run-animals.mjs",
     "blog:compare": "node scripts/blog-engine/run-comparisons.mjs",
-    "blog:graph": "node scripts/blog-engine/run-graph.mjs"
+    "blog:graph": "node scripts/blog-engine/run-graph.mjs",
+    "seo:coverage": "node scripts/seo/translation-coverage.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.15.0",

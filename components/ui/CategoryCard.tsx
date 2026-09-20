@@ -38,7 +38,14 @@ export default function CategoryCard({
         <Image
           src={image}
           unoptimized={needsUnoptimized(image)}
-          alt=""
+          /*
+            The category's own artwork, named. It was `alt=""` — defensible as
+            "decorative, the <h3> already says it", but wrong here: this is the
+            single representative image of a top-level section hub, and an
+            empty alt takes it out of Google Images entirely. The slight
+            duplication for a screen reader is the cheaper trade.
+          */
+          alt={title}
           fill
           sizes="(min-width: 1280px) 620px, (min-width: 1024px) 560px, (min-width: 768px) 460px, (min-width: 640px) 380px, 300px"
           className="object-cover transition-transform duration-[1400ms] ease-[var(--ease-cine)] group-hover:scale-[1.07]"

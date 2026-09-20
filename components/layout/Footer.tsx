@@ -1,5 +1,6 @@
 "use client";
 
+import NextLink from "next/link";
 import Link from "@/components/ui/Link";
 import { useReveal } from "@/lib/motionPresets";
 import { Button } from "@/components/ui/Button";
@@ -25,6 +26,27 @@ const SOCIAL_LINKS = [
   { id: "youtube", label: "YouTube", Icon: YoutubeIcon },
   { id: "facebook", label: "Facebook", Icon: FacebookIcon },
   { id: "x", label: "X", Icon: XIcon },
+];
+
+/**
+ * Every knowledge section, in the order the site presents them.
+ *
+ * Labels are read from the translation bundle at render time rather than
+ * stored here, so a renamed section renames its footer link too. The `href`s
+ * are unprefixed; `components/ui/Link` adds the `/en` prefix on the English
+ * tree (see localizeHref in lib/i18n/href.ts).
+ */
+const SECTION_LINKS: Array<{
+  href: string;
+  label: (t: ReturnType<typeof useT>) => string;
+}> = [
+  { href: "/animals", label: (t) => t.knowledge.animalsTitle },
+  { href: "/legends", label: (t) => t.knowledge.legendsTitle },
+  { href: "/compare", label: (t) => t.knowledge.compareTitle },
+  { href: "/events", label: (t) => t.knowledge.eventsTitle },
+  { href: "/endangered", label: (t) => t.knowledge.endangeredTitle },
+  { href: "/extinct", label: (t) => t.knowledge.extinctTitle },
+  { href: "/blog", label: (t) => t.blog.title },
 ];
 
 /**
@@ -147,38 +169,31 @@ export default function Footer({
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <Link
-                    href="/animals"
-                    className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
-                  >
-                    {t.knowledge.animalsTitle}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/compare"
-                    className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
-                  >
-                    {t.knowledge.compareTitle}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/events"
-                    className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
-                  >
-                    {t.knowledge.eventsTitle}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/super-admin"
-                    className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
-                  >
-                    {t.footer.adminLink}
-                  </Link>
-                </li>
+                {/*
+                  Every knowledge section, not three of seven.
+
+                  /blog, /legends, /extinct and /endangered previously had no
+                  footer link at all, so four of the site's seven corpora were
+                  reachable only from their own pages and the sitemap — the
+                  textbook shape of a weakly-linked section. These are the
+                  site's primary navigation and belong on every page.
+
+                  The /super-admin link that used to sit at the end of this
+                  list is gone. It is disallowed in robots.txt and redirects
+                  to a login, so publishing it on every page of the site spent
+                  crawl budget on a dead end and put a private route in the
+                  public link graph. Administrators reach it by URL.
+                */}
+                {SECTION_LINKS.map((section) => (
+                  <li key={section.href}>
+                    <Link
+                      href={section.href}
+                      className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
+                    >
+                      {section.label(t)}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -291,6 +306,50 @@ export default function Footer({
               <ConsentPreferencesButton />
             </li>
           </ul>
+        </nav>
+
+        {/*
+          The site's other language, as a plain anchor that is present in the
+          server-rendered HTML of every page.
+
+          This is the one link that makes the English tree discoverable. The
+          header's language control is a menu that only enters the DOM once it
+          is opened, and before this the whole site contained no `<a>` at all
+          pointing from the Arabic tree into /en — so a crawler that does not
+          execute JavaScript, which is most of them and nearly all AI
+          crawlers, saw a monolingual Arabic site with a few hreflang
+          annotations. Internal links are how a corpus gets weighted; hreflang
+          alone was never going to carry it.
+
+          `hrefLang` is the machine-readable half of the same statement, and
+          `lang` keeps a screen reader pronouncing the label in its own
+          language. Rendered outside the language provider's control flow so it
+          cannot be conditioned away.
+        */}
+        <nav
+          aria-label={t.header.languageAria}
+          className="mt-8 border-t border-edge pt-8"
+        >
+          <Eyebrow label={t.footer.languageHeading} />
+          <p className="mt-4 text-sm text-neutral-400">
+            {/*
+              `next/link` directly, NOT components/ui/Link. That one prefixes
+              every href with the ACTIVE language, which is exactly wrong for
+              a link whose whole purpose is to leave the active language: on
+              the English tree it would rewrite "/" into "/en" and the link
+              would point at the page it is already on.
+            */}
+            <NextLink
+              href={lang === "en" ? "/" : "/en"}
+              hrefLang={lang === "en" ? "ar" : "en"}
+              lang={lang === "en" ? "ar" : "en"}
+              className="font-semibold text-neutral-300 transition-colors duration-300 hover:text-accent-gold"
+            >
+              {lang === "en" ? "العربية" : "English"}
+            </NextLink>
+            <span className="mx-2 text-neutral-600">·</span>
+            <span>{t.footer.languageNote}</span>
+          </p>
         </nav>
 
         {/* Bottom bar */}

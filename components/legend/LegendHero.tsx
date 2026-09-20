@@ -10,6 +10,8 @@ import type { LegendPageData } from "@/lib/useLegendData";
 import { useParallax } from "@/lib/motionPresets";
 import { getLegendTheme, type WorldTheme } from "@/lib/worldTheme";
 import { useT } from "@/lib/i18n/useT";
+import { useLanguage } from "@/lib/i18n/language";
+import Localized from "@/components/i18n/Localized";
 
 const CONTAINER = "wide-container";
 
@@ -24,21 +26,38 @@ function HeroCopy({
   hasChapters: boolean;
 }) {
   const t = useT();
+  const { lang } = useLanguage();
   return (
     <div>
       {legend.badge && (
         <div className="animate-fade-up">
-          <Badge className="font-heading">{legend.badge}</Badge>
+          <Badge className="font-heading">
+            <Localized lang={lang} en={legend.badge_en}>
+              {legend.badge}
+            </Localized>
+          </Badge>
         </div>
       )}
 
+      {/*
+        Every localized run on this page is wrapped, because an English legend
+        with no `_en` columns renders its Arabic text inside <html lang="en">.
+        `Localized` emits nothing at all when the English value is present, so
+        the common path is unchanged; when it is missing it wraps the run in
+        <span lang="ar" dir="rtl"> so the markup stops disagreeing with the
+        text. See lib/i18n/fallback.ts.
+      */}
       <h1 className="mt-5 font-heading text-[clamp(2.5rem,1.4rem+4.5vw,5.5rem)] leading-[1.08] font-black tracking-[-0.02em]">
-        <span className="luxe-word text-silk">{legend.name}</span>
+        <Localized lang={lang} en={legend.name_en} className="luxe-word text-silk">
+          {legend.name}
+        </Localized>
       </h1>
 
       {legend.title && (
         <p className="animate-fade-up text-luxe mt-4 max-w-xl text-lg leading-relaxed font-bold [animation-delay:150ms] md:text-2xl">
-          {legend.title}
+          <Localized lang={lang} en={legend.title_en}>
+            {legend.title}
+          </Localized>
         </p>
       )}
 
@@ -56,7 +75,9 @@ function HeroCopy({
               &rdquo;
             </span>
             <p className="relative text-lg leading-relaxed font-semibold text-accent-gold italic md:text-xl">
-              {legend.quote}
+              <Localized lang={lang} en={legend.quote_en}>
+                {legend.quote}
+              </Localized>
             </p>
           </blockquote>
         </div>

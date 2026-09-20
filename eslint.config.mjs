@@ -32,7 +32,9 @@ const eslintConfig = defineConfig([
      * - `import/no-anonymous-default-export`: content files are data
      *   documents whose whole purpose is one default-exported object.
      */
-    files: ["scripts/blog-engine/**/*.mjs"],
+    // Same reasoning for scripts/seo/: the coverage report's entire output is
+    // a table on stdout, so `no-console` would forbid it from doing its job.
+    files: ["scripts/blog-engine/**/*.mjs", "scripts/seo/**/*.mjs"],
     rules: {
       "no-console": "off",
       "@next/next/no-assign-module-variable": "off",

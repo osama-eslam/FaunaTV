@@ -1,7 +1,8 @@
 import { getStrings } from "@/lib/i18n/strings";
 import type { LegalDoc } from "@/lib/legal/types";
 import { legalPath } from "@/lib/legal/registry";
-import { SITE_URL, SITE_NAME, localizedUrl, type MetadataLang } from "@/lib/seo/site";
+import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import { localizedUrl, type MetadataLang } from "@/lib/seo/site";
 import JsonLd from "./JsonLd";
 
 /**
@@ -37,9 +38,12 @@ export default function LegalJsonLd({
     description: content.summary,
     inLanguage: lang,
     dateModified: doc.updated,
-    isPartOf: { "@id": `${SITE_URL}/#website` },
-    publisher: { "@id": `${SITE_URL}/#organization` },
-    about: { "@type": "Thing", name: SITE_NAME[lang] },
+    isPartOf: { "@id": websiteId(lang) },
+    publisher: { "@id": ORGANIZATION_ID },
+    // The organisation node itself, not an anonymous Thing that merely
+    // shares its name — a policy is about the publisher, and saying so by
+    // reference is what connects it to the rest of the entity graph.
+    about: { "@id": ORGANIZATION_ID },
   };
 
   const breadcrumbs = {

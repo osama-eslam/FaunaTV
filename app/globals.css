@@ -870,3 +870,47 @@ html {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Off-screen sections: skip layout and paint until they are needed.
+   ---------------------------------------------------------------------------
+   The homepage is one document carrying 218 images, 268 links and ~5,600 DOM
+   nodes. Every one of those was laid out, styled and composited on first
+   paint, whether or not it was anywhere near the viewport — and each shelf
+   sits behind frosted (backdrop-filter) surfaces, which are among the most
+   expensive things a browser can be asked to rasterise.
+
+   `content-visibility: auto` tells the browser to skip layout, style and paint
+   for a subtree while it is off-screen, and to do the work only as it
+   approaches the viewport. It is the one lever that cuts that cost without
+   removing a single card from the page.
+
+   `contain-intrinsic-size` is not optional alongside it. Without a placeholder
+   size, a skipped section measures zero, the page collapses to a fraction of
+   its real height, and the scrollbar jumps as each section is realised. The
+   value is a deliberate over-estimate of a typical shelf (heading + one row of
+   cards) so the initial scroll height is close and settles downward rather
+   than lurching.
+
+   `auto` rather than a fixed `contain-intrinsic-size` keeps the LAST measured
+   height once a section has been rendered, so scrolling back up is stable.
+
+   Deliberately NOT applied to:
+     - the Hero, which is above the fold on every load;
+     - the first section after it, for the same reason;
+     - the Footer, which carries the language link and the section links a
+       crawler needs (skipped content stays in the DOM and is found by
+       Ctrl+F and by crawlers, but there is no reason to defer it).
+--------------------------------------------------------------------------- */
+.defer-paint {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+@media (max-width: 768px) {
+  /* Shelves stack taller on a phone, so the placeholder has to be taller too
+     or the scrollbar overshoots on the way down. */
+  .defer-paint {
+    contain-intrinsic-size: auto 900px;
+  }
+}

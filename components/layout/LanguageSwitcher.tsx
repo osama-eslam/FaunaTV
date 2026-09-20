@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import NextLink from "next/link";
 import { useLanguage } from "@/lib/i18n/language";
 import { localizePathname } from "@/lib/i18n/href";
 import { useT } from "@/lib/i18n/useT";
@@ -29,19 +30,35 @@ function Code({ code, label }: { code: "ar" | "en"; label: string }) {
  *
  * On /en/... and /ar/... routes the URL is the source of truth (see
  * lib/i18n/language.tsx), so switching navigates to the sibling locale for
- * the SAME page — pathname, query string, and hash all preserved. `search`/
- * `hash` are read from `window.location` at click-time rather than via
- * useSearchParams(), specifically to avoid that hook's Suspense-boundary
- * requirement, since this component renders inside Header on every page.
+ * the SAME page — pathname, query string, and hash all preserved.
  *
- * Switching to English always lands on a real /en/... URL, and switching to
- * Arabic always lands on the unprefixed one. That matters beyond navigation:
- * a shared link is the only thing a social scraper ever sees, and it runs no
- * JavaScript and carries none of the reader's localStorage. While the choice
- * lived only in browser storage, someone reading in English copied a URL
- * indistinguishable from the Arabic one, so WhatsApp previewed it in Arabic.
- * The stored preference is still updated, so unprefixed routes and anything
- * outside the [lang] tree keep rendering in the chosen language.
+ * ---------------------------------------------------------------------------
+ * WHY THESE ARE ANCHORS AND NOT BUTTONS
+ * ---------------------------------------------------------------------------
+ * Every option here used to be a `<button>` that called `router.push()`. The
+ * navigation worked, but it meant there was **no `<a href>` anywhere on the
+ * site pointing from the Arabic tree into the English one** — not in the
+ * header, not in the footer, nowhere. The only routes into `/en` were the
+ * hreflang annotations and the sitemap, which are the two weakest discovery
+ * signals there are, while the Arabic tree was reachable through thousands of
+ * real anchors.
+ *
+ * Crawlers weight a corpus largely by the internal links pointing at it, and a
+ * data pipeline that does not execute JavaScript — which is most of them,
+ * including most AI crawlers — saw a monolingual Arabic site. Rendering the
+ * inactive language as a real `next/link` anchor is what opens the front door,
+ * and it costs nothing: the click still routes client-side, and the stored
+ * preference is still written in `onClick`.
+ *
+ * `hrefLang` on the anchor is the matching machine-readable annotation, and
+ * `lang` keeps a screen reader pronouncing "العربية" in Arabic.
+ *
+ * `search`/`hash` are deliberately NOT carried into the href. They are only
+ * knowable at click time (reading them during render would need
+ * useSearchParams(), whose Suspense boundary this component cannot take —
+ * it renders inside Header on every page), and a crawlable anchor should point
+ * at the clean sibling URL anyway. The click handler restores them so a reader
+ * switching language on page 3 of a filtered listing stays where they were.
  */
 export default function LanguageSwitcher({
   className = "",
@@ -54,24 +71,29 @@ export default function LanguageSwitcher({
   const { lang, setLanguage } = useLanguage();
   const t = useT();
   const pathname = usePathname();
-  const router = useRouter();
 
-  const handleSelect = (code: "ar" | "en") => {
-    if (code === lang) return;
+  /**
+   * The sibling URL for one language.
+   *
+   * The prefix is read off the pathname, never off useParams().lang. Arabic
+   * URLs are rewritten to /ar/... internally (see next.config.ts), so
+   * params.lang is "ar" on a URL with no /ar in it — code that trusted it and
+   * sliced three characters off /legend/simba turned it into gend/simba.
+   */
+  const hrefFor = (code: "ar" | "en") => localizePathname(pathname, code);
 
-    // `search`/`hash` come from window.location at click-time rather than
-    // useSearchParams(), to avoid that hook's Suspense-boundary requirement —
-    // this component renders inside Header on every page.
-    const { search, hash } = window.location;
-
-    // The prefix is read off the pathname, never off useParams().lang. Arabic
-    // URLs are rewritten to /ar/... internally (see next.config.ts), so
-    // params.lang is "ar" on a URL with no /ar in it — the previous code
-    // trusted it and sliced three characters off /legend/simba.
-    const target = localizePathname(pathname, code);
-
+  /**
+   * Records the choice, and re-attaches the query string and hash the anchor
+   * could not know about. Returning `false` from the caller is not needed —
+   * when there is something to preserve the default navigation is replaced,
+   * otherwise the anchor's own navigation is left to proceed.
+   */
+  const handleSelect = (code: "ar" | "en", event: React.MouseEvent<HTMLAnchorElement>) => {
     setLanguage(code);
-    router.push(`${target}${search}${hash}`);
+    const { search, hash } = window.location;
+    if (!search && !hash) return; // Let the anchor navigate normally.
+    event.preventDefault();
+    window.location.assign(`${hrefFor(code)}${search}${hash}`);
   };
 
   if (variant === "list") {
@@ -79,36 +101,57 @@ export default function LanguageSwitcher({
       <div role="group" aria-label={t.header.languageAria} className={`flex gap-2 ${className}`}>
         {OPTIONS.map((option) => {
           const isActive = option.code === lang;
-          return (
-            <button
+          // The active language is not a link to itself — a self-referencing
+          // anchor is noise in the link graph and a trap for keyboard users.
+          return isActive ? (
+            <span
               key={option.code}
-              type="button"
               lang={option.code}
-              onClick={() => handleSelect(option.code)}
-              aria-pressed={isActive}
-              className={`${isActive ? "chip-luxe-active" : "chip-luxe"} rounded-full px-5 py-2 text-sm font-semibold`}
+              aria-current="true"
+              className="chip-luxe-active rounded-full px-5 py-2 text-sm font-semibold"
             >
               {option.name}
-            </button>
+            </span>
+          ) : (
+            <NextLink
+              key={option.code}
+              href={hrefFor(option.code)}
+              lang={option.code}
+              hrefLang={option.code}
+              onClick={(event) => handleSelect(option.code, event)}
+              className="chip-luxe rounded-full px-5 py-2 text-sm font-semibold"
+            >
+              {option.name}
+            </NextLink>
           );
         })}
       </div>
     );
   }
 
-  return <LanguageMenu className={className} lang={lang} label={t.header.languageAria} onSelect={handleSelect} />;
+  return (
+    <LanguageMenu
+      className={className}
+      lang={lang}
+      label={t.header.languageAria}
+      hrefFor={hrefFor}
+      onSelect={handleSelect}
+    />
+  );
 }
 
 function LanguageMenu({
   className,
   lang,
   label,
+  hrefFor,
   onSelect,
 }: {
   className: string;
   lang: "ar" | "en";
   label: string;
-  onSelect: (code: "ar" | "en") => void;
+  hrefFor: (code: "ar" | "en") => string;
+  onSelect: (code: "ar" | "en", event: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -152,23 +195,17 @@ function LanguageMenu({
           aria-label={label}
           className="glass-luxe glass-luxe-dark lang-menu absolute top-[calc(100%+12px)] end-0 z-50 w-48 rounded-2xl p-1.5"
         >
+          {/*
+            Anchors, so a language choice can be middle-clicked, opened in a
+            new tab and copied like any other link. This menu is only in the
+            DOM while it is open, so it is NOT what makes the English tree
+            crawlable — the always-rendered link in the footer is (see
+            components/layout/Footer.tsx). Both exist on purpose.
+          */}
           {OPTIONS.map((option) => {
             const isActive = option.code === lang;
-            return (
-              <button
-                key={option.code}
-                type="button"
-                role="menuitemradio"
-                aria-checked={isActive}
-                lang={option.code}
-                onClick={() => {
-                  setOpen(false);
-                  onSelect(option.code);
-                }}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-semibold transition-colors duration-300 ${
-                  isActive ? "bg-accent-gold/[0.12] text-accent-gold-bright" : "text-neutral-300 hover:bg-white/[0.06] hover:text-white"
-                }`}
-              >
+            const content = (
+              <>
                 <span
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${
                     isActive ? "border-accent-gold/50 text-accent-gold-bright" : "border-white/10 text-neutral-400"
@@ -182,7 +219,40 @@ function LanguageMenu({
                     <path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 )}
-              </button>
+              </>
+            );
+            const shared = `flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-semibold transition-colors duration-300 ${
+              isActive
+                ? "bg-accent-gold/[0.12] text-accent-gold-bright"
+                : "text-neutral-300 hover:bg-white/[0.06] hover:text-white"
+            }`;
+
+            return isActive ? (
+              <span
+                key={option.code}
+                role="menuitemradio"
+                aria-checked
+                lang={option.code}
+                className={shared}
+              >
+                {content}
+              </span>
+            ) : (
+              <NextLink
+                key={option.code}
+                role="menuitemradio"
+                aria-checked={false}
+                href={hrefFor(option.code)}
+                lang={option.code}
+                hrefLang={option.code}
+                onClick={(event) => {
+                  setOpen(false);
+                  onSelect(option.code, event);
+                }}
+                className={shared}
+              >
+                {content}
+              </NextLink>
             );
           })}
         </div>

@@ -5,7 +5,8 @@ import { normalizeChapters } from "@/lib/supabase";
 import { isValidTimestamp, timestampToSeconds } from "@/lib/youtube";
 import { resolveVideoSource, videoSourceUrl, videoThumbnail } from "@/lib/videoSource";
 import { legendBasePath } from "@/lib/seo/legendMetadata";
-import { SITE_URL, localizedUrl, describe, type MetadataLang } from "@/lib/seo/site";
+import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import { localizedUrl, describe, type MetadataLang } from "@/lib/seo/site";
 import JsonLd from "./JsonLd";
 
 /**
@@ -55,10 +56,32 @@ export default function LegendJsonLd({
   const url = localizedUrl(basePath, lang);
   const image = legend.backdrop_image_url || legend.card_image_url;
   const description = describe(lang, legend.quote, legend.desc_text, legend.title);
-  const organizationId = `${SITE_URL}/#organization`;
+  const organizationId = ORGANIZATION_ID;
+
+  /**
+   * The subject of the page: one named wild animal.
+   *
+   * This is the distinction the whole legends corpus turns on. A legend page
+   * is the biography of a *particular* animal — Scarface, the Tsavo
+   * man-eaters — and not a species file, so it is deliberately NOT marked as a
+   * `Taxon` the way /animals/<slug> is. A named individual described as a
+   * taxon is a false statement about a real subject, and the species pages
+   * that genuinely are taxa would be devalued by sharing the type with
+   * thousands of individuals.
+   *
+   * `subjectOf` closes the loop back to the article, so a consumer reading
+   * either node finds the other.
+   */
+  const subject = {
+    "@type": "Thing",
+    "@id": `${url}#subject`,
+    name: legend.name,
+    description,
+    image: image ?? undefined,
+    subjectOf: { "@id": `${url}#article` },
+  };
 
   const article = {
-    "@context": "https://schema.org",
     "@type": "Article",
     "@id": `${url}#article`,
     headline: legend.name,
@@ -70,30 +93,42 @@ export default function LegendJsonLd({
     author: { "@id": organizationId },
     publisher: { "@id": organizationId },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    isPartOf: { "@id": `${SITE_URL}/#website` },
+    // This language tree's WebSite node. It used to be the single shared
+    // `<site>/#website`, so an English legend page declared itself part of the
+    // Arabic site.
+    isPartOf: { "@id": websiteId(lang) },
     inLanguage: lang,
     articleSection: categoryLabel(lang, legend.category),
+    about: { "@id": `${url}#subject` },
+    breadcrumb: { "@id": `${url}#breadcrumb` },
   };
 
   // Built from the resolved source rather than from a YouTube id, so a film
   // hosted anywhere still gets correct structured data. A video whose URL
   // resolves to nothing is dropped entirely: a VideoObject with no embedUrl
   // and no contentUrl is a structured-data error, not a partial record.
-  const videoObjects = videos.flatMap((video) => {
-    const url = videoSourceUrl(video);
-    const source = resolveVideoSource(url);
+  const videoObjects = videos.flatMap((video, index) => {
+    const sourceUrl = videoSourceUrl(video);
+    const source = resolveVideoSource(sourceUrl);
     if (!source) return [];
 
     const { duration } = normalizeChapters(video.chapters);
     // Google requires a thumbnail; the legend's own artwork stands in for the
     // platforms that expose none.
     const thumbnailUrl =
-      videoThumbnail(url, video.poster_url) || legend.backdrop_image_url || legend.card_image_url;
+      videoThumbnail(sourceUrl, video.poster_url) ||
+      legend.backdrop_image_url ||
+      legend.card_image_url;
 
     return [
       {
-        "@context": "https://schema.org",
         "@type": "VideoObject",
+        // A stable `@id` so the article can reference the film rather than
+        // the two nodes floating in the same document unconnected. Each
+        // VideoObject was previously its own top-level `@context` block with
+        // no identifier at all, which is why nothing on the page could point
+        // at one.
+        "@id": `${url}#video-${index + 1}`,
         name: video.title,
         description: describe(lang, legend.quote, legend.desc_text, video.title),
         thumbnailUrl,
@@ -104,6 +139,9 @@ export default function LegendJsonLd({
         contentUrl: source.kind === "file" ? source.url : source.watchUrl,
         publisher: { "@id": organizationId },
         inLanguage: lang,
+        // The film is about the same animal the page is about.
+        about: { "@id": `${url}#subject` },
+        isPartOf: { "@id": `${url}#article` },
       },
     ];
   });
@@ -130,8 +168,8 @@ export default function LegendJsonLd({
   ];
 
   const breadcrumb = {
-    "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
     itemListElement: breadcrumbItems.map((crumb, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -140,13 +178,30 @@ export default function LegendJsonLd({
     })),
   };
 
-  return (
-    <>
-      <JsonLd data={article} />
-      {videoObjects.map((data, i) => (
-        <JsonLd key={i} data={data} />
-      ))}
-      <JsonLd data={breadcrumb} />
-    </>
-  );
+  /**
+   * One `@graph`, not four loose documents.
+   *
+   * This used to emit the article, each video and the breadcrumb as separate
+   * top-level JSON-LD blocks, each with its own `@context` and none of them
+   * referencing the others. Nothing tied the film to the page it plays on or
+   * to the animal it is about, so a consumer had to infer all of it from
+   * co-location. A single graph lets the nodes reference each other by `@id`
+   * — which is the entire point of having identifiers.
+   */
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        ...article,
+        ...(videoObjects.length
+          ? { video: videoObjects.map((video) => ({ "@id": video["@id"] })) }
+          : {}),
+      },
+      subject,
+      ...videoObjects,
+      breadcrumb,
+    ],
+  };
+
+  return <JsonLd data={graph} />;
 }

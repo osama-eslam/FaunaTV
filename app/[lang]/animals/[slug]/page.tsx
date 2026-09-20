@@ -8,7 +8,14 @@ import RelatedRail from "@/components/blog/RelatedRail";
 import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
 import { getStrings } from "@/lib/i18n/strings";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
-import { SITE_URL, canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
+import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import {
+  canonicalUrl,
+  openGraphFor,
+  pairAlternates,
+  resolveRouteLang,
+  twitterFor,
+} from "@/lib/seo/site";
 import {
   animalPath,
   animalsIndexPath,
@@ -20,13 +27,25 @@ import {
 } from "../../blog/lib/knowledge";
 
 /**
- * Cached and served from the edge, regenerated at most every five minutes.
- * It used to render on every request, so each crawler hit waited on a database
- * round-trip — slow responses are what make Googlebot lower its crawl rate.
+ * Cached and served from the edge, regenerated at most once an hour.
+ *
+ * Raised from five minutes. With ~1,200 detail pages, a five-minute window
+ * meant the first visitor to any given page after five minutes of quiet paid
+ * for a full cold re-render — measured at 1.7s for a blog article and 5.3s for
+ * an animal profile, because each one re-runs its Supabase reads. Those cold
+ * renders are what "the site hangs" felt like on a page nobody had opened
+ * recently, and at this corpus size they were the common case rather than the
+ * rare one.
+ *
+ * An hour is safe here because this is an archive: articles and species files
+ * are written by scripts/blog-engine in batches, not edited continuously. When
+ * something does need to go live immediately, revalidate it by tag rather than
+ * shortening this window for every page on the site.
+ *
  * Nothing on the page reads the visitor's session. The literal is required:
  * Next 16 evaluates segment config statically.
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /**
  * Empty on purpose: nothing is prerendered at build time, and every slug —
@@ -82,31 +101,39 @@ export async function generateMetadata({
   // that column was generated against a different host. See canonicalUrl().
   const canonical = canonicalUrl(animalPath(lang, animal.translated_slug));
 
-  const other = await getAnimalTranslation(animal.id, lang === "en" ? "ar" : "en");
-  const languages: Record<string, string> = { [lang]: canonical };
-  if (other) {
-    const otherLang = lang === "en" ? "ar" : "en";
-    languages[otherLang] = canonicalUrl(animalPath(otherLang, other.slug));
-  }
-  languages["x-default"] = languages.ar ?? canonical;
+  const otherLang = lang === "en" ? "ar" : "en";
+  const other = await getAnimalTranslation(animal.id, otherLang);
+
+  // Only the languages that really resolve. `x-default` now prefers English
+  // when both exist and falls back to Arabic when only Arabic does — see
+  // xDefaultUrl() in lib/seo/site.ts for why that costs Arabic nothing.
+  const languages = pairAlternates({
+    [lang]: canonical,
+    ...(other ? { [otherLang]: canonicalUrl(animalPath(otherLang, other.slug)) } : {}),
+  } as { ar?: string; en?: string });
+
+  const images = animal.media?.public_url
+    ? [{ url: animal.media.public_url, alt: animal.image_alt ?? animal.common_name }]
+    : null;
 
   return {
     title,
     description,
     alternates: { canonical, languages },
-    openGraph: {
+    // openGraphFor, not a literal: a literal here drops the root layout's
+    // og:locale and og:site_name, because Next replaces the whole openGraph
+    // object rather than merging it. See lib/seo/site.ts.
+    openGraph: openGraphFor({
+      lang,
       title,
       description,
       url: canonical,
       type: "article",
-      images: animal.media?.public_url ? [animal.media.public_url] : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: animal.media?.public_url ? [animal.media.public_url] : undefined,
-    },
+      images,
+      publishedTime: animal.published_at,
+      modifiedTime: animal.updated_at,
+    }),
+    twitter: twitterFor({ title, description, images }),
     keywords: animal.keywords?.length ? animal.keywords : undefined,
   };
 }
@@ -188,9 +215,9 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
         datePublished: animal.published_at ?? undefined,
         dateModified: animal.updated_at,
         keywords: animal.keywords?.length ? animal.keywords.join(", ") : undefined,
-        author: { "@id": `${SITE_URL}/#organization` },
-        publisher: { "@id": `${SITE_URL}/#organization` },
-        isPartOf: { "@id": `${SITE_URL}/#website` },
+        author: { "@id": ORGANIZATION_ID },
+        publisher: { "@id": ORGANIZATION_ID },
+        isPartOf: { "@id": websiteId(lang) },
         about: { "@id": `${canonical}#animal` },
         breadcrumb: { "@id": `${canonical}#breadcrumb` },
         citation: animal.sources.length
@@ -202,14 +229,46 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
             }))
           : undefined,
       },
+      /**
+       * The species itself, as a taxon rather than an untyped `Thing`.
+       *
+       * The row already stores `taxon_class` through `taxon_species` and a
+       * binomial, and none of it reached the markup: a bare `Thing` with the
+       * scientific name shoved into `alternateName` told a consumer nothing
+       * about what kind of subject this is. `Taxon` is schema.org's own type
+       * for a biological group, and `parentTaxon` gives the lineage a machine
+       * can walk — which is exactly what an answer engine needs to connect
+       * "tell me about big cats" to a page about one of them.
+       *
+       * `additionalType` rather than a bare `"@type": "Taxon"`: keeping
+       * `Thing` as the primary type means a consumer that does not know
+       * `Taxon` still reads the node, while one that does gets the precise
+       * classification. `taxonRank` is asserted as species only when a
+       * species epithet is actually recorded, never inferred.
+       */
       {
         "@type": "Thing",
         "@id": `${canonical}#animal`,
+        additionalType: "https://schema.org/Taxon",
         name: animal.common_name,
         alternateName: animal.scientific_name ?? undefined,
         description: animal.summary,
         image: animal.media?.public_url ?? undefined,
         subjectOf: { "@id": `${canonical}#article` },
+        ...(animal.scientific_name
+          ? { taxonRank: animal.taxon_species ? "species" : "genus" }
+          : {}),
+        // Emitted only from the ranks the row genuinely records; a missing
+        // rank is skipped rather than guessed at from the binomial.
+        ...(() => {
+          const lineage = [
+            animal.taxon_class,
+            animal.taxon_order,
+            animal.taxon_family,
+            animal.taxon_genus,
+          ].filter((rank): rank is string => Boolean(rank?.trim()));
+          return lineage.length ? { parentTaxon: lineage } : {};
+        })(),
       },
       breadcrumbList(
         lang,

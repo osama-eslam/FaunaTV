@@ -6,8 +6,10 @@ import { MapPinIcon } from "@/components/ui/Icon";
 import { getStrings } from "@/lib/i18n/strings";
 import { CONTACT, operatorName } from "@/lib/legal/entity";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
 import {
   SITE_NAME,
+  SITE_URL,
   SITE_DESCRIPTION,
   OG_LOCALE,
   OG_LOCALE_ALTERNATE,
@@ -82,12 +84,16 @@ export default async function AboutPage({
     name: t.aboutPage.title,
     description: t.aboutPage.lede,
     inLanguage: lang,
+    isPartOf: { "@id": websiteId(lang) },
+    // The site-wide Organization node by `@id`, not a second Organization
+    // that happens to share its name. See the same note on the contact page.
     mainEntity: {
       "@type": "Organization",
+      "@id": ORGANIZATION_ID,
       name: SITE_NAME[lang],
       legalName: operatorName(lang),
       description: SITE_DESCRIPTION[lang],
-      url: localizedUrl("/", lang),
+      url: SITE_URL,
       email: CONTACT.email,
       address: {
         "@type": "PostalAddress",
