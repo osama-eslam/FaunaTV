@@ -49,12 +49,23 @@ const reemKufi = Reem_Kufi({
  * `adjustFontFallback: false` is load-bearing: the generated metric fallback
  * is `local("Times New Roman")`, which carries Arabic glyphs on Windows and
  * would claim every Arabic heading before Reem Kufi was ever consulted.
+ *
+ * `weight: "variable"` rather than the four static cuts it used to list.
+ * Playfair publishes a `wght` axis spanning 400-900, so one file now covers
+ * 600/700/800/900 where four were downloaded before — and `preload: false`
+ * keeps even that one off the critical path. Latin headings are the minority
+ * case on a site whose default language is Arabic: the unprefixed tree sets
+ * its headings in Reem Kufi and reaches Playfair only for a stray Latin word,
+ * so preloading it spent first-viewport bandwidth on a face most visitors
+ * never see a glyph of. It still loads the moment something needs it, and
+ * `display: swap` shows the stack's "Segoe UI"/Tahoma fallback meanwhile.
  */
 const playfair = Playfair_Display({
   variable: "--font-heading-en",
   subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
+  weight: "variable",
   display: "swap",
+  preload: false,
   adjustFontFallback: false,
   fallback: [],
 });
@@ -65,35 +76,79 @@ const playfair = Playfair_Display({
  *
  * **Latin only.** It ships no Arabic glyphs, which is why it is scoped to
  * those labels and not attached to `--font-heading`.
+ *
+ * `preload: false` because of what it is scoped to: four decorative labels at
+ * 10px, three of them hidden below the `md` breakpoint. Nothing about the page
+ * waits on them, so they have no business competing with the emblem and the
+ * body face for the first viewport's bandwidth.
  */
 const michroma = Michroma({
   variable: "--font-wordmark",
   subsets: ["latin"],
   weight: ["400"],
   display: "swap",
+  preload: false,
 });
 
 /**
  * The brand face — FAUNATV itself. Cinzel is drawn from Roman inscriptional
  * capitals, the letterform family of luxury marques; Latin only, which is fine
  * because the wordmark is always Latin (see components/layout/Wordmark.tsx).
+ *
+ * One variable file in place of the three static cuts (500/700/900) it used
+ * to fetch — Cinzel's `wght` axis spans 400-900 and covers all three. This is
+ * the one accent face that keeps its preload: the monumental wordmark is the
+ * largest element in the hero and is almost certainly the page's LCP, so it
+ * is the one place where arriving late is visible.
  */
 const cinzel = Cinzel({
   variable: "--font-luxe",
   subsets: ["latin"],
-  weight: ["500", "700", "900"],
+  weight: "variable",
   display: "swap",
 });
 
 /**
  * Body copy — IBM Plex Sans Arabic: a precise, highly legible text face whose
  * Arabic and Latin were drawn together, so mixed-language lines sit evenly.
+ *
+ * Split into two loader calls, Arabic and Latin, and this is the single
+ * biggest change to what the first viewport downloads. IBM Plex Sans Arabic
+ * publishes no variable axis, so every weight is its own file and every
+ * subset is its own file again: the previous `subsets: ["arabic", "latin"]`
+ * with five weights emitted **ten** `<link rel="preload">` tags, all at the
+ * highest priority, before the browser had fetched a single card image.
+ *
+ * Two things fix that. Weight 300 is gone — nothing in the codebase renders
+ * `font-light` or any 300, so it was two files nobody asked for. And the
+ * Latin cuts are now a second family that is not preloaded, because CSS font
+ * fallback is resolved per character: a Latin glyph finds nothing in the
+ * Arabic-subset file and falls through to the next family in the stack. That
+ * is exactly how `--font-heading` has always paired Playfair with Reem Kufi
+ * (see globals.css), so the mechanism is not a new one here.
+ *
+ * Net: ten preloaded body files become four. The Latin cuts still download,
+ * just without a claim on the first viewport — which matters least on the
+ * default Arabic tree, where Latin body text is incidental.
  */
 const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-body",
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-body-ar",
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
+});
+
+/**
+ * The Latin half of the body face. Same typeface and therefore the same
+ * metrics, so a mixed line still sits evenly — see the note on `plexArabic`
+ * for why it is a separate family rather than a second subset.
+ */
+const plexLatin = IBM_Plex_Sans_Arabic({
+  variable: "--font-body-en",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  preload: false,
 });
 
 /**
@@ -109,6 +164,23 @@ const plexArabic = IBM_Plex_Sans_Arabic({
  * link already shared are unchanged while this tree still receives a concrete
  * `lang`.
  */
+
+/**
+ * The origin every image on the site is served from, for the `preconnect`
+ * below. Read from the environment rather than hardcoded so a project pointed
+ * at a different Supabase instance warms the connection it will actually use;
+ * resolved to a bare origin because a preconnect target is an origin, and
+ * `NEXT_PUBLIC_SUPABASE_URL` is allowed to carry a path. A missing or
+ * unparseable value yields `null` and the hints are simply not rendered — a
+ * warm connection is an optimisation, and nothing should 500 over one.
+ */
+const SUPABASE_ORIGIN: string | null = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin;
+  } catch {
+    return null;
+  }
+})();
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -180,7 +252,7 @@ export default async function LangLayout({
       lang={lang}
       dir={dirFor(lang)}
       data-scroll-behavior="smooth"
-      className={`${reemKufi.variable} ${playfair.variable} ${plexArabic.variable} ${michroma.variable} ${cinzel.variable} h-full antialiased`}
+      className={`${reemKufi.variable} ${playfair.variable} ${plexArabic.variable} ${plexLatin.variable} ${michroma.variable} ${cinzel.variable} h-full antialiased`}
     >
       <head>
         {/* TikTok site verification */}
@@ -188,13 +260,21 @@ export default async function LangLayout({
           name="tiktok-developers-site-verification"
           content="xZ3oJ4wdfG75OsFKcoWLbvL7PEjM0zdw"
         />
-        {/* Google tag (gtag.js) */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-NJD8G9NPD9" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NJD8G9NPD9');`,
-          }}
-        />
+        {/* Every piece of artwork on the site — each shelf card, every poster,
+            the hover backdrop — is fetched from this one Supabase origin, and
+            the first of them is not discovered until React has rendered the
+            shelves. Opening the connection now means the DNS lookup, the TCP
+            handshake and the TLS negotiation are already paid for by the time
+            that first request is made, rather than being three round trips
+            the reader waits through. Nothing is downloaded by this tag. */}
+        {SUPABASE_ORIGIN && (
+          <>
+            <link rel="preconnect" href={SUPABASE_ORIGIN} crossOrigin="anonymous" />
+            {/* For the browsers and privacy modes that ignore `preconnect`;
+                the DNS lookup alone is still the largest of the three. */}
+            <link rel="dns-prefetch" href={SUPABASE_ORIGIN} />
+          </>
+        )}
       </head>
       <body className="relative min-h-full flex flex-col font-sans">
         {/* Google Consent Mode v2 defaults.
@@ -228,6 +308,66 @@ export default async function LangLayout({
           }}
         />
 
+        {/* Google Analytics 4.
+
+            Moved here from a raw `<script async>` that was the second element
+            in <head>, which cost on two counts.
+
+            Performance: the preload scanner reaches a tag in <head> before it
+            has even parsed the stylesheet link, so gtag.js — ~90KB, followed
+            by its own collect beacons — was fetched at high priority ahead of
+            the page's own CSS, fonts and emblem. Nothing above the fold
+            depends on it.
+
+            `lazyOnload` rather than `afterInteractive`, which was the first
+            attempt here and not enough: `afterInteractive` still emits a
+            `<link rel="preload" as="script">` for the loader into the
+            document head, so the fetch went right back onto the critical path
+            even though the execution had moved off it. `lazyOnload` emits no
+            preload and runs the whole thing on browser idle after `load`.
+
+            What that costs is GA4 pageviews from readers who leave before
+            idle, and it is affordable here specifically because GA is the
+            site's *second* measurement system. The first is first-party —
+            PageTransition calls trackPageview() on every navigation and writes
+            the row straight to Supabase (lib/analytics/track.ts), inside the
+            bundle, with no third-party fetch to wait on. The numbers the
+            admin dashboard reports stay complete either way; it is only the
+            Google-side session count that thins slightly at the very short
+            end.
+
+            Correctness, and the more serious of the two: it sat *above* the
+            `consent-mode-default` Script that follows it in <body>. `beforeInteractive` guarantees
+            that block is in the document head ahead of all Next.js code, but
+            not ahead of markup this layout writes into <head> itself — so
+            `gtag('config', …)` ran before `gtag('consent','default', …)` had
+            registered the denied defaults, and the first hit of every visit
+            was sent under Google's own defaults rather than ours. Declared
+            here, after that block and outside <head>, the ordering the consent
+            model assumes is the ordering that actually happens.
+
+            The `gtag`/`dataLayer` stub this used to carry is gone: the consent
+            block already defines both, and defining `gtag` a second time
+            replaced the function the consent defaults were queued through. */}
+        <Script
+          id="ga4-loader"
+          strategy="lazyOnload"
+          src="https://www.googletagmanager.com/gtag/js?id=G-NJD8G9NPD9"
+        />
+        {/* `dangerouslySetInnerHTML` rather than children, for the reason
+            spelled out on the consent block above: React logs a warning for
+            every script tag it renders as a child, and the emitted markup is
+            identical either way. Safe to queue before the loader has arrived —
+            `gtag()` only pushes onto `dataLayer`, which gtag.js drains once it
+            executes. */}
+        <Script
+          id="ga4-config"
+          strategy="lazyOnload"
+          dangerouslySetInnerHTML={{
+            __html: `gtag('js',new Date());gtag('config','G-NJD8G9NPD9');`,
+          }}
+        />
+
         {/* The URL segment above is now the single source of truth for
             language, so the old blocking boot script that patched <html> from
             localStorage is gone — it would have fought the server-rendered
@@ -247,8 +387,9 @@ export default async function LangLayout({
         </ConsentProvider>
         {/* Google AdSense loader. Declared once, here in the root layout, so it
             is present on every page of both language trees and nowhere else.
-            `afterInteractive` keeps it off the critical path — it is fetched
-            after hydration starts rather than blocking first paint. The
+            Its loading strategy, and the reasoning behind it, now live in
+            AdsLoader itself — it fetches on browser idle after `load`, well
+            clear of first paint. The
             googlesyndication origins it needs are allowlisted in the CSP in
             next.config.ts; without those entries the browser refuses this
             script outright.

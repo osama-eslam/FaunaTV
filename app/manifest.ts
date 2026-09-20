@@ -19,9 +19,18 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#0D0D0D",
     theme_color: "#0D0D0D",
+    /**
+     * Both entries are built by scripts/assets/build-logo-variants.mjs.
+     *
+     * The maskable one is its own file rather than the same `/icon.png`
+     * twice. The master artwork is 984x930, so the `512x512` this used to
+     * declare was never true, and a maskable icon is cropped to the
+     * platform's launcher shape — the shared file had no safe-zone margin and
+     * no opaque background, so the monogram was clipped on a round launcher.
+     */
     icons: [
-      { src: "/icon.png", sizes: "any", type: "image/png" },
-      { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icon.png", sizes: "512x484", type: "image/png", purpose: "any" },
+      { src: "/icon-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

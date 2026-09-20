@@ -34,7 +34,14 @@ const eslintConfig = defineConfig([
      */
     // Same reasoning for scripts/seo/: the coverage report's entire output is
     // a table on stdout, so `no-console` would forbid it from doing its job.
-    files: ["scripts/blog-engine/**/*.mjs", "scripts/seo/**/*.mjs"],
+    // And for scripts/assets/: the asset builder's output is the list of files
+    // it wrote and how large each one came out, which is the only way to see
+    // that a re-export has not quietly reintroduced a megabyte.
+    files: [
+      "scripts/blog-engine/**/*.mjs",
+      "scripts/seo/**/*.mjs",
+      "scripts/assets/**/*.mjs",
+    ],
     rules: {
       "no-console": "off",
       "@next/next/no-assign-module-variable": "off",

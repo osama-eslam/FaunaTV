@@ -26,19 +26,54 @@ import "./globals.css";
  * link back into the site.
  */
 
+/**
+ * Every face in this file is declared `preload: false`, and that is not about
+ * this page's own speed.
+ *
+ * next/font emits a `<link rel="preload">` for any face a loaded stylesheet
+ * declares with preloading on, and it deduplicates faces by file: two calls
+ * asking for the same family, weight and subset resolve to one file, and that
+ * file is preloaded if *any* caller asked for it. This file's CSS lands in the
+ * same chunk the rest of the site loads, so its four extra declarations — the
+ * Latin cuts of the body face at 400/500/700, and Michroma — were being
+ * preloaded at high priority in the first viewport of every page on the site,
+ * overriding the `preload: false` set deliberately in app/[lang]/layout.tsx.
+ * Four files, ~50KB, fetched ahead of the artwork on pages that are not this
+ * one and will never render a glyph of them.
+ *
+ * Nothing is lost here. The faces this page shares with the main layout are
+ * still preloaded by that layout, and the ones it does not share belong to a
+ * 404 — `display: swap` covers the gap, and no metric of this site is measured
+ * on the page a reader reaches by mistake.
+ */
 const reemKufi = Reem_Kufi({
   variable: "--font-heading-ar",
   subsets: ["arabic"],
   weight: "variable",
+  preload: false,
 });
 
 // This file owns its own <html>, so it brings the brand and body faces too.
-const cinzel = Cinzel({ variable: "--font-luxe", subsets: ["latin"], weight: ["700", "900"] });
-const michroma = Michroma({ variable: "--font-wordmark", subsets: ["latin"], weight: ["400"] });
+const cinzel = Cinzel({
+  variable: "--font-luxe",
+  subsets: ["latin"],
+  weight: "variable",
+  preload: false,
+});
+const michroma = Michroma({
+  variable: "--font-wordmark",
+  subsets: ["latin"],
+  weight: ["400"],
+  preload: false,
+});
 const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-body",
+  // The body stack in globals.css reads --font-body-ar first and falls
+  // through to --font-body-en per character. This tree loads one family
+  // carrying both scripts, so the first slot alone covers it.
+  variable: "--font-body-ar",
   subsets: ["arabic", "latin"],
   weight: ["400", "500", "700"],
+  preload: false,
 });
 
 export const metadata: Metadata = {

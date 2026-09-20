@@ -14,6 +14,7 @@
     "blog:report": "node scripts/blog-engine/report.mjs",
     "blog:refresh": "node scripts/blog-engine/run.mjs --refresh && node scripts/blog-engine/link.mjs",
     "blog:slugs": "node scripts/blog-engine/latinize-slugs.mjs",
+    "assets:logo": "node scripts/assets/build-logo-variants.mjs",
     "blog:animals": "node scripts/blog-engine/run-animals.mjs",
     "blog:compare": "node scripts/blog-engine/run-comparisons.mjs",
     "blog:graph": "node scripts/blog-engine/run-graph.mjs",
@@ -41,6 +42,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.11",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

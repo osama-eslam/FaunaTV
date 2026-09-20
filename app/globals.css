@@ -20,6 +20,17 @@
   --font-heading: var(--font-heading-en, "Playfair Display"), var(--font-heading-ar, "Reem Kufi"),
     "Segoe UI", Tahoma, sans-serif;
 
+  /* Body stack: the same face split in two, Arabic first and Latin behind it.
+     Both are IBM Plex Sans Arabic from next/font on <html>; they are separate
+     families only so the Arabic cuts can be preloaded and the Latin ones need
+     not be (see app/[lang]/layout.tsx). CSS resolves font fallback per
+     character, so a Latin glyph finds nothing in the first family and lands in
+     the second — the same mechanism the heading stack above relies on. The
+     quoted name is a safety net for trees that load the face themselves
+     (global-error / global-not-found). */
+  --font-body: var(--font-body-ar, "IBM Plex Sans Arabic"), var(--font-body-en, "IBM Plex Sans Arabic"),
+    "Segoe UI", Tahoma, sans-serif;
+
   --background: #0d0d0d;
   --foreground: #ffffff;
   --accent-gold: #cfae6f;
@@ -319,6 +330,57 @@ html {
 
 .animate-fade-up {
   animation: fade-up 1s var(--ease-cine) both;
+}
+
+/* ------------------------------------------------------------------ */
+/* Route transition                                                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The site-wide cross-fade between routes, applied by
+ * components/layout/PageTransition.tsx.
+ *
+ * Previously a framer-motion <AnimatePresence>. It was the only thing pulling
+ * framer-motion into the root layout, which put the whole library in the
+ * chunk every route loads — tens of kilobytes of JavaScript parsed on first
+ * paint, on every page, to fade one element for 220ms. The same two hundred
+ * milliseconds as a keyframe costs nothing at runtime and no bytes at all
+ * beyond this rule; it also runs on the compositor rather than through a
+ * per-frame JS callback, so it no longer competes with hydration.
+ *
+ * Enter-only, where the old version cross-faded. framer-motion could hold the
+ * outgoing page mounted for its exit; React on its own cannot, and keeping it
+ * mounted would mean shipping a library to do so. At 220ms against a page
+ * whose background never changes (the backdrop deliberately lives outside
+ * this component), the outgoing fade was not the part anyone saw.
+ */
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/*
+ * `backwards`, emphatically not `both`.
+ *
+ * `both` would leave the final keyframe applied after the animation ends, and
+ * the final keyframe sets `transform: scale(1)`. A transform other than `none`
+ * makes the element a containing block for every `position: fixed` descendant,
+ * so the search overlay, the toasts and the confirm dialogs — all of which
+ * live inside a page and expect to be positioned against the viewport — would
+ * be positioned against this wrapper instead, permanently, on every route.
+ * (framer-motion avoided this by dropping the transform once it resolved to
+ * the identity; a keyframe has to be told.) `backwards` applies the opening
+ * state only up to the animation's start, and leaves nothing behind once it
+ * finishes.
+ */
+.route-transition {
+  animation: route-in 0.22s var(--ease-cine) backwards;
 }
 
 .animate-scroll-bob {
@@ -851,6 +913,7 @@ html {
   .animate-glow-breathe,
   .animate-poster-float,
   .animate-premium-seal,
+  .route-transition,
   .reveal-in,
   .reveal-stagger.reveal-in {
     animation: none;

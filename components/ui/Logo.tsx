@@ -1,9 +1,34 @@
 import Image from "next/image";
 
 /**
+ * The widths the emblem is actually served at, smallest first, built by
+ * scripts/assets/build-logo-variants.mjs from assets/icon-master.png.
+ *
+ * Every call site used to render `/icon.png` — a 984x930, 1.7MB, 32-bit RGBA
+ * export — no matter how small the mark was drawn. The hero draws it at 132px
+ * with `priority`, so that file was preloaded at the highest priority, above
+ * the fold, on every route: by a wide margin the largest thing on the page and
+ * the main reason First Contentful Paint sat above three seconds. The header,
+ * footer, search overlay and dividers drew the same file at 28-64px.
+ *
+ * `variantFor` picks the smallest variant that still covers the requested size
+ * at a 2x device pixel ratio, so the 132px hero emblem now costs 32KB and the
+ * 28px header mark costs 8KB. The widths themselves are chosen to match these
+ * call sites — see the note on `WIDTHS` in the build script before changing
+ * either list, since the two have to be read together.
+ */
+const VARIANTS = [128, 288, 512] as const;
+
+function variantFor(size: number): string {
+  const needed = size * 2;
+  const width = VARIANTS.find((w) => w >= needed) ?? VARIANTS[VARIANTS.length - 1];
+  return `/icon-${width}.webp`;
+}
+
+/**
  * The site emblem — the lion/F monogram — set like a watch face.
  *
- * The source art (public/icon.png) is a circular monogram painted on an opaque
+ * The source art is a circular monogram painted on an opaque
  * canvas, so the image itself is always clipped to a circle. Around it:
  *
  *   - `halo`   a soft gold aura and a rotating champagne hairline (default on);
@@ -42,7 +67,10 @@ export default function Logo({
 
       <span className="relative block h-full w-full overflow-hidden rounded-full">
         <Image
-          src="/icon.png"
+          src={variantFor(size)}
+          // Still bypasses the loader: these are /public files, which
+          // lib/imageLoader.ts returns unchanged anyway (see
+          // lib/imageSource.ts). The variant above is the optimisation.
           unoptimized
           alt=""
           fill

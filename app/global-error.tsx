@@ -24,14 +24,32 @@ import "./globals.css";
  * trackError, matching app/[lang]/error.tsx's rule.
  */
 
+/**
+ * `preload: false` throughout, for the reason set out at length in
+ * app/global-not-found.tsx: next/font deduplicates faces by file and preloads
+ * a file if any caller asked it to, so a preload declared in a tree that is
+ * almost never rendered is paid for in the first viewport of every tree that
+ * is. A crash screen has no performance budget worth defending.
+ */
 const reemKufi = Reem_Kufi({
   variable: "--font-heading-ar",
   subsets: ["arabic"],
   weight: "variable",
+  preload: false,
 });
 
-const cinzel = Cinzel({ variable: "--font-luxe", subsets: ["latin"], weight: ["700", "900"] });
-const michroma = Michroma({ variable: "--font-wordmark", subsets: ["latin"], weight: ["400"] });
+const cinzel = Cinzel({
+  variable: "--font-luxe",
+  subsets: ["latin"],
+  weight: "variable",
+  preload: false,
+});
+const michroma = Michroma({
+  variable: "--font-wordmark",
+  subsets: ["latin"],
+  weight: ["400"],
+  preload: false,
+});
 
 export default function GlobalError({
   error,

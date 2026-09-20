@@ -11,7 +11,10 @@ const tajawal = Tajawal({
 });
 
 const readexPro = Readex_Pro({
-  variable: "--font-body",
+  // The body stack in globals.css reads --font-body-ar first and falls
+  // through to --font-body-en per character. This tree loads one family
+  // carrying both scripts, so the first slot alone covers it.
+  variable: "--font-body-ar",
   subsets: ["arabic", "latin"],
   weight: ["400", "500", "600"],
 });

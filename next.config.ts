@@ -339,6 +339,40 @@ const nextConfig: NextConfig = {
 
   async headers() {
     return [
+      /**
+       * The site emblem, built by scripts/assets/build-logo-variants.mjs and
+       * drawn by components/ui/Logo.tsx in the hero, the header, the footer,
+       * the search overlay and every brand divider — so on every page, several
+       * times.
+       *
+       * Files under /public are not content-hashed the way /_next/static is,
+       * so they are served with a short lifetime and revalidated: a
+       * conditional request per variant per navigation, each a full round trip
+       * to the origin before the browser is told the bytes it already holds
+       * are still good. For a mark that changes perhaps once in the life of
+       * the brand, that is the entire cost with none of the benefit.
+       *
+       * A week of freshness, then a month in which a stale copy is served
+       * immediately while a fresh one is fetched in the background. Not
+       * `immutable`: these names carry a width, not a content hash, so
+       * replacing the artwork under the same name has to remain possible.
+       * After such a replacement, readers who already hold a copy see the old
+       * mark for up to a week — acceptable for the emblem, and avoidable by
+       * bumping the filename if a change ever has to land immediately.
+       *
+       * The entry must come before the catch-all below: the first matching
+       * `source` wins per header key, and both set no overlapping keys, but
+       * ordering it first keeps that independent of future edits.
+       */
+      {
+        source: "/:file(icon-[^/]+\\.(?:webp|png))",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=2592000",
+          },
+        ],
+      },
       {
         source: "/:path*",
         headers: [
