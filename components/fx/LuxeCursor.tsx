@@ -49,13 +49,44 @@ export default function LuxeCursor() {
     let raf = 0;
     let visible = false;
 
+    /**
+     * The loop only runs while the ring has somewhere to be.
+     *
+     * It used to start on mount and never stop — a second `requestAnimationFrame`
+     * loop, alongside the backdrop's, writing two transforms every frame for
+     * the whole life of the page. Before the pointer has entered the window
+     * there is nothing to follow, and the ring is invisible anyway; after it
+     * leaves, the ring is hidden again. Both were animating an element nobody
+     * could see, from the first moment of hydration onwards.
+     *
+     * It now starts on the first mouse movement and parks itself once the
+     * ring has settled on its target, waking again on the next move. Idle
+     * cost is zero; the movement itself is unchanged.
+     */
+    const SETTLED = 0.05;
+
     const loop = () => {
       rx += (x - rx) * 0.18;
       ry += (y - ry) * 0.18;
       scale += (targetScale - scale) * 0.15;
       ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${scale})`;
       dot.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+
+      // Once the ring has caught up with the cursor and the hover scale has
+      // resolved, there is nothing left to interpolate until the next event.
+      const atRest =
+        Math.abs(x - rx) < SETTLED &&
+        Math.abs(y - ry) < SETTLED &&
+        Math.abs(targetScale - scale) < SETTLED;
+      if (atRest) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(loop);
+    };
+
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
     };
 
     const onMove = (e: PointerEvent) => {
@@ -72,16 +103,22 @@ export default function LuxeCursor() {
       const hit = (e.target as Element | null)?.closest?.(INTERACTIVE);
       targetScale = hit ? 1.9 : 1;
       ring.dataset.hover = hit ? "1" : "0";
+      wake();
     };
-    const onDown = () => (targetScale *= 0.8);
-    const onUp = () => (targetScale /= 0.8);
+    const onDown = () => {
+      targetScale *= 0.8;
+      wake();
+    };
+    const onUp = () => {
+      targetScale /= 0.8;
+      wake();
+    };
     const onLeave = () => {
       visible = false;
       ring.style.opacity = "0";
       dot.style.opacity = "0";
     };
 
-    raf = requestAnimationFrame(loop);
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);

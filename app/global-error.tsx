@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { Reem_Kufi, Cinzel, Michroma } from "next/font/google";
 import { trackError } from "@/lib/analytics/track";
+import { FONT_VARIABLES } from "@/lib/fonts";
 import NotFoundScene from "@/components/layout/NotFoundScene";
 import "./globals.css";
 
@@ -24,33 +24,6 @@ import "./globals.css";
  * trackError, matching app/[lang]/error.tsx's rule.
  */
 
-/**
- * `preload: false` throughout, for the reason set out at length in
- * app/global-not-found.tsx: next/font deduplicates faces by file and preloads
- * a file if any caller asked it to, so a preload declared in a tree that is
- * almost never rendered is paid for in the first viewport of every tree that
- * is. A crash screen has no performance budget worth defending.
- */
-const reemKufi = Reem_Kufi({
-  variable: "--font-heading-ar",
-  subsets: ["arabic"],
-  weight: "variable",
-  preload: false,
-});
-
-const cinzel = Cinzel({
-  variable: "--font-luxe",
-  subsets: ["latin"],
-  weight: "variable",
-  preload: false,
-});
-const michroma = Michroma({
-  variable: "--font-wordmark",
-  subsets: ["latin"],
-  weight: ["400"],
-  preload: false,
-});
-
 export default function GlobalError({
   error,
   unstable_retry,
@@ -63,7 +36,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang="ar" dir="rtl" className={`${reemKufi.variable} ${cinzel.variable} ${michroma.variable} h-full antialiased`}>
+    <html lang="ar" dir="rtl" className={`${FONT_VARIABLES} h-full antialiased`}>
       <body className="min-h-full font-sans">
         <div aria-hidden="true" className="nf-backdrop">
           <div className="luxe-grid absolute inset-0" />

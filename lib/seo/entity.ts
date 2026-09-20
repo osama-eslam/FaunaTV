@@ -262,11 +262,22 @@ export function organizationNode(lang: MetadataLang): Record<string, unknown> {
     // Both language homes, declared as properties of the one organisation.
     // This is what stops `/en` reading as a sub-section of an Arabic site.
     mainEntityOfPage: LANGS.map((l) => localizedUrl("/", l)),
+    /**
+     * `/icon-512.png`, not `/icon.png`.
+     *
+     * `/icon.png` is Next's own route for app/icon.png — the favicon — and a
+     * file of the same name in /public shadows it, so whichever artwork sat in
+     * public/ was what every browser downloaded as the tab icon. It was a
+     * 984x930, 1.7MB export: a megabyte and a half fetched on every page load
+     * of the site to be drawn at 16 pixels. Naming the publisher logo
+     * separately is what keeps the two apart, so the favicon route serves the
+     * small icon Next generates and this node still points at a full-size one.
+     */
     logo: {
       "@type": "ImageObject",
       "@id": `${SITE_URL}/#logo`,
-      url: `${SITE_URL}/icon.png`,
-      contentUrl: `${SITE_URL}/icon.png`,
+      url: `${SITE_URL}/icon-512.png`,
+      contentUrl: `${SITE_URL}/icon-512.png`,
       caption: SITE_NAME[lang],
     },
     // Referenced by every Article's `publisher`; Google reads the publisher's

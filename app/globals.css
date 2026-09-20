@@ -20,17 +20,6 @@
   --font-heading: var(--font-heading-en, "Playfair Display"), var(--font-heading-ar, "Reem Kufi"),
     "Segoe UI", Tahoma, sans-serif;
 
-  /* Body stack: the same face split in two, Arabic first and Latin behind it.
-     Both are IBM Plex Sans Arabic from next/font on <html>; they are separate
-     families only so the Arabic cuts can be preloaded and the Latin ones need
-     not be (see app/[lang]/layout.tsx). CSS resolves font fallback per
-     character, so a Latin glyph finds nothing in the first family and lands in
-     the second — the same mechanism the heading stack above relies on. The
-     quoted name is a safety net for trees that load the face themselves
-     (global-error / global-not-found). */
-  --font-body: var(--font-body-ar, "IBM Plex Sans Arabic"), var(--font-body-en, "IBM Plex Sans Arabic"),
-    "Segoe UI", Tahoma, sans-serif;
-
   --background: #0d0d0d;
   --foreground: #ffffff;
   --accent-gold: #cfae6f;

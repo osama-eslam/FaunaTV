@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Reem_Kufi, Playfair_Display, IBM_Plex_Sans_Arabic, Michroma, Cinzel } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import PageTransition from "@/components/layout/PageTransition";
@@ -12,6 +11,7 @@ import ConsentBanner from "@/components/consent/ConsentBanner";
 import AdsLoader from "@/components/ads/AdsLoader";
 import LuxeBackground from "@/components/fx/LuxeBackground";
 import LuxeCursor from "@/components/fx/LuxeCursor";
+import { FONT_VARIABLES } from "@/lib/fonts";
 import { dirFor } from "@/lib/i18n/dir";
 import {
   SITE_URL,
@@ -26,130 +26,6 @@ import {
   localizedUrl,
 } from "@/lib/seo/site";
 import "../globals.css";
-
-/**
- * Headings are two faces in one stack (see `--font-heading` in globals.css):
- * Latin glyphs set in Playfair Display, Arabic glyphs fall through to Reem
- * Kufi.
- *
- * Reem Kufi — a refined geometric Kufi, the most architectural of the Arabic
- * display faces; variable up to 700, which is what `font-black` resolves to.
- */
-const reemKufi = Reem_Kufi({
-  variable: "--font-heading-ar",
-  subsets: ["arabic"],
-  weight: "variable",
-  display: "swap",
-});
-
-/**
- * Playfair Display — high-contrast editorial serif for Latin headings, the
- * register of luxury print, with a true 900.
- *
- * `adjustFontFallback: false` is load-bearing: the generated metric fallback
- * is `local("Times New Roman")`, which carries Arabic glyphs on Windows and
- * would claim every Arabic heading before Reem Kufi was ever consulted.
- *
- * `weight: "variable"` rather than the four static cuts it used to list.
- * Playfair publishes a `wght` axis spanning 400-900, so one file now covers
- * 600/700/800/900 where four were downloaded before — and `preload: false`
- * keeps even that one off the critical path. Latin headings are the minority
- * case on a site whose default language is Arabic: the unprefixed tree sets
- * its headings in Reem Kufi and reaches Playfair only for a stray Latin word,
- * so preloading it spent first-viewport bandwidth on a face most visitors
- * never see a glyph of. It still loads the moment something needs it, and
- * `display: swap` shows the stack's "Segoe UI"/Tahoma fallback meanwhile.
- */
-const playfair = Playfair_Display({
-  variable: "--font-heading-en",
-  subsets: ["latin"],
-  weight: "variable",
-  display: "swap",
-  preload: false,
-  adjustFontFallback: false,
-  fallback: [],
-});
-
-/**
- * The instrument face — small Latin HUD labels only (REC · 4K, CTRL K),
- * never body or headings. Michroma is a wide geometric techno sans.
- *
- * **Latin only.** It ships no Arabic glyphs, which is why it is scoped to
- * those labels and not attached to `--font-heading`.
- *
- * `preload: false` because of what it is scoped to: four decorative labels at
- * 10px, three of them hidden below the `md` breakpoint. Nothing about the page
- * waits on them, so they have no business competing with the emblem and the
- * body face for the first viewport's bandwidth.
- */
-const michroma = Michroma({
-  variable: "--font-wordmark",
-  subsets: ["latin"],
-  weight: ["400"],
-  display: "swap",
-  preload: false,
-});
-
-/**
- * The brand face — FAUNATV itself. Cinzel is drawn from Roman inscriptional
- * capitals, the letterform family of luxury marques; Latin only, which is fine
- * because the wordmark is always Latin (see components/layout/Wordmark.tsx).
- *
- * One variable file in place of the three static cuts (500/700/900) it used
- * to fetch — Cinzel's `wght` axis spans 400-900 and covers all three. This is
- * the one accent face that keeps its preload: the monumental wordmark is the
- * largest element in the hero and is almost certainly the page's LCP, so it
- * is the one place where arriving late is visible.
- */
-const cinzel = Cinzel({
-  variable: "--font-luxe",
-  subsets: ["latin"],
-  weight: "variable",
-  display: "swap",
-});
-
-/**
- * Body copy — IBM Plex Sans Arabic: a precise, highly legible text face whose
- * Arabic and Latin were drawn together, so mixed-language lines sit evenly.
- *
- * Split into two loader calls, Arabic and Latin, and this is the single
- * biggest change to what the first viewport downloads. IBM Plex Sans Arabic
- * publishes no variable axis, so every weight is its own file and every
- * subset is its own file again: the previous `subsets: ["arabic", "latin"]`
- * with five weights emitted **ten** `<link rel="preload">` tags, all at the
- * highest priority, before the browser had fetched a single card image.
- *
- * Two things fix that. Weight 300 is gone — nothing in the codebase renders
- * `font-light` or any 300, so it was two files nobody asked for. And the
- * Latin cuts are now a second family that is not preloaded, because CSS font
- * fallback is resolved per character: a Latin glyph finds nothing in the
- * Arabic-subset file and falls through to the next family in the stack. That
- * is exactly how `--font-heading` has always paired Playfair with Reem Kufi
- * (see globals.css), so the mechanism is not a new one here.
- *
- * Net: ten preloaded body files become four. The Latin cuts still download,
- * just without a claim on the first viewport — which matters least on the
- * default Arabic tree, where Latin body text is incidental.
- */
-const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-body-ar",
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-/**
- * The Latin half of the body face. Same typeface and therefore the same
- * metrics, so a mixed line still sits evenly — see the note on `plexArabic`
- * for why it is a separate family rather than a second subset.
- */
-const plexLatin = IBM_Plex_Sans_Arabic({
-  variable: "--font-body-en",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  preload: false,
-});
 
 /**
  * This is the app's ROOT layout — it owns <html>/<body> — and it deliberately
@@ -252,7 +128,7 @@ export default async function LangLayout({
       lang={lang}
       dir={dirFor(lang)}
       data-scroll-behavior="smooth"
-      className={`${reemKufi.variable} ${playfair.variable} ${plexArabic.variable} ${plexLatin.variable} ${michroma.variable} ${cinzel.variable} h-full antialiased`}
+      className={`${FONT_VARIABLES} h-full antialiased`}
     >
       <head>
         {/* TikTok site verification */}

@@ -52,6 +52,8 @@ type Orb = {
 };
 
 const MAX_DPR = 1.5;
+/** ~30fps. See the note in `frame` for why the cap is about invalidation. */
+const MIN_FRAME_MS = 1000 / 30 - 1;
 const LINK_DIST = 150;
 const REPEL_DIST = 130;
 
@@ -113,6 +115,9 @@ export default function LuxeBackground() {
     let motes: Mote[] = [];
     let raf = 0;
     let running = false;
+    /** Set once the deferred start below has fired; see the note there. */
+    let begun = false;
+    let idleHandle = 0;
     let last = performance.now();
     let t = Math.random() * 1000;
 
@@ -193,7 +198,26 @@ export default function LuxeBackground() {
       }
     };
 
-    const frame = (now: number) => {
+    const frame = (now: number, force = false) => {
+      // Reschedule first, then decide whether this tick actually draws. The
+      // loop keeps running at the display's rate; only the drawing is capped.
+      if (running) raf = requestAnimationFrame(frame);
+
+      // Thirty frames a second, not sixty, and the saving is not in the
+      // drawing — it is in what the drawing invalidates. This canvas is a
+      // full-viewport `position: fixed` layer underneath the entire document,
+      // and the document is full of frosted (backdrop-filter) surfaces. Every
+      // frame painted here marks their backdrop dirty, so the browser
+      // re-rasterises each frosted surface in view as well. That work is what
+      // is actually being halved.
+      //
+      // Nothing visible is lost. The aurora orbits at 0.03-0.05 radians per
+      // second and the motes drift a fraction of a pixel per frame; neither
+      // resolves anything at 60fps that it does not at 30. `dt` is measured
+      // from the last frame that drew, so the motion runs at the same speed
+      // either way — it advances in larger steps, not slower ones.
+      if (!force && now - last < MIN_FRAME_MS) return;
+
       const dt = Math.min((now - last) / 16.667, 3);
       last = now;
       t += 0.016 * dt;
@@ -288,8 +312,6 @@ export default function LuxeBackground() {
           }
         }
       }
-
-      if (running) raf = requestAnimationFrame(frame);
     };
 
     const start = () => {
@@ -323,20 +345,54 @@ export default function LuxeBackground() {
     };
     const onVisibility = () => {
       if (document.hidden) stop();
-      else start();
+      // Only resume a loop that was already allowed to begin — returning to
+      // the tab must not pre-empt the deferral below.
+      else if (begun) start();
     };
     let resizeTimer = 0;
     const onResize = () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         resize();
-        if (still) frame(performance.now());
+        if (!running) frame(performance.now(), true);
       }, 120);
     };
 
     resize();
-    if (still) frame(performance.now());
-    else start();
+
+    /**
+     * One still frame now; the loop only later.
+     *
+     * The backdrop has to be on screen immediately — it is the page's
+     * background, and starting it blank would be a visible flash. But it does
+     * not have to be *moving* immediately, and it used to start its loop the
+     * instant this effect ran, which is during hydration: the exact moment the
+     * browser is also attaching React to ~5,600 nodes, decoding the artwork
+     * above the fold and laying out the first screen. A full-viewport canvas
+     * repainting underneath all of that, and dirtying every frosted surface
+     * each time it did, was competing with the work the reader is actually
+     * waiting for. That is what the first few seconds felt heavy.
+     *
+     * So: paint the first frame, then wait for the page to finish loading and
+     * for the main thread to go idle before anything starts animating. The
+     * `timeout` is a backstop — on a page that never reaches a genuine idle
+     * moment, the backdrop should still come alive rather than sit frozen.
+     */
+    frame(performance.now(), true);
+
+    const beginAnimating = () => {
+      begun = true;
+      start();
+    };
+    const scheduleStart = () => {
+      const ric = window.requestIdleCallback;
+      if (ric) idleHandle = ric(beginAnimating, { timeout: 2000 });
+      else idleHandle = window.setTimeout(beginAnimating, 600);
+    };
+    if (!still) {
+      if (document.readyState === "complete") scheduleStart();
+      else window.addEventListener("load", scheduleStart, { once: true });
+    }
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
@@ -346,6 +402,15 @@ export default function LuxeBackground() {
 
     return () => {
       stop();
+      // The deferred start may still be pending — as a queued idle callback,
+      // as a timeout, or as a `load` listener that has not fired yet. All
+      // three have to go, or a backdrop for an unmounted component comes to
+      // life and keeps drawing into a canvas nothing is showing.
+      window.removeEventListener("load", scheduleStart);
+      if (idleHandle) {
+        if (window.cancelIdleCallback) window.cancelIdleCallback(idleHandle);
+        window.clearTimeout(idleHandle);
+      }
       window.clearTimeout(resizeTimer);
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
