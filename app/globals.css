@@ -519,6 +519,31 @@ html {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 
+/* ------------------------------------------------------------------ */
+/* Card chips: no live blur                                           */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Tiny pills on cards — the kicker and seal on every PosterCard, the duration
+ * and badge on every VideoCard, and every <Badge> — used to each carry a
+ * `backdrop-filter: blur(12px)`. The homepage renders ~500 of them over 218
+ * images, and the living backdrop (LuxeBackground) repaints a full-viewport
+ * canvas behind the whole document. A backdrop-filter is re-computed whenever
+ * anything behind it moves, so every one of those canvases marks every in-view
+ * frosted chip dirty and re-rasterises it — the main thread's jankiest work on
+ * scroll, directly measured in what froze phones before the touch-device
+ * fallback below existed.
+ *
+ * The blur has been removed from the chips and their backgrounds nudged more
+ * opaque instead. Over artwork, a slightly heavier tint reads as the same glass
+ * pill; the surviving frosted surfaces are the ones the eye actually rests on —
+ * the header shell, menus, the hero controls, the search panel — which number
+ * in the single digits per viewport and stay.
+ *
+ * Touch devices keep getting every blur stripped (see luxe.css); this rule
+ * extends the same treatment to the highest-count surfaces on every pointer.
+ */
+
 /* Shared "ambient gold glow" backdrop accent — replaces the hand-rolled
    radial-gradient glows previously duplicated separately across
    LegendVideoTheatre, HomeCTA, Footer, and AmbientBackdrop. Defaults to the

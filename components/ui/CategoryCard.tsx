@@ -74,7 +74,7 @@ export default function CategoryCard({
               </h3>
               <span
                 aria-hidden="true"
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-accent-gold/40 bg-black/40 text-accent-gold-bright backdrop-blur-md transition-all duration-700 ease-[var(--ease-cine)] group-hover:rotate-45 group-hover:border-transparent group-hover:bg-accent-gold group-hover:text-black"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-accent-gold/40 bg-black/55 text-accent-gold-bright transition-all duration-700 ease-[var(--ease-cine)] group-hover:rotate-45 group-hover:border-transparent group-hover:bg-accent-gold group-hover:text-black"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}>
                   <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />

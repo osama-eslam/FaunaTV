@@ -1,8 +1,12 @@
 export type BadgeTone = "accent" | "neutral" | "solid";
 
 const TONE: Record<BadgeTone, string> = {
-  accent: "border border-accent-gold/40 bg-accent-gold/10 text-accent-gold",
-  neutral: "border border-edge-strong bg-white/[0.06] text-neutral-200",
+  // Slightly more opaque than before so the chip stays legible over artwork
+  // now that the frosted backdrop-filter has been removed (see the card-chip
+  // note in globals.css): on a page with hundreds of badges, every live blur
+  // layer has to be re-rasterised each frame the living backdrop repaints.
+  accent: "border border-accent-gold/40 bg-accent-gold/15 text-accent-gold",
+  neutral: "border border-edge-strong bg-white/[0.08] text-neutral-200",
   solid: "chip-luxe-active",
 };
 
@@ -18,7 +22,7 @@ export default function Badge({
   return (
     <span
       dir="auto"
-      className={`inline-block rounded-full px-3.5 py-1.5 text-micro font-bold tracking-wide backdrop-blur-md ${TONE[tone]} ${className}`}
+      className={`inline-block rounded-full px-3.5 py-1.5 text-micro font-bold tracking-wide ${TONE[tone]} ${className}`}
     >
       {children}
     </span>

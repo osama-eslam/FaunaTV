@@ -42,12 +42,23 @@ export default function ShelfRow({
   // horizontal component are left untouched so native two-finger swipes still
   // feel native. Needs a real (non-passive) listener — React's JSX `onWheel`
   // is attached passively, so `preventDefault` inside it is silently ignored.
+  //
+  // The hand-off matters: a wheel gesture must only be claimed while the row
+  // actually has somewhere left to go. A row that already fits the viewport,
+  // or a row scrolled to its end, lets the gesture fall through to the page —
+  // otherwise the whole document stops scrolling vertically the moment the
+  // cursor happens to rest over a full shelf, which reads exactly like a hang.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
 
     const onWheel = (event: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth + 4) return;
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const atStart = el.scrollLeft <= 0 && event.deltaY < 0;
+      const atEnd =
+        el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 && event.deltaY > 0;
+      if (atStart || atEnd) return;
       el.scrollLeft += event.deltaY;
       event.preventDefault();
     };

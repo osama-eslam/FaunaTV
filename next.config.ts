@@ -139,6 +139,12 @@ const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  /**
+   * No `productionBrowserSourceMaps`. Source maps roughly double the size of
+   * every downloaded chunk and are only useful while debugging in DevTools.
+   * In production they cost bytes, a slower parse and more of the server's
+   * bandwidth for zero user-facing value.
+   */
   experimental: {
     // Enables app/global-not-found.tsx. Required because the root layout sits
     // under a dynamic segment (app/[lang]/layout.tsx), which is one of the two

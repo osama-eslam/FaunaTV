@@ -95,7 +95,7 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
       {duration && (
         <span
           dir="ltr"
-          className="absolute bottom-3 start-3 rounded-full border border-edge bg-background/75 px-2.5 py-1 font-mono text-nano font-semibold text-white/90 backdrop-blur-md"
+          className="absolute bottom-3 start-3 rounded-full border border-edge bg-[#0b0b0e]/85 px-2.5 py-1 font-mono text-nano font-semibold text-white/90"
         >
           {duration}
         </span>
@@ -110,7 +110,7 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
         <div className="transition-transform duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1">
           {badge && (
-            <span className="mb-2.5 inline-flex items-center rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-nano font-bold tracking-[0.14em] text-accent-gold-bright backdrop-blur-md">
+            <span className="mb-2.5 inline-flex items-center rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-nano font-bold tracking-[0.14em] text-accent-gold-bright">
               {badge}
             </span>
           )}

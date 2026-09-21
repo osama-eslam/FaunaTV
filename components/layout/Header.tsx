@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
-import SearchOverlay from "./SearchOverlay";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Wordmark from "./Wordmark";
 import Logo from "@/components/ui/Logo";
@@ -12,6 +12,18 @@ import { getSiteSections, type HomeFeed, type LegendCardRow } from "@/lib/useHom
 import { useLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
 import { useAuth } from "@/lib/auth/useAuth";
+
+/**
+ * The search overlay pulls Supabase, the fuzzy matching engine and its own
+ * result UI into the chunk of whatever route happens to be open — even though
+ * it renders only after the search button is pressed. Split out and wired in
+ * on demand: the Header (which every page mounts) no longer ships it, and the
+ * first search open is a local chunk fetch, not a network round trip.
+ */
+const SearchOverlay = dynamic(() => import("./SearchOverlay"), {
+  ssr: false,
+  loading: () => null,
+});
 
 type NavItem = { id: string; title: string };
 
@@ -48,10 +60,22 @@ export default function Header({
   }
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 40);
+    // rAF-throttled: the raw scroll event fires up to hundreds of times a
+    // second, and this state flip only matters once per frame at most.
+    let ticking = false;
+    const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        setIsScrolled(window.scrollY > 40);
+      });
+    };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   useEffect(() => {

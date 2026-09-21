@@ -51,9 +51,9 @@ type Orb = {
   alpha: number;
 };
 
-const MAX_DPR = 1.5;
-/** ~30fps. See the note in `frame` for why the cap is about invalidation. */
-const MIN_FRAME_MS = 1000 / 30 - 1;
+const MAX_DPR = 1.25;
+/** ~25fps. See the note in `frame` for why the cap is about invalidation. */
+const MIN_FRAME_MS = 1000 / 25 - 1;
 const LINK_DIST = 150;
 const REPEL_DIST = 130;
 
@@ -129,7 +129,7 @@ export default function LuxeBackground() {
 
     const seed = () => {
       const area = w * h;
-      const count = Math.min(coarse ? 55 : 130, Math.round(area / (coarse ? 16000 : 11000)));
+      const count = Math.min(coarse ? 42 : 100, Math.round(area / (coarse ? 20000 : 13500)));
       motes = Array.from({ length: count }, () => {
         const depth = 0.25 + Math.random() * 0.75;
         return {
@@ -157,8 +157,8 @@ export default function LuxeBackground() {
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      aurora.width = Math.max(1, Math.round(w / 4));
-      aurora.height = Math.max(1, Math.round(h / 4));
+      aurora.width = Math.max(1, Math.round(w / 5));
+      aurora.height = Math.max(1, Math.round(h / 5));
       seed();
     };
 
@@ -203,17 +203,20 @@ export default function LuxeBackground() {
       // loop keeps running at the display's rate; only the drawing is capped.
       if (running) raf = requestAnimationFrame(frame);
 
-      // Thirty frames a second, not sixty, and the saving is not in the
+      // Twenty-five frames a second, not sixty, and the saving is not in the
       // drawing — it is in what the drawing invalidates. This canvas is a
       // full-viewport `position: fixed` layer underneath the entire document,
-      // and the document is full of frosted (backdrop-filter) surfaces. Every
-      // frame painted here marks their backdrop dirty, so the browser
-      // re-rasterises each frosted surface in view as well. That work is what
-      // is actually being halved.
+      // and the document used to be full of frosted (backdrop-filter)
+      // surfaces. Every frame painted here marks their backdrop dirty, so the
+      // browser re-rasterises each frosted surface in view as well. That work
+      // is what is actually being cut. The card chips dropped their blurs
+      // (see the card-chip note in globals.css), so the surviving frosted
+      // surfaces are the few the eye rests on — and the canvas repaints them
+      // fewer times per second than before.
       //
       // Nothing visible is lost. The aurora orbits at 0.03-0.05 radians per
       // second and the motes drift a fraction of a pixel per frame; neither
-      // resolves anything at 60fps that it does not at 30. `dt` is measured
+      // resolves anything at 60fps that it does not at 25. `dt` is measured
       // from the last frame that drew, so the motion runs at the same speed
       // either way — it advances in larger steps, not slower ones.
       if (!force && now - last < MIN_FRAME_MS) return;

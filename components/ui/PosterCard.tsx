@@ -101,7 +101,7 @@ function PosterCardComponent({
 
         {/* Top rail: kicker chip + seal. */}
         <div className={`pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between ${isCompact ? "p-3" : "p-4"}`}>
-          <span className="inline-flex max-w-[75%] items-center gap-1.5 truncate rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-nano font-bold tracking-[0.14em] text-accent-gold-bright backdrop-blur-md">
+          <span className="inline-flex max-w-[75%] items-center gap-1.5 truncate rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-nano font-bold tracking-[0.14em] text-accent-gold-bright">
             <span aria-hidden="true" className="text-[8px]">
               ✦
             </span>
@@ -110,7 +110,7 @@ function PosterCardComponent({
           {!isCompact && (
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-accent-gold/40 bg-black/30 text-accent-gold-bright opacity-0 backdrop-blur-md transition-all duration-500 ease-[var(--ease-cine)] group-hover:rotate-45 group-hover:opacity-100"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-accent-gold/40 bg-black/45 text-accent-gold-bright opacity-0 transition-all duration-500 ease-[var(--ease-cine)] group-hover:rotate-45 group-hover:opacity-100"
             >
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />

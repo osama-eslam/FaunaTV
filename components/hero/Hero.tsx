@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import dynamic from "next/dynamic";
 import Link from "@/components/ui/Link";
 import Header from "@/components/layout/Header";
-import SearchOverlay from "@/components/layout/SearchOverlay";
 import HeroStats from "./HeroStats";
 import Logo from "@/components/ui/Logo";
 import Wordmark from "@/components/layout/Wordmark";
@@ -12,6 +12,17 @@ import type { HomeFeed, LegendCardRow } from "@/lib/useHomeFeed";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
 import { useMagnetic, useSpotlight } from "@/lib/fx";
+
+/**
+ * The search overlay renders only after the hero's search pill is pressed, so
+ * its Supabase + fuzzy-search code should not sit in the home page's first
+ * batch of JavaScript. Split; the chunk arrives on first open (see the same
+ * declaration in Header).
+ */
+const SearchOverlay = dynamic(() => import("@/components/layout/SearchOverlay"), {
+  ssr: false,
+  loading: () => null,
+});
 
 export default function Hero({
   legends,
