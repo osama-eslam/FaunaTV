@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPageShell from "@/components/legal/LegalPageShell";
+import { getChromeNav } from "@/lib/chromeServer";
 import JsonLd from "@/components/seo/JsonLd";
 import EmptyNotice from "@/components/ui/EmptyNotice";
 import OceanHero, { type OceanStat } from "@/components/ocean/OceanHero";
@@ -28,6 +29,7 @@ import {
   OG_LOCALE,
   OG_LOCALE_ALTERNATE,
   resolveRouteLang,
+  SOCIAL_IMAGES,
 } from "@/lib/seo/site";
 
 /**
@@ -115,8 +117,9 @@ export async function generateMetadata({
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: SOCIAL_IMAGES,
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: SOCIAL_IMAGES },
   };
 }
 
@@ -134,7 +137,10 @@ export default async function OceanPage({
   // The feed is already `cache()`d and is needed anyway for the header and
   // footer, so passing it into the aggregator costs nothing and saves the
   // worlds/links/legends reads from happening twice on one render.
-  const feed = await getHomeFeedForHydration();
+  const [feed, chrome] = await Promise.all([
+    getHomeFeedForHydration(),
+    getChromeNav(lang),
+  ]);
   const world = await getOceanWorld(lang, feed);
 
   const tintOf = (id: string) =>
@@ -239,7 +245,7 @@ export default async function OceanPage({
     world.species.filter((species) => species.clade === clade);
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       <JsonLd data={graph} />
 
       {/*

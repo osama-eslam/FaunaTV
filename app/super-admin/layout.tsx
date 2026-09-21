@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Tajawal, Readex_Pro } from "next/font/google";
 import { LanguageProvider } from "@/lib/i18n";
-import { SITE_URL } from "@/lib/seo/site";
+import { SITE_URL, SOCIAL_IMAGES } from "@/lib/seo/site";
 import "../globals.css";
 
 const tajawal = Tajawal({
@@ -36,6 +36,17 @@ export const metadata: Metadata = {
   // path, but neither stops an admin's browser or a link from putting the URL
   // in front of a crawler. This is the part that keeps it out of an index.
   robots: { index: false, follow: false, nocache: true },
+  /**
+   * Declared, rather than left to the file convention, for the same reason the
+   * public layout declares its own: `app/opengraph-image.jpg` sits at the app
+   * root, which is ABOVE this tree's root layout and therefore has no
+   * metadataBase of its own, so the convention resolved it to
+   * `http://localhost:3000/opengraph-image.jpg` — the four warnings the build
+   * printed. Naming the images here replaces the convention's entirely, and
+   * the URLs are absolute.
+   */
+  openGraph: { images: SOCIAL_IMAGES },
+  twitter: { card: "summary_large_image", images: SOCIAL_IMAGES },
 };
 
 export default function SuperAdminLayout({ children }: { children: React.ReactNode }) {

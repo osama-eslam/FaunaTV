@@ -1,4 +1,4 @@
-import { supabase, type ContentCategoryRow } from "@/lib/supabase";
+import type { ContentCategoryRow } from "@/lib/supabase";
 import type { Language } from "@/lib/i18n/language";
 
 /**
@@ -74,11 +74,27 @@ const FALLBACK: Category[] = [
 const TTL_MS = 60_000;
 let cache: { at: number; value: Category[] } | null = null;
 
+/**
+ * The Supabase client, fetched only when a query is actually about to run.
+ *
+ * This module is imported for its pure label helpers (`categoryName`,
+ * `categoryNameBySlug`) by lib/cardProjection.ts, which every shelf card on
+ * the site goes through. A static `import { supabase }` at the top therefore
+ * pulled ~250KB of `@supabase/ssr` + `supabase-js` into the render-blocking
+ * bundle of any page that renders a card — including the homepage, whose data
+ * the server had already fetched and inlined. The two functions below are the
+ * only things here that touch the network, both are already async, and both
+ * are rare.
+ */
+async function client() {
+  return (await import("@/lib/supabase")).supabase;
+}
+
 /** Active categories, ascending by sort order. */
 export async function getCategories(): Promise<Category[]> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
 
-  const { data, error } = await supabase
+  const { data, error } = await (await client())
     .from("content_categories")
     .select(SELECT)
     .eq("is_active", true)
@@ -97,7 +113,7 @@ export async function getCategories(): Promise<Category[]> {
 
 /** Every category including retired ones — the admin panel's view. */
 export async function getAllCategories(): Promise<Category[]> {
-  const { data, error } = await supabase
+  const { data, error } = await (await client())
     .from("content_categories")
     .select(SELECT)
     .order("sort_order", { ascending: true });

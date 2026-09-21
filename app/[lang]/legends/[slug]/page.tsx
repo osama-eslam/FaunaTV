@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import LegalPageShell from "@/components/legal/LegalPageShell";
+import { getChromeNav } from "@/lib/chromeServer";
 import JsonLd from "@/components/seo/JsonLd";
 import PostBody from "@/components/blog/PostBody";
 import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
 import { articleMetadata } from "../../blog/lib/articleMetadata";
 import type { Language } from "../../blog/lib/blog";
 import { getStrings } from "@/lib/i18n/strings";
-import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
 import { buildJsonLd, getPost, getRelated, getTranslation, postGone } from "../../blog/lib/blog";
 import { legendPath, legendsIndexPath } from "../../blog/lib/knowledge";
@@ -70,9 +70,9 @@ export default async function LegendDetailPage({ params }: { params: Promise<Par
   const t = getStrings(lang).blog;
   const k = getStrings(lang).knowledge;
 
-  const [found, feed] = await Promise.all([
+  const [found, chrome] = await Promise.all([
     getPost(lang, decodeURIComponent(slug), "legend"),
-    getHomeFeedForHydration(),
+    getChromeNav(lang),
   ]);
 
   // A slug that no longer resolves is either renamed — 308 to its new URL, so
@@ -93,7 +93,7 @@ export default async function LegendDetailPage({ params }: { params: Promise<Par
     : null;
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       <JsonLd
         data={buildJsonLd(
           post,

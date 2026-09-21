@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
+import { getChromeNav } from "@/lib/chromeServer";
 import ContentPage from "@/components/layout/ContentPage";
 import EmptyNotice from "@/components/ui/EmptyNotice";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import ComparisonCard from "@/components/blog/ComparisonCard";
 import Pagination from "@/components/blog/Pagination";
 import { getStrings } from "@/lib/i18n/strings";
-import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import {
   SITE_NAME,
   clampDescription,
@@ -18,6 +18,7 @@ import {
   resolveRouteLang,
   readPageParam,
   listingPath,
+  SOCIAL_IMAGES,
 } from "@/lib/seo/site";
 import { collectionPageGraph } from "@/lib/seo/structuredData";
 import {
@@ -72,8 +73,9 @@ export async function generateMetadata({
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: SOCIAL_IMAGES,
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: SOCIAL_IMAGES },
   };
 }
 
@@ -89,7 +91,7 @@ export default async function CompareIndexPage({
   const t = getStrings(lang).knowledge;
   const page = readPageParam(query.page);
 
-  const feed = await getHomeFeedForHydration();
+  const chrome = await getChromeNav(lang);
 
   // A database hiccup costs the listing, not the whole page.
   let listing: ComparisonList | null = null;
@@ -116,7 +118,7 @@ export default async function CompareIndexPage({
   });
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       <JsonLd data={graph} />
       <ContentPage
         eyebrow={t.compareEyebrow}

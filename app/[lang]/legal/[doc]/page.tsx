@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LegalPageShell from "@/components/legal/LegalPageShell";
+import { getChromeNav } from "@/lib/chromeServer";
 import LegalDocumentScreen from "@/components/legal/LegalDocumentScreen";
 import LegalJsonLd from "@/components/seo/LegalJsonLd";
 import { getLegalDoc, legalSlugs } from "@/lib/legal/registry";
-import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { buildLegalMetadata } from "@/lib/seo/legalMetadata";
 import { LANGS, resolveRouteLang } from "@/lib/seo/site";
 
@@ -43,10 +43,10 @@ export default async function LegalDocumentPage({
   // policy that does not exist is worse than no URL at all.
   if (!doc) notFound();
 
-  const feed = await getHomeFeedForHydration();
+  const chrome = await getChromeNav(lang);
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       <LegalJsonLd doc={doc} lang={lang} />
       <LegalDocumentScreen doc={doc} lang={lang} />
     </LegalPageShell>

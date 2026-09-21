@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LegendScreen from "@/components/legend/LegendScreen";
+import { getChromeNav } from "@/lib/chromeServer";
 import LegendJsonLd from "@/components/seo/LegendJsonLd";
 import {
   getLegendForMetadata,
   getLegendPageForHydration,
-  getHomeFeedForHydration,
 } from "@/lib/seo/fetchForMetadata";
 import { buildLegendMetadata } from "@/lib/seo/legendMetadata";
 import { resolveRouteLang } from "@/lib/seo/site";
@@ -61,10 +61,10 @@ export default async function OceanLegendPage({
 }) {
   const { lang: langParam, id } = await params;
   const lang = resolveRouteLang(langParam);
-  const [data, pageData, feedData] = await Promise.all([
+  const [data, pageData, chrome] = await Promise.all([
     getLegendForMetadata(id),
     getLegendPageForHydration(id),
-    getHomeFeedForHydration(),
+    getChromeNav(lang),
   ]);
 
   // A real 404 status rather than a 200 carrying "not found" copy — see the
@@ -74,7 +74,7 @@ export default async function OceanLegendPage({
   return (
     <>
       <LegendJsonLd legend={data.legend} videos={data.videos} world={data.world} lang={lang} />
-      <LegendScreen slug={id} initialData={pageData} initialFeedData={feedData} />
+      <LegendScreen slug={id} initialData={pageData} chrome={chrome} />
     </>
   );
 }

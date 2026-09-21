@@ -8,6 +8,7 @@ import {
   languageAlternates,
   localizedPath,
   localizedUrl,
+  SOCIAL_IMAGES,
   type MetadataLang,
 } from "./site";
 
@@ -44,7 +45,8 @@ export function buildLegalMetadata(slug: string, lang: MetadataLang): Metadata {
       modifiedTime: doc.updated,
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: SOCIAL_IMAGES,
     },
-    twitter: { card: "summary_large_image", title: content.title, description },
+    twitter: { card: "summary_large_image", title: content.title, description, images: SOCIAL_IMAGES },
   };
 }

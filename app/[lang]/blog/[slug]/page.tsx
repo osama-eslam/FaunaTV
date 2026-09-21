@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ReactMarkdown from "react-markdown";
+import { getChromeNav } from "@/lib/chromeServer";
 import remarkGfm from "remark-gfm";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import JsonLd from "@/components/seo/JsonLd";
@@ -10,7 +11,6 @@ import { remarkHeadingId } from "@/components/blog/postMarkdown";
 import { articleMetadata } from "../lib/articleMetadata";
 import type { Language } from "../lib/blog";
 import { getStrings } from "@/lib/i18n/strings";
-import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
 import {
   articlePath,
@@ -81,9 +81,9 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).blog;
 
-  const [found, feed] = await Promise.all([
+  const [found, chrome] = await Promise.all([
     getPost(lang, decodeURIComponent(slug)),
-    getHomeFeedForHydration(),
+    getChromeNav(lang),
   ]);
 
   // A slug that no longer resolves is either renamed — 308 to its new URL, so
@@ -104,7 +104,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
     : null;
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       {/*
         One graph: BlogPosting, plus FAQPage only when the article actually has
         a FAQ. An empty FAQPage node is a structured-data error, not a neutral

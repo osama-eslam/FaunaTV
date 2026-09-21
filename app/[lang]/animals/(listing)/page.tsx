@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ContentPage from "@/components/layout/ContentPage";
+import { getChromeNav } from "@/lib/chromeServer";
 import EmptyNotice from "@/components/ui/EmptyNotice";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import JsonLd from "@/components/seo/JsonLd";
@@ -7,7 +8,6 @@ import AnimalCard from "@/components/blog/AnimalCard";
 import Pagination from "@/components/blog/Pagination";
 import Link from "@/components/ui/Link";
 import { getStrings } from "@/lib/i18n/strings";
-import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import {
   SITE_NAME,
   clampDescription,
@@ -20,6 +20,7 @@ import {
   readPageParam,
   readStringParam,
   listingPath,
+  SOCIAL_IMAGES,
 } from "@/lib/seo/site";
 import { collectionPageGraph } from "@/lib/seo/structuredData";
 import {
@@ -87,8 +88,9 @@ export async function generateMetadata({
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: SOCIAL_IMAGES,
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: SOCIAL_IMAGES },
   };
 }
 
@@ -105,7 +107,7 @@ export default async function AnimalsIndexPage({
   const page = readPageParam(query.page);
   const group = readStringParam(query.group);
 
-  const feed = await getHomeFeedForHydration();
+  const chrome = await getChromeNav(lang);
 
   // A database hiccup costs the listing, not the whole page — the header,
   // footer and every internal link out of here still render.
@@ -141,7 +143,7 @@ export default async function AnimalsIndexPage({
   });
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       <JsonLd data={graph} />
       <ContentPage
         eyebrow={t.animalsEyebrow}

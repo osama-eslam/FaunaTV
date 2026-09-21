@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import LegalPageShell from "@/components/legal/LegalPageShell";
+import { getChromeNav } from "@/lib/chromeServer";
 import LegalContactPanel from "@/components/legal/LegalContactPanel";
 import JsonLd from "@/components/seo/JsonLd";
 import { ClockIcon, MailIcon, MapPinIcon } from "@/components/ui/Icon";
 import { getStrings } from "@/lib/i18n/strings";
 import { CONTACT, LEGAL_EMAILS, operatorName } from "@/lib/legal/entity";
-import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
 import {
   SITE_NAME,
@@ -17,6 +17,7 @@ import {
   localizedPath,
   localizedUrl,
   resolveRouteLang,
+  SOCIAL_IMAGES,
 } from "@/lib/seo/site";
 
 /**
@@ -62,8 +63,9 @@ export async function generateMetadata({
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: SOCIAL_IMAGES,
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: SOCIAL_IMAGES },
   };
 }
 
@@ -74,7 +76,7 @@ export default async function ContactPage({
 }) {
   const lang = resolveRouteLang((await params).lang);
   const t = getStrings(lang);
-  const feed = await getHomeFeedForHydration();
+  const chrome = await getChromeNav(lang);
 
   /**
    * A ContactPage carrying a real ContactPoint and PostalAddress.
@@ -155,7 +157,7 @@ export default async function ContactPage({
   ];
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       <JsonLd data={contactSchema} />
 
       <main className="relative z-10 flex-1">

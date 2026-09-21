@@ -17,7 +17,7 @@ import {
   XIcon,
 } from "@/components/ui/Icon";
 import ConsentPreferencesButton from "@/components/consent/ConsentPreferencesButton";
-import { getSiteSections, legendHref, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";
+import type { ChromeNav } from "@/lib/chrome";
 import { useLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
 
@@ -55,20 +55,12 @@ const SECTION_LINKS: Array<{
  * visitor lands. Every link is still derived from the live feed — nothing
  * here points at a section, world or legend that does not actually exist.
  */
-export default function Footer({
-  legends,
-  feed,
-}: {
-  legends: LegendCardRow[];
-  feed: HomeFeed;
-}) {
+export default function Footer({ chrome }: { chrome: ChromeNav }) {
   const revealRef = useReveal<HTMLDivElement>();
   const t = useT();
   const { lang } = useLanguage();
 
-  const sections = getSiteSections(feed, lang);
-  const topLegends = legends.filter((legend) => legend.is_featured).slice(0, 6);
-  const worlds = feed.categoryBanners;
+  const { sections, topLegends, worlds } = chrome;
 
   return (
     <footer className="relative overflow-hidden bg-gradient-to-b from-black/30 via-black/75 to-black backdrop-blur-sm">
@@ -225,7 +217,7 @@ export default function Footer({
                   {topLegends.map((legend) => (
                     <li key={legend.id}>
                       <Link
-                        href={legendHref(legend)}
+                        href={legend.href}
                         className="text-sm text-neutral-400 transition-colors duration-300 hover:text-accent-gold"
                       >
                         {legend.name}

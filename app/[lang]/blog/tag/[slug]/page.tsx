@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import EmptyNotice from "@/components/ui/EmptyNotice";
+import { getChromeNav } from "@/lib/chromeServer";
 import ContentPage from "@/components/layout/ContentPage";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import PostCard from "@/components/blog/PostCard";
 import Pagination from "@/components/blog/Pagination";
 import Link from "@/components/ui/Link";
 import { getStrings } from "@/lib/i18n/strings";
-import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import {
   SITE_NAME,
   clampDescription,
@@ -19,6 +19,7 @@ import {
   resolveRouteLang,
   readPageParam,
   listingPath,
+  SOCIAL_IMAGES,
 } from "@/lib/seo/site";
 import {
   blogBasePath,
@@ -82,8 +83,9 @@ export async function generateMetadata({
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: SOCIAL_IMAGES,
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: SOCIAL_IMAGES },
   };
 }
 
@@ -99,7 +101,7 @@ export default async function BlogTagPage({
   const t = getStrings(lang).blog;
   const page = readPageParam(query.page);
 
-  const feed = await getHomeFeedForHydration();
+  const chrome = await getChromeNav(lang);
 
   let listing: PostList | null = null;
   let name = slug;
@@ -121,7 +123,7 @@ export default async function BlogTagPage({
   const posts = listing?.posts ?? [];
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       {/* The archive is a collection of articles under one tag, and its
           breadcrumb runs Home → Blog → tag rather than stopping at Home. */}
       <JsonLd

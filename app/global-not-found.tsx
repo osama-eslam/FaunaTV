@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getStrings } from "@/lib/i18n/strings";
-import { SITE_NAME } from "@/lib/seo/site";
+import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import { FONT_VARIABLES } from "@/lib/fonts";
 import NotFoundScene from "@/components/layout/NotFoundScene";
 import "./globals.css";
@@ -27,6 +27,13 @@ import "./globals.css";
  */
 
 export const metadata: Metadata = {
+  // This file brings its own <html> and inherits nothing from
+  // app/[lang]/layout.tsx — including its metadataBase. Without it the
+  // app/opengraph-image.jpg and app/twitter-image.jpg picked up by the file
+  // convention resolve against http://localhost:3000, which is both what the
+  // build warned about and what a 404 shared on social media would have
+  // pointed at.
+  metadataBase: new URL(SITE_URL),
   title: { absolute: `${getStrings("ar").notFound.title} | ${SITE_NAME.ar}` },
   robots: { index: false, follow: true },
 };

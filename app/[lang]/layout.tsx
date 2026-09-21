@@ -24,6 +24,7 @@ import {
   LANGS,
   resolveRouteLang,
   localizedUrl,
+  DEFAULT_SOCIAL_IMAGE,
 } from "@/lib/seo/site";
 import "../globals.css";
 
@@ -91,12 +92,17 @@ export async function generateMetadata({
       follow: true,
       googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
     },
-    // Icons (favicon, tab icon, apple touch icon) and the OG/Twitter preview
-    // images are all picked up automatically from app/icon.png,
-    // app/apple-icon.png, app/opengraph-image.jpg and app/twitter-image.jpg
-    // via Next.js's file-based Metadata API. No app/favicon.ico on purpose:
-    // Next only allows a literal .ico there, and a stale one used to shadow
-    // the real icon.png in Chrome's tab.
+    // Icons (favicon, tab icon, apple touch icon) are picked up automatically
+    // from app/icon.png and app/apple-icon.png via Next.js's file-based
+    // Metadata API. No app/favicon.ico on purpose: Next only allows a literal
+    // .ico there, and a stale one used to shadow the real icon.png in
+    // Chrome's tab.
+    //
+    // The OG/Twitter preview images are NOT left to the convention, and this
+    // comment used to claim they were. Next merges metadata shallowly, so the
+    // `openGraph` object declared below replaces the convention's entirely —
+    // and the site shipped for months with no `og:image` on any page that did
+    // not name artwork of its own. See DEFAULT_SOCIAL_IMAGE in lib/seo/site.
     openGraph: {
       title,
       description,
@@ -105,8 +111,14 @@ export async function generateMetadata({
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: [{ url: DEFAULT_SOCIAL_IMAGE.url, width: 1200, height: 630, alt: title }],
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [DEFAULT_SOCIAL_IMAGE.url],
+    },
   };
 }
 

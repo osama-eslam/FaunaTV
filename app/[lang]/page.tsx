@@ -13,6 +13,7 @@ import {
   localizedPath,
   localizedUrl,
   resolveRouteLang,
+  SOCIAL_IMAGES,
 } from "@/lib/seo/site";
 
 export async function generateMetadata({
@@ -38,8 +39,9 @@ export async function generateMetadata({
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: SOCIAL_IMAGES,
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: SOCIAL_IMAGES },
   };
 }
 

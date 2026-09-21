@@ -8,7 +8,7 @@ import { ArrowIcon } from "@/components/ui/Icon";
 import { LuxeCloseIcon, LuxeSearchIcon } from "@/components/ui/LuxeIcons";
 import Logo from "@/components/ui/Logo";
 import Wordmark from "./Wordmark";
-import { legendHref, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";
+import { legendHref, useHomeFeed, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";
 import { supabase } from "@/lib/supabase";
 import { humanizeSlug, matchScore, type WeightedField } from "@/lib/searchMatch";
 import { useLanguage, type Language } from "@/lib/i18n/language";
@@ -244,15 +244,19 @@ const THUMB: Record<ResultType, string> = {
   video: "h-[50px] w-[88px] rounded-lg",
 };
 
-export default function SearchOverlay({
-  legends,
-  feed,
-  onClose,
-}: {
-  legends: LegendCardRow[];
-  feed: HomeFeed;
-  onClose: () => void;
-}) {
+/**
+ * Takes no catalogue props any more.
+ *
+ * It used to receive `legends` and `feed` from Header, which meant every page
+ * on the site had to carry the whole feed across the server/client boundary
+ * for an overlay that most visits never open — see lib/chrome.ts. The hook it
+ * calls instead is the same one the homepage uses, with the same module-level
+ * and sessionStorage cache behind it, so on a screen that already loaded the
+ * feed this resolves instantly and without a request; anywhere else it is one
+ * fetch, made when the reader actually presses search.
+ */
+export default function SearchOverlay({ onClose }: { onClose: () => void }) {
+  const { status, legends, feed } = useHomeFeed();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [timelineTitles, setTimelineTitles] = useState<Map<string, TimelineTitleRow[]>>(new Map());
@@ -493,6 +497,32 @@ export default function SearchOverlay({
               </div>
             ))}
           </div>
+        ) : status === "loading" ? (
+          /*
+            The catalogue is still arriving.
+
+            Only reachable now that this overlay fetches its own data instead
+            of being handed it by Header (see the note on the component). On
+            any screen that already holds the feed it resolves from the tab's
+            cache within the same tick and this never paints; it is the first
+            search opened on a legal page, an article or a listing that waits.
+            Without this branch that wait rendered "no results for …", which is
+            a wrong answer rather than a slow one.
+          */
+          <ul className="mt-5 grid gap-2 sm:grid-cols-2" aria-busy="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <li
+                key={i}
+                className="flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-2.5 pe-4"
+              >
+                <span className={`skeleton shrink-0 ${THUMB.legend}`} />
+                <span className="min-w-0 flex-1">
+                  <span className="skeleton block h-3.5 w-2/5 rounded-md" />
+                  <span className="skeleton mt-2 block h-3 w-3/5 rounded-md" />
+                </span>
+              </li>
+            ))}
+          </ul>
         ) : (
           <div className="glass-luxe mt-6 flex flex-col items-center rounded-3xl px-6 py-12 text-center">
             <span className="icon-orb mb-4">

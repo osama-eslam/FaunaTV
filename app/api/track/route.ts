@@ -55,6 +55,17 @@ type TrackBody = {
   type?: string;
   path?: string;
   session_id?: string;
+  /**
+   * "There is a session cookie on this browser — go and check it."
+   *
+   * Replaces the old `user_id`, which was never used as an id: the handler
+   * already refused to trust it and re-resolved the caller from the cookie,
+   * so the only information it ever carried was whether to bother. Saying
+   * that as a boolean lets the client answer it without loading supabase-js
+   * (see lib/auth/sessionCookie.ts). `user_id` is still accepted so a page
+   * served from cache before this change keeps being attributed correctly.
+   */
+  authenticated?: boolean;
   user_id?: string | null;
   referrer?: string | null;
   device_type?: string;
@@ -124,7 +135,7 @@ export async function POST(request: Request) {
   const supabase = await createSupabaseReadOnlyServerClient();
 
   let userId: string | null = null;
-  if (typeof body.user_id === "string" && body.user_id.length > 0) {
+  if (body.authenticated === true || (typeof body.user_id === "string" && body.user_id.length > 0)) {
     const {
       data: { user },
     } = await supabase.auth.getUser();

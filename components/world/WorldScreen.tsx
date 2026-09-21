@@ -12,18 +12,20 @@ import LuxeTitle from "@/components/ui/LuxeTitle";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { LinkButton } from "@/components/ui/Button";
 import { ChevronIcon } from "@/components/ui/Icon";
-import { useHomeFeed, type HomeFeed, type LegendCardRow, type RawFeed } from "@/lib/useHomeFeed";
+import { useHomeFeed, type RawFeed } from "@/lib/useHomeFeed";
 import { useGridReveal, useParallax, useReveal } from "@/lib/motionPresets";
 import { getWorldPresentationStats, getWorldTheme } from "@/lib/worldTheme";
 import { useLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
+import { useChromeNav } from "@/lib/useChromeNav";
+import type { ChromeNav } from "@/lib/chrome";
 
-type NavData = { legends: LegendCardRow[]; feed: HomeFeed };
+type NavData = { chrome: ChromeNav };
 
 function LoadingSkeleton({ nav }: { nav: NavData }) {
   return (
     <div className="min-h-screen bg-background" aria-busy="true">
-      <Header legends={nav.legends} feed={nav.feed} />
+      <Header chrome={nav.chrome} />
       <div className="relative h-[58vh] min-h-[420px] w-full overflow-hidden lg:h-[64vh]">
         <div className="skeleton h-full w-full" />
       </div>
@@ -45,7 +47,7 @@ function NotFoundScreen({ nav }: { nav: NavData }) {
   const t = useT();
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-      <Header legends={nav.legends} feed={nav.feed} />
+      <Header chrome={nav.chrome} />
       <h1 className="font-heading text-3xl font-black text-foreground">{t.worldPage.notFoundTitle}</h1>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-neutral-400">
         {t.worldPage.notFoundMessage}
@@ -73,7 +75,8 @@ export default function WorldScreen({
   initialFeedData?: RawFeed;
 }) {
   const { status, legends, feed } = useHomeFeed(initialFeedData);
-  const nav: NavData = { legends, feed };
+  const chrome = useChromeNav(feed, legends);
+  const nav: NavData = { chrome };
   const { lang } = useLanguage();
   const t = useT();
 
@@ -102,7 +105,7 @@ export default function WorldScreen({
 
   return (
     <div className="relative min-h-screen">
-      <Header legends={legends} feed={feed} />
+      <Header chrome={chrome} />
 
       <section ref={heroRef} className="reveal relative overflow-hidden">
         <div ref={parallaxRef} className="absolute inset-0" aria-hidden="true">
@@ -203,7 +206,7 @@ export default function WorldScreen({
         </div>
       </section>
 
-      <Footer legends={legends} feed={feed} />
+      <Footer chrome={chrome} />
     </div>
   );
 }

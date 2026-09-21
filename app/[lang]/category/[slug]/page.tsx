@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryScreen from "@/components/category/CategoryScreen";
+import { getChromeNav } from "@/lib/chromeServer";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import OceanArchiveScreen from "@/components/ocean/OceanArchiveScreen";
 import JsonLd from "@/components/seo/JsonLd";
@@ -22,6 +23,7 @@ import {
   localizedUrl,
   describe,
   resolveRouteLang,
+  SOCIAL_IMAGES,
 } from "@/lib/seo/site";
 
 /**
@@ -118,8 +120,9 @@ export async function generateMetadata({
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: SOCIAL_IMAGES,
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: SOCIAL_IMAGES },
   };
 }
 
@@ -159,9 +162,13 @@ export default async function CategoryPage({
    * created in the admin panel tomorrow still needs no deploy.
    */
   if (category.slug === OCEAN_CATEGORY_SLUG) {
-    // Needed anyway for the header and footer, and `cache()`d, so handing it
-    // to the aggregator saves the worlds/links reads from running twice.
-    const feed = await getHomeFeedForHydration();
+    // `cache()`d and shared: `getChromeNav()` reads the same fetch, so the
+    // ocean aggregator and the site chrome cost one set of queries between
+    // them, not two.
+    const [feed, chrome] = await Promise.all([
+      getHomeFeedForHydration(),
+      getChromeNav(lang),
+    ]);
     const world = await getOceanWorld(lang, feed, {
       // A dedicated section page can carry more of each kind than a band on
       // the descent does — this is the page a reader came to the sea for.
@@ -211,7 +218,7 @@ export default async function CategoryPage({
     });
 
     return (
-      <LegalPageShell initialFeedData={feed}>
+      <LegalPageShell chrome={chrome}>
         <JsonLd data={oceanJsonLd} />
         <OceanArchiveScreen
           name={name}

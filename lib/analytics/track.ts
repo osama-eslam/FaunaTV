@@ -1,6 +1,6 @@
 "use client";
 
-import { supabase } from "@/lib/supabase";
+import { hasAuthCookie } from "@/lib/auth/sessionCookie";
 
 const SESSION_KEY = "wl:analytics:session";
 
@@ -85,15 +85,25 @@ function resolveSource(referrer: string): string {
 
 type EventType = "pageview" | "search" | "vital" | "error" | "security";
 
-async function send(type: EventType, path: string | undefined, metadata: Record<string, unknown>) {
+/**
+ * No longer `async`, and no longer reads the Supabase session.
+ *
+ * It used to `await supabase.auth.getSession()` purely to put a user id in the
+ * body — which the endpoint then threw away, because trusting a caller's
+ * claim about whose account an event belongs to is exactly the hole it was
+ * written to avoid. It re-resolves the user from the session cookie itself.
+ * All the client ever had to say is "there is a session here, go and check",
+ * and `hasAuthCookie()` says that without a 246KB dependency or an await on
+ * the critical path of every pageview.
+ */
+function send(type: EventType, path: string | undefined, metadata: Record<string, unknown>) {
   if (typeof window === "undefined") return;
-  const { data } = await supabase.auth.getSession();
   const body = JSON.stringify({
     type,
     path,
     metadata,
     session_id: getSessionId(),
-    user_id: data.session?.user?.id ?? null,
+    authenticated: hasAuthCookie(),
     referrer: document.referrer || null,
     ...getDeviceInfo(),
   });
@@ -112,21 +122,21 @@ async function send(type: EventType, path: string | undefined, metadata: Record<
 }
 
 export function trackPageview(path: string) {
-  void send("pageview", path, { source: resolveSource(document.referrer) });
+  send("pageview", path, { source: resolveSource(document.referrer) });
 }
 
 export function trackSearch(query: string, resultsCount: number) {
-  void send("search", window.location.pathname, { query, resultsCount, lang: navigator.language });
+  send("search", window.location.pathname, { query, resultsCount, lang: navigator.language });
 }
 
 export function trackVital(name: string, value: number) {
-  void send("vital", window.location.pathname, { name, value });
+  send("vital", window.location.pathname, { name, value });
 }
 
 export function trackError(message: string, stack?: string, severity: "error" | "warning" = "error") {
-  void send("error", window.location.pathname, { message, stack, severity });
+  send("error", window.location.pathname, { message, stack, severity });
 }
 
 export function trackSecurityEvent(subtype: string, metadata: Record<string, unknown> = {}) {
-  void send("security", window.location.pathname, { subtype, ...metadata });
+  send("security", window.location.pathname, { subtype, ...metadata });
 }

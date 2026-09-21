@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import LegalPageShell from "@/components/legal/LegalPageShell";
+import { getChromeNav } from "@/lib/chromeServer";
 import JsonLd from "@/components/seo/JsonLd";
 import PostBody from "@/components/blog/PostBody";
 import { articleMetadata } from "../../blog/lib/articleMetadata";
 import type { Language } from "../../blog/lib/blog";
 import { getStrings } from "@/lib/i18n/strings";
-import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
 import { buildJsonLd, getPost, getRelated, getTranslation, postGone } from "../../blog/lib/blog";
 import { extinctPath, extinctIndexPath } from "../../blog/lib/knowledge";
@@ -69,9 +69,9 @@ export default async function ExtinctDetailPage({ params }: { params: Promise<Pa
   const t = getStrings(lang).blog;
   const k = getStrings(lang).knowledge;
 
-  const [found, feed] = await Promise.all([
+  const [found, chrome] = await Promise.all([
     getPost(lang, decodeURIComponent(slug), "extinct"),
-    getHomeFeedForHydration(),
+    getChromeNav(lang),
   ]);
 
   const post = found ?? (await postGone(lang, "extinct", decodeURIComponent(slug)));
@@ -88,7 +88,7 @@ export default async function ExtinctDetailPage({ params }: { params: Promise<Pa
     : null;
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       <JsonLd
         data={buildJsonLd(
           post,

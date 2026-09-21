@@ -8,8 +8,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import Wordmark from "./Wordmark";
 import Logo from "@/components/ui/Logo";
 import { LuxeCloseIcon, LuxeMenuIcon, LuxeSearchIcon, LuxeUserIcon } from "@/components/ui/LuxeIcons";
-import { getSiteSections, type HomeFeed, type LegendCardRow } from "@/lib/useHomeFeed";
-import { useLanguage } from "@/lib/i18n/language";
+import type { ChromeNav } from "@/lib/chrome";
 import { useT } from "@/lib/i18n/useT";
 import { useAuth } from "@/lib/auth/useAuth";
 
@@ -33,22 +32,15 @@ type NavItem = { id: string; title: string };
  * a tinted glass bar once the page scrolls, with the same easing curve used
  * everywhere else on the platform.
  */
-export default function Header({
-  legends,
-  feed,
-}: {
-  legends: LegendCardRow[];
-  feed: HomeFeed;
-}) {
+export default function Header({ chrome }: { chrome: ChromeNav }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const t = useT();
-  const { lang } = useLanguage();
   const { user } = useAuth();
 
-  const sections: NavItem[] = getSiteSections(feed, lang);
+  const sections: NavItem[] = chrome.sections;
 
   // Close the mobile panel on navigation. Adjusted during render (the
   // React-recommended way to reset state on a prop change) rather than in an
@@ -186,7 +178,7 @@ export default function Header({
       />
 
       {searchOpen && (
-        <SearchOverlay legends={legends} feed={feed} onClose={() => setSearchOpen(false)} />
+        <SearchOverlay onClose={() => setSearchOpen(false)} />
       )}
     </>
   );

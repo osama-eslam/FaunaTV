@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { RefreshIcon } from "@/components/ui/Icon";
 import { useLegendData, type LegendPageData, type RawLegendData } from "@/lib/useLegendData";
-import { useHomeFeed, type HomeFeed, type LegendCardRow, type RawFeed } from "@/lib/useHomeFeed";
 import { videoSourceUrl, videoThumbnail } from "@/lib/videoSource";
 import { BRAND_ACCENT } from "@/lib/constants";
 import Header from "@/components/layout/Header";
@@ -19,18 +18,19 @@ import LegendTimeline from "./LegendTimeline";
 import LegendVideoTheatre from "./LegendVideoTheatre";
 import { useT } from "@/lib/i18n/useT";
 import { useTrackLegendView } from "@/lib/auth/useTrackActivity";
+import type { ChromeNav } from "@/lib/chrome";
 
 const LegendRelated = dynamic(() => import("./LegendRelated"), {
   loading: () => <div className="py-16 md:py-24" aria-busy="true" />,
   ssr: true,
 });
 
-type NavData = { legends: LegendCardRow[]; feed: HomeFeed };
+type NavData = { chrome: ChromeNav };
 
 function LoadingSkeleton({ nav }: { nav: NavData }) {
   return (
     <div className="min-h-screen bg-background" aria-busy="true">
-      <Header legends={nav.legends} feed={nav.feed} />
+      <Header chrome={nav.chrome} />
       <div className="relative h-[85vh] min-h-[560px] w-full overflow-hidden">
         <div className="skeleton h-full w-full" />
         <div className="absolute inset-x-0 bottom-0 p-8 md:p-14">
@@ -62,7 +62,7 @@ function StatusScreen({
   const t = useT();
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-      <Header legends={nav.legends} feed={nav.feed} />
+      <Header chrome={nav.chrome} />
       <h1 className="font-heading text-3xl font-black text-foreground">{title}</h1>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-neutral-400">{message}</p>
       <div className="mt-8 flex items-center gap-3">
@@ -125,13 +125,13 @@ function LegendContent({
   const { legend, videos, chapters, timeline, related } = data;
   useTrackLegendView(legend.id);
   const worldBanner = legend.sub_category
-    ? nav.feed.categoryBanners.find((banner) => banner.title === legend.sub_category)
+    ? nav.chrome.worlds.find((world) => world.title === legend.sub_category)
     : undefined;
 
   return (
     <div className="relative min-h-screen">
       <PageAmbient />
-      <Header legends={nav.legends} feed={nav.feed} />
+      <Header chrome={nav.chrome} />
 
       <div className="relative">
         <Breadcrumbs
@@ -170,7 +170,7 @@ function LegendContent({
       </Suspense>
 
       <div className="relative">
-        <Footer legends={nav.legends} feed={nav.feed} />
+        <Footer chrome={nav.chrome} />
       </div>
     </div>
   );
@@ -179,40 +179,27 @@ function LegendContent({
 export default function LegendScreen({
   slug,
   initialData,
-  initialFeedData,
+  chrome,
 }: {
   slug: string;
   /** Complete server-fetched page payload — see lib/seo/fetchForMetadata.ts. */
   initialData?: RawLegendData;
   /**
-   * The nav feed the server already fetched. Typed as the hook's own `RawFeed`
-   * rather than a hand-copied subset — `getHomeFeedForHydration()` returns
-   * exactly that shape, and the narrower local type was silently dropping
-   * `categories`.
+   * The header/footer links, already derived on the server.
+   *
+   * This used to be the whole `RawFeed` so that the hook could re-derive the
+   * nav in the browser. Nothing on a legend page reads the feed except its
+   * chrome and the one world link below, so the entire catalogue was crossing
+   * the boundary — on the site's highest-traffic page type — to produce three
+   * short lists. `getChromeNav()` produces them once, server-side, from the
+   * same `cache()`d fetch and the same `buildFeed()` derivation.
    */
-  initialFeedData?: RawFeed;
+  chrome: ChromeNav;
 }) {
   const { state, retry } = useLegendData(slug, initialData);
-
-  /*
-    `initialFeedData` is passed INTO the hook now.
-
-    It used to be called as bare `useHomeFeed()` while the server's copy was
-    used separately in the ternary below. So every legend page view fired six
-    Supabase requests for a feed it then threw away — on the site's
-    highest-traffic page type, competing with the legend's own data on the
-    same connection pool. Handing the hook the server copy skips the fetch
-    entirely (see the guard in lib/useHomeFeed.ts) and returns the same values
-    the ternary was computing by hand.
-
-    Dropping the hand-rolled `buildFeed(...)` also fixes a real divergence: it
-    omitted `categories`, so which sections counted as premium-by-default was
-    decided differently here than on the homepage.
-  */
-  const { legends, feed } = useHomeFeed(initialFeedData);
   const t = useT();
 
-  const nav: NavData = { legends, feed };
+  const nav: NavData = { chrome };
 
   if (state.status === "loading") return <LoadingSkeleton nav={nav} />;
   if (state.status === "error")

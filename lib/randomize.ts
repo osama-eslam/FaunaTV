@@ -1,58 +1,21 @@
-import { useSyncExternalStore } from "react";
-
 /**
- * Session-stable seeded randomization — every visit (new tab/session) sees a
- * slightly different order, but re-renders and re-navigations within the
- * same tab never reshuffle, since the seed lives in sessionStorage for the
- * lifetime of that tab.
+ * Seeded, deterministic shuffling — the pure half.
  *
- * The seed is read through `useSessionSeed()` and passed in explicitly. The
- * shuffles used to read it themselves, which gave the server seed 1 and the
- * browser a random one: every shelf hydrated in a different order than the
- * server had rendered, React discarded the server HTML, and the whole page
- * was rebuilt on the client — a hydration error on every visit, and a long
- * main-thread stall on a phone.
+ * The seed itself is read through `useSessionSeed()` (lib/useSessionSeed.ts)
+ * and passed in explicitly. The shuffles used to read it themselves, which
+ * gave the server seed 1 and the browser a random one: every shelf hydrated
+ * in a different order than the server had rendered, React discarded the
+ * server HTML, and the whole page was rebuilt on the client — a hydration
+ * error on every visit, and a long main-thread stall on a phone.
+ *
+ * `useSessionSeed` used to live here too, and its `useSyncExternalStore`
+ * import made this whole module unreachable from a Server Component — which
+ * matters now that the feed derivation runs on the server (lib/feed/build.ts
+ * imports the shuffles below).
  */
-
-const SEED_KEY = "wl:seed";
 
 /** What the server renders with, and what the client hydrates with. */
-const SERVER_SEED = 1;
-
-let cachedSeed: number | null = null;
-
-function getSessionSeed(): number {
-  if (cachedSeed !== null) return cachedSeed;
-  try {
-    const stored = window.sessionStorage.getItem(SEED_KEY);
-    if (stored) {
-      cachedSeed = Number(stored);
-      return cachedSeed;
-    }
-  } catch {
-    // sessionStorage unavailable (private browsing, etc.) — fall through.
-  }
-  const fresh = Math.floor(Math.random() * 2 ** 31);
-  cachedSeed = fresh;
-  try {
-    window.sessionStorage.setItem(SEED_KEY, String(fresh));
-  } catch {
-    // Best-effort persistence only.
-  }
-  return fresh;
-}
-
-const subscribeNever = () => () => {};
-
-/**
- * The shuffle seed for this render. React uses SERVER_SEED on the server and
- * while hydrating, so the first client render matches the HTML exactly, then
- * re-renders once with the tab's own seed. Mounts after hydration (client
- * navigations) get the tab's seed straight away.
- */
-export function useSessionSeed(): number {
-  return useSyncExternalStore(subscribeNever, getSessionSeed, () => SERVER_SEED);
-}
+export const SERVER_SEED = 1;
 
 /** Deterministic PRNG (mulberry32) — same seed always produces the same sequence. */
 function mulberry32(seed: number): () => number {

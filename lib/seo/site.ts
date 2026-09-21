@@ -310,6 +310,36 @@ export interface SocialImage {
 }
 
 /**
+ * The fallback preview image for a page that names none of its own.
+ *
+ * `app/opengraph-image.jpg` and `app/twitter-image.jpg` are picked up by the
+ * Next.js file convention and served at these paths — but ONLY onto pages
+ * that do not declare an `openGraph`/`twitter` object of their own, because
+ * the merge is shallow (see the note below). Every public page here declares
+ * one, so in practice the convention reached none of them: the home page, the
+ * listings, the legal documents and the about/contact pages were all shared
+ * on WhatsApp, Facebook and X with no preview image at all.
+ *
+ * Naming the file explicitly is what puts it back. A page with real artwork
+ * of its own — a legend, an article, an animal — still overrides it.
+ */
+export const DEFAULT_SOCIAL_IMAGE: SocialImage = {
+  url: `${SITE_URL}/opengraph-image.jpg`,
+  alt: null,
+};
+
+/**
+ * The same image in the shape Next's `openGraph.images` / `twitter.images`
+ * take, for the pages that build their metadata object inline rather than
+ * through the two helpers below. The dimensions are the file's own (1200x630)
+ * and are worth stating: a scraper that is told them can lay the card out
+ * before it has finished downloading the picture.
+ */
+export const SOCIAL_IMAGES = [
+  { url: DEFAULT_SOCIAL_IMAGE.url, width: 1200, height: 630 },
+];
+
+/**
  * The Open Graph block for any page, with the four fields that are NOT
  * optional for a bilingual site and were missing from most of the site.
  *
@@ -343,7 +373,8 @@ export function openGraphFor(options: {
   publishedTime?: string | null;
   modifiedTime?: string | null;
 }) {
-  const images = (options.images ?? []).filter((image) => Boolean(image?.url));
+  const named = (options.images ?? []).filter((image) => Boolean(image?.url));
+  const images = named.length ? named : [DEFAULT_SOCIAL_IMAGE];
 
   return {
     title: options.title,
@@ -373,7 +404,8 @@ export function twitterFor(options: {
   description: string;
   images?: SocialImage[] | null;
 }) {
-  const images = (options.images ?? []).filter((image) => Boolean(image?.url));
+  const named = (options.images ?? []).filter((image) => Boolean(image?.url));
+  const images = named.length ? named : [DEFAULT_SOCIAL_IMAGE];
 
   return {
     card: "summary_large_image" as const,

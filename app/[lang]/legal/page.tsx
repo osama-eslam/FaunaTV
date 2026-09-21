@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPageShell from "@/components/legal/LegalPageShell";
+import { getChromeNav } from "@/lib/chromeServer";
 import LegalDirectory, { type DirectoryGroup } from "@/components/legal/LegalDirectory";
 import LegalContactPanel from "@/components/legal/LegalContactPanel";
 import JsonLd from "@/components/seo/JsonLd";
@@ -13,7 +14,6 @@ import {
   legalPath,
 } from "@/lib/legal/registry";
 import { formatLegalDate } from "@/lib/legal/entity";
-import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import {
   SITE_NAME,
   OG_LOCALE,
@@ -23,6 +23,7 @@ import {
   localizedPath,
   localizedUrl,
   resolveRouteLang,
+  SOCIAL_IMAGES,
 } from "@/lib/seo/site";
 import { ClockIcon } from "@/components/ui/Icon";
 
@@ -51,8 +52,9 @@ export async function generateMetadata({
       type: "website",
       locale: OG_LOCALE[lang],
       alternateLocale: OG_LOCALE_ALTERNATE[lang],
+      images: SOCIAL_IMAGES,
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: SOCIAL_IMAGES },
   };
 }
 
@@ -63,7 +65,7 @@ export default async function LegalHubPage({
 }) {
   const lang = resolveRouteLang((await params).lang);
   const t = getStrings(lang);
-  const feed = await getHomeFeedForHydration();
+  const chrome = await getChromeNav(lang);
   const updated = latestUpdate();
 
   const groups: DirectoryGroup[] = GROUP_ORDER.map((group) => ({
@@ -97,7 +99,7 @@ export default async function LegalHubPage({
   };
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       <JsonLd data={collection} />
 
       <main className="relative z-10 flex-1">

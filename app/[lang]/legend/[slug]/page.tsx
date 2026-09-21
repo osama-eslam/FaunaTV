@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LegendScreen from "@/components/legend/LegendScreen";
+import { getChromeNav } from "@/lib/chromeServer";
 import LegendJsonLd from "@/components/seo/LegendJsonLd";
 import {
   getLegendForMetadata,
   getLegendPageForHydration,
-  getHomeFeedForHydration,
 } from "@/lib/seo/fetchForMetadata";
 import { buildLegendMetadata } from "@/lib/seo/legendMetadata";
 import { resolveRouteLang } from "@/lib/seo/site";
@@ -56,10 +56,10 @@ export default async function LegendPage({
 }) {
   const { lang: langParam, slug } = await params;
   const lang = resolveRouteLang(langParam);
-  const [data, pageData, feedData] = await Promise.all([
+  const [data, pageData, chrome] = await Promise.all([
     getLegendForMetadata(slug),
     getLegendPageForHydration(slug),
-    getHomeFeedForHydration(),
+    getChromeNav(lang),
   ]);
 
   // Belt-and-braces with the layout's guard: a real 404 status, never a 200
@@ -70,7 +70,7 @@ export default async function LegendPage({
   return (
     <>
       <LegendJsonLd legend={data.legend} videos={data.videos} world={data.world} lang={lang} />
-      <LegendScreen slug={slug} initialData={pageData} initialFeedData={feedData} />
+      <LegendScreen slug={slug} initialData={pageData} chrome={chrome} />
     </>
   );
 }

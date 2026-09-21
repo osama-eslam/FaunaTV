@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import {
-  supabase,
-  type LegendRow,
-  type LegendVideoRow,
-  type StoryChapterRow,
-  type TimelineRow,
+import type {
+  LegendRow,
+  LegendVideoRow,
+  StoryChapterRow,
+  TimelineRow,
 } from "@/lib/supabase";
 import { legendHref, type ShelfCardData } from "@/lib/useHomeFeed";
-import { hashSalt, shuffleTail, useSessionSeed } from "@/lib/randomize";
+import { hashSalt, shuffleTail } from "@/lib/randomize";
+import { useSessionSeed } from "@/lib/useSessionSeed";
 import { useLanguage, type Language } from "@/lib/i18n/language";
 import { categoryLabel } from "@/lib/i18n/strings";
 import { pickNullableText, pickText } from "@/lib/i18n/pick";
@@ -126,11 +126,25 @@ function buildRelated(
   });
 }
 
+/**
+ * The Supabase client, imported at the point of use.
+ *
+ * Every legend page is server-rendered with its complete payload, and the
+ * hook below now skips this function entirely when it has one — so on the
+ * site's highest-traffic page type the client is never needed. A static
+ * import still put ~250KB of it in front of hydration. See the same change in
+ * lib/useHomeFeed.ts and lib/categories.ts.
+ */
+async function client() {
+  return (await import("@/lib/supabase")).supabase;
+}
+
 async function fetchLegendData(
   slug: string,
   partialData?: { legend: LegendRow; videos: LegendVideoRow[] }
 ): Promise<RawSettledState> {
   try {
+    const supabase = await client();
     let legend: LegendRow;
 
     // Use prefetched legend if available (server-side cache), avoiding double-fetch
@@ -149,7 +163,9 @@ async function fetchLegendData(
       legend = data as LegendRow;
     }
 
-    // Fetch remaining data in parallel — chapters, timeline, and related always need a fresh fetch
+    // Chapters, the timeline and the related rail, in parallel. Reached only
+    // when this mount had no server payload (see the hook) — a client-side
+    // navigation, or a retry after an error.
     const [chaptersRes, timelineRes, relatedRes, videosRes] = await Promise.all([
       supabase
         .from("story_chapters")
@@ -340,7 +356,33 @@ export function useLegendData(slug: string, initialData?: RawLegendData) {
     getWarmLegendServerSnapshot
   );
 
+  /*
+    The fetch is skipped when the server already rendered this legend.
+
+    It used to run unconditionally. `initialData` spared it the legend and
+    video reads, but chapters, the timeline and the related rail were fetched
+    again on every single page view — three Supabase round-trips per reader,
+    on the site's most-visited page type, for rows that were already sitting
+    in the HTML the browser had just parsed. What it bought was freshness
+    measured against a page that is itself served from a one-hour ISR cache,
+    so the "fresh" copy and the rendered copy came from the same window
+    anyway.
+
+    `retry()` bumps `fetchTick`, which puts the fetch back: an explicit retry
+    after an error still goes to the network. So does any mount with no
+    server payload — a client-side navigation into a legend, which resolves
+    from the module/session cache when the tab has seen it before.
+  */
+  const hasServerData = fetchTick === 0 && initialData?.legend.slug === slug;
+
   useEffect(() => {
+    if (hasServerData) {
+      // Promote it into the tab's cache so a later visit to this legend
+      // resolves without a request, exactly as a fetched copy would.
+      legendCache.set(slug, initialData!);
+      writeLegendSessionCache(slug, initialData!);
+      return;
+    }
     let cancelled = false;
     void loadLegendData(slug, initialData).then((state) => {
       if (!cancelled) setSettled({ slug, tick: fetchTick, state });
@@ -348,7 +390,7 @@ export function useLegendData(slug: string, initialData?: RawLegendData) {
     return () => {
       cancelled = true;
     };
-  }, [slug, fetchTick, initialData]);
+  }, [slug, fetchTick, initialData, hasServerData]);
 
   // Loading is DERIVED: any settled result from another slug/tick is stale.
   // Fresh data wins, then the server-rendered payload, then the session's warm

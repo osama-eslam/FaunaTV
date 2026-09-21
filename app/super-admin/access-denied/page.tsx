@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LinkButton } from "@/components/ui/Button";
+import { SITE_URL } from "@/lib/seo/site";
 
 /**
  * Shown to a logged-in user with no active `admin_users` row — proxy.ts is
@@ -7,6 +8,17 @@ import { LinkButton } from "@/components/ui/Button";
  * page is only the explanation.
  */
 export const metadata: Metadata = {
+  /**
+   * Declared here as well as in the layout above.
+   *
+   * `app/opengraph-image.jpg` and `app/twitter-image.jpg` are picked up by the
+   * file convention at the app root, which is above this tree's own root
+   * layout, so they were resolved against the root segment's metadataBase —
+   * of which there is none — and this page shipped
+   * `og:image=http://localhost:3000/...`. That is what the build's four
+   * metadataBase warnings were.
+   */
+  metadataBase: new URL(SITE_URL),
   title: { absolute: "الصفحة غير متاحة" },
   robots: { index: false, follow: false },
 };

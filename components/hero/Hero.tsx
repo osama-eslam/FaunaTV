@@ -12,6 +12,7 @@ import type { HomeFeed, LegendCardRow } from "@/lib/useHomeFeed";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
 import { useMagnetic, useSpotlight } from "@/lib/fx";
+import { useChromeNav } from "@/lib/useChromeNav";
 
 /**
  * The search overlay renders only after the hero's search pill is pressed, so
@@ -36,6 +37,7 @@ export default function Hero({
   const [heroSearchOpen, setHeroSearchOpen] = useState(false);
   const t = useT();
   const { lang } = useLanguage();
+  const chrome = useChromeNav(feed, legends);
   const spotlightRef = useSpotlight<HTMLElement>();
   const primaryRef = useMagnetic<HTMLSpanElement>(0.25);
   const secondaryRef = useMagnetic<HTMLSpanElement>(0.2);
@@ -101,7 +103,7 @@ export default function Hero({
         <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-background/20 via-45% to-transparent" />
       </div>
 
-      <Header legends={legends} feed={feed} />
+      <Header chrome={chrome} />
 
       <div className="relative z-20 flex w-full flex-1 items-center justify-center px-6 pt-36 pb-10 md:pt-40">
         <div className="hero-parallax-1 relative flex w-full max-w-6xl flex-col items-center text-center">
@@ -234,7 +236,7 @@ export default function Hero({
       </div>
 
       {heroSearchOpen && (
-        <SearchOverlay legends={legends} feed={feed} onClose={() => setHeroSearchOpen(false)} />
+        <SearchOverlay onClose={() => setHeroSearchOpen(false)} />
       )}
     </section>
   );

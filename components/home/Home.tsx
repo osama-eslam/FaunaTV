@@ -5,6 +5,7 @@ import HomeSections from "@/components/sections/HomeSections";
 import Footer from "@/components/layout/Footer";
 import { AmbientProvider } from "@/components/sections/AmbientBackdrop";
 import { useHomeFeed, type RawFeed } from "@/lib/useHomeFeed";
+import { useChromeNav } from "@/lib/useChromeNav";
 
 /**
  * `initialData` is fetched on the server by app/[lang]/page.tsx so the
@@ -16,6 +17,7 @@ import { useHomeFeed, type RawFeed } from "@/lib/useHomeFeed";
  */
 export default function Home({ initialData }: { initialData?: RawFeed }) {
   const { status, legends, feed, stats } = useHomeFeed(initialData);
+  const chrome = useChromeNav(feed, legends);
 
   return (
     <AmbientProvider>
@@ -31,7 +33,7 @@ export default function Home({ initialData }: { initialData?: RawFeed }) {
         </div>
       </main>
       <div className="relative z-10">
-        <Footer legends={legends} feed={feed} />
+        <Footer chrome={chrome} />
       </div>
     </AmbientProvider>
   );

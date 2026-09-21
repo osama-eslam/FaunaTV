@@ -1,35 +1,34 @@
-"use client";
-
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { useHomeFeed, type RawFeed } from "@/lib/useHomeFeed";
+import type { ChromeNav } from "@/lib/chrome";
 
 /**
  * Header + Footer around a static page, fed from the server.
  *
- * Deliberately takes `initialFeedData` rather than fetching client-side the
- * way AuthPageShell does. The auth screens are noindex utility pages where a
- * late-arriving footer costs nothing; these are indexable documents, and a
- * footer that materialises only after hydration means every crawl of thirty
- * legal pages sees no internal links out of them.
+ * No longer a Client Component, and no longer takes the raw feed. It used to
+ * take `initialFeedData: RawFeed` and run `useHomeFeed` on it purely so that
+ * Header and Footer could derive their links in the browser — which put the
+ * entire catalogue into the RSC payload of all ~20 routes that use this
+ * shell. `chrome` is the derived result instead: three short lists, built
+ * once on the server by `getChromeNav()` (lib/chromeServer.ts). See
+ * lib/chrome.ts for the measurement that prompted this.
  *
- * Only the chrome is a Client Component. The document body is passed in as
- * `children` from a Server Component and is present in the HTML.
+ * The SEO property the old comment defended is unchanged and now cheaper to
+ * hold: the footer's links are still in the server HTML, so a crawl of thirty
+ * legal pages still finds its way back into the site.
  */
 export default function LegalPageShell({
   children,
-  initialFeedData,
+  chrome,
 }: {
   children: React.ReactNode;
-  initialFeedData?: RawFeed;
+  chrome: ChromeNav;
 }) {
-  const { legends, feed } = useHomeFeed(initialFeedData);
-
   return (
     <div className="relative flex min-h-screen flex-col">
-      <Header legends={legends} feed={feed} />
+      <Header chrome={chrome} />
       {children}
-      <Footer legends={legends} feed={feed} />
+      <Footer chrome={chrome} />
     </div>
   );
 }

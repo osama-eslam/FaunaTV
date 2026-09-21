@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getChromeNav } from "@/lib/chromeServer";
 import LegalPageShell from "@/components/legal/LegalPageShell";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbList } from "@/lib/seo/structuredData";
@@ -8,7 +9,6 @@ import Badge from "@/components/ui/Badge";
 import RelatedRail from "@/components/blog/RelatedRail";
 import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
 import { getStrings } from "@/lib/i18n/strings";
-import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
 import {
   canonicalUrl,
@@ -154,9 +154,9 @@ export default async function ComparisonProfilePage({ params }: { params: Promis
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
 
-  const [found, feed] = await Promise.all([
+  const [found, chrome] = await Promise.all([
     getComparison(lang, decodeURIComponent(slug)),
-    getHomeFeedForHydration(),
+    getChromeNav(lang),
   ]);
 
   // A slug that no longer resolves is either renamed — 308 to its new URL, so
@@ -221,7 +221,7 @@ export default async function ComparisonProfilePage({ params }: { params: Promis
   };
 
   return (
-    <LegalPageShell initialFeedData={feed}>
+    <LegalPageShell chrome={chrome}>
       <JsonLd data={jsonLd} />
 
       <main className="relative z-10 flex-1">
