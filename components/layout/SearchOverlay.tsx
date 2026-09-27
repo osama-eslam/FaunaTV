@@ -471,7 +471,7 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
                               sizes="80px"
                               className="object-cover transition-transform duration-700 ease-[var(--ease-cine)] group-hover:scale-110"
                             />
-                            <span aria-hidden="true" className="luxe-edge absolute inset-0" />
+                            <span aria-hidden="true" className="luxe-edge" />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-heading text-body font-bold text-white">

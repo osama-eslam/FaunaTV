@@ -27,12 +27,9 @@ export default function CategoryCard({
       onPointerLeave={tilt.onPointerLeave}
       href={href}
       data-card
-      className="luxe-tilt group relative block w-[300px] shrink-0 rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-accent-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:w-[380px] md:w-[460px] lg:w-[560px] xl:w-[620px]"
+      className="luxe-tilt group pc-link w-[300px] rounded-[28px] sm:w-[380px] md:w-[460px] lg:w-[560px] xl:w-[620px]"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-4 -z-10 rounded-[32px] bg-[radial-gradient(60%_60%_at_50%_60%,rgb(var(--accent-gold-rgb)/0.35),transparent_70%)] opacity-0 blur-2xl transition-opacity duration-700 ease-[var(--ease-cine)] group-hover:opacity-100"
-      />
+      <div aria-hidden="true" className="pc-bloom" />
 
       <article className="relative w-full overflow-hidden rounded-[28px] bg-[#0c0c0f] shadow-[0_30px_60px_-28px_rgba(0,0,0,0.95)]" style={{ aspectRatio: "16 / 10" }}>
         <Image
@@ -84,15 +81,9 @@ export default function CategoryCard({
           </div>
         </div>
 
-        <div aria-hidden="true" className="luxe-edge pointer-events-none absolute inset-0 z-10" />
-        <div
-          aria-hidden="true"
-          className="luxe-sheen pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        />
-        <div
-          aria-hidden="true"
-          className="luxe-frame pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        />
+        <div aria-hidden="true" className="luxe-edge" />
+        <div aria-hidden="true" className="luxe-sheen" />
+        <div aria-hidden="true" className="luxe-frame" />
       </article>
     </Link>
   );

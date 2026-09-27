@@ -67,10 +67,18 @@ export default function HomeSections({
     fold it was. Deferring the off-screen part is the only way to cut that cost
     without taking cards off the page.
 
-    The first two sections are left eager on purpose: LegendsShowcase and
-    FeaturedDocumentary are at or near the fold on a desktop viewport, and
+    The first two sections are left eager on a desktop viewport on purpose:
+    LegendsShowcase and FeaturedDocumentary are at or near the fold there, and
     deferring something the reader is about to look at buys nothing and risks
     a blank frame.
+
+    On a phone they are not near the fold. The hero is
+    `min-h-[clamp(680px,100vh,1200px)]`, so it fills the screen on its own and
+    both of these sections — roughly thirty cards and thirty image requests —
+    were being laid out and painted entirely below it while the reader was
+    still waiting for the headline. So they carry `defer-paint-mobile`
+    (app/cards.css), which applies the same `content-visibility: auto` only
+    under `max-width: 768px`.
 
     Nothing is removed from the DOM — deferred content is still found by
     in-page search, by assistive technology and by crawlers. Only the paint is
@@ -78,8 +86,12 @@ export default function HomeSections({
   */
   return (
     <div className="relative">
-      <LegendsShowcase items={feed.legendaryIcons} />
-      <FeaturedDocumentary items={feed.legendaryIcons} />
+      <div className="defer-paint-mobile">
+        <LegendsShowcase items={feed.legendaryIcons} />
+      </div>
+      <div className="defer-paint-mobile">
+        <FeaturedDocumentary items={feed.legendaryIcons} />
+      </div>
       <BrandDivider numeral="II" />
       <div className="defer-paint">
         <DiscoverChapter items={feed.mixedDiscover} />

@@ -60,7 +60,17 @@ export default function Hero({
   return (
     <section
       ref={spotlightRef}
-      className="relative flex min-h-[clamp(680px,100vh,1200px)] w-full flex-col overflow-hidden"
+      /*
+        `hero-open` is the hook for the mobile entry-animation rule in
+        luxe.css. Everything in here opens from `opacity: 0` on a staged
+        delay, and a browser will not accept an element at zero opacity as an
+        LCP candidate — so on a phone the staging was holding the page's
+        largest text invisible for the first 1.2 seconds and not finishing
+        until 2.6s. The class lets that choreography be collapsed on small
+        screens without touching the `animate-fade-up` used elsewhere on the
+        site. See the long note in luxe.css for the measurement.
+      */
+      className="hero-open relative flex min-h-[clamp(680px,100vh,1200px)] w-full flex-col overflow-hidden"
     >
       
       <div className="hero-spotlight pointer-events-none absolute inset-0 z-10" aria-hidden="true" />

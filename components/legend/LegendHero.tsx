@@ -198,7 +198,7 @@ function BackdropHero({
               className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-accent-gold/15 opacity-70 blur-2xl"
             />
             <div className="animate-poster-float relative aspect-[2/3] overflow-hidden rounded-[1.75rem] shadow-[0_35px_80px_-18px_rgba(0,0,0,0.9),0_0_60px_-20px_rgb(var(--accent-gold-rgb)/0.45)]">
-              <div aria-hidden="true" className="luxe-edge pointer-events-none absolute inset-0 z-10" />
+              <div aria-hidden="true" className="luxe-edge" />
               <Image
                 src={legend.card_image_url}
                 unoptimized={needsUnoptimized(legend.card_image_url)}
@@ -262,7 +262,7 @@ function PortraitHero({
             className="pointer-events-none absolute -inset-5 -z-10 rounded-[2.5rem] bg-accent-gold/15 opacity-70 blur-2xl"
           />
           <div className="animate-poster-float relative aspect-[2/3] overflow-hidden rounded-[1.75rem] shadow-[0_45px_100px_-22px_rgba(0,0,0,0.9),0_0_60px_-20px_rgb(var(--accent-gold-rgb)/0.45)]">
-              <div aria-hidden="true" className="luxe-edge pointer-events-none absolute inset-0 z-10" />
+              <div aria-hidden="true" className="luxe-edge" />
             <Image
               src={legend.card_image_url}
               unoptimized={needsUnoptimized(legend.card_image_url)}

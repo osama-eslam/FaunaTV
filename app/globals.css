@@ -1,5 +1,11 @@
 @import "tailwindcss";
 @import "./luxe.css";
+/* The card internals, lifted out of 211 repeated utility strings — see the
+   header comment in the file for the measurement that motivated it. Imported
+   after luxe.css because it extends `.luxe-sheen`/`.luxe-frame`/`.luxe-edge`
+   declared there. */
+@import "./cards.css";
+@import "./cards-video.css";
 
 /**
  * Article typography for the blog.

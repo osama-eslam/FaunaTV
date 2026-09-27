@@ -1,0 +1,297 @@
+/* ==========================================================================
+   CARD INTERNALS — the poster, video and category cards
+   ==========================================================================
+
+   These classes exist for one reason: document weight.
+
+   The home page renders 211 cards in a single document, and each one was built
+   entirely from utility classes. Measured on the live page, `class` attributes
+   accounted for 593KB of a 1.38MB HTML document — 43% of everything the
+   browser had to download, parse and turn into ~7,000 nodes before the hero
+   could finish painting. Card decoration was the bulk of it: ten or so overlay
+   elements per card, each carrying a 120-250 character utility string that is
+   byte-for-byte identical on all 211 of them.
+
+   A utility string is free when it appears once. Repeated 211 times it is
+   serialised 211 times, because HTML has no way to say "the same as that one".
+   A named class is sent once, in a stylesheet the browser caches, and costs
+   seven characters per use.
+
+   Nothing here is a new design decision. Every declaration is a direct
+   translation of the utility string it replaced, including Tailwind's own
+   default transition curve where the call site did not name `--ease-cine`.
+   Hover states hang off the card's own link (`.pc-link:hover`) rather than
+   Tailwind's `group-hover:`, which is the same selector by another spelling —
+   the link *was* the `.group`.
+
+   Card radius is set once on the link and inherited by every layer
+   (`border-radius: inherit`), so the variant radius no longer has to be
+   repeated on four separate elements.
+
+   The `pc-` prefix is shared by all three card shapes rather than being
+   per-component: the decoration is identical across them, and three copies of
+   it under three prefixes would put the duplication back in the stylesheet
+   instead of the document.
+   ========================================================================== */
+
+/* ---- The card link: positioning context, focus ring, tilt origin ---- */
+
+.pc-link {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  outline: none;
+}
+
+/* `focus-visible:ring-2 ring-accent-gold/70 ring-offset-4 ring-offset-background`:
+   a 4px gap in the page background, then a 2px gold ring. */
+.pc-link:focus-visible {
+  box-shadow:
+    0 0 0 4px var(--background),
+    0 0 0 6px rgb(var(--accent-gold-rgb) / 0.7);
+}
+
+/* ---- Gold bloom under the card, on hover only ---- */
+
+.pc-bloom {
+  pointer-events: none;
+  position: absolute;
+  inset: -1rem;
+  z-index: -10;
+  border-radius: inherit;
+  background: radial-gradient(
+    60% 60% at 50% 60%,
+    rgb(var(--accent-gold-rgb) / 0.35),
+    transparent 70%
+  );
+  opacity: 0;
+  filter: blur(40px);
+  transition: opacity 0.7s var(--ease-cine);
+}
+
+.pc-link:hover .pc-bloom {
+  opacity: 1;
+}
+
+/* A softer bloom, tucked closer to the card — the video and category cards. */
+.pc-bloom-tight {
+  inset: -0.5rem;
+  background: rgb(var(--accent-gold-rgb) / 0.15);
+  filter: blur(24px);
+}
+
+.pc-link:hover .pc-bloom-tight {
+  opacity: 0.45;
+}
+
+/* ---- The card body ---- */
+
+.pc-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #0c0c0f;
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.9);
+}
+
+.pc-link:hover .pc-frame {
+  box-shadow: 0 50px 90px -30px rgb(0 0 0 / 0.95);
+}
+
+/* The taller `icon`/`feature` cards carried a deeper resting shadow and a
+   gold spill on hover. */
+.pc-frame-lg {
+  box-shadow: 0 24px 50px -26px rgb(0 0 0 / 0.9);
+}
+
+.pc-link:hover .pc-frame-lg {
+  box-shadow:
+    0 44px 80px -30px rgb(0 0 0 / 0.95),
+    0 0 50px -24px rgb(var(--accent-gold-rgb) / 0.45);
+}
+
+/* ---- Artwork ---- */
+
+.pc-art {
+  object-fit: cover;
+  filter: saturate(0.9);
+  transition:
+    transform 1400ms var(--ease-cine),
+    filter 1400ms var(--ease-cine);
+}
+
+.pc-link:hover .pc-art {
+  transform: scale(1.07);
+  filter: saturate(1.1);
+}
+
+/* ---- Colour grade over the artwork ----
+
+   One element where there were three. The original was a `pointer-events-none
+   absolute inset-0` wrapper holding a top-down black wash and a bottom-up
+   one; both are background layers, so neither needs an element of its own.
+   Two fewer nodes per card, 422 fewer on the home page. */
+
+.pc-grade {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image:
+    /* bottom 60%: from-black/95 via-black/55 to-transparent, upwards */
+    linear-gradient(to top, rgb(0 0 0 / 0.95), rgb(0 0 0 / 0.55) 50%, transparent),
+    /* full height: from-black/35 via-transparent, downwards */
+    linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent 50%);
+  background-size:
+    100% 60%,
+    100% 100%;
+  background-position:
+    bottom center,
+    top center;
+  background-repeat: no-repeat;
+}
+
+/* ---- Top rail: kicker chip and the corner seal ---- */
+
+.pc-rail {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1rem;
+}
+
+.pc-rail-sm {
+  padding: 0.75rem;
+}
+
+.pc-chip {
+  display: inline-flex;
+  max-width: 75%;
+  align-items: center;
+  gap: 0.375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  background: rgb(0 0 0 / 0.55);
+  padding: 0.25rem 0.625rem;
+  font-size: var(--text-nano);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-gold-bright);
+}
+
+.pc-seal {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--accent-gold-rgb) / 0.4);
+  background: rgb(0 0 0 / 0.45);
+  color: var(--accent-gold-bright);
+  opacity: 0;
+  transition: all 0.5s var(--ease-cine);
+}
+
+.pc-link:hover .pc-seal {
+  opacity: 1;
+  transform: rotate(45deg);
+}
+
+/* ---- Caption ---- */
+
+.pc-cap {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+}
+
+.pc-cap-in {
+  transition: transform 0.7s var(--ease-cine);
+  transform: translateY(0.75rem);
+}
+
+.pc-link:hover .pc-cap-in {
+  transform: translateY(0);
+}
+
+/* The compact card's caption is always at rest — there is no room for it to
+   travel, so it never carried the translate. */
+.pc-cap-flat,
+.pc-link:hover .pc-cap-flat {
+  transform: none;
+}
+
+.pc-rule {
+  display: block;
+  margin-bottom: 0.75rem;
+  height: 1px;
+  width: 2rem;
+  background: linear-gradient(to right, var(--accent-gold), transparent);
+  transition: width 0.7s var(--ease-cine);
+}
+
+[dir="rtl"] .pc-rule {
+  background: linear-gradient(to left, var(--accent-gold), transparent);
+}
+
+.pc-link:hover .pc-rule {
+  width: 5rem;
+}
+
+.pc-title {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.95);
+}
+
+.pc-sub {
+  margin-top: 0.5rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  color: rgb(212 212 212 / 0.8);
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-cine) 0.1s;
+}
+
+.pc-link:hover .pc-sub {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   MOBILE: keep the first screen the only thing that paints
+   ==========================================================================
+
+   `HomeSections` leaves its first two sections eagerly painted because on a
+   desktop viewport they are at or near the fold. On a phone they are not: the
+   hero is `min-h-[clamp(680px,100vh,1200px)]`, so the whole of it fills the
+   screen and both of those sections — roughly 30 cards and 30 image requests —
+   sit entirely below it, laid out and painted while the reader is still
+   waiting for the headline.
+
+   So on a phone they get the same `content-visibility: auto` treatment as
+   everything below them. Nothing leaves the DOM: the markup, the links and the
+   text are all still there for a crawler, for in-page search and for
+   assistive technology. Only the paint waits until the section is near the
+   viewport.
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .defer-paint-mobile {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+}

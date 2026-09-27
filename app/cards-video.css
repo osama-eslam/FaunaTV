@@ -1,0 +1,236 @@
+/* ==========================================================================
+   THE VIDEO CARD (16:9) AND THE CATEGORY CARD
+   ==========================================================================
+
+   Same reasoning as cards.css — these are the utility strings that were
+   serialised once per card into the HTML document, translated declaration for
+   declaration. The `.pc-link` hover hook is shared, so the card's link (or
+   button) carries `pc-link` and everything inside responds to it.
+
+   The play orb alone was 288 characters repeated 92 times: 26KB of one
+   document for one gradient.
+   ========================================================================== */
+
+.vc-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #0c0c0f;
+  box-shadow: 0 24px 50px -26px rgb(0 0 0 / 0.9);
+}
+
+.pc-link:hover .vc-frame {
+  box-shadow:
+    0 44px 80px -30px rgb(0 0 0 / 0.95),
+    0 0 50px -24px rgb(var(--accent-gold-rgb) / 0.4);
+}
+
+/* The card currently playing keeps a gold hairline ring at rest. */
+.vc-frame-active {
+  box-shadow:
+    0 24px 50px -26px rgb(0 0 0 / 0.9),
+    0 0 0 1px rgb(var(--accent-gold-rgb) / 0.7);
+}
+
+.vc-bloom {
+  pointer-events: none;
+  position: absolute;
+  inset: -0.5rem;
+  border-radius: 20px;
+  background: rgb(var(--accent-gold-rgb) / 0.15);
+  opacity: 0;
+  filter: blur(24px);
+  transition: opacity 0.7s var(--ease-cine);
+}
+
+.pc-link:hover .vc-bloom {
+  opacity: 0.45;
+}
+
+/* A hairline of light along the top edge, on hover. */
+.vc-topline {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 10;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgb(255 255 255 / 0.25), transparent);
+  opacity: 0;
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pc-link:hover .vc-topline {
+  opacity: 1;
+}
+
+.vc-art {
+  object-fit: cover;
+  transition: transform 1400ms var(--ease-cine);
+}
+
+.pc-link:hover .vc-art {
+  transform: scale(1.045);
+}
+
+/* Drawn when the platform exposes no thumbnail. */
+.vc-blank {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgb(var(--accent-gold-rgb) / 0.14),
+    transparent 65%
+  );
+}
+
+/* ---- Colour grade ----
+
+   Four elements became two. The resting wash is two background layers of one
+   element; the hover wash needs its own element only because it fades in. */
+
+.vc-grade {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image:
+    /* the continuous cinematic falloff, transparent over the artwork */
+    linear-gradient(
+      to top,
+      var(--background) 0%,
+      rgb(13 13 13 / 0.88) 18%,
+      rgb(13 13 13 / 0.5) 40%,
+      rgb(13 13 13 / 0.16) 62%,
+      transparent 82%
+    ),
+    /* a light wash down from the top */ linear-gradient(to bottom, rgb(0 0 0 / 0.18), transparent 50%);
+}
+
+.vc-grade-hover {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    to top,
+    rgb(13 13 13 / 0.96) 0%,
+    rgb(13 13 13 / 0.6) 44%,
+    transparent 84%
+  );
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-cine);
+}
+
+.pc-link:hover .vc-grade-hover {
+  opacity: 1;
+}
+
+/* ---- Play affordance ---- */
+
+.vc-playwrap {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: all 0.5s var(--ease-cine);
+}
+
+.pc-link:hover .vc-playwrap {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.vc-play {
+  position: relative;
+  display: flex;
+  height: 4rem;
+  width: 4rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom right, #f6e3b8, #d9b778, #b48b4f);
+  color: #120e07;
+  box-shadow: 0 14px 40px -10px rgb(var(--accent-gold-rgb) / 0.8);
+  transition: transform 0.5s var(--ease-cine);
+}
+
+.pc-link:hover .vc-play {
+  transform: scale(1.1);
+}
+
+/* ---- Overlays and caption ---- */
+
+.vc-dur {
+  position: absolute;
+  bottom: 0.75rem;
+  inset-inline-start: 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--edge);
+  background: rgb(11 11 14 / 0.85);
+  padding: 0.25rem 0.625rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-nano);
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.9);
+}
+
+.vc-cap {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 1.25rem;
+}
+
+.vc-cap-in {
+  transition: transform 0.7s var(--ease-cine);
+}
+
+.pc-link:hover .vc-cap-in {
+  transform: translateY(-0.25rem);
+}
+
+/* The kicker pill, shared with the poster card's chip minus its truncation. */
+.vc-pill {
+  margin-bottom: 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  background: rgb(0 0 0 / 0.55);
+  padding: 0.25rem 0.625rem;
+  font-size: var(--text-nano);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-gold-bright);
+}
+
+.vc-title {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-family: var(--font-heading);
+  font-size: var(--text-h4);
+  line-height: var(--leading-heading);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 2px 20px rgb(0 0 0 / 0.95);
+}
+
+.vc-sub {
+  margin-top: 0.375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-micro);
+  line-height: 19px;
+  letter-spacing: 0.01em;
+  color: rgb(163 163 163 / 0.95);
+  font-style: italic;
+}

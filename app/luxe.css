@@ -961,6 +961,41 @@ html body {
     box-shadow 0.7s var(--ease-cine);
 }
 
+/*
+ * The three decoration overlays below (`.luxe-sheen`, `.luxe-frame`,
+ * `.luxe-edge`) now carry their own geometry.
+ *
+ * Every call site wrote the identical utility string beside the class —
+ * `pointer-events-none absolute inset-0 z-10`, plus `opacity-0
+ * transition-opacity duration-500 group-hover:opacity-100` on the two hover
+ * layers. That is 118 characters of `class` attribute per overlay, and the
+ * home page renders 211 cards, so the same declarations were serialised into
+ * the HTML document over six hundred times. Moving them here costs nothing at
+ * runtime and removes ~75KB from the document.
+ *
+ * The geometry is not a call-site choice in any case: all three are
+ * full-bleed, non-interactive layers stacked over a card's artwork, and there
+ * is no sensible way to use them otherwise.
+ */
+.luxe-sheen,
+.luxe-frame,
+.luxe-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* The two pointer-driven layers are revealed by the card's own hover — see
+   `.pc-link:hover` / `.vc-link:hover` / `.cc-link:hover` below. */
+.luxe-sheen,
+.luxe-frame {
+  opacity: 0;
+  /* Tailwind's default transition curve, which is what `transition-opacity`
+     resolved to at the call sites — deliberately not `--ease-cine`. */
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 .luxe-sheen {
   background: radial-gradient(
     420px circle at var(--mx) var(--my),
@@ -1222,6 +1257,99 @@ html body {
   display: inline-block;
   animation: luxe-word-in 1.1s var(--ease-cine) both;
   animation-delay: calc(120ms + var(--i, 0) * 90ms);
+}
+
+/* ==========================================================================
+   THE HERO'S ENTRY CHOREOGRAPHY, ON A PHONE
+   ==========================================================================
+
+   This is the single largest cause of the home page's mobile LCP, and it is
+   worth being precise about why, because the animations themselves are not the
+   problem — their fill mode is.
+
+   Every element in the hero opens from `opacity: 0` with `animation-fill-mode:
+   both`, which means it holds that starting frame for the whole of its
+   `animation-delay` before the animation begins. The delays are staged to read
+   as a sequence:
+
+     .emblem-in      0ms          the medallion
+     .wm-letter      250ms  + 85ms per letter   → last letter starts at 760ms
+     .brand-rule-in  900ms        the hairlines beside the eyebrow
+     eyebrow         1100ms
+     .luxe-word      120ms + (i + 12) * 90ms    → the headline STARTS at 1200ms
+     dividers        1500ms
+     subtitle        1600ms
+     search pill     1700ms
+     the two CTAs    1800ms
+
+   A browser does not count an element with `opacity: 0` as a Largest
+   Contentful Paint candidate. It becomes one the moment it starts to fade in.
+   So the `<h1>` — the largest block of text in the hero and the page's LCP
+   element on a phone viewport — could not register before 1200ms, and did not
+   reach full opacity until 2660ms, *measured from the moment the stylesheet
+   applied*. On a phone that already spends seconds parsing a 1.4MB document,
+   those delays are added on top of everything else rather than absorbed by it.
+
+   In other words, roughly two of the eight seconds were the page waiting on
+   itself, by design, for a reveal nobody on a phone was watching from the
+   beginning.
+
+   The desktop choreography is untouched. On a phone the hero simply arrives:
+   one short 0.4s fade for everything, no stagger, no blur to composite. The
+   blur is worth removing on its own account — `filter: blur(10px)` on the
+   headline and `blur(14px)` on seven wordmark letters is a full-width
+   composited layer per element per frame, on the least capable hardware the
+   site runs on.
+
+   Scoped under `.hero-open` (set on the hero <section>) so it only affects the
+   first screen, not the `.animate-fade-up` used throughout the rest of the
+   site. Two classes beat the single-class specificity of Tailwind's arbitrary
+   `[animation-delay:1600ms]` utilities, so no `!important` is needed.
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .hero-open .wm-letter,
+  .hero-open .luxe-word,
+  .hero-open .animate-fade-up,
+  .hero-open .emblem-in,
+  .hero-open .brand-rule-in {
+    animation-delay: 0ms;
+    animation-duration: 0.4s;
+  }
+
+  /* No composited blur pass on a phone. Same reveal, one less layer. */
+  @keyframes wm-letter-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.25em, 0) scale(1.05);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes luxe-word-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.3em, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes emblem-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 .luxe-divider {
