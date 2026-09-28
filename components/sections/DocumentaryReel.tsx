@@ -41,7 +41,25 @@ export default function DocumentaryReel({ items }: { items: ShelfCardData[] }) {
         />
 
         <div ref={gridRef}>
-          <ShelfRow gapClassName="gap-5 md:gap-6">
+          {/*
+            The one row on the home page that stays complete in the served HTML.
+
+            ShelfRow otherwise puts eight cards in the document and mounts the
+            rest on approach, which cut the page from 211 cards to 61. Measured
+            against the filled page, that also cut the distinct /legend/ URLs in
+            the static markup from 74 to 36 — and this rail is the reason the
+            number can go back up cheaply: it is the exhaustive one. Every legend
+            in the archive appears here exactly once, so rendering it in full
+            restores all 74 URLs to the served HTML at the cost of one row rather
+            than nine, and `VideoCard` is the lightest card on the page.
+
+            That matters beyond Googlebot, which executes JavaScript and would
+            have picked the tail up from the idle mount anyway. This site is
+            built to be read by engines that do not run any — see /llms.txt and
+            the entity graph in lib/seo/entity.ts — and for those the served
+            HTML is the whole page.
+          */}
+          <ShelfRow gapClassName="gap-5 md:gap-6" initialCount={Infinity}>
             {items.map((item, i) => (
               <div
                 key={item.id}

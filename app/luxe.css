@@ -1279,3 +1279,85 @@ html body {
     filter: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* The hero opening, on a phone                                        */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Measured, not guessed: on the home page the Largest Contentful Paint element
+ * is inside the hero — the emblem on a wide viewport, the headline once the
+ * text wraps to three lines on a narrow one. Every one of those candidates is
+ * wrapped in an entrance animation that starts from `opacity: 0`, and Chrome
+ * does not record a paint it cannot see. So the delays above are a floor under
+ * LCP that no amount of network or server work can get below:
+ *
+ *   .emblem-in       0ms delay, 1.6s
+ *   .wm-letter       250ms + 85ms per letter   -> last letter begins at 845ms
+ *   .luxe-word       120ms + 90ms per word, and the headline starts its
+ *                    counter at 12 (see Hero.tsx) -> FIRST word begins at 1.2s
+ *   .brand-rule-in   900ms
+ *
+ * The 1.2s on `.luxe-word` is the expensive one, because on a phone the
+ * headline is the largest text on the screen.
+ *
+ * Not in that list, and worth knowing before anyone tries to tune it: the
+ * `[animation-delay:1100ms]`…`[animation-delay:1800ms]` utilities Hero.tsx puts
+ * on the tagline, the subtitle, the search pill and both buttons have never had
+ * any effect. `.animate-fade-up` in globals.css sets the `animation` SHORTHAND,
+ * which resets `animation-delay` to 0, and it is unlayered while Tailwind's
+ * utilities sit in `@layer utilities` — so it wins regardless of source order
+ * and every one of those elements already fades in immediately. Measured in the
+ * browser, not inferred. They are included in the override below anyway, so
+ * that fixing that (by giving `.animate-fade-up` longhand properties) cannot
+ * silently put a 1.8s delay back onto the mobile critical path.
+ *
+ * On a phone the whole sequence therefore collapses to one short fade that
+ * starts immediately: same elements, same direction of travel, no stagger and
+ * no delay. The `blur()` in those keyframes goes too — a filter animation on
+ * full-width text forces a repaint per frame on exactly the GPUs least able to
+ * afford it, and at this size the blur was never legible anyway.
+ *
+ * Unlayered on purpose. Tailwind's utilities live in `@layer utilities`, which
+ * loses to unlayered CSS regardless of source order, so this reaches the
+ * `[animation-delay:1600ms]` utilities in Hero.tsx without `!important`.
+ *
+ * Desktop is untouched: the choreography is the brand's opening statement and
+ * a wide viewport renders the headline on one line, where the emblem is the LCP
+ * element and is already delay-free.
+ */
+@keyframes hero-open-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  /*
+   * `animation-name` is swapped rather than the blur being overridden on the
+   * element. An animation's own declarations sit above the element's normal
+   * declarations in the cascade, so a `filter: none` here would have been
+   * ignored for every frame the keyframes control — the blur only goes away by
+   * running keyframes that never set it.
+   */
+  .hero-opening .wm-letter,
+  .hero-opening .luxe-word,
+  .hero-opening .emblem-in,
+  .hero-opening .brand-rule-in,
+  .hero-opening .animate-fade-up {
+    animation-name: hero-open-in;
+    animation-delay: 0s;
+    animation-duration: 0.45s;
+  }
+
+  /* The travelling highlight across the wordmark runs forever; it has no
+     business being scheduled during the first paint. */
+  .hero-opening .wm-shine {
+    animation-delay: 2.6s;
+  }
+}

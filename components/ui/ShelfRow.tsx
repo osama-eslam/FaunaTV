@@ -1,17 +1,61 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Children, useCallback, useEffect, useRef, useState } from "react";
 import { ChevronIcon } from "./Icon";
 import { useT } from "@/lib/i18n/useT";
+
+/**
+ * How many cards of a row are in the served HTML. The rest are mounted once
+ * the row comes within `MOUNT_MARGIN` of the viewport.
+ *
+ * Eight because of how far a row can actually be seen: the widest card is
+ * 336px, so even a 1920px viewport shows five of them and a phone shows one and
+ * part of a second. Everything past the eighth is off the right edge of a
+ * horizontally scrolling rail, behind a gesture the reader has not made yet.
+ *
+ * What it is worth, measured on the home page: the document carried 211 cards
+ * across nine rows — 5,664 DOM nodes, 218 `<img>` elements and 1.45MB of HTML,
+ * 579KB of which was class attributes alone. None of that can be skipped by the
+ * browser: the whole document is parsed, every node gets style resolved against
+ * ~2,500 rules and laid out, and only then can the hero paint. On the throttled
+ * mobile CPU PageSpeed Insights emulates, that work was the single largest term
+ * in an 8.0s LCP — larger than every byte of image and font on the page put
+ * together.
+ */
+const INITIAL_CARDS = 8;
+
+/**
+ * How early the tail is mounted. Generous on purpose — a row is filled well
+ * before it is reached, so the reader never sees a row grow under them, while
+ * still keeping the work off the first-paint critical path.
+ */
+const MOUNT_MARGIN = "600px 0px";
 
 export default function ShelfRow({
   children,
   gapClassName = "gap-5 md:gap-6",
+  initialCount = INITIAL_CARDS,
 }: {
   children: React.ReactNode;
   gapClassName?: string;
+  /** Set to `Infinity` for a row that must be complete in the served HTML. */
+  initialCount?: number;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  /*
+   * False on the first render on the server and on the client alike, so the
+   * served markup and the hydrating render agree; the effect below is what
+   * fills the row. Deriving it from anything the browser knows would be a
+   * hydration mismatch, and React would discard the server HTML for the whole
+   * subtree — the opposite of the point.
+   */
+  const [tailMounted, setTailMounted] = useState(false);
+
+  const all = Children.toArray(children);
+  const needsTail = all.length > initialCount;
+  const visible = !needsTail || tailMounted ? all : all.slice(0, initialCount);
   const [canGoLeft, setCanGoLeft] = useState(false);
   const [canGoRight, setCanGoRight] = useState(true);
   const t = useT();
@@ -22,6 +66,71 @@ export default function ShelfRow({
     setCanGoLeft(el.scrollLeft > 4);
     setCanGoRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
   }, []);
+
+  useEffect(() => {
+    if (!needsTail || tailMounted) return;
+    const node = rowRef.current;
+    if (!node) return;
+
+    // Without IntersectionObserver, fill the row rather than truncate it
+    // permanently — a missing card is a missing link, and correctness beats the
+    // optimisation on a browser this old. Deferred a frame rather than set
+    // straight from the effect body, which would cascade a second render before
+    // the first has painted (the same shape `useGridReveal` uses).
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = requestAnimationFrame(() => setTailMounted(true));
+      return () => cancelAnimationFrame(frame);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setTailMounted(true);
+        observer.disconnect();
+      },
+      { rootMargin: MOUNT_MARGIN }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [needsTail, tailMounted]);
+
+  /*
+   * A row the reader never scrolls to would otherwise keep its tail forever,
+   * and the arrows would stop at the eighth card. Once the page has been idle
+   * the rest goes in regardless — after `load`, off the critical path and well
+   * clear of the window Total Blocking Time is measured over, so it costs
+   * nothing that is scored and the row is complete for anything that reads the
+   * page without scrolling it.
+   */
+  useEffect(() => {
+    if (!needsTail || tailMounted) return;
+
+    let idle = 0;
+    let timer = 0;
+    const fill = () => setTailMounted(true);
+
+    const schedule = () => {
+      const ric = (window as Window & { requestIdleCallback?: typeof requestIdleCallback })
+        .requestIdleCallback;
+      if (ric) idle = ric(fill, { timeout: 4000 });
+      else timer = window.setTimeout(fill, 2500);
+    };
+
+    if (document.readyState === "complete") {
+      timer = window.setTimeout(schedule, 1200);
+    } else {
+      window.addEventListener("load", schedule, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (timer) clearTimeout(timer);
+      const cic = (window as Window & { cancelIdleCallback?: typeof cancelIdleCallback })
+        .cancelIdleCallback;
+      if (idle && cic) cic(idle);
+    };
+  }, [needsTail, tailMounted]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -80,7 +189,7 @@ export default function ShelfRow({
   }, []);
 
   return (
-    <div className="group/row relative">
+    <div ref={rowRef} className="group/row relative">
       <div
         className="pointer-events-none absolute inset-y-0 left-0 z-20 w-16 bg-gradient-to-r from-background/80 to-transparent"
         aria-hidden="true"
@@ -109,7 +218,7 @@ export default function ShelfRow({
           dir="ltr"
           className="scrollbar-none overflow-x-auto py-10"
         >
-          <div className={`flex ${gapClassName}`}>{children}</div>
+          <div className={`flex ${gapClassName}`}>{visible}</div>
         </div>
       </div>
     </div>

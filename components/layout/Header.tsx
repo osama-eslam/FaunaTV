@@ -96,7 +96,18 @@ export default function Header({ chrome }: { chrome: ChromeNav }) {
           >
             <Logo
               size={isScrolled ? 40 : 46}
-              priority
+              // `eager`, not `preload`. On the home page the hero emblem — not
+              // this mark — is the measured LCP element, and only one image on
+              // a page should carry `fetchpriority="high"`; two of them just
+              // split the connection and neither arrives sooner.
+              //
+              // `eager` does not remove this mark's preload: React's server
+              // renderer emits a `<link rel="preload" as="image">` for any
+              // `<img>` that is not `loading="lazy"`, so it is preloaded either
+              // way. What changes is the priority attached — this one preloads
+              // at the browser's default image priority while the emblem
+              // preloads high, which is the ordering the fold actually wants.
+              eager
               className="transition-[width,height,transform] duration-700 ease-[var(--ease-cine)] group-hover:scale-105"
             />
             <span className="flex flex-col items-start gap-1">

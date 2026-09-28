@@ -6,7 +6,7 @@ import Image from "next/image";
  *
  * Every call site used to render `/icon.png` — a 984x930, 1.7MB, 32-bit RGBA
  * export — no matter how small the mark was drawn. The hero draws it at 132px
- * with `priority`, so that file was preloaded at the highest priority, above
+ * with `preload`, so that file was preloaded at the highest priority, above
  * the fold, on every route: by a wide margin the largest thing on the page and
  * the main reason First Contentful Paint sat above three seconds. The header,
  * footer, search overlay and dividers drew the same file at 28-64px.
@@ -43,13 +43,34 @@ export default function Logo({
   className = "",
   halo = true,
   bezel = false,
-  priority = false,
+  preload = false,
+  eager = false,
 }: {
   size: number;
   className?: string;
   halo?: boolean;
   bezel?: boolean;
-  priority?: boolean;
+  /**
+   * Emits a `<link rel="preload">` for this variant AND marks the `<img>`
+   * itself `fetchpriority="high"`. Reserve it for the one mark that is the
+   * page's LCP element — the home page's hero emblem. Next.js 16 deprecated
+   * the old `priority` prop in favour of `preload`; see the Image API docs.
+   *
+   * Two high-priority images compete rather than cooperate: the browser splits
+   * the connection between them and neither arrives sooner, so a second mark on
+   * the same page wants `eager`, not this.
+   */
+  preload?: boolean;
+  /**
+   * Loads immediately, at the browser's default image priority — for a mark
+   * that is above the fold but is NOT the LCP element, such as the header's.
+   *
+   * It still gets a `<link rel="preload">`: React's server renderer emits one
+   * for every `<img>` that is not `loading="lazy"`, and that is not something a
+   * prop here can switch off. The difference from `preload` is the priority, and
+   * on a congested mobile connection that is the difference that matters.
+   */
+  eager?: boolean;
 }) {
   return (
     <span
@@ -74,7 +95,14 @@ export default function Logo({
           unoptimized
           alt=""
           fill
-          priority={priority}
+          preload={preload}
+          // `preload` alone only puts a hint in the head; the element itself
+          // still renders at the browser's default image priority, which is
+          // what left the hero emblem — the measured LCP element — queued
+          // behind six preloaded font files. Raising the element's own
+          // priority is the half that was missing.
+          fetchPriority={preload ? "high" : undefined}
+          loading={preload || eager ? "eager" : undefined}
           sizes={`${Math.ceil(size * 2)}px`}
           className="object-cover"
         />

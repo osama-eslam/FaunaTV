@@ -60,7 +60,16 @@ export default function Hero({
   return (
     <section
       ref={spotlightRef}
-      className="relative flex min-h-[clamp(680px,100vh,1200px)] w-full flex-col overflow-hidden"
+      // `hero-opening` is the hook for the mobile override at the end of
+      // luxe.css. The opening choreography staggers every element in here
+      // behind a delay — the headline's first word does not begin to fade in
+      // until 1.2s, the subtitle until 1.6s, the buttons until 1.8s — and on a
+      // phone one of those elements is the LCP element. A delay before the
+      // first non-zero opacity is a hard floor under LCP that no amount of
+      // network work can get below, so on small screens the whole sequence
+      // collapses to one short, delay-free fade. Desktop keeps the full
+      // choreography.
+      className="hero-opening relative flex min-h-[clamp(680px,100vh,1200px)] w-full flex-col overflow-hidden"
     >
       
       <div className="hero-spotlight pointer-events-none absolute inset-0 z-10" aria-hidden="true" />
@@ -112,7 +121,7 @@ export default function Hero({
             <div aria-hidden="true" className="emblem-rays pointer-events-none absolute top-[-144px] left-1/2 -z-10 h-[420px] w-[420px] -translate-x-1/2 rounded-full" />
             <div className="emblem-in">
               <div className="emblem-float">
-                <Logo size={132} bezel priority className="drop-shadow-[0_24px_40px_rgba(0,0,0,0.7)]" />
+                <Logo size={132} bezel preload className="drop-shadow-[0_24px_40px_rgba(0,0,0,0.7)]" />
               </div>
             </div>
 

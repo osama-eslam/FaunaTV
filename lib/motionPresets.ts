@@ -162,6 +162,55 @@ function getReducedMotionServerSnapshot(): boolean {
   return false;
 }
 
+/**
+ * The visitor's motion preference, hydration-safe.
+ *
+ * Exported so the home page does not have to reach for framer-motion's
+ * `useReducedMotion` to answer the same question. That import was the only
+ * thing pulling an animation library into the home page's first-load
+ * JavaScript — AmbientBackdrop and FeaturedDocumentary each wanted one boolean
+ * out of it — and a boolean is not worth a library on the critical path.
+ */
+export function useReducedMotion(): boolean {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
+}
+
+/**
+ * True on a touch screen — no hover, no pointer to follow.
+ *
+ * Same store pattern and the same reason: read during render, a media query
+ * that only exists in the browser makes the first client render disagree with
+ * the server HTML.
+ */
+const COARSE_POINTER_QUERY = "(pointer: coarse)";
+
+function subscribeCoarsePointer(onChange: () => void): () => void {
+  const query = window.matchMedia(COARSE_POINTER_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function getCoarsePointerSnapshot(): boolean {
+  return window.matchMedia(COARSE_POINTER_QUERY).matches;
+}
+
+/** The server has no pointer; assume a fine one and let the client correct it. */
+function getCoarsePointerServerSnapshot(): boolean {
+  return false;
+}
+
+export function useCoarsePointer(): boolean {
+  return useSyncExternalStore(
+    subscribeCoarsePointer,
+    getCoarsePointerSnapshot,
+    getCoarsePointerServerSnapshot
+  );
+}
+
 export function useCountUp(target: number, durationMs = 1400) {
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
