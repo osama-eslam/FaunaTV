@@ -245,7 +245,21 @@ html {
 }
 
 .reveal {
+  opacity: 1;
+}
+
+/* Hidden-until-scrolled only once the head script has tagged <html> as a real
+   reader's browser. Without that class — no JavaScript, or a Google crawler,
+   which the script deliberately skips — every section is visible from the
+   first paint. Starting content at opacity 0 for crawlers is what made the
+   AdSense review see blank legend and world pages. */
+html.motion-ok .reveal {
   opacity: 0;
+}
+
+html:not(.motion-ok) .reveal-in,
+html:not(.motion-ok) .reveal-in .oc-stagger {
+  animation: none;
 }
 
 .reveal-in {
@@ -674,7 +688,7 @@ html {
 
 /* Stagger reveal — reuses @keyframes reveal above, adds a per-item delay
    driven by an inline --stagger-index custom property. */
-.reveal-stagger {
+html.motion-ok .reveal-stagger {
   opacity: 0;
 }
 
@@ -933,9 +947,9 @@ html {
     animation: none;
   }
 
-  .reveal,
+  html.motion-ok .reveal,
   .reveal-in,
-  .reveal-stagger {
+  html.motion-ok .reveal-stagger {
     opacity: 1;
   }
 
@@ -1808,7 +1822,7 @@ html {
    page carries well over a hundred cards, and a hundred IntersectionObservers
    is a measurable cost on a phone for an effect nobody asked to pay for.
 --------------------------------------------------------------------------- */
-.oc-stagger {
+html.motion-ok .oc-stagger {
   opacity: 0;
 }
 
@@ -1833,7 +1847,7 @@ html {
 /* A reader who asked for less motion gets the content, immediately, with no
    movement and no delay — not a stripped-down version of the animation. */
 @media (prefers-reduced-motion: reduce) {
-  .oc-stagger,
+  html.motion-ok .oc-stagger,
   .reveal-in .oc-stagger {
     animation: none;
     opacity: 1;

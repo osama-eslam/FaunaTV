@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { supabase } from "@/lib/supabase";
 import { CARD_COLUMNS_PUBLIC } from "@/lib/legendColumns";
 import type { LegendCardRow } from "@/lib/cardProjection";
@@ -21,8 +22,23 @@ import type { LegendCardRow } from "@/lib/cardProjection";
  *
  * Ordering mirrors the homepage's convention — featured first, then newest —
  * so an editor's `is_featured` flag means the same thing on every surface.
+ *
+ * ------------------------------------------------------------------
+ * Why this is wrapped in React `cache()`
+ * ------------------------------------------------------------------
+ *
+ * `generateMetadata` now reads this too: a category with nothing in it must not
+ * be indexed, and the only way to know that is to ask what is in it. Without
+ * `cache()` that made every category page run the same query twice per request.
+ * `cache()` dedupes within a single request — the two callers share one result
+ * — while leaving the module-level TTL behaviour of every other reader of this
+ * data untouched.
+ *
+ * `getCategoryCounts` below is deliberately NOT wrapped: it is a whole-table
+ * aggregation for the homepage, not a per-slug lookup, and no second caller
+ * ever asks it the same question twice in one render.
  */
-export async function getLegendsInCategory(slug: string): Promise<LegendCardRow[]> {
+export const getLegendsInCategory = cache(async (slug: string): Promise<LegendCardRow[]> => {
   const { data, error } = await supabase
     .from("legends")
     .select(CARD_COLUMNS_PUBLIC)
@@ -33,9 +49,13 @@ export async function getLegendsInCategory(slug: string): Promise<LegendCardRow[
   // An empty list and a failed query render the same empty state, but they are
   // not the same event: the caller decides what to show, and a thrown error
   // here would take down a page that can legitimately have nothing in it.
+  //
+  // The caller that decides is also the one that has to be careful about it —
+  // see the `noindex` branch in app/[lang]/category/[slug]/page.tsx, which
+  // treats a failed query as "do not index" rather than "index an empty page".
   if (error || !data) return [];
   return data as LegendCardRow[];
-}
+});
 
 /** How many legends sit in each category — drives shelf presence on the homepage. */
 export async function getCategoryCounts(): Promise<Record<string, number>> {

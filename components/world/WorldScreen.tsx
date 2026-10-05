@@ -10,6 +10,7 @@ import PosterCard from "@/components/ui/PosterCard";
 import Eyebrow from "@/components/ui/Eyebrow";
 import LuxeTitle from "@/components/ui/LuxeTitle";
 import SectionHeading from "@/components/ui/SectionHeading";
+import AdSlot from "@/components/ads/AdSlot";
 import { LinkButton } from "@/components/ui/Button";
 import { ChevronIcon } from "@/components/ui/Icon";
 import { useHomeFeed, type RawFeed } from "@/lib/useHomeFeed";
@@ -21,6 +22,30 @@ import { useChromeNav } from "@/lib/useChromeNav";
 import type { ChromeNav } from "@/lib/chrome";
 
 type NavData = { chrome: ChromeNav };
+
+/** Longest summary shown per story in the world guide, in characters. */
+const SUMMARY_MAX = 320;
+
+/**
+ * A story's `desc_text` reduced to a plain-text summary: Markdown markers
+ * stripped (it is authored in Markdown — see LegendStory), whitespace folded,
+ * and cut at the last sentence or word boundary before SUMMARY_MAX.
+ */
+function summarize(text: string | null | undefined): string | null {
+  if (!text) return null;
+  const plain = text
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
+    .replace(/[*_`~]|^-{3,}$/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (plain.length <= SUMMARY_MAX) return plain || null;
+  const cut = plain.slice(0, SUMMARY_MAX);
+  const sentenceEnd = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("۔ "), cut.lastIndexOf("؟ "), cut.lastIndexOf("! "));
+  if (sentenceEnd > SUMMARY_MAX / 2) return cut.slice(0, sentenceEnd + 1);
+  return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+}
 
 function LoadingSkeleton({ nav }: { nav: NavData }) {
   return (
@@ -103,11 +128,31 @@ export default function WorldScreen({
   const tintStyle = { "--world-tint": theme.tint } as CSSProperties;
   const stats = getWorldPresentationStats(world.id, world.items.length, lang);
 
+  const summaryById = new Map(legends.map((row) => [row.id, row.desc_text]));
+  const guide = world.items.flatMap((item) => {
+    const summary = summarize(summaryById.get(item.id));
+    return summary
+      ? [{ id: item.id, title: item.title, kicker: item.kicker, href: item.href, summary }]
+      : [];
+  });
+
   return (
     <div className="relative min-h-screen">
       <Header chrome={chrome} />
 
-      <section ref={heroRef} className="reveal relative overflow-hidden">
+      {/*
+        The page's main content region.
+
+        WorldScreen, like the legend and ocean screens, had no `main` landmark
+        at all — 103 of the site's 587 Arabic URLs were in that state. See the
+        note in LegendScreen.tsx for why that matters to a crawler rather than
+        only to a screen reader.
+
+        Header stays a sibling above it and Footer a sibling below, so their
+        implicit `banner` and `contentinfo` roles are not nested inside main.
+      */}
+      <main>
+        <section ref={heroRef} className="reveal relative overflow-hidden">
         <div ref={parallaxRef} className="absolute inset-0" aria-hidden="true">
           {heroImage && (
             <Image
@@ -205,6 +250,58 @@ export default function WorldScreen({
           </div>
         </div>
       </section>
+
+        {/* The world grid is the one place on the page with room to breathe
+            between the intro and the posters. */}
+        <AdSlot slot="inContent" />
+
+        {/*
+          The written guide to this world.
+
+          Without it the page was a hero, one sentence of copy shared word for
+          word by all twenty world pages, and a wall of posters whose only text
+          is a name — ~2,500 characters in a 480KB document. That is the
+          "template page with no content of its own" pattern AdSense's
+          low-value-content review flags. Each story's own summary (its
+          `desc_text`, already in the hydrated feed) makes every world page
+          readable on its own and unique to that world, with no extra query.
+        */}
+        {guide.length > 0 && (
+          <section className="relative pb-16 md:pb-24">
+            <div className="page-container">
+              <SectionHeading
+                eyebrow={t.worldPage.storiesEyebrow}
+                title={t.worldPage.storiesTitle}
+                subtitle={t.worldPage.storiesSubtitle}
+              />
+              <ol className="mt-10 grid gap-6 md:grid-cols-2">
+                {guide.map((entry) => (
+                  <li key={entry.id}>
+                    <article className="glass-luxe h-full rounded-2xl p-6 md:p-7">
+                      <h3 className="font-heading text-h4 font-bold leading-heading text-white">
+                        <Link href={entry.href} className="transition-colors duration-300 hover:text-accent-gold">
+                          {entry.title}
+                        </Link>
+                      </h3>
+                      {entry.kicker && (
+                        <p className="mt-1.5 text-caption font-semibold text-accent-gold/80">{entry.kicker}</p>
+                      )}
+                      <p className="mt-3 text-body leading-body text-neutral-300">{entry.summary}</p>
+                      <Link
+                        href={entry.href}
+                        className="mt-4 inline-block text-caption font-semibold text-accent-gold hover:underline"
+                      >
+                        {t.worldPage.readStory}
+                        <span className="sr-only"> — {entry.title}</span>
+                      </Link>
+                    </article>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )}
+      </main>
 
       <Footer chrome={chrome} />
     </div>

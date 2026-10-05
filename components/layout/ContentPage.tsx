@@ -1,5 +1,6 @@
 import Eyebrow from "@/components/ui/Eyebrow";
 import LuxeTitle from "@/components/ui/LuxeTitle";
+import AdSlot from "@/components/ads/AdSlot";
 
 /**
  * The `<main>` of every knowledge page — the seven section listings, the tag
@@ -68,6 +69,21 @@ export default function ContentPage({
             {headerExtra}
           </div>
         </header>
+
+        {/*
+          The in-content ad unit, on every listing and tag archive.
+
+          Placed between the masthead and the grid rather than at the foot of
+          the page: a unit above the fold area of a listing is visible to the
+          reader who lands there, and it is the placement that keeps a grid of
+          cards from pushing the ad so far down that the "ads.txt says this site
+          is monetised but there is nothing on it" reading comes back.
+
+          Full-width rather than in the reading column — a 336px unit inside the
+          720px column leaves two rivers of dead space either side of it on
+          desktop, which reads as a layout bug rather than as an advertisement.
+        */}
+        <AdSlot slot="inContent" />
 
         {children}
       </div>

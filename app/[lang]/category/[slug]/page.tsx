@@ -106,9 +106,45 @@ export async function generateMetadata({
   // search results.
   const description = describe(lang, categoryDescription(category, lang) ?? name);
 
+  /*
+   * An empty section is `noindex`, and this is the single most consequential
+   * line on the page.
+   *
+   * A category exists from the moment an editor creates it, and its first
+   * legend arrives later. Until then its landing page is a masthead, a title
+   * and the "nothing here yet" panel — under 150 characters of text, no items,
+   * and nothing a reader would ever want from a search result. It was being
+   * submitted as indexable, listed in the sitemap, and given a self-referencing
+   * canonical, so Google was invited to index a shell.
+   *
+   * That is the shape of page Google's "low content" classifiers act on, and
+   * publishing one on purpose is worse than publishing none: an indexed empty
+   * page is a page whose quality the whole domain is measured against.
+   *
+   * `follow` stays on. The page still links to the sections that do have
+   * content, and there is no reason to spend crawl equity on that link.
+   *
+   * The ocean section is exempt because it is not a legend grid at all — it
+   * renders species files, comparisons and long reads from a second database,
+   * so an empty `legends` query says nothing about whether that page has
+   * content. Exempting it by slug keeps the branch in one place rather than
+   * threading a flag through.
+   *
+   * A failed query collapses into the same answer. Indexing a page because the
+   * database blinked is the wrong direction to fail in: at worst the page is
+   * deindexed when the data comes back and re-crawled, whereas the alternative
+   * publishes a shell that may stay indexed for months.
+   */
+  const isOcean = category.slug === OCEAN_CATEGORY_SLUG;
+  const items = isOcean ? null : await getLegendsInCategory(category.slug);
+  const isEmpty = items !== null && items.length === 0;
+
   return {
     title: { absolute: title },
     description,
+    robots: isEmpty
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
     alternates: {
       canonical: localizedPath(basePath, lang),
       languages: languageAlternates(basePath),
@@ -143,6 +179,15 @@ export default async function CategoryPage({
   const name = categoryName(category, lang);
 
   /*
+   * Both branches below now render inside `LegalPageShell`, so both need the
+   * header and footer nav. Fetched once, here, rather than per branch.
+   *
+   * `cache()`d and shared: `getChromeNav()` reads the same fetch the ocean
+   * aggregator does, so the two cost one set of queries between them, not two.
+   */
+  const chrome = await getChromeNav(lang);
+
+  /*
    * The ocean section gets its own surface.
    *
    * ------------------------------------------------------------------
@@ -162,13 +207,7 @@ export default async function CategoryPage({
    * created in the admin panel tomorrow still needs no deploy.
    */
   if (category.slug === OCEAN_CATEGORY_SLUG) {
-    // `cache()`d and shared: `getChromeNav()` reads the same fetch, so the
-    // ocean aggregator and the site chrome cost one set of queries between
-    // them, not two.
-    const [feed, chrome] = await Promise.all([
-      getHomeFeedForHydration(),
-      getChromeNav(lang),
-    ]);
+    const feed = await getHomeFeedForHydration();
     const world = await getOceanWorld(lang, feed, {
       // A dedicated section page can carry more of each kind than a band on
       // the descent does — this is the page a reader came to the sea for.
@@ -234,6 +273,30 @@ export default async function CategoryPage({
   const items = rows.map((row) => toCard(row, lang, categories));
 
   /**
+   * The ocean branch above already returns inside `LegalPageShell`, so it had
+   * the site chrome and this one did not. Ten pages — five legend-backed
+   * categories across both language trees — were rendering as a bare grid:
+   *
+   *   - no Header, so no primary nav, no search, no language switch;
+   *   - no Footer, so not one catalog link and no ad unit either, since the
+   *     footer placement lives in `Footer`;
+   *   - `CategoryScreen` opens its own `<main>`, so the landmark itself was
+   *     fine — it was everything around it that was missing.
+   *
+   * That combination is the exact shape AdSense's low-content review flags: a
+   * page whose only links are the ones it happens to list, with no way onward
+   * and no advertising technology anywhere in its source. `/category/battles`
+   * took it furthest — zero rows, no chrome, a 141-character page.
+   *
+   * `LegalPageShell` is Header + children + Footer in a flex column and nothing
+   * else, so reusing it here costs the category layout nothing; it is only the
+   * name that reads oddly. `chrome` was already fetched for the ocean branch
+   * above, so this adds no extra query.
+   *
+   * @see components/legal/LegalPageShell.tsx
+   */
+
+  /**
    * The category hubs were the last major page type on the site emitting no
    * structured data at all — no CollectionPage, no ItemList, no breadcrumb.
    * They are primary navigation and the entry point to a whole section, so to
@@ -260,13 +323,13 @@ export default async function CategoryPage({
   });
 
   return (
-    <>
+    <LegalPageShell chrome={chrome}>
       <JsonLd data={jsonLd} />
       <CategoryScreen
         name={name}
         description={categoryDescription(category, lang)}
         items={items}
       />
-    </>
+    </LegalPageShell>
   );
 }

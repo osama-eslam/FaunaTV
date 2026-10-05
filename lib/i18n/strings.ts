@@ -227,6 +227,10 @@ const ar = {
     introTitle: "كل أسطورة في هذا العالم",
     introSubtitle: "رحلة بصرية عبر كل قصة موثّقة ضمن هذا العالم — أسطورة تلو الأخرى.",
     stats: { legends: "قصة موثّقة", documentaries: "فيلم وثائقي", events: "حدث تاريخي" },
+    storiesEyebrow: "دليل هذا العالم",
+    storiesTitle: "القصص الموثّقة في هذا العالم",
+    storiesSubtitle: "ملخّص كل قصة في هذا العالم — اقرأ ما يميّزها قبل أن تفتح ملفها الكامل.",
+    readStory: "اقرأ القصة كاملة",
   },
   notFound: {
     eyebrow: "خطأ 404",
@@ -993,6 +997,10 @@ const en = {
     introTitle: "Every Legend in This World",
     introSubtitle: "A visual journey through every documented story in this world — one legend at a time.",
     stats: { legends: "documented story", documentaries: "documentary film", events: "historical event" },
+    storiesEyebrow: "Guide to this world",
+    storiesTitle: "The documented stories in this world",
+    storiesSubtitle: "A summary of every story in this world — what sets each one apart, before you open its full file.",
+    readStory: "Read the full story",
   },
   notFound: {
     eyebrow: "404 error",

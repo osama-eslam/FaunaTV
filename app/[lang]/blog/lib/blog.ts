@@ -248,7 +248,9 @@ export function tagName(tag: TagRef | null, language: Language, slug: string): s
 }
 
 /** Published posts carrying a tag. */
-export async function getPostsByTag(
+// `cache()`d: generateMetadata reads the total to decide `noindex`, and the
+// page reads the same listing to render — one query per request between them.
+export const getPostsByTag = cache(async function getPostsByTag(
   language: Language,
   tagSlug: string,
   page = 1,
@@ -289,7 +291,7 @@ export async function getPostsByTag(
     total: count ?? 0,
     totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)),
   };
-}
+});
 
 /* -------------------------------------------------------------------------- */
 /* Slug redirects                                                              */
@@ -514,7 +516,21 @@ interface SitemapRow {
 }
 
 /**
- * Distinct tag slugs carried by at least one published article in a language.
+ * The fewest published articles a tag archive needs before it is indexed.
+ *
+ * A tag carried by one or two articles produces an archive page that is just
+ * those one or two cards — the same title and excerpt as the articles
+ * themselves, under a different URL. Fourteen such archives were in the
+ * sitemap, and thin index pages that only repeat other pages are what
+ * AdSense's and Search's low-value-content checks count against a site. Below
+ * this threshold the archive still renders for readers (and keeps `follow`),
+ * but carries `noindex` and is left out of every sitemap.
+ */
+export const MIN_INDEXABLE_TAG_ARTICLES = 3;
+
+/**
+ * Tag slugs carried by at least MIN_INDEXABLE_TAG_ARTICLES published articles
+ * in a language — the tag archives worth submitting to search.
  *
  * A tag archive page only exists in a language once a published article in
  * that language carries the tag — blog/tag/[slug] answers 404 for an empty
@@ -541,19 +557,23 @@ export async function getPublishedTagSlugs(language: Language): Promise<string[]
 
   if (joinError) throw new Error(`blog tags: ${joinError.message}`);
 
-  const slugs = new Set<string>();
+  const counts = new Map<string, number>();
+  const bump = (slug: string) => counts.set(slug, (counts.get(slug) ?? 0) + 1);
   for (const row of joins ?? []) {
     // PostgREST embeds a to-one relation as an array, so both shapes are
     // accepted here rather than cast — see the same note in getPost.
     const tag = (row as { tag: { slug: string } | { slug: string }[] | null }).tag;
     if (!tag) continue;
     if (Array.isArray(tag)) {
-      for (const t of tag) slugs.add(t.slug);
+      for (const t of tag) bump(t.slug);
     } else {
-      slugs.add(tag.slug);
+      bump(tag.slug);
     }
   }
-  return [...slugs].sort();
+  return [...counts]
+    .filter(([, count]) => count >= MIN_INDEXABLE_TAG_ARTICLES)
+    .map(([slug]) => slug)
+    .sort();
 }
 
 /** Date in the article's own language. */

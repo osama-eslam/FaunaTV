@@ -10,6 +10,8 @@ import {
 import { legendBasePath } from "@/lib/seo/legendMetadata";
 import { escapeXml, xmlMediaUrl } from "@/lib/seo/sitemapXml";
 import { getCategories } from "@/lib/categories";
+import { getCategoryCounts } from "@/lib/categoryContent";
+import { OCEAN_CATEGORY_SLUG } from "@/lib/ocean/marine";
 import { DOCUMENTS, legalPath } from "@/lib/legal/registry";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { bucketLegendsByWorld, slugifyWorldKey, worldGroupCandidates } from "@/lib/worldGrouping";
@@ -431,12 +433,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Every active category is a structural hub (predators, survival, ocean,
   // battles, and any section added from the admin panel later) and is
   // published by the admin the moment it is marked active — so every active
-  // one is listed, in both languages. Only retired categories are skipped;
-  // they still resolve their labels but are hidden from navigation and from
-  // the homepage's shelves, so submitting them would advertise a page the
-  // site itself no longer links to.
-  const categoryRoutes = (await getCategories()).flatMap((category) =>
-    localizedEntries(`/category/${category.slug}`, {
+  // one that actually has something on it is listed, in both languages.
+  //
+  // Two exclusions, both of which are the sitemap's half of a rule the page
+  // itself also enforces in `generateMetadata`:
+  //
+  //   - Retired categories. They still resolve their labels but are hidden from
+  //     navigation and from the homepage's shelves, so submitting them would
+  //     advertise a page the site itself no longer links to.
+  //
+  //   - Active but empty categories. An editor creates a section before
+  //     anything is filed under it, and until then its landing page is a
+  //     masthead and a "nothing here yet" panel — around 150 characters, no
+  //     items, nothing worth a search result. Submitting it here would put a
+  //     URL in the sitemap whose page carries `noindex`, which is the one
+  //     combination a crawler has to resolve and a sitemap exists to avoid.
+  //
+  // The ocean category is exempt from the second rule for the same reason the
+  // page is: it renders species files, comparisons and articles from a second
+  // database rather than a grid of legends, so an empty `legends` query says
+  // nothing about whether that page has content.
+  const categories = await getCategories();
+  const legendCounts = await getCategoryCounts();
+  const categoryRoutes = [
+    ...categories
+      .filter((category) => category.slug !== OCEAN_CATEGORY_SLUG)
+      .filter((category) => (legendCounts[category.slug] ?? 0) > 0)
+      .map((category) => `/category/${category.slug}`),
+    // Ocean is exempt from the count filter above, but it is still only listed
+    // while the category itself is active — `getCategories()` reads
+    // `is_active = true`, so retiring the hub drops it from the sitemap here
+    // rather than leaving a URL behind for a page that is on its way out.
+    ...(categories.some((category) => category.slug === OCEAN_CATEGORY_SLUG)
+      ? [`/category/${OCEAN_CATEGORY_SLUG}`]
+      : []),
+  ].flatMap((path) =>
+    localizedEntries(path, {
       changeFrequency: "weekly",
       priority: 0.9,
     })

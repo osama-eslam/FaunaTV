@@ -17,6 +17,7 @@ import {
   XIcon,
 } from "@/components/ui/Icon";
 import ConsentPreferencesButton from "@/components/consent/ConsentPreferencesButton";
+import AdSlot from "@/components/ads/AdSlot";
 import type { ChromeNav } from "@/lib/chrome";
 import { useLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
@@ -358,6 +359,21 @@ export default function Footer({ chrome }: { chrome: ChromeNav }) {
             <ArrowUpIcon className="h-3.5 w-3.5" />
           </Button>
         </div>
+
+        {/*
+          The site-wide ad unit, on every page of both language trees.
+
+          The footer is the one component every single page renders, which makes
+          it the only placement on the site that needs no per-page wiring to
+          cover the whole corpus. It sits below the copyright line rather than
+          above the columns so it never pushes the legal links — the part of
+          this element an AdSense reviewer and a regulator are both looking for
+          — down the page.
+
+          `my-0 md:my-8` because the wrapper's own top margin would otherwise
+          double up against the border-t above it.
+        */}
+        <AdSlot slot="footer" className="!mb-0 !mt-8" />
       </div>
     </footer>
   );

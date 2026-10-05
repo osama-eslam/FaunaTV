@@ -27,6 +27,7 @@ import {
   getTag,
   tagName,
   PAGE_SIZE,
+  MIN_INDEXABLE_TAG_ARTICLES,
   type PostList,
 } from "../../lib/blog";
 import { postListingGraph } from "../../lib/listingJsonLd";
@@ -65,6 +66,15 @@ export async function generateMetadata({
   // URL is keyed on — see getTag() in lib/blog.ts.
   const name = tagName(await getTag(slug), lang, slug);
 
+  // A tag with only one or two articles is a thin archive — see
+  // MIN_INDEXABLE_TAG_ARTICLES. Shares the page's own query via `cache()`.
+  // A failed read also lands on `noindex`: better to miss one crawl than to
+  // index an archive whose contents could not be checked.
+  const total = await getPostsByTag(lang, slug, page, PAGE_SIZE)
+    .then((listing) => listing.total)
+    .catch(() => 0);
+  const indexable = total >= MIN_INDEXABLE_TAG_ARTICLES;
+
   const base = `${t.tagHeading}: ${name}`;
   const title = page > 1 ? `${base} — ${t.pageSuffix(page)}` : base;
   const description = clampDescription(`${t.title} — ${name}. ${t.lede}`);
@@ -72,6 +82,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    robots: indexable ? { index: true, follow: true } : { index: false, follow: true },
     alternates: {
       canonical: localizedPath(path, lang),
       languages: languageAlternates(path),

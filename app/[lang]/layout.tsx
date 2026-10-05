@@ -8,7 +8,6 @@ import SiteJsonLd from "@/components/seo/SiteJsonLd";
 import ErrorTracker from "@/components/analytics/ErrorTracker";
 import ConsentProvider from "@/components/consent/ConsentProvider";
 import ConsentBanner from "@/components/consent/ConsentBanner";
-import AdsLoader from "@/components/ads/AdsLoader";
 import LuxeBackground from "@/components/fx/LuxeBackground";
 import LuxeCursor from "@/components/fx/LuxeCursor";
 import { FONT_VARIABLES } from "@/lib/fonts";
@@ -58,6 +57,44 @@ const SUPABASE_ORIGIN: string | null = (() => {
     return null;
   }
 })();
+
+/**
+ * The Google AdSense publisher id.
+ *
+ * Duplicated as a literal here rather than imported from components/ads/AdSlot.tsx
+ * because it is used inside <head> in a Server Component while AdSlot is a
+ * `"use client"` module, and it must stay a compile-time constant so the tag
+ * renders as static markup. Same value as public/ads.txt and the CSP allowlist
+ * in next.config.ts — three places, one account, and all three have to agree or
+ * the ads silently never serve.
+ */
+const ADSENSE_CLIENT = "ca-pub-7122533733437182";
+
+/*
+ * NO loading.tsx ON CONTENT ROUTES.
+ *
+ * Every listing and detail route used to ship a `loading.tsx` skeleton. That
+ * file wraps page.tsx in a Suspense boundary, and React outlines a boundary's
+ * content whenever it is not ready when the shell flushes or is too large to
+ * inline — even in a prerendered ISR page. The served HTML was therefore:
+ *
+ *   <main aria-busy="true" aria-label="Loading"> …skeleton boxes… </main>
+ *   …footer…
+ *   <div hidden id="S:0"> …the actual article / grid… </div>
+ *   <script>$RS("S:0","P:0")</script>
+ *
+ * The content was only moved into place by JavaScript. Measured on production
+ * with the AdSense crawler's user agent: ~40% of blog articles had 144–320
+ * characters inside <main>, every category hub had none, and listings had ~200.
+ * Next.js's bot handling (`htmlLimitedBots`) only makes *metadata* blocking —
+ * the body streams the same way for Mediapartners-Google as for a browser.
+ * A reviewer or crawler reading the HTML saw a site of loading skeletons,
+ * which is exactly what "low value content" is measuring.
+ *
+ * So the content routes render without a boundary and the whole page arrives
+ * inline in the first response. Do not add a `loading.tsx` — or a
+ * `<Suspense>` around primary content — under app/[lang]/ again.
+ */
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -141,6 +178,8 @@ export default async function LangLayout({
       dir={dirFor(lang)}
       data-scroll-behavior="smooth"
       className={`${FONT_VARIABLES} h-full antialiased`}
+      // The head script below adds `motion-ok` before hydration.
+      suppressHydrationWarning
     >
       <head>
         {/* TikTok site verification */}
@@ -163,38 +202,119 @@ export default async function LangLayout({
             <link rel="dns-prefetch" href={SUPABASE_ORIGIN} />
           </>
         )}
-      </head>
-      <body className="relative min-h-full flex flex-col font-sans">
-        {/* Google Consent Mode v2 defaults.
 
-            `beforeInteractive` puts this in the document head ahead of all
-            Next.js code, which is the whole point: the AdSense loader below
-            must never execute before the denied default is registered, or the
-            first page view of every EU/UK visitor sets advertising cookies
-            they were never asked about. Everything is denied until the visitor
-            decides — ads still serve, without cookies or ad identifiers, and
-            ConsentProvider issues the 'update' when they accept.
-
-            `wait_for_update` gives the banner half a second to resolve a
-            stored decision before Google acts on the default, which stops a
-            returning visitor who already accepted from being served one
-            non-personalised page.
-
-            Written as `dangerouslySetInnerHTML` rather than as children.
-            Both forms are documented for inline scripts, but the children
-            form makes React log "Encountered a script tag while rendering
-            React component" on every client render — React refuses to
-            execute script children it renders on the client, and warns
-            because it cannot tell that this one is only ever injected into
-            the server HTML by `beforeInteractive`. The emitted markup is
-            identical; only the warning goes away. */}
-        <Script
-          id="consent-mode-default"
-          strategy="beforeInteractive"
+        {/* ----------------------------------------------------------------
+         * CONSENT MODE v2 DEFAULTS + ADSENSE LOADER
+         * ONE SCRIPT, AND IT MUST STAY ONE SCRIPT IN <head>
+         * ----------------------------------------------------------------
+         *
+         * ORDER IS LOAD-BEARING. The consent default has to be registered
+         * before the AdSense tag is even requested, or the first page view of
+         * every EU/UK visitor sets an advertising cookie they were never asked
+         * about. Everything is denied until the visitor decides; ads still
+         * serve, without cookies or ad identifiers, and ConsentProvider issues
+         * the 'update' when they accept.
+         *
+         * `wait_for_update` gives the banner half a second to resolve a stored
+         * decision before Google acts on the default, which stops a returning
+         * visitor who already accepted from being served one non-personalised
+         * page.
+         *
+         * ------------------------------------------------------------------
+         * WHY NOT `<Script strategy="beforeInteractive">`, WHICH THE DOCS SAY
+         * IS "injected into the initial HTML from the server"
+         * ------------------------------------------------------------------
+         *
+         * `next/script` serialises the tag into the `self.__next_s` queue and
+         * lets the client runtime inject it:
+         *
+         *   <script>(self.__next_s=self.__next_s||[]).push([
+         *     "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?…"
+         *   ])</script>
+         *
+         * The preload link is emitted, but the tag itself is only
+         * *reconstructable by something that runs JavaScript*. Verified against
+         * this repo's own build output: the raw HTML of every URL carried the
+         * preload and no AdSense code at all. A crawler, a scraper, a preview
+         * renderer or a reviewer running without script execution saw a site
+         * with an ads.txt and a privacy policy and, as far as the source was
+         * concerned, no advertising technology on it whatsoever.
+         *
+         * ------------------------------------------------------------------
+         * AND WHY NOT A PLAIN `<script async src=…>` SIBLING
+         * ------------------------------------------------------------------
+         *
+         * Tried, measured, rejected. React 19 hoists any `<script async src>`
+         * to the head's script block regardless of where it is written, so the
+         * AdSense tag landed *above* the inline consent block — the opposite of
+         * the required order. The two cannot be siblings and both be correct.
+         *
+         * One inline script that does both, in statement order, has no
+         * hoisting rule to fight: inline scripts stay where they are written,
+         * and the second statement cannot run before the first finishes. The
+         * `document.createElement` + `insertBefore` shape is the standard async
+         * snippet — it requests the loader without blocking parsing, first paint
+         * or hydration — and the publisher id and the AdSense URL both remain
+         * literal text in the served source, so anything reading the HTML still
+         * finds them.
+         *
+         * `dangerouslySetInnerHTML` rather than children, because React logs a
+         * warning for every script tag it renders as a child and refuses to
+         * execute those on the client.
+         *
+         * CSP: the googlesyndication / doubleclick / adtrafficquality origins
+         * the loader pulls from are allowlisted in `script-src` and
+         * `connect-src` in next.config.ts. Without those entries the browser
+         * refuses it outright and no ad ever renders.
+         *
+         * The ad units themselves are `<ins class="adsbygoogle">`, server
+         * rendered for the same reason — see components/ads/AdSlot.tsx.
+         */}
+        <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
+        <script
+          id="consent-mode-default-and-adsense"
           dangerouslySetInnerHTML={{
-            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});`,
+            __html: [
+              // 0. Scroll-reveal opt-in. Sections start at opacity 0 only once
+              //    <html> carries `motion-ok` (see `.reveal` in globals.css).
+              //    Google's crawlers — Googlebot, Mediapartners-Google (AdSense),
+              //    AdsBot, the inspection tool — are skipped so they render
+              //    every section visible instead of a page of blank boxes.
+              `if(!/bot|google|crawl|spider|slurp|lighthouse|headless|mediapartners/i.test(navigator.userAgent))document.documentElement.classList.add('motion-ok');`,
+              // 1. Consent Mode v2 defaults. Denied until the visitor decides.
+              `window.dataLayer=window.dataLayer||[];`,
+              `function gtag(){dataLayer.push(arguments);}`,
+              `window.gtag=gtag;`,
+              `gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});`,
+              // 2. Only now request the AdSense loader — and only on a page that
+              //    is publisher content. AdSense's "ads on screens without
+              //    publisher content" policy covers login/register forms, the
+              //    profile, 404s, empty category shells and the checkout page;
+              //    with Auto ads on, loading the tag there is enough for Google
+              //    to place an ad on them and flag the whole site. Every one of
+              //    those pages already carries `noindex`, so that tag is the
+              //    rule: a page we do not want in search does not get ads.
+              //    Checked at DOMContentLoaded because the robots meta can be
+              //    streamed in after this script.
+              `(function(){function load(){`,
+              `var r=document.querySelector('meta[name="robots"]');`,
+              `if(r&&/noindex/i.test(r.content))return;`,
+              `if(/^[/](en[/])?(premium|login|register|profile|forgot-password|reset-password)([/]|$)/.test(location.pathname))return;`,
+              `var s=document.createElement('script');`,
+              `s.async=true;s.crossOrigin='anonymous';`,
+              `s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}';`,
+              `document.head.appendChild(s);}`,
+              `if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();})();`,
+            ].join(""),
           }}
         />
+      </head>
+      <body className="relative min-h-full flex flex-col font-sans">
+        {/* Google Consent Mode v2 defaults and the AdSense loader both live in
+            <head> above, as literal markup rather than through `next/script`.
+            See the blocks there for why: `next/script` serialises them into the
+            `self.__next_s` queue, which means a client that does not run
+            JavaScript sees neither one. */}
 
         {/* Google Analytics 4.
 
@@ -224,15 +344,24 @@ export default async function LangLayout({
             Google-side session count that thins slightly at the very short
             end.
 
-            Correctness, and the more serious of the two: it sat *above* the
-            `consent-mode-default` Script that follows it in <body>. `beforeInteractive` guarantees
-            that block is in the document head ahead of all Next.js code, but
-            not ahead of markup this layout writes into <head> itself — so
-            `gtag('config', …)` ran before `gtag('consent','default', …)` had
-            registered the denied defaults, and the first hit of every visit
-            was sent under Google's own defaults rather than ours. Declared
-            here, after that block and outside <head>, the ordering the consent
-            model assumes is the ordering that actually happens.
+            Correctness, and the more serious of the two: it used to sit *above*
+            the consent block in <body>, and `beforeInteractive` only guarantees
+            placement ahead of all Next.js code — not ahead of markup this layout
+            writes into <head> itself. So `gtag('config', …)` could run before
+            `gtag('consent','default', …)` had registered the denied defaults,
+            and the first hit of every visit was sent under Google's own defaults
+            rather than ours. Both the consent default and the AdSense tag now
+            live in <head> as literal markup, above this block, so the ordering
+            the consent model assumes is the ordering that actually happens.
+
+            `lazyOnload` is retained here even though the consent default beside
+            it is now literal, and the two are not equivalent cases. GA4 is
+            measurement: it must not compete with first paint, and a client that
+            does not run JavaScript reports no pageview to Google either way.
+            Consent Mode and AdSense are the opposite — a legal signal and a
+            monetisation surface, both of which have to be visible in the source
+            itself. `next/script` is the right tool for the first and the wrong
+            one for the second, which is why only the latter were moved.
 
             The `gtag`/`dataLayer` stub this used to carry is gone: the consent
             block already defines both, and defining `gtag` a second time
@@ -243,7 +372,7 @@ export default async function LangLayout({
           src="https://www.googletagmanager.com/gtag/js?id=G-NJD8G9NPD9"
         />
         {/* `dangerouslySetInnerHTML` rather than children, for the reason
-            spelled out on the consent block above: React logs a warning for
+            spelled out on the consent block in <head>: React logs a warning for
             every script tag it renders as a child, and the emitted markup is
             identical either way. Safe to queue before the loader has arrived —
             `gtag()` only pushes onto `dataLayer`, which gtag.js drains once it
@@ -273,21 +402,6 @@ export default async function LangLayout({
             <ConsentBanner />
           </LanguageProvider>
         </ConsentProvider>
-        {/* Google AdSense loader. Declared once, here in the root layout, so it
-            is present on every page of both language trees and nowhere else.
-            Its loading strategy, and the reasoning behind it, now live in
-            AdsLoader itself — it fetches on browser idle after `load`, well
-            clear of first paint. The
-            googlesyndication origins it needs are allowlisted in the CSP in
-            next.config.ts; without those entries the browser refuses this
-            script outright.
-
-            Now wrapped in AdsLoader, which withholds it from readers with an
-            active subscription. Free and signed-out traffic is unaffected —
-            same script, same strategy, same publisher id. This layout stays a
-            Server Component with no session read of its own, so every route it
-            wraps keeps its existing static/ISR behaviour. */}
-        <AdsLoader />
       </body>
     </html>
   );

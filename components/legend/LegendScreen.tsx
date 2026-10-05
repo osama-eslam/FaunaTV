@@ -1,7 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { Suspense } from "react";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { RefreshIcon } from "@/components/ui/Icon";
 import { useLegendData, type LegendPageData, type RawLegendData } from "@/lib/useLegendData";
@@ -20,10 +18,11 @@ import { useT } from "@/lib/i18n/useT";
 import { useTrackLegendView } from "@/lib/auth/useTrackActivity";
 import type { ChromeNav } from "@/lib/chrome";
 
-const LegendRelated = dynamic(() => import("./LegendRelated"), {
-  loading: () => <div className="py-16 md:py-24" aria-busy="true" />,
-  ssr: true,
-});
+// A static import, not `next/dynamic` + `<Suspense>`: the boundary made React
+// outline the rail into a hidden `<div>` after the footer, so the related-legend
+// links only existed for a client that ran JavaScript. See the "no loading.tsx
+// on content routes" note in app/[lang]/layout.tsx.
+import LegendRelated from "./LegendRelated";
 
 type NavData = { chrome: ChromeNav };
 
@@ -133,41 +132,61 @@ function LegendContent({
       <PageAmbient />
       <Header chrome={nav.chrome} />
 
-      <div className="relative">
-        <Breadcrumbs
-          category={legend.category}
-          subCategory={legend.sub_category}
-          name={legend.name}
-          worldHref={worldBanner?.href}
+      {/*
+        The page's main content region.
+
+        Every landmark page on the site (ContentPage, LegalDocumentScreen,
+        CategoryScreen, OceanArchiveScreen, Home) wraps its content in a
+        `<main>`; the legend, world and ocean listing screens did not, which
+        left 103 of the site's 587 Arabic URLs with no `main` landmark at all.
+
+        That is not a cosmetic gap. A `main` landmark is how a crawler, a
+        screen reader and several of the quality heuristics Google's spam and
+        "thin content" classifiers run on decide *which* part of the document is
+        the page's content and which part is repeated chrome. Without one they
+        are left inferring it, and on a page whose header, breadcrumb bar and
+        footer carry more text than some of the sections do, what they infer is
+        the wrong thing.
+
+        It wraps from the breadcrumb bar to `LegendRelated`, so Header stays a
+        sibling (its `banner` role) rather than being nested inside main, and
+        Footer likewise below.
+      */}
+      <main className="relative z-10">
+        <div className="relative">
+          <Breadcrumbs
+            category={legend.category}
+            subCategory={legend.sub_category}
+            name={legend.name}
+            worldHref={worldBanner?.href}
+          />
+          <LegendHero
+            legend={legend}
+            hasVideos={videos.length > 0}
+            hasChapters={chapters.length > 0}
+            videoPosterUrl={
+              videos[0]
+                ? videoThumbnail(videoSourceUrl(videos[0]), videos[0].poster_url)
+                : null
+            }
+          />
+        </div>
+
+        <LegendQuickFacts legend={legend} />
+        <HorizonSeam />
+
+        <LegendStory descText={legend.desc_text} chapters={chapters} />
+        <LegendGallery chapters={chapters} />
+        <LegendTimeline timeline={timeline} />
+        {/* The legend's own artwork stands in for any film whose platform
+            exposes no thumbnail (Vimeo, Facebook, a direct .mp4). */}
+        <LegendVideoTheatre
+          videos={videos}
+          fallbackImage={legend.backdrop_image_url || legend.card_image_url}
         />
-        <LegendHero
-          legend={legend}
-          hasVideos={videos.length > 0}
-          hasChapters={chapters.length > 0}
-          videoPosterUrl={
-            videos[0]
-              ? videoThumbnail(videoSourceUrl(videos[0]), videos[0].poster_url)
-              : null
-          }
-        />
-      </div>
 
-      <LegendQuickFacts legend={legend} />
-      <HorizonSeam />
-
-      <LegendStory descText={legend.desc_text} chapters={chapters} />
-      <LegendGallery chapters={chapters} />
-      <LegendTimeline timeline={timeline} />
-      {/* The legend's own artwork stands in for any film whose platform
-          exposes no thumbnail (Vimeo, Facebook, a direct .mp4). */}
-      <LegendVideoTheatre
-        videos={videos}
-        fallbackImage={legend.backdrop_image_url || legend.card_image_url}
-      />
-
-      <Suspense fallback={<div className="py-16 md:py-24" />}>
         <LegendRelated items={related} />
-      </Suspense>
+      </main>
 
       <div className="relative">
         <Footer chrome={nav.chrome} />

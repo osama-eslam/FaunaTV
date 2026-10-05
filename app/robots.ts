@@ -34,6 +34,14 @@ const AI_AND_SEARCH_AGENTS = [
   // Search
   "Googlebot",
   "Googlebot-Image",
+  // Google AdSense / Ads. These two are the exception to "named only as a
+  // statement of intent": Google documents that both IGNORE the `*` group, so
+  // the wildcard rule never applied to them. Mediapartners-Google is the
+  // crawler that reads a page to decide whether it carries enough publisher
+  // content to serve ads on — the one AdSense's site review relies on.
+  "Mediapartners-Google",
+  "AdsBot-Google",
+  "AdsBot-Google-Mobile",
   "Bingbot",
   "DuckDuckBot",
   "YandexBot",

@@ -8,8 +8,8 @@ import { resolveWorld } from "@/lib/seo/fetchForMetadata";
  * Resolves through `resolveWorld` rather than `getWorldForMetadata`, because
  * the route serves legacy `sub_category` groupings as well as `worlds` rows
  * (see that function). Checking only the table here 404'd every legacy world
- * before its page ever ran — the layout renders outside the page's Suspense
- * boundary, so this guard, not page.tsx, is what decides the status code.
+ * before its page ever ran — the layout resolves before anything in the page,
+ * so this guard, not page.tsx, is what decides the status code.
  */
 export default async function WorldLayout({
   children,

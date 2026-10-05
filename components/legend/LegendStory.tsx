@@ -8,6 +8,28 @@ import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
 import Localized from "@/components/i18n/Localized";
 import { useTrackChapterRead } from "@/lib/auth/useTrackActivity";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
+
+/**
+ * Chapter headings sit under the page's H1 and the chapter's own H3 title, so
+ * a `#` in the prose must not emit a second H1 — every level shifts down to H4+.
+ */
+function as(Tag: "h4" | "h5" | "h6"): Components["h1"] {
+  // `node` is react-markdown's AST handle — dropped so it never reaches the DOM.
+  return function DemotedHeading({ node, ...props }) {
+    void node;
+    return <Tag {...props} />;
+  };
+}
+
+const DEMOTED_HEADINGS: Components = {
+  h1: as("h4"),
+  h2: as("h4"),
+  h3: as("h5"),
+  h4: as("h5"),
+  h5: as("h6"),
+};
 
 /** One reveal-on-scroll chapter — a full editorial spread with its own numeral, image and pull-quote. */
 function ChapterCard({
@@ -65,10 +87,16 @@ function ChapterCard({
 
           <div className="mt-5 h-px w-16 bg-gradient-to-l from-accent-gold/70 to-transparent" />
 
-          <div className="mt-6 space-y-5 text-lede leading-body text-neutral-300">
-            {chapter.content.split(/\n{2,}/).map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
-            ))}
+          {/*
+            Chapters are written in Markdown. Splitting on blank lines printed
+            the syntax literally — `# 🌿`, `**…**`, `---` — which is what both
+            readers and AdSense's content review saw: text that reads as
+            unformatted machine output rather than an edited article.
+          */}
+          <div className="prose prose-invert mt-6 max-w-none text-lede leading-body text-neutral-300 prose-headings:font-heading prose-headings:text-white prose-strong:text-white prose-a:text-accent-gold prose-hr:border-white/10">
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={DEMOTED_HEADINGS}>
+              {chapter.content}
+            </ReactMarkdown>
           </div>
 
           {chapter.quote && (
