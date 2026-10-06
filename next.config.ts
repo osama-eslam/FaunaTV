@@ -21,19 +21,53 @@ const SUPABASE_ORIGIN = "https://gkxcuxdzlgabirqdfnbt.supabase.co";
  * unit inside a cross-origin iframe. All three need their own directive, so the
  * origins are grouped here per usage rather than repeated inline.
  */
+/*
+ * Wildcards, not a list of hostnames. The loader picks its hosts at runtime and
+ * the set changes without notice: the named list here missed
+ * `ep2.adtrafficquality.google/sodar/sodar2.js` — AdSense's ad-traffic-quality
+ * (anti-fraud) script — so the browser refused it on every page and the
+ * loader failed with "Uncaught (in promise) undefined". Google's own review
+ * renderer logged exactly that error on the homepage on every visit.
+ * These are the domains Google's AdSense CSP guidance lists.
+ */
 const ADSENSE_SCRIPT_ORIGINS = [
-  "https://pagead2.googlesyndication.com",
-  "https://tpc.googlesyndication.com",
-  "https://partner.googleadservices.com",
-  "https://googleads.g.doubleclick.net",
+  "https://*.googlesyndication.com",
+  "https://*.googleadservices.com",
+  "https://*.doubleclick.net",
+  "https://*.adtrafficquality.google",
   "https://adservice.google.com",
+  "https://www.google.com",
+  "https://www.gstatic.com",
+  "https://fundingchoicesmessages.google.com",
 ].join(" ");
 
 const ADSENSE_CONNECT_ORIGINS = [
-  "https://pagead2.googlesyndication.com",
-  "https://googleads.g.doubleclick.net",
-  "https://ep1.adtrafficquality.google",
-  "https://ep2.adtrafficquality.google",
+  "https://*.googlesyndication.com",
+  "https://*.doubleclick.net",
+  "https://*.adtrafficquality.google",
+  "https://*.google.com",
+  "https://fundingchoicesmessages.google.com",
+].join(" ");
+
+/** Cloudflare Web Analytics beacon, injected by the CDN in front of the site. */
+const CLOUDFLARE_SCRIPT_ORIGINS = "https://static.cloudflareinsights.com";
+const CLOUDFLARE_CONNECT_ORIGINS = "https://cloudflareinsights.com";
+
+/*
+ * Who may show this site inside a frame.
+ *
+ * It was `'none'`, plus `X-Frame-Options: DENY`. AdSense's own tools — the
+ * site and Auto-ads previews in the AdSense dashboard — display the publisher's
+ * page inside a frame on a Google domain, so they were refused outright.
+ * Google domains only: every other site is still blocked, so the clickjacking
+ * protection those headers were there for is unchanged for everyone else.
+ */
+const FRAME_ANCESTORS = [
+  "'self'",
+  "https://*.google.com",
+  "https://*.googlesyndication.com",
+  "https://*.doubleclick.net",
+  "https://*.googleusercontent.com",
 ].join(" ");
 
 const ADSENSE_FRAME_ORIGINS = [
@@ -91,12 +125,12 @@ const GA_CONNECT_ORIGINS = [
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS} ${GA_SCRIPT_ORIGINS}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADSENSE_SCRIPT_ORIGINS} ${GA_SCRIPT_ORIGINS} ${CLOUDFLARE_SCRIPT_ORIGINS}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https:",
   "font-src 'self' data:",
   // ws: is the dev server's hot-reload socket.
-  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS} ${GA_CONNECT_ORIGINS}${isDev ? " ws:" : ""}`,
+  `connect-src 'self' ${SUPABASE_ORIGIN} ${ADSENSE_CONNECT_ORIGINS} ${GA_CONNECT_ORIGINS} ${CLOUDFLARE_CONNECT_ORIGINS}${isDev ? " ws:" : ""}`,
   // The hero background clips are same-origin files under /videos, but a
   // documentary can now be a direct .mp4/.webm/.m3u8 on any host an editor
   // pastes (see lib/videoSource.ts), and blob: covers media the browser
@@ -119,8 +153,8 @@ const CONTENT_SECURITY_POLICY = [
   // What it costs: an injected iframe could load an arbitrary https origin.
   // The exposure is small and bounded — only authenticated admins can write a
   // video row, `script-src` stays closed so injected markup has no way in,
-  // the site renders no user-supplied HTML, and `frame-ancestors 'none'`
-  // still stops this site being framed by anyone. Narrow this back to a list
+  // the site renders no user-supplied HTML, and `frame-ancestors` still
+  // stops this site being framed by anyone but Google's AdSense tools. Narrow this back to a list
   // if the set of platforms ever stops growing.
   //
   // The AdSense origins remain named for the record; `https:` already covers
@@ -132,9 +166,9 @@ const CONTENT_SECURITY_POLICY = [
   // Stops injected markup from repointing every relative URL on the page.
   "base-uri 'self'",
   `form-action 'self'`,
-  // The modern equivalent of X-Frame-Options, which is kept below for
-  // browsers that predate this directive.
-  "frame-ancestors 'none'",
+  // Replaces X-Frame-Options, which cannot express an allowlist — see
+  // FRAME_ANCESTORS above.
+  `frame-ancestors ${FRAME_ANCESTORS}`,
   "upgrade-insecure-requests",
 ].join("; ");
 
@@ -385,10 +419,6 @@ const nextConfig: NextConfig = {
           {
             key: "X-Content-Type-Options",
             value: "nosniff",
-          },
-          {
-            key: "X-Frame-Options",
-            value: "DENY",
           },
           {
             key: "X-XSS-Protection",
