@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { trackError } from "@/lib/analytics/track";
 import { FONT_VARIABLES } from "@/lib/fonts";
 import NotFoundScene from "@/components/layout/NotFoundScene";
+import ErrorDiagnostics from "@/components/debug/ErrorDiagnostics";
 import "./globals.css";
 
 /**
@@ -71,6 +72,7 @@ export default function GlobalError({
             </a>
           </div>
         </div>
+        <ErrorDiagnostics error={error} />
       </body>
     </html>
   );
