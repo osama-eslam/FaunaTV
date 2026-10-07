@@ -94,7 +94,7 @@ if (candidates === 0 || patched + already === 0) {
       "show the error page again until this script is updated for this Next.js version."
   );
 } else {
-  console.log(
-    `[patch-next-flight-escape] ${patched} patched, ${already} already patched (of ${candidates}).`
+  process.stdout.write(
+    `[patch-next-flight-escape] ${patched} patched, ${already} already patched (of ${candidates}).\n`
   );
 }
