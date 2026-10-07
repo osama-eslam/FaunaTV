@@ -1,65 +1,59 @@
 /**
- * Escapes Arabic punctuation and digits in the RSC payload Next.js inlines
- * into the HTML (`self.__next_f.push(...)`). Runs on postinstall and prebuild,
- * because the change lives in node_modules and every install resets it.
+ * Escapes emoji (and every other non-BMP character) in the RSC payload Next.js
+ * inlines into the HTML (`self.__next_f.push(...)`). Runs on postinstall and
+ * prebuild, because the change lives in node_modules and every install resets
+ * it.
  *
  * Why: React carries any string of 1024+ characters as a text row prefixed
  * with its length in UTF-8 bytes. Google's AdSense renderer (the one behind
- * the dashboard preview) rewrites the Arabic comma `،` (2 bytes) to `,`
- * (1 byte) — and the semicolon `؛` likewise — in the page source before it
- * runs, so every long Arabic text in the payload comes up short. The parser
- * then reads past the row into the next one, hits a row ID it has already
- * resolved, and throws "t.reason.enqueueModel is not a function"; the whole
- * page falls into the error boundary, which is all the preview ever shows.
+ * the dashboard preview) replaces every character outside the Basic
+ * Multilingual Plane with "??" when it reads the page — an emoji is 4 bytes,
+ * "??" is 2 — so every long legend description that carries an emoji comes up
+ * short. The parser then reads past the row into the next one, hits a row ID
+ * it has already resolved and throws "t.reason.enqueueModel is not a
+ * function"; the whole page falls into the error boundary, which is all the
+ * preview ever showed. (Verified against the renderer's own view of the
+ * payload: emoji -> "??" reproduces 49 of its 50 chunks exactly; the 50th has
+ * no non-ASCII text and simply changes between requests.)
  *
- * Written as `\u060c`, the character never appears in the source for the
- * renderer to rewrite, and the JavaScript string the browser evaluates is
- * identical, so a real visitor gets byte-for-byte the same payload. Only the
- * HTML serialisation changes, and only for these rare characters.
+ * Written as `🐍`, the emoji never appears in the source for the
+ * renderer to mangle, and the string JavaScript evaluates is identical, so a
+ * real visitor gets exactly the same data. Only the HTML serialisation of
+ * emoji changes.
  *
- * The patch extends Next's own escape table (the `&`, `<`, `>`, U+2028/9
- * one used for `htmlEscapeJsonString`), which is only ever applied to JSON
- * inlined in <script> tags — where `\uXXXX` is always valid. Idempotent. If a
- * Next upgrade changes the minified code, it warns and leaves the file
- * alone: the site keeps working; only the AdSense preview would regress.
+ * The patch extends Next's own escape step for JSON inlined in <script> tags
+ * (`htmlEscapeJsonString`: `&`, `<`, `>`, U+2028/9), where `\uXXXX` is always
+ * valid. It matches lone surrogate code units, and JSON.stringify only leaves
+ * well-formed pairs raw, so each pair becomes two escapes. Idempotent, and it
+ * also upgrades a runtime carrying this script's earlier Arabic-punctuation
+ * version. If a Next upgrade changes the minified code it warns and leaves the
+ * file alone: the site keeps working; only the AdSense preview would regress.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 
-const CHARS = [
-  0x060c, // ، ARABIC COMMA
-  0x061b, // ؛ ARABIC SEMICOLON
-  0x061f, // ؟ ARABIC QUESTION MARK
-  0x066a, // ٪ ARABIC PERCENT SIGN
-  0x066b, // ٫ ARABIC DECIMAL SEPARATOR
-  0x066c, // ٬ ARABIC THOUSANDS SEPARATOR
-  0x066d, // ٭ ARABIC FIVE POINTED STAR
-  0x06d4, // ۔ ARABIC FULL STOP
-  ...Array.from({ length: 10 }, (_, i) => 0x0660 + i), // ٠-٩
-  ...Array.from({ length: 10 }, (_, i) => 0x06f0 + i), // ۰-۹
-];
+const TAG = "[patch-next-flight-escape]";
 
-const hex = (c) => c.toString(16).padStart(4, "0");
-// As they appear in the minified source: the key is a JS escape (`"\u060c"`),
-// the value an escaped backslash (`"\\u060c"`).
-const EXTRA_ENTRIES = CHARS.map((c) => `,"\\u${hex(c)}":"\\\\u${hex(c)}"`).join("");
-const EXTRA_CLASS = CHARS.map((c) => `\\u${hex(c)}`).join("");
-const MARKER = `"\\u${hex(CHARS[0])}":"\\\\u${hex(CHARS[0])}"`;
-
-// `{"&":"\\u0026",...,"\u2029":"\\u2029"},NAME=/[&><\u2028\u2029]/g`
-const PATTERN =
-  /(\{"&":"\\\\u0026",">":"\\\\u003e","<":"\\\\u003c","\\u2028":"\\\\u2028","\\u2029":"\\\\u2029")\},([\w$]+)=\/\[&><\\u2028\\u2029\]\/g/g;
+// The lookup table and the regex right after it, as they appear in the
+// minified source (keys are JS escapes, values escaped backslashes). Extra
+// `"\uXXXX":"\\uXXXX"` entries and extra regex-class characters are left by
+// the earlier version of this script; both are normalised away.
+const TABLE =
+  /(\{"&":"\\\\u0026",">":"\\\\u003e","<":"\\\\u003c","\\u2028":"\\\\u2028","\\u2029":"\\\\u2029")(?:,"\\u[0-9a-f]{4}":"\\\\u[0-9a-f]{4}")*\},([\w$]+)=\/\[&><\\u2028\\u2029[^\]]*\]\/g/g;
+const CLASS = "/[&><\\u2028\\u2029\\ud800-\\udfff]/g";
+const FALLBACK = '||"\\\\u"+';
 
 let nextDir;
 try {
   nextDir = path.dirname(createRequire(import.meta.url).resolve("next/package.json"));
 } catch {
-  console.warn("[patch-next-flight-escape] next is not installed; nothing to patch.");
+  console.warn(`${TAG} next is not installed; nothing to patch.`);
   process.exit(0);
 }
 
 const runtimeDir = path.join(nextDir, "dist", "compiled", "next-server");
+const esc = (name) => name.replace(/\$/g, "\\$");
 let patched = 0;
 let already = 0;
 let candidates = 0;
@@ -69,19 +63,39 @@ for (const name of fs.readdirSync(runtimeDir)) {
   candidates++;
   const file = path.join(runtimeDir, name);
   const src = fs.readFileSync(file, "utf8");
-  if (src.includes(MARKER)) {
-    already++;
+
+  const tables = [...src.matchAll(TABLE)];
+  if (tables.length !== 1) {
+    console.warn(`${TAG} ${name}: expected 1 escape table, found ${tables.length}; left unchanged.`);
     continue;
   }
-  let hits = 0;
-  const out = src.replace(PATTERN, (_, mapBody, varName) => {
-    hits++;
-    return `${mapBody}${EXTRA_ENTRIES}},${varName}=/[&><\\u2028\\u2029${EXTRA_CLASS}]/g`;
-  });
-  if (hits !== 1) {
-    console.warn(
-      `[patch-next-flight-escape] ${name}: expected 1 escape table, found ${hits}; left unchanged.`
+  const regexVar = tables[0][2];
+  const lookupVar = src.slice(0, tables[0].index).match(/([\w$]+)=$/)?.[1];
+  if (!lookupVar) {
+    console.warn(`${TAG} ${name}: escape table has no variable name; left unchanged.`);
+    continue;
+  }
+
+  // `.replace(REGEX, x => LOOKUP[x])`, possibly already carrying the fallback.
+  const use = new RegExp(
+    `\\.replace\\(${esc(regexVar)},([\\w$]+)=>${esc(lookupVar)}\\[\\1\\](\\|\\|"\\\\\\\\u"\\+\\1\\.charCodeAt\\(0\\)\\.toString\\(16\\))?\\)`,
+    "g"
+  );
+  const uses = [...src.matchAll(use)];
+  if (uses.length !== 1) {
+    console.warn(`${TAG} ${name}: expected 1 use of the escape table, found ${uses.length}; left unchanged.`);
+    continue;
+  }
+
+  const out = src
+    .replace(TABLE, (_, tableBody, v) => `${tableBody}},${v}=${CLASS}`)
+    .replace(
+      use,
+      (_, arg) => `.replace(${regexVar},${arg}=>${lookupVar}[${arg}]${FALLBACK}${arg}.charCodeAt(0).toString(16))`
     );
+
+  if (out === src) {
+    already++;
     continue;
   }
   fs.writeFileSync(file, out);
@@ -90,11 +104,9 @@ for (const name of fs.readdirSync(runtimeDir)) {
 
 if (candidates === 0 || patched + already === 0) {
   console.warn(
-    "[patch-next-flight-escape] No Next.js runtime was patched. The AdSense preview will " +
-      "show the error page again until this script is updated for this Next.js version."
+    `${TAG} No Next.js runtime was patched. The AdSense preview will show the error page ` +
+      "again until this script is updated for this Next.js version."
   );
 } else {
-  process.stdout.write(
-    `[patch-next-flight-escape] ${patched} patched, ${already} already patched (of ${candidates}).\n`
-  );
+  process.stdout.write(`${TAG} ${patched} patched, ${already} already patched (of ${candidates}).\n`);
 }
