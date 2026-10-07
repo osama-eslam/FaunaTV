@@ -275,6 +275,19 @@ export default async function LangLayout({
           id="consent-mode-default-and-adsense"
           dangerouslySetInnerHTML={{
             __html: [
+              // -1. AdSense preview guard. The "preview" in the AdSense
+              //    dashboard does not frame the live URL: it downloads the
+              //    HTML and runs it in a sandboxed `srcdoc` iframe on
+              //    autoads-preview.googleusercontent.com, so location.href is
+              //    `about:srcdoc`. The App Router resolves its canonical URL
+              //    with `new URL(path, location.href)`, which throws "Invalid
+              //    URL" against that base, and the whole page is replaced by
+              //    the error boundary — what AdSense then shows as the preview.
+              //    Only in that context: an unresolvable base falls back to the
+              //    document's <base> or the site origin, and history writes
+              //    (cross-origin from there) are swallowed. A real visit always
+              //    has an http(s) location and never enters this branch.
+              `if(location.protocol==='about:'){(function(){var N=URL,B=/^https?:/.test(document.baseURI)?document.baseURI:${JSON.stringify(SITE_URL)};function U(u,b){if(arguments.length<2)return new N(u);try{return new N(u,b)}catch(e){return new N(u,B)}}U.prototype=N.prototype;Object.setPrototypeOf(U,N);window.URL=U;['pushState','replaceState'].forEach(function(k){var o=history[k];history[k]=function(){try{return o.apply(this,arguments)}catch(e){}}})})();}`,
               // 0. Scroll-reveal opt-in. Sections start at opacity 0 only once
               //    <html> carries `motion-ok` (see `.reveal` in globals.css).
               //    Google's crawlers — Googlebot, Mediapartners-Google (AdSense),
