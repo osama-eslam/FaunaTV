@@ -5,7 +5,6 @@ import Link from "@/components/ui/Link";
 import NotFoundScene from "@/components/layout/NotFoundScene";
 import { useT } from "@/lib/i18n/useT";
 import { trackError } from "@/lib/analytics/track";
-import ErrorDiagnostics from "@/components/debug/ErrorDiagnostics";
 
 /**
  * The error boundary for everything under app/[lang] — every page, every
@@ -63,7 +62,6 @@ export default function LangError({
           {t.errorPage.home}
         </Link>
       </div>
-      <ErrorDiagnostics error={error} />
     </div>
   );
 }
