@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/patch-next-flight-escape.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "postinstall": "node scripts/patch-next-flight-escape.mjs",
     "blog:seed": "node scripts/blog-engine/run.mjs --seed-only",
     "blog:generate": "node scripts/blog-engine/run.mjs",
     "blog:link": "node scripts/blog-engine/link.mjs",
