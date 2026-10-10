@@ -51,6 +51,7 @@
  * `isPartOf`, and renaming it would orphan all of them at once.
  */
 
+import { legalPath } from "@/lib/legal/paths";
 import {
   SITE_URL,
   SITE_NAME,
@@ -319,6 +320,106 @@ export function websiteNode(lang: MetadataLang): Record<string, unknown> {
     ...(lang === "ar"
       ? { workTranslation: { "@id": websiteId("en") } }
       : { translationOfWork: { "@id": websiteId("ar") } }),
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Ownership, creator and licence metadata                                     */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The copyright notice emitted on every page, in the reader's language.
+ *
+ * The year is read at render time rather than frozen into a string literal: a
+ * notice still reading "2026" in 2027 is a factual error in the one property
+ * whose entire job is to state a fact about ownership. The rest of the sentence
+ * is brand copy, so it is built from SITE_NAME rather than retyped.
+ */
+export function copyrightNotice(lang: MetadataLang): string {
+  const year = new Date().getFullYear();
+  return lang === "ar"
+    ? `© ${year} ${SITE_NAME.ar}. جميع الحقوق محفوظة.`
+    : `© ${year} ${SITE_NAME.en}. All rights reserved.`;
+}
+
+/**
+ * The licence a reader is granted over the content, and where they ask for one
+ * that goes beyond it.
+ *
+ * Both point at a real legal document — the site's own policy on who owns what
+ * and what a reader may do with it, and that document's licensing-request
+ * section (`/legal/copyright#licensing`) — never at a placeholder. `license`
+ * expects a URL to the licence itself, which is exactly what these are; the
+ * `#licensing` fragment keeps `acquireLicensePage` a distinct, directly
+ * actionable destination rather than a second copy of the same page.
+ */
+export const LICENSE_PATH = legalPath("copyright");
+export const ACQUIRE_LICENSE_PATH = `${legalPath("copyright")}#licensing`;
+
+/**
+ * The creator / copyright / licence block shared by every `CreativeWork` node
+ * on the site — articles, blog posts, listing, world and legal pages, the home
+ * page.
+ *
+ * Centralised because a consumer reads these against each other: a site whose
+ * article names one creator and whose listing names another has no answer at
+ * all. Emitting them from one function is what stops them diverging, and it is
+ * where the `@id` reference to the single Organization node belongs — for the
+ * same reason `publisher` is a reference and not a fresh anonymous Organisation
+ * on every page.
+ *
+ * `creator` carries the organisation's name and URL inline as well as its
+ * `@id`, so a consumer that does not resolve references across blocks still
+ * learns who made the page.
+ */
+export function contentRights(lang: MetadataLang): Record<string, unknown> {
+  return {
+    creator: {
+      "@type": "Organization",
+      "@id": ORGANIZATION_ID,
+      name: SITE_NAME[lang],
+      url: SITE_URL,
+    },
+    copyrightHolder: { "@id": ORGANIZATION_ID },
+    copyrightNotice: copyrightNotice(lang),
+    license: localizedUrl(LICENSE_PATH, lang),
+    acquireLicensePage: localizedUrl(ACQUIRE_LICENSE_PATH, lang),
+  };
+}
+
+/**
+ * The licence block for an `ImageObject` — the per-image half of the same
+ * metadata.
+ *
+ * It is deliberately separate from `contentRights()` because an image's rights
+ * are not the page's. `featured_image_id` rows carry the licence the image is
+ * actually published under (`license_url`) and the page that documents its
+ * reuse (`source_page`), and Wikimedia Commons content is reusable only under
+ * that specific licence — stamping the site's own terms onto it would be a
+ * false statement about a work the site does not own.
+ *
+ * So each field prefers the image's own recorded value and only falls back to
+ * the site-wide licence when the row records none. `creator` is emitted only
+ * when a photographer is actually recorded; a missing credit is left missing
+ * rather than replaced with the publisher's name.
+ */
+export function imageRights(options: {
+  lang: MetadataLang;
+  /** The licence URL recorded for this exact image, when known. */
+  licenseUrl?: string | null;
+  /** The page documenting how this image may be acquired or reused. */
+  sourcePage?: string | null;
+  /** The photographer or rights holder, when the row records one. */
+  author?: string | null;
+}): Record<string, unknown> {
+  const licenseUrl = options.licenseUrl?.trim() || null;
+  const sourcePage = options.sourcePage?.trim() || null;
+  const author = options.author?.trim() || null;
+  return {
+    license: licenseUrl ?? localizedUrl(LICENSE_PATH, options.lang),
+    acquireLicensePage:
+      sourcePage ?? localizedUrl(ACQUIRE_LICENSE_PATH, options.lang),
+    ...(author ? { creator: { "@type": "Person", name: author } } : {}),
   };
 }
 

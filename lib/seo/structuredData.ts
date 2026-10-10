@@ -23,7 +23,7 @@
  */
 
 import { getStrings } from "@/lib/i18n/strings";
-import { ORGANIZATION_ID, websiteId } from "./entity";
+import { ORGANIZATION_ID, contentRights, websiteId } from "./entity";
 import { canonicalUrl, localizedPath, type MetadataLang } from "./site";
 
 /** One step in a breadcrumb trail. `path` is site-relative and unlocalized. */
@@ -109,6 +109,7 @@ export function collectionPageGraph(options: {
         // the contradiction lib/seo/entity.ts exists to remove.
         isPartOf: { "@id": websiteId(options.lang) },
         publisher: { "@id": ORGANIZATION_ID },
+        ...contentRights(options.lang),
         breadcrumb: { "@id": `${url}#breadcrumb` },
         mainEntity: { "@id": `${url}#list` },
       },

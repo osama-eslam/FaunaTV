@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Home from "@/components/home/Home";
 import JsonLd from "@/components/seo/JsonLd";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
-import { KNOWLEDGE_SECTIONS, ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import { KNOWLEDGE_SECTIONS, ORGANIZATION_ID, contentRights, websiteId } from "@/lib/seo/entity";
 import {
   SITE_NAME,
   SITE_TAGLINE,
@@ -94,6 +94,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
         isPartOf: { "@id": websiteId(lang) },
         about: { "@id": ORGANIZATION_ID },
         publisher: { "@id": ORGANIZATION_ID },
+        ...contentRights(lang),
         mainEntity: { "@id": `${url}#sections` },
       },
       {

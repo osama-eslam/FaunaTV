@@ -1,7 +1,7 @@
 import { getStrings } from "@/lib/i18n/strings";
 import type { LegalDoc } from "@/lib/legal/types";
 import { legalPath } from "@/lib/legal/registry";
-import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import { ORGANIZATION_ID, contentRights, websiteId } from "@/lib/seo/entity";
 import { localizedUrl, type MetadataLang } from "@/lib/seo/site";
 import JsonLd from "./JsonLd";
 
@@ -40,6 +40,7 @@ export default function LegalJsonLd({
     dateModified: doc.updated,
     isPartOf: { "@id": websiteId(lang) },
     publisher: { "@id": ORGANIZATION_ID },
+    ...contentRights(lang),
     // The organisation node itself, not an anonymous Thing that merely
     // shares its name — a policy is about the publisher, and saying so by
     // reference is what connects it to the rest of the entity graph.

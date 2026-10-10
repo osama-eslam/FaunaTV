@@ -14,6 +14,7 @@ import {
   legalPath,
 } from "@/lib/legal/registry";
 import { formatLegalDate } from "@/lib/legal/entity";
+import { contentRights } from "@/lib/seo/entity";
 import {
   SITE_NAME,
   OG_LOCALE,
@@ -91,6 +92,7 @@ export default async function LegalHubPage({
     description: t.legal.hubSubtitle,
     inLanguage: lang,
     dateModified: updated,
+    ...contentRights(lang),
     hasPart: DOCUMENTS.map((doc) => ({
       "@type": "WebPage",
       name: doc.content[lang].title,

@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
-import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import { ORGANIZATION_ID, contentRights, imageRights, websiteId } from "@/lib/seo/entity";
 import { breadcrumbList } from "@/lib/seo/structuredData";
 import { getStrings } from "@/lib/i18n/strings";
 
@@ -113,8 +113,10 @@ export interface FaqEntry {
 export interface BlogMedia {
   public_url: string;
   license: string | null;
+  license_url: string | null;
   attribution: string | null;
   source_page: string | null;
+  author: string | null;
   width: number | null;
   height: number | null;
 }
@@ -165,7 +167,7 @@ export interface Post extends PostSummary {
 const SUMMARY_COLUMNS = `
   id, translation_group_id, language, title, slug, excerpt,
   reading_minutes, published_at, featured_image_alt,
-  media:featured_image_id ( public_url, license, attribution, source_page, width, height ),
+  media:featured_image_id ( public_url, license, license_url, attribution, source_page, author, width, height ),
   category:category_id ( slug, name_en, name_ar ),
   content_kind, event_start_date, event_end_date, event_location,
   faunatv_legend_slug, faunatv_is_premium
@@ -709,7 +711,15 @@ export function buildJsonLd(
         height: post.media.height ?? undefined,
         caption: post.featured_image_alt ?? undefined,
         creditText: post.media.attribution ?? undefined,
-        license: post.media.license ?? undefined,
+        // The image's own licence(s), not the page's — an article may embed a
+        // Commons photo under a CC licence while the article text itself is
+        // the site's. See imageRights() in lib/seo/entity.ts.
+        ...imageRights({
+          lang: post.language,
+          licenseUrl: post.media.license_url,
+          sourcePage: post.media.source_page,
+          author: post.media.author,
+        }),
         representativeOfPage: true,
       }
     : undefined;
@@ -745,6 +755,7 @@ export function buildJsonLd(
        */
       author: { "@id": ORGANIZATION_ID },
       publisher: { "@id": ORGANIZATION_ID },
+      ...contentRights(post.language),
       ...(section ? { breadcrumb: { "@id": `${canonical}#breadcrumb` } } : {}),
       isPartOf: { "@id": websiteId(post.language) },
       ...(post.sources?.length

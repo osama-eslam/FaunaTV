@@ -9,7 +9,7 @@ import Badge from "@/components/ui/Badge";
 import RelatedRail from "@/components/blog/RelatedRail";
 import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
 import { getStrings } from "@/lib/i18n/strings";
-import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import { ORGANIZATION_ID, contentRights, websiteId } from "@/lib/seo/entity";
 import {
   canonicalUrl,
   openGraphFor,
@@ -186,6 +186,7 @@ export default async function ComparisonProfilePage({ params }: { params: Promis
         inLanguage: lang,
         isPartOf: { "@id": websiteId(lang) },
         publisher: { "@id": ORGANIZATION_ID },
+        ...contentRights(lang),
         datePublished: comparison.published_at ?? undefined,
         dateModified: comparison.updated_at,
         breadcrumb: { "@id": `${canonical}#breadcrumb` },

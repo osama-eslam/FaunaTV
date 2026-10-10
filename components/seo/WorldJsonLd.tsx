@@ -1,7 +1,7 @@
 import type { WorldRow } from "@/lib/supabase";
 import { localizeWorld } from "@/lib/i18n/localize";
 import { getStrings } from "@/lib/i18n/strings";
-import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import { ORGANIZATION_ID, contentRights, websiteId } from "@/lib/seo/entity";
 import { localizedUrl, describe, type MetadataLang } from "@/lib/seo/site";
 import JsonLd from "./JsonLd";
 
@@ -31,6 +31,7 @@ export default function WorldJsonLd({ world: worldRow, lang }: { world: WorldRow
     // two different sites depending on which URL you fetched.
     isPartOf: { "@id": websiteId(lang) },
     publisher: { "@id": ORGANIZATION_ID },
+    ...contentRights(lang),
     inLanguage: lang,
   };
 

@@ -8,7 +8,7 @@ import Link from "@/components/ui/Link";
 import RelatedRail from "@/components/blog/RelatedRail";
 import WatchOnFaunaTv from "@/components/blog/WatchOnFaunaTv";
 import { getStrings } from "@/lib/i18n/strings";
-import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import { ORGANIZATION_ID, contentRights, imageRights, websiteId } from "@/lib/seo/entity";
 import {
   canonicalUrl,
   openGraphFor,
@@ -198,6 +198,12 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
         height: animal.media.height ?? undefined,
         caption: animal.image_alt ?? undefined,
         creditText: animal.media.attribution ?? undefined,
+        ...imageRights({
+          lang,
+          licenseUrl: animal.media.license_url,
+          sourcePage: animal.media.source_page,
+          author: animal.media.author,
+        }),
       }
     : undefined;
   const jsonLd = {
@@ -217,6 +223,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
         keywords: animal.keywords?.length ? animal.keywords.join(", ") : undefined,
         author: { "@id": ORGANIZATION_ID },
         publisher: { "@id": ORGANIZATION_ID },
+        ...contentRights(lang),
         isPartOf: { "@id": websiteId(lang) },
         about: { "@id": `${canonical}#animal` },
         breadcrumb: { "@id": `${canonical}#breadcrumb` },

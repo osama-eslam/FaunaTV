@@ -127,8 +127,10 @@ export async function entityGone(
 export interface AnimalMedia {
   public_url: string;
   license: string | null;
+  license_url: string | null;
   attribution: string | null;
   source_page: string | null;
+  author: string | null;
   width: number | null;
   height: number | null;
 }
@@ -245,12 +247,12 @@ const ANIMAL_FACTS = `
   top_speed_kmh, speed_note, bite_force_psi, bite_force_note,
   is_venomous, venom_note, population_note,
   sources, faunatv_legend_slug, published_at, updated_at,
-  media:featured_image_id ( public_url, license, attribution, source_page, width, height )
+  media:featured_image_id ( public_url, license, license_url, attribution, source_page, author, width, height )
 `;
 
 const ANIMAL_SUMMARY_FACTS = `
   id, slug, animal_group, scientific_name, conservation_status,
-  media:featured_image_id ( public_url, license, attribution, source_page, width, height )
+  media:featured_image_id ( public_url, license, license_url, attribution, source_page, author, width, height )
 `;
 
 const ANIMAL_TR = `
@@ -536,7 +538,7 @@ const COMPARISON_TR = `
 
 const COMPARISON_FACTS = `
   id, slug, sources, faunatv_legend_slug, published_at, updated_at,
-  media:featured_image_id ( public_url, license, attribution, source_page, width, height ),
+  media:featured_image_id ( public_url, license, license_url, attribution, source_page, author, width, height ),
   animal_a:animal_a_id ( ${ANIMAL_SUMMARY_FACTS} ),
   animal_b:animal_b_id ( ${ANIMAL_SUMMARY_FACTS} )
 `;
@@ -812,7 +814,7 @@ const RELATED_SUMMARY_COLUMNS = `
   reading_minutes, published_at, featured_image_alt, content_kind,
   event_start_date, event_end_date, event_location,
   faunatv_legend_slug, faunatv_is_premium,
-  media:featured_image_id ( public_url, license, attribution, source_page, width, height ),
+  media:featured_image_id ( public_url, license, license_url, attribution, source_page, author, width, height ),
   category:category_id ( slug, name_en, name_ar )
 `;
 

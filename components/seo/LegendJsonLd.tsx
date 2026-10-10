@@ -5,7 +5,7 @@ import { normalizeChapters } from "@/lib/supabase";
 import { isValidTimestamp, timestampToSeconds } from "@/lib/youtube";
 import { resolveVideoSource, videoSourceUrl, videoThumbnail } from "@/lib/videoSource";
 import { legendBasePath } from "@/lib/seo/legendMetadata";
-import { ORGANIZATION_ID, websiteId } from "@/lib/seo/entity";
+import { ORGANIZATION_ID, contentRights, websiteId } from "@/lib/seo/entity";
 import { localizedUrl, describe, type MetadataLang } from "@/lib/seo/site";
 import JsonLd from "./JsonLd";
 
@@ -92,6 +92,7 @@ export default function LegendJsonLd({
     dateModified: legend.created_at,
     author: { "@id": organizationId },
     publisher: { "@id": organizationId },
+    ...contentRights(lang),
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     // This language tree's WebSite node. It used to be the single shared
     // `<site>/#website`, so an English legend page declared itself part of the
