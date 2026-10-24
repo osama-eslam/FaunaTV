@@ -46,3 +46,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local working files: DB backups and scratch scripts (never commit)
+/backups/
+/.scratch/
