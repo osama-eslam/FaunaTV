@@ -3,6 +3,7 @@ import Badge from "@/components/ui/Badge";
 import { animalPath } from "@/app/[lang]/blog/lib/knowledge";
 import type { AnimalSummary } from "@/app/[lang]/blog/lib/knowledge";
 import type { Language } from "@/app/[lang]/blog/lib/blog";
+import { iucnLabel, iucnTooltip } from "@/lib/i18n/taxonomy";
 
 /**
  * One animal in a listing (the /animals index, group filters, related-content
@@ -27,11 +28,15 @@ export default function AnimalCard({
       title={animal.common_name}
       aspect="aspect-[4/3]"
       media={{ src: animal.media?.public_url, alt: animal.image_alt ?? animal.common_name }}
-      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"
+      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 300px"
       mediaOverlay={
         animal.conservation_status && (
-          <Badge tone="solid" className="absolute end-3 top-3">
-            {animal.conservation_status}
+          <Badge
+            tone="solid"
+            className="absolute end-3 top-3"
+            title={iucnTooltip(animal.conservation_status, language)}
+          >
+            {iucnLabel(animal.conservation_status, language)}
           </Badge>
         )
       }

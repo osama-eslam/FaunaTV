@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import { getChromeNav } from "@/lib/chromeServer";
 import ContentPage from "@/components/layout/ContentPage";
@@ -100,14 +101,14 @@ export default async function BlogIndexPage({
 
   // A database hiccup should cost the reader the article list, not the whole
   // page: header, footer and every internal link out of here still render.
-  let listing: PostList | null = null;
-  try {
-    listing = await getPosts(lang, page, PAGE_SIZE);
-  } catch (error) {
-    console.error("[blog] could not read the post list", error);
-  }
+  // A read failure throws rather than rendering an empty 200: that would be a
+  // soft 404 a crawler indexes as an empty section, and a throwing render
+  // keeps the last good page in the cache. A page past the end of the
+  // listing, or a listing with nothing published, is a real 404.
+  const listing: PostList = await getPosts(lang, page, PAGE_SIZE);
+  if (listing.total === 0 || page > listing.totalPages) notFound();
 
-  const posts = listing?.posts ?? [];
+  const posts = listing.posts;
 
   return (
     <LegalPageShell chrome={chrome}>
@@ -130,7 +131,7 @@ export default async function BlogIndexPage({
       >
 
         {posts.length === 0 ? (
-          <EmptyNotice>{listing ? t.empty : t.unavailable}</EmptyNotice>
+          <EmptyNotice>{t.empty}</EmptyNotice>
         ) : (
           <>
             <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -139,7 +140,7 @@ export default async function BlogIndexPage({
               ))}
             </div>
 
-            {listing && (
+            {(
               <Pagination
                 page={listing.page}
                 totalPages={listing.totalPages}

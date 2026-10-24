@@ -36,7 +36,7 @@ export default function ComparisonCard({
                     src: animal?.media?.public_url,
                     alt: animal?.image_alt ?? animal?.common_name,
                   }}
-                  sizes="(max-width: 768px) 50vw, 25vw"
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 23vw, 190px"
                 />
               </div>
             ))}

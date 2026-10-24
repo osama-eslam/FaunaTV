@@ -114,24 +114,17 @@ export default async function BlogTagPage({
 
   const chrome = await getChromeNav(lang);
 
-  let listing: PostList | null = null;
-  let name = slug;
-  try {
-    const [rows, tag] = await Promise.all([
-      getPostsByTag(lang, slug, page, PAGE_SIZE),
-      getTag(slug),
-    ]);
-    listing = rows;
-    name = tagName(tag, lang, slug);
-  } catch (error) {
-    console.error(`[blog] could not read posts for tag "${slug}"`, error);
-  }
+  const [listing, tag]: [PostList, Awaited<ReturnType<typeof getTag>>] = await Promise.all([
+    getPostsByTag(lang, slug, page, PAGE_SIZE),
+    getTag(slug),
+  ]);
+  const name = tagName(tag, lang, slug);
 
-  // A tag that matches nothing at all is a 404, not an empty page: an unknown
-  // slug is a dead URL and should say so rather than return 200 with a shell.
-  if (listing && listing.total === 0 && page === 1) notFound();
+  // A tag that matches nothing, or a page past its end, is a 404 rather than
+  // a 200 with an empty shell.
+  if (listing.total === 0 || page > listing.totalPages) notFound();
 
-  const posts = listing?.posts ?? [];
+  const posts = listing.posts;
 
   return (
     <LegalPageShell chrome={chrome}>
@@ -170,7 +163,7 @@ export default async function BlogTagPage({
               ))}
             </div>
 
-            {listing && (
+            {(
               <Pagination
                 page={listing.page}
                 totalPages={listing.totalPages}

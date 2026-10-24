@@ -13,15 +13,19 @@ const TONE: Record<BadgeTone, string> = {
 export default function Badge({
   tone = "accent",
   className = "",
+  title,
   children,
 }: {
   tone?: BadgeTone;
   className?: string;
+  /** Native tooltip — used to spell out abbreviations such as IUCN codes. */
+  title?: string;
   children: React.ReactNode;
 }) {
   return (
     <span
       dir="auto"
+      title={title}
       className={`inline-block rounded-full px-3.5 py-1.5 text-micro font-bold tracking-wide ${TONE[tone]} ${className}`}
     >
       {children}

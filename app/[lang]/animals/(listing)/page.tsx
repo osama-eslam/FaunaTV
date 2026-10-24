@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { animalGroupLabel } from "@/lib/i18n/taxonomy";
 import ContentPage from "@/components/layout/ContentPage";
 import { getChromeNav } from "@/lib/chromeServer";
 import EmptyNotice from "@/components/ui/EmptyNotice";
@@ -70,7 +72,7 @@ export async function generateMetadata({
   const path = listingPath(PATH, { group, page: page > 1 ? page : undefined });
 
   const parts = [t.animalsTitle];
-  if (group) parts.push(group);
+  if (group) parts.push(animalGroupLabel(group, lang));
   if (page > 1) parts.push(getStrings(lang).blog.pageSuffix(page));
   const title = parts.join(" — ");
 
@@ -109,20 +111,20 @@ export default async function AnimalsIndexPage({
 
   const chrome = await getChromeNav(lang);
 
-  // A database hiccup costs the listing, not the whole page — the header,
-  // footer and every internal link out of here still render.
-  let listing: AnimalList | null = null;
-  let groups: Array<{ group: string; count: number }> = [];
-  try {
-    [listing, groups] = await Promise.all([
-      getAnimals(lang, { page, group, pageSize: ANIMALS_PAGE_SIZE }),
-      getAnimalGroups(),
-    ]);
-  } catch (error) {
-    console.error("[animals] could not read the animal list", error);
-  }
+  // A read failure throws instead of rendering an empty grid: an empty 200 is
+  // a soft 404 that a crawler would index as "this site has no animals", and
+  // an ISR page that throws keeps serving its last good render instead.
+  const [listing, groups]: [AnimalList, Array<{ group: string; count: number }>] = await Promise.all([
+    getAnimals(lang, { page, group, pageSize: ANIMALS_PAGE_SIZE }),
+    getAnimalGroups(),
+  ]);
 
-  const animals = listing?.animals ?? [];
+  // ?group=<unknown> and ?page=<past the end> are not pages of this listing.
+  if (group && !groups.some((g) => g.group === group)) notFound();
+  if (page > listing.totalPages) notFound();
+
+  const animals = listing.animals;
+  const groupLabel = group ? animalGroupLabel(group, lang) : null;
 
   // CollectionPage + ItemList + BreadcrumbList for exactly this view. The group
   // filter and the page number are both part of the path so the markup's URL
@@ -131,7 +133,7 @@ export default async function AnimalsIndexPage({
   const graph = collectionPageGraph({
     lang,
     path: listingPath(PATH, { group, page: page > 1 ? page : undefined }),
-    name: group ? `${t.animalsTitle} — ${group}` : t.animalsTitle,
+    name: groupLabel ? `${t.animalsTitle} — ${groupLabel}` : t.animalsTitle,
     description: clampDescription(t.animalsLede),
     trail: [{ name: t.animalsTitle }],
     startPosition: (page - 1) * ANIMALS_PAGE_SIZE + 1,
@@ -170,13 +172,13 @@ export default async function AnimalsIndexPage({
               <Link
                 key={g.group}
                 href={`${animalsIndexPath(lang)}?group=${encodeURIComponent(g.group)}`}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition-colors ${
+                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                   group === g.group
                     ? "chip-luxe-active"
                     : "chip-luxe"
                 }`}
               >
-                {g.group} <span className="opacity-60">({g.count})</span>
+                {animalGroupLabel(g.group, lang)} <span className="opacity-60">({g.count})</span>
               </Link>
             ))}
           </nav>
@@ -192,7 +194,7 @@ export default async function AnimalsIndexPage({
               ))}
             </div>
 
-            {listing && (
+            {(
               <Pagination
                 page={listing.page}
                 totalPages={listing.totalPages}

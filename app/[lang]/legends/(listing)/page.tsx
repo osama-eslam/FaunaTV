@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import { getChromeNav } from "@/lib/chromeServer";
 import ContentPage from "@/components/layout/ContentPage";
@@ -89,14 +90,14 @@ export default async function LegendsIndexPage({
 
   const chrome = await getChromeNav(lang);
 
-  let listing: PostList | null = null;
-  try {
-    listing = await getPosts(lang, page, PAGE_SIZE, "legend");
-  } catch (error) {
-    console.error("[legends] could not read the legend list", error);
-  }
+  // A read failure throws rather than rendering an empty 200: that would be a
+  // soft 404 a crawler indexes as an empty section, and a throwing render
+  // keeps the last good page in the cache. A page past the end of the
+  // listing, or a listing with nothing published, is a real 404.
+  const listing: PostList = await getPosts(lang, page, PAGE_SIZE, "legend");
+  if (listing.total === 0 || page > listing.totalPages) notFound();
 
-  const legends = listing?.posts ?? [];
+  const legends = listing.posts;
 
   return (
     <LegalPageShell chrome={chrome}>
@@ -128,7 +129,7 @@ export default async function LegendsIndexPage({
               ))}
             </div>
 
-            {listing && (
+            {(
               <Pagination
                 page={listing.page}
                 totalPages={listing.totalPages}

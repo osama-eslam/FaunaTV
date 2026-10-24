@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import { getChromeNav } from "@/lib/chromeServer";
 import ContentPage from "@/components/layout/ContentPage";
@@ -94,14 +95,14 @@ export default async function CompareIndexPage({
   const chrome = await getChromeNav(lang);
 
   // A database hiccup costs the listing, not the whole page.
-  let listing: ComparisonList | null = null;
-  try {
-    listing = await getComparisons(lang, { page, pageSize: COMPARISONS_PAGE_SIZE });
-  } catch (error) {
-    console.error("[compare] could not read the comparison list", error);
-  }
+  // A read failure throws rather than rendering an empty 200: that would be a
+  // soft 404 a crawler indexes as an empty section, and a throwing render
+  // keeps the last good page in the cache. A page past the end of the
+  // listing, or a listing with nothing published, is a real 404.
+  const listing: ComparisonList = await getComparisons(lang, { page, pageSize: COMPARISONS_PAGE_SIZE });
+  if (listing.total === 0 || page > listing.totalPages) notFound();
 
-  const comparisons = listing?.comparisons ?? [];
+  const comparisons = listing.comparisons;
 
   const graph = collectionPageGraph({
     lang,
@@ -136,7 +137,7 @@ export default async function CompareIndexPage({
               ))}
             </div>
 
-            {listing && (
+            {(
               <Pagination
                 page={listing.page}
                 totalPages={listing.totalPages}

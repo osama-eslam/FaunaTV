@@ -5,6 +5,7 @@ import {
   type Language,
   type PostSummary,
 } from "@/app/[lang]/blog/lib/blog";
+import { readingTime } from "@/lib/i18n/taxonomy";
 
 /**
  * One article in a listing.
@@ -31,7 +32,7 @@ export default function PostCard({
       label={post.title}
       title={post.title}
       media={{ src: post.media?.public_url, alt: post.featured_image_alt ?? post.title }}
-      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px"
       eyebrow={
         post.category && (
           <span className="text-micro font-bold tracking-[0.2em] text-accent-gold">
@@ -48,7 +49,7 @@ export default function PostCard({
         {post.published_at && (
           <time dateTime={post.published_at}>{formatPostDate(post.published_at, language)}</time>
         )}
-        {post.reading_minutes ? ` · ${post.reading_minutes} min` : ""}
+        {post.reading_minutes ? ` · ${readingTime(post.reading_minutes, language)}` : ""}
       </p>
     </ContentCard>
   );
