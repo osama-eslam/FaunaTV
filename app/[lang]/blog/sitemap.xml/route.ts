@@ -24,8 +24,11 @@ import { pairedEntries, type SitemapEntry } from "@/lib/seo/sitemapXml";
  * Tag archives are appended here because no other section has them.
  */
 
-/** Read on every request — literal, per Next 16 static segment-config analysis. */
-export const revalidate = 0;
+/**
+ * Regenerated at most hourly: crawlers fetch sitemaps far more often than
+ * articles are published. Literal, per Next 16 static segment-config analysis.
+ */
+export const revalidate = 3600;
 
 /**
  * Tag archive URLs, per language.

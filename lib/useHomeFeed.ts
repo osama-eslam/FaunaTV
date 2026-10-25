@@ -244,12 +244,10 @@ export function useHomeFeed(initialData?: RawFeed) {
    * even in that case it resolves from the session cache without a network hop
    * if another screen already loaded it.
    *
-   * The freshness this gives up is bounded and small: the pages that pass
-   * `initialData` read it through `getCachedHomeFeed()` (a five-minute server
-   * cache), so the worst case is data five minutes old on an archive of
-   * documentaries that changes a few times a week. The homepage's own
-   * `revalidate` was lowered from an hour to five minutes in the same change so
-   * the server HTML is never staler than the client fetch used to make it.
+   * The freshness this gives up is bounded: the pages that pass `initialData`
+   * read it through `getHomeFeedForHydration()`, which is cached for an hour
+   * on the server, so the worst case is data an hour old on an archive of
+   * documentaries that changes a few times a week.
    */
   const hasServerData = Boolean(initialData);
 

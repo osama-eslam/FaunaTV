@@ -3,7 +3,7 @@ import { cache } from "react";
 
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { buildFeed, toLocalizedCard } from "@/lib/feed/build";
-import { chromeFromFeed, type ChromeNav } from "@/lib/chrome";
+import { chromeFromFeed, EMPTY_CHROME, type ChromeNav } from "@/lib/chrome";
 import { SERVER_SEED } from "@/lib/randomize";
 import type { Language } from "@/lib/i18n/language";
 
@@ -26,7 +26,17 @@ import type { Language } from "@/lib/i18n/language";
  * cannot disagree about which legend leads a world.
  */
 export const getChromeNav = cache(async (lang: Language): Promise<ChromeNav> => {
-  const raw = await getHomeFeedForHydration();
+  // The feed throws when the application project is unreachable. The chrome
+  // is on every page, including the blog and knowledge pages that live in the
+  // other Supabase project and have nothing to lose from the outage, so it
+  // degrades to an empty nav rather than taking those pages down with it.
+  let raw: Awaited<ReturnType<typeof getHomeFeedForHydration>>;
+  try {
+    raw = await getHomeFeedForHydration();
+  } catch (error) {
+    console.error("[chrome] feed unavailable, rendering without nav:", error);
+    return EMPTY_CHROME;
+  }
   const feed = buildFeed(
     raw.legends,
     raw.videos,

@@ -1,8 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import Image from "next/image";
-import { needsUnoptimized } from "@/lib/imageSource";
+import CardArtwork from "@/components/ui/CardArtwork";
 import Link from "@/components/ui/Link";
 import { useAmbient } from "@/components/sections/AmbientBackdrop";
 import type { ShelfCardData } from "@/lib/useHomeFeed";
@@ -83,9 +82,8 @@ function PosterCardComponent({
         style={{ aspectRatio: "2 / 3" }}
         className={`relative overflow-hidden bg-[#0c0c0f] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] group-hover:shadow-[0_50px_90px_-30px_rgba(0,0,0,0.95)] ${radius}`}
       >
-        <Image
+        <CardArtwork
           src={item.image}
-          unoptimized={needsUnoptimized(item.image)}
           alt={item.title}
           fill
           sizes={frame.sizes}

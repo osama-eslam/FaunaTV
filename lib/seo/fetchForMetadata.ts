@@ -1,6 +1,8 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import {
+  CACHE_TAGS,
   getCachedLegend,
   getCachedLegendVideos,
   getCachedLegendWorld,
@@ -175,49 +177,125 @@ export const getLegendPageForHydration = cache(async (slug: string) => {
   } satisfies RawLegendData;
 });
 
+const CARD_COLUMNS =
+  "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,is_featured,is_premium,created_at";
+
+/**
+ * The same columns as VIDEO_COLUMNS in lib/useHomeFeed.ts, minus the
+ * `legends(...)` embed. Every field that embed carried is already in
+ * CARD_COLUMNS, so the server re-attaches each video's legend from the legends
+ * it has just fetched (see getHomeFeedForHydration) instead of downloading a
+ * second copy of every legend's descriptions inside every video row.
+ */
+const VIDEO_COLUMNS_NO_EMBED =
+  "id,title,title_en,source_url,source_url_en,poster_url,poster_url_en,youtube_id,youtube_id_en,video_type,created_at,legend_id";
+
+type VideoRowNoEmbed = Omit<VideoWithLegend, "legends">;
+
+/**
+ * The catalogue as the database holds it, cached across requests for an hour.
+ *
+ * This was a per-request fetch (React `cache()` only), and Header/Footer go
+ * through it via getChromeNav on every server-rendered page on the site —
+ * including the listings that render on every request. Each of those renders
+ * downloaded the whole catalogue from the application project, which is what
+ * spent its egress quota (Supabase restricted the project with
+ * `exceed_egress_quota`). Cached, the catalogue leaves the database about once
+ * an hour however much traffic and crawling the site gets.
+ *
+ * Errors throw instead of degrading to empty arrays, for two reasons:
+ * `unstable_cache` never stores a thrown result, so a failure is not pinned
+ * for an hour; and a page whose regeneration throws keeps serving its last
+ * good HTML (Next's ISR contract). Returning `[]` did the opposite — while
+ * the project was restricted the homepage regenerated as a valid, indexable
+ * page with no sections on it, and that empty page is what crawlers and the
+ * AdSense review were shown. Callers that must survive an outage on their
+ * own (the site chrome) catch at their end.
+ *
+ * Changes made in the admin panel reach these pages within the hour.
+ */
+const fetchHomeFeed = unstable_cache(
+  async () => {
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
+
+    const [legendsRes, videosRes, worldsRes, legendWorldsRes, categories] =
+      await Promise.all([
+        supabase
+          .from("legends")
+          .select(CARD_COLUMNS)
+          .order("created_at", { ascending: true })
+          .limit(500),
+        supabase
+          .from("legend_videos")
+          .select(VIDEO_COLUMNS_NO_EMBED)
+          .order("created_at", { ascending: true })
+          .limit(500),
+        supabase
+          .from("worlds")
+          .select("id,name,name_en,cover_image_url,created_at")
+          .order("created_at", { ascending: true })
+          .limit(100),
+        supabase.from("legend_worlds").select("legend_id,world_id").limit(5000),
+        // Carried in the payload so the server render knows which sections are
+        // premium — see the note on RawFeed.categories.
+        getCategories(),
+      ]);
+
+    const failed = [legendsRes, videosRes, worldsRes, legendWorldsRes].find((res) => res.error);
+    if (failed?.error) {
+      throw new Error(`getHomeFeedForHydration: ${failed.error.message}`);
+    }
+
+    return {
+      legends: (legendsRes.data ?? []) as unknown as LegendCardRow[],
+      videos: (videosRes.data ?? []) as unknown as VideoRowNoEmbed[],
+      worlds: (worldsRes.data ?? []) as unknown as WorldRow[],
+      legendWorlds: (legendWorldsRes.data ?? []) as unknown as LegendWorldLink[],
+      categories,
+    };
+  },
+  ["home-feed-hydration"],
+  { revalidate: 3600, tags: [CACHE_TAGS.HOME_FEED] }
+);
+
 /**
  * Server-side fetch for home feed data (legends, videos, worlds, links).
  * Used to pass initial data to LegendScreen to prevent hydration mismatch
  * where useHomeFeed() starts with empty data on client.
+ *
+ * Throws when the database is unreachable — see fetchHomeFeed.
  */
 export const getHomeFeedForHydration = cache(async () => {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const raw = await fetchHomeFeed();
 
-  const CARD_COLUMNS =
-    "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,is_featured,is_premium,created_at";
+  // Restores the `legends(...)` embed the browser query still returns, field
+  // for field, so the two sources hand buildFeed the same shape.
+  const legendsById = new Map(raw.legends.map((legend) => [legend.id, legend]));
+  const videos: VideoWithLegend[] = raw.videos.map((video) => {
+    const legend = video.legend_id ? legendsById.get(video.legend_id) : undefined;
+    return {
+      ...video,
+      legends: legend
+        ? {
+            slug: legend.slug,
+            name: legend.name,
+            name_en: legend.name_en,
+            category: legend.category,
+            quote: legend.quote,
+            quote_en: legend.quote_en,
+            desc_text: legend.desc_text,
+            desc_text_en: legend.desc_text_en,
+            is_featured: legend.is_featured,
+            is_premium: legend.is_premium,
+            card_image_url: legend.card_image_url,
+            backdrop_image_url: legend.backdrop_image_url,
+          }
+        : null,
+    };
+  });
 
-  const [legendsRes, videosRes, worldsRes, legendWorldsRes, categories] =
-    await Promise.all([
-      supabase
-        .from("legends")
-        .select(CARD_COLUMNS)
-        .order("created_at", { ascending: true })
-        .limit(500),
-      supabase
-        .from("legend_videos")
-        // Mirrors VIDEO_COLUMNS in lib/useHomeFeed.ts — see the note there.
-        .select("id,title,title_en,source_url,source_url_en,poster_url,poster_url_en,youtube_id,youtube_id_en,video_type,created_at,legend_id,legends(slug,name,name_en,category,quote,quote_en,desc_text,desc_text_en,is_featured,is_premium,card_image_url,backdrop_image_url)")
-        .order("created_at", { ascending: true })
-        .limit(500),
-      supabase
-        .from("worlds")
-        .select("id,name,name_en,cover_image_url,created_at")
-        .order("created_at", { ascending: true })
-        .limit(100),
-      supabase.from("legend_worlds").select("legend_id,world_id").limit(5000),
-      // Carried in the payload so the server render knows which sections are
-      // premium — see the note on RawFeed.categories.
-      getCategories(),
-    ]);
-
-  return {
-    legends: legendsRes.error ? [] : ((legendsRes.data ?? []) as unknown as LegendCardRow[]),
-    videos: videosRes.error ? [] : ((videosRes.data ?? []) as unknown as VideoWithLegend[]),
-    worlds: worldsRes.error ? [] : ((worldsRes.data ?? []) as unknown as WorldRow[]),
-    legendWorlds: legendWorldsRes.error ? [] : ((legendWorldsRes.data ?? []) as unknown as LegendWorldLink[]),
-    categories,
-  };
+  return { ...raw, videos };
 });

@@ -46,18 +46,15 @@ export async function generateMetadata({
 }
 
 /**
- * Five minutes, not an hour.
+ * An hour, matching the feed cache in getHomeFeedForHydration.
  *
- * Lowered together with the change in lib/useHomeFeed.ts that stops the
- * browser re-fetching the feed when the server already supplied it. The old
- * pairing was an hour-old HTML shell plus six Supabase round-trips on every
- * page load to correct it — which cost 5.3s of client requests on the critical
- * path and made the site feel stuck. Now the server HTML IS the answer, so it
- * has to be fresher: five minutes matches `getCachedHomeFeed()`'s own cache
- * window, so this revalidation never asks the database for anything the cache
- * layer would not have served anyway.
+ * The browser does not re-fetch the feed when the server already supplied it
+ * (lib/useHomeFeed.ts), so this HTML is the answer readers get. Regenerating
+ * more often than the feed itself refreshes would only rebuild identical
+ * markup. If the database is unreachable the feed throws, the regeneration
+ * fails, and the last good homepage keeps being served.
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
   const lang = resolveRouteLang((await params).lang);

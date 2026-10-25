@@ -1,8 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import Image from "next/image";
-import { needsUnoptimized } from "@/lib/imageSource";
+import CardArtwork from "@/components/ui/CardArtwork";
 import Link from "@/components/ui/Link";
 import Badge from "./Badge";
 import { PlayIcon } from "./Icon";
@@ -59,22 +58,14 @@ function CardBody({ title, subtitle, badge, image, duration, isActive }: VideoCa
         aria-hidden="true"
       />
 
-      {image ? (
-        <Image
-          src={image}
-          unoptimized={needsUnoptimized(image)}
-          alt={title}
-          fill
-          sizes="(min-width: 640px) 376px, 312px"
-          loading="lazy"
-          className="object-cover transition-transform duration-[1400ms] ease-[var(--ease-cine)] group-hover:scale-[1.045]"
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgb(var(--accent-gold-rgb) / 0.14),transparent_65%)]"
-        />
-      )}
+      <CardArtwork
+        src={image}
+        alt={title}
+        fill
+        sizes="(min-width: 640px) 376px, 312px"
+        loading="lazy"
+        className="object-cover transition-transform duration-[1400ms] ease-[var(--ease-cine)] group-hover:scale-[1.045]"
+      />
 
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute inset-0 bg-gradient-to-b from-black/18 via-transparent to-transparent" />

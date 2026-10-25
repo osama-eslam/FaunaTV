@@ -79,9 +79,10 @@ export type VideoWithLegend = {
   legends: VideoLegendRef | null;
 };
 
-// MUST stay identical to the copy in lib/seo/fetchForMetadata.ts — the server
-// render and the client refresh build the same shelves from these rows, and a
-// column present on one side only would hydrate to different markup.
+// MUST stay identical to VIDEO_COLUMNS_NO_EMBED plus the embed rebuilt in
+// lib/seo/fetchForMetadata.ts — the server render and the client refresh build
+// the same shelves from these rows, and a column present on one side only
+// would hydrate to different markup.
 export const VIDEO_COLUMNS =
   "id,title,title_en,source_url,source_url_en,poster_url,poster_url_en,youtube_id,youtube_id_en,video_type,created_at,legend_id,legends(slug,name,name_en,category,quote,quote_en,desc_text,desc_text_en,is_featured,is_premium,card_image_url,backdrop_image_url)";
 

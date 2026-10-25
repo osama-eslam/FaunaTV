@@ -46,15 +46,15 @@ export const getLegendsInCategory = cache(async (slug: string): Promise<LegendCa
     .order("is_featured", { ascending: false })
     .order("created_at", { ascending: false });
 
-  // An empty list and a failed query render the same empty state, but they are
-  // not the same event: the caller decides what to show, and a thrown error
-  // here would take down a page that can legitimately have nothing in it.
-  //
-  // The caller that decides is also the one that has to be careful about it —
-  // see the `noindex` branch in app/[lang]/category/[slug]/page.tsx, which
-  // treats a failed query as "do not index" rather than "index an empty page".
-  if (error || !data) return [];
-  return data as LegendCardRow[];
+  // An empty list and a failed query are not the same event, and only the
+  // first may reach the page. A failure used to return [] too, so while the
+  // application project was restricted every category regenerated as an empty
+  // `noindex` page and kept that state for the whole revalidate window. Thrown,
+  // the regeneration fails and the last good page stays in the cache instead.
+  if (error) {
+    throw new Error(`getLegendsInCategory(${slug}): ${error.message}`);
+  }
+  return (data ?? []) as LegendCardRow[];
 });
 
 /** How many legends sit in each category — drives shelf presence on the homepage. */

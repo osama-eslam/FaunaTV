@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import { needsUnoptimized } from "@/lib/imageSource";
+import CardArtwork from "@/components/ui/CardArtwork";
 import Link from "@/components/ui/Link";
 import { useTiltHandlers } from "@/lib/fx";
 
@@ -35,9 +34,8 @@ export default function CategoryCard({
       />
 
       <article className="relative w-full overflow-hidden rounded-[28px] bg-[#0c0c0f] shadow-[0_30px_60px_-28px_rgba(0,0,0,0.95)]" style={{ aspectRatio: "16 / 10" }}>
-        <Image
+        <CardArtwork
           src={image}
-          unoptimized={needsUnoptimized(image)}
           /*
             The category's own artwork, named. It was `alt=""` — defensible as
             "decorative, the <h3> already says it", but wrong here: this is the

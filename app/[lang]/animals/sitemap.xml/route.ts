@@ -18,8 +18,11 @@ import {
  * unsubmitted. `entitySectionSitemap` emits both sides.
  */
 
-/** Read on every request — literal, per Next 16 static segment-config analysis. */
-export const revalidate = 0;
+/**
+ * Regenerated at most hourly: crawlers fetch sitemaps far more often than
+ * articles are published. Literal, per Next 16 static segment-config analysis.
+ */
+export const revalidate = 3600;
 
 export function GET(): Promise<Response> {
   return entitySectionSitemap({
