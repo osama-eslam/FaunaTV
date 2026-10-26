@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Home from "@/components/home/Home";
 import JsonLd from "@/components/seo/JsonLd";
+import ContentUnavailable, { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { safe } from "@/lib/data/safe";
 import { KNOWLEDGE_SECTIONS, ORGANIZATION_ID, contentRights, websiteId } from "@/lib/seo/entity";
 import {
   SITE_NAME,
@@ -22,6 +24,8 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const lang = resolveRouteLang((await params).lang);
+  // Deduped with the page's own read by the cache() inside the feed loader.
+  if ((await safe("home feed", getHomeFeedForHydration)).error) return unavailableMetadata(lang);
   const title = `${SITE_NAME[lang]} | ${SITE_TAGLINE[lang]}`;
   const description = SITE_DESCRIPTION[lang];
 
@@ -46,18 +50,20 @@ export async function generateMetadata({
 }
 
 /**
- * An hour, matching the feed cache in getHomeFeedForHydration.
- *
- * The browser does not re-fetch the feed when the server already supplied it
- * (lib/useHomeFeed.ts), so this HTML is the answer readers get. Regenerating
- * more often than the feed itself refreshes would only rebuild identical
- * markup. If the database is unreachable the feed throws, the regeneration
- * fails, and the last good homepage keeps being served.
+ * Five minutes. The feed itself is cached for an hour (getHomeFeedForHydration),
+ * so a regeneration inside that hour rebuilds from the cache and costs the
+ * database nothing; the short window is for the outage case. With the database
+ * unreachable and nothing cached, the page renders ContentUnavailable with a
+ * 200, and this window is how long that fallback can live before the next
+ * request regenerates the real homepage — no deploy needed.
  */
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
   const lang = resolveRouteLang((await params).lang);
+
+  const feed = await safe("home feed", getHomeFeedForHydration);
+  if (feed.error) return <ContentUnavailable lang={lang} />;
 
   /**
    * The home page is the site's primary entity page and it emitted nothing of
@@ -114,7 +120,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   return (
     <>
       <JsonLd data={homeGraph} />
-      <Home initialData={await getHomeFeedForHydration()} />
+      <Home initialData={feed.data} />
     </>
   );
 }

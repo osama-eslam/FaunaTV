@@ -25,6 +25,8 @@ import {
 } from "@/lib/seo/sitemapXml";
 import { getAllPublished, type ContentKind, type Language } from "./blog";
 import type { SitemapEntityRow } from "./knowledge";
+import { safe } from "@/lib/data/safe";
+import { holdBriefly } from "@/lib/data/holdBriefly";
 
 /** What a corpus row contributes to its URL beyond the path itself. */
 function articleRest(row: {
@@ -37,6 +39,21 @@ function articleRest(row: {
     priority: 0.8,
     images: row.image ? [row.image] : undefined,
   };
+}
+
+/**
+ * A corpus read for a sitemap, or no rows when the blog project is unreachable.
+ *
+ * A sitemap that 500s is worse than one that briefly lists only its index
+ * page: crawlers back off an erroring sitemap, while a short one is simply
+ * re-read. `holdBriefly()` keeps the short version cached for a minute rather
+ * than the route's hour.
+ */
+async function readOrEmpty<T>(label: string, read: () => Promise<T[]>): Promise<T[]> {
+  const result = await safe(label, read);
+  if (!result.error) return result.data;
+  await holdBriefly();
+  return [];
 }
 
 /**
@@ -54,8 +71,8 @@ export async function articleSectionSitemap(options: {
   extraEntries?: SitemapEntry[];
 }): Promise<Response> {
   const [arabic, english] = await Promise.all([
-    getAllPublished("ar", options.kind),
-    getAllPublished("en", options.kind),
+    readOrEmpty(`${options.kind} sitemap ar`, () => getAllPublished("ar", options.kind)),
+    readOrEmpty(`${options.kind} sitemap en`, () => getAllPublished("en", options.kind)),
   ]);
 
   const entries: SitemapEntry[] = [
@@ -92,7 +109,10 @@ export async function entitySectionSitemap(options: {
   entityPath: (language: Language, slug: string) => string;
   read: (language: Language) => Promise<SitemapEntityRow[]>;
 }): Promise<Response> {
-  const [arabic, english] = await Promise.all([options.read("ar"), options.read("en")]);
+  const [arabic, english] = await Promise.all([
+    readOrEmpty("entity sitemap ar", () => options.read("ar")),
+    readOrEmpty("entity sitemap en", () => options.read("en")),
+  ]);
 
   const entries: SitemapEntry[] = [
     ...sharedPathEntries(options.indexPath("ar"), { changeFrequency: "weekly", priority: 0.9 }),

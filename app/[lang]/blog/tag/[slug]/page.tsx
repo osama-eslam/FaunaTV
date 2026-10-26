@@ -32,6 +32,8 @@ import {
 } from "../../lib/blog";
 import { postListingGraph } from "../../lib/listingJsonLd";
 import JsonLd from "@/components/seo/JsonLd";
+import { safe, safeOr } from "@/lib/data/safe";
+import ContentUnavailable from "@/components/layout/ContentUnavailable";
 
 /**
  * Articles under one tag.
@@ -64,7 +66,7 @@ export async function generateMetadata({
 
   // The tag's display name in the reader's language, not the ASCII slug the
   // URL is keyed on — see getTag() in lib/blog.ts.
-  const name = tagName(await getTag(slug), lang, slug);
+  const name = tagName(await safeOr(`tag ${slug}`, () => getTag(slug), null), lang, slug);
 
   // A tag with only one or two articles is a thin archive — see
   // MIN_INDEXABLE_TAG_ARTICLES. Shares the page's own query via `cache()`.
@@ -114,10 +116,12 @@ export default async function BlogTagPage({
 
   const chrome = await getChromeNav(lang);
 
-  const [listing, tag]: [PostList, Awaited<ReturnType<typeof getTag>>] = await Promise.all([
-    getPostsByTag(lang, slug, page, PAGE_SIZE),
-    getTag(slug),
-  ]);
+  const result = await safe(`tag listing ${slug}`, () =>
+    Promise.all([getPostsByTag(lang, slug, page, PAGE_SIZE), getTag(slug)])
+  );
+  // Rendered on each request, so the fallback is never cached.
+  if (result.error) return <ContentUnavailable lang={lang} />;
+  const [listing, tag]: [PostList, Awaited<ReturnType<typeof getTag>>] = result.data;
   const name = tagName(tag, lang, slug);
 
   // A tag that matches nothing, or a page past its end, is a 404 rather than

@@ -245,6 +245,17 @@ const ar = {
     retry: "إعادة المحاولة",
     home: "العودة إلى الرئيسية",
   },
+  /**
+   * Shown in place of a page's content while its database is unreachable
+   * (components/layout/ContentUnavailable.tsx). Served with a 200 and a short
+   * revalidate window, so it is replaced by the real page on its own.
+   */
+  contentUnavailable: {
+    title: "المحتوى قيد التحديث",
+    body: "نقوم الآن بتحديث هذا القسم، وسيعود خلال دقائق. يمكنك تصفّح المقالات وموسوعة الحيوانات في هذه الأثناء.",
+    home: "العودة إلى الرئيسية",
+    browse: "تصفّح المقالات",
+  },
   /** Browser-tab titles for the pages that carry no content of their own. */
   pageTitles: {
     login: "تسجيل الدخول",
@@ -1014,6 +1025,12 @@ const en = {
     body: "We're sorry about that. Our team gets notified about issues like this — you can try again or head back home.",
     retry: "Try again",
     home: "Back to home",
+  },
+  contentUnavailable: {
+    title: "This content is being updated",
+    body: "We're refreshing this section and it will be back in a few minutes. In the meantime, the articles and the animal encyclopedia are a good place to explore.",
+    home: "Back to home",
+    browse: "Browse articles",
   },
   /** Browser-tab titles for the pages that carry no content of their own. */
   pageTitles: {

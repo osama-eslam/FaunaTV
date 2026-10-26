@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { holdBriefly } from "@/lib/data/holdBriefly";
 import { buildFeed, toLocalizedCard } from "@/lib/feed/build";
 import { chromeFromFeed, EMPTY_CHROME, type ChromeNav } from "@/lib/chrome";
 import { SERVER_SEED } from "@/lib/randomize";
@@ -35,6 +36,9 @@ export const getChromeNav = cache(async (lang: Language): Promise<ChromeNav> => 
     raw = await getHomeFeedForHydration();
   } catch (error) {
     console.error("[chrome] feed unavailable, rendering without nav:", error);
+    // The page around it is fine, but should not keep a navless header for
+    // its whole revalidate window once the feed is back.
+    await holdBriefly();
     return EMPTY_CHROME;
   }
   const feed = buildFeed(

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createBrowserClient } from "@supabase/ssr";
+import { timeoutFetch } from "@/lib/data/timeoutFetch";
 
 /* ------------------------------------------------------------------ */
 /* Row types — mirror the EXISTING database schema (do not modify DB) */
@@ -275,7 +276,15 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // etc.) that never touches `.auth.*` still works for plain `.from()`/`.rpc()`
 // calls, but anything needing the real session belongs in
 // lib/supabase/server.ts instead.
-export const supabase: SupabaseClient = createBrowserClient(supabaseUrl, supabaseAnonKey);
+//
+// Server-side reads through this client (categories, category listings, the
+// ocean aggregate) get the shared timeout so an unreachable project fails fast
+// instead of stalling a render; the browser keeps its native fetch.
+export const supabase: SupabaseClient = createBrowserClient(
+  supabaseUrl,
+  supabaseAnonKey,
+  typeof window === "undefined" ? { global: { fetch: timeoutFetch } } : undefined
+);
 
 /* ------------------------------------------------------------------ */
 /* Storage upload helper                                               */

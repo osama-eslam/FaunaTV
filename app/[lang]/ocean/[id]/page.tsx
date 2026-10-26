@@ -9,9 +9,11 @@ import {
 } from "@/lib/seo/fetchForMetadata";
 import { buildLegendMetadata } from "@/lib/seo/legendMetadata";
 import { resolveRouteLang } from "@/lib/seo/site";
+import { safe } from "@/lib/data/safe";
+import ContentUnavailable from "@/components/layout/ContentUnavailable";
 
 /**
- * Cached and served from the edge, regenerated at most once an hour.
+ * Cached and served from the edge, regenerated at most every five minutes.
  *
  * Raised from five minutes. With ~1,200 detail pages, a five-minute window
  * meant the first visitor to any given page after five minutes of quiet paid
@@ -28,8 +30,13 @@ import { resolveRouteLang } from "@/lib/seo/site";
  *
  * Nothing on the page reads the visitor's session. The literal is required:
  * Next 16 evaluates segment config statically.
+ *
+ * Now five minutes again: the legend row and its sections are cached across
+ * requests for an hour (lib/cache/server.ts, fetchLegendExtras), so a
+ * regeneration inside that hour rebuilds from the data cache instead of
+ * re-running the Supabase reads that made short windows slow.
  */
-export const revalidate = 3600;
+export const revalidate = 300;
 
 /**
  * Empty on purpose: nothing is prerendered at build time, and every slug —
@@ -61,11 +68,14 @@ export default async function OceanLegendPage({
 }) {
   const { lang: langParam, id } = await params;
   const lang = resolveRouteLang(langParam);
-  const [data, pageData, chrome] = await Promise.all([
-    getLegendForMetadata(id),
-    getLegendPageForHydration(id),
+  const [result, pageResult, chrome] = await Promise.all([
+    safe(`legend ${id}`, () => getLegendForMetadata(id)),
+    safe(`legend page ${id}`, () => getLegendPageForHydration(id)),
     getChromeNav(lang),
   ]);
+  if (result.error || pageResult.error) return <ContentUnavailable lang={lang} />;
+  const data = result.data;
+  const pageData = pageResult.data;
 
   // A real 404 status rather than a 200 carrying "not found" copy — see the
   // same guard in ../../legend/[slug]/page.tsx.

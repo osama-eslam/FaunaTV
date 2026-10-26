@@ -10,6 +10,7 @@ import Localized from "@/components/i18n/Localized";
 import { useTrackChapterRead } from "@/lib/auth/useTrackActivity";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { proxiedMediaUrl } from "@/lib/mediaProxy";
 
 /**
  * Chapter headings sit under the page's H1 and the chapter's own H3 title, so
@@ -56,7 +57,7 @@ function ChapterCard({
         <div className="relative aspect-[16/9] w-full overflow-hidden sm:aspect-[21/9]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={chapter.image_url}
+            src={proxiedMediaUrl(chapter.image_url)}
             alt={chapter.title}
             className="h-full w-full object-cover"
           />

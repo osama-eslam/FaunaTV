@@ -9,9 +9,11 @@ import { getStrings } from "@/lib/i18n/strings";
 import { canonicalUrl, resolveRouteLang } from "@/lib/seo/site";
 import { buildJsonLd, getPost, getRelated, getTranslation, postGone } from "../../blog/lib/blog";
 import { eventPath, eventsIndexPath } from "../../blog/lib/knowledge";
+import { safe } from "@/lib/data/safe";
+import ContentUnavailable, { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 
 /**
- * Cached and served from the edge, regenerated at most once an hour.
+ * Cached and served from the edge, regenerated at most every five minutes.
  *
  * Raised from five minutes. With ~1,200 detail pages, a five-minute window
  * meant the first visitor to any given page after five minutes of quiet paid
@@ -28,8 +30,14 @@ import { eventPath, eventsIndexPath } from "../../blog/lib/knowledge";
  *
  * Nothing on the page reads the visitor's session. The literal is required:
  * Next 16 evaluates segment config statically.
+ *
+ * Now five minutes: the article read underneath is cached across requests
+ * (blogCached in app/[lang]/blog/lib/blog.ts), so a regeneration mostly
+ * rebuilds from the data cache instead of re-running the Supabase reads that
+ * made short windows slow. The short window bounds how long a page rendered
+ * during an outage can stay cached.
  */
-export const revalidate = 3600;
+export const revalidate = 300;
 
 /**
  * Empty on purpose: nothing is prerendered at build time, and every slug —
@@ -49,7 +57,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang: langParam, slug } = await params;
   const lang = resolveRouteLang(langParam);
-  const post = await getPost(lang, decodeURIComponent(slug), "event");
+  const result = await safe(`post ${slug}`, () => getPost(lang, decodeURIComponent(slug), "event"));
+  if (result.error) return unavailableMetadata(lang);
+  const post = result.data;
 
   // An empty object, not a guessed title: the page below either redirects or
   // 404s, and metadata for either should not describe an article that does
@@ -69,10 +79,12 @@ export default async function EventDetailPage({ params }: { params: Promise<Para
   const t = getStrings(lang).blog;
   const k = getStrings(lang).knowledge;
 
-  const [found, chrome] = await Promise.all([
-    getPost(lang, decodeURIComponent(slug), "event"),
+  const [result, chrome] = await Promise.all([
+    safe(`post ${slug}`, () => getPost(lang, decodeURIComponent(slug), "event")),
     getChromeNav(lang),
   ]);
+  if (result.error) return <ContentUnavailable lang={lang} />;
+  const found = result.data;
 
   // A slug that no longer resolves is either renamed — 308 to its new URL, so
   // the Arabic-slug corpus retired in migration 0004 keeps its inbound links —

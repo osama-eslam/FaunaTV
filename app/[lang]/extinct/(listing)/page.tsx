@@ -24,6 +24,8 @@ import {
 import { postListingGraph } from "../../blog/lib/listingJsonLd";
 import { getPosts, PAGE_SIZE, type PostList } from "../../blog/lib/blog";
 import { extinctIndexPath } from "../../blog/lib/knowledge";
+import { safe } from "@/lib/data/safe";
+import ContentUnavailable from "@/components/layout/ContentUnavailable";
 
 /**
  * The Extinct Animals index — content_kind='extinct' rows from the same
@@ -90,7 +92,11 @@ export default async function ExtinctIndexPage({
   // soft 404 a crawler indexes as an empty section, and a throwing render
   // keeps the last good page in the cache. A page past the end of the
   // listing, or a listing with nothing published, is a real 404.
-  const listing: PostList = await getPosts(lang, page, PAGE_SIZE, "extinct");
+  const result = await safe(`extinct listing`, () => getPosts(lang, page, PAGE_SIZE, "extinct"));
+  // Rendered on each request, so the fallback is never cached — the next
+  // visit after the database is back gets the real listing.
+  if (result.error) return <ContentUnavailable lang={lang} />;
+  const listing: PostList = result.data;
   if (listing.total === 0 || page > listing.totalPages) notFound();
 
   const extinct = listing.posts;

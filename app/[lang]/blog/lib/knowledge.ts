@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
+  blogCached,
   db,
   getSlugRedirect,
   type Language,
@@ -351,7 +352,7 @@ export const ANIMALS_PAGE_SIZE = 24;
  * requires the site to stay fast with thousands of records, and the way that
  * breaks is a page that loads the whole table to slice it in JavaScript.
  */
-export async function getAnimals(
+export const getAnimals = blogCached("getAnimals", async function getAnimals(
   language: Language,
   { page = 1, group, pageSize = ANIMALS_PAGE_SIZE }: { page?: number; group?: string; pageSize?: number } = {}
 ): Promise<AnimalList> {
@@ -384,10 +385,10 @@ export async function getAnimals(
     total: count ?? 0,
     totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)),
   };
-}
+});
 
 /** The distinct groups that have at least one published animal, for the browse nav. */
-export async function getAnimalGroups(): Promise<Array<{ group: string; count: number }>> {
+export const getAnimalGroups = blogCached("getAnimalGroups", async function getAnimalGroups(): Promise<Array<{ group: string; count: number }>> {
   const { data, error } = await db
     .from("blog_animals")
     .select("animal_group")
@@ -404,7 +405,7 @@ export async function getAnimalGroups(): Promise<Array<{ group: string; count: n
   return [...counts.entries()]
     .map(([group, count]) => ({ group, count }))
     .sort((a, b) => b.count - a.count);
-}
+});
 
 /**
  * Every published animal's slug in one language, paired with its
@@ -416,7 +417,7 @@ export async function getAnimalGroups(): Promise<Array<{ group: string; count: n
  * per-language translations, so the id is already the correct join key and
  * costs nothing extra to select.
  */
-export async function getAllPublishedAnimalSlugs(
+export const getAllPublishedAnimalSlugs = blogCached("getAllPublishedAnimalSlugs", async function getAllPublishedAnimalSlugs(
   language: Language
 ): Promise<SitemapEntityRow[]> {
   const { data, error } = await db
@@ -442,10 +443,10 @@ export async function getAllPublishedAnimalSlugs(
       };
     })
     .filter(Boolean) as SitemapEntityRow[];
-}
+});
 
 /** One published animal by its translated slug, or null. */
-export const getAnimal = cache(async function getAnimal(language: Language, slug: string): Promise<Animal | null> {
+export const getAnimal = cache(blogCached("getAnimal", async function getAnimal(language: Language, slug: string): Promise<Animal | null> {
   const { data, error } = await db
     .from("blog_animal_translations")
     .select(`${ANIMAL_TR}, animal:animal_id!inner ( ${ANIMAL_FACTS}, status )`)
@@ -506,7 +507,7 @@ export const getAnimal = cache(async function getAnimal(language: Language, slug
     updated_at: row.updated_at as string,
     published_at: (row.published_at as string | null) ?? null,
   };
-});
+}));
 
 /**
  * The counterpart translation of an animal, for hreflang.
@@ -585,7 +586,7 @@ export interface ComparisonList {
 
 export const COMPARISONS_PAGE_SIZE = 24;
 
-export async function getComparisons(
+export const getComparisons = blogCached("getComparisons", async function getComparisons(
   language: Language,
   { page = 1, pageSize = COMPARISONS_PAGE_SIZE }: { page?: number; pageSize?: number } = {}
 ): Promise<ComparisonList> {
@@ -636,10 +637,10 @@ export async function getComparisons(
     total: count ?? 0,
     totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)),
   };
-}
+});
 
 /** Every published comparison's slug in one language, paired with its id and `updated_at` — for the sitemap. */
-export async function getAllPublishedComparisonSlugs(
+export const getAllPublishedComparisonSlugs = blogCached("getAllPublishedComparisonSlugs", async function getAllPublishedComparisonSlugs(
   language: Language
 ): Promise<SitemapEntityRow[]> {
   const { data, error } = await db
@@ -665,9 +666,9 @@ export async function getAllPublishedComparisonSlugs(
       };
     })
     .filter(Boolean) as SitemapEntityRow[];
-}
+});
 
-export const getComparison = cache(async function getComparison(language: Language, slug: string): Promise<Comparison | null> {
+export const getComparison = cache(blogCached("getComparison", async function getComparison(language: Language, slug: string): Promise<Comparison | null> {
   const { data, error } = await db
     .from("blog_comparison_translations")
     .select(`${COMPARISON_TR}, comparison:comparison_id!inner ( ${COMPARISON_FACTS}, status )`)
@@ -709,7 +710,7 @@ export const getComparison = cache(async function getComparison(language: Langua
     updated_at: cmp.updated_at as string,
     published_at: (cmp.published_at as string | null) ?? null,
   };
-});
+}));
 
 export async function getComparisonTranslation(
   comparisonId: string,

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { localizeLegend } from "@/lib/i18n/localize";
 import { getLegendForMetadata } from "./fetchForMetadata";
+import { safe } from "@/lib/data/safe";
+import { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 import {
   SITE_NAME,
   OG_LOCALE,
@@ -34,7 +36,9 @@ export async function buildLegendMetadata(
   slugOrId: string,
   lang: MetadataLang
 ): Promise<Metadata> {
-  const data = await getLegendForMetadata(slugOrId);
+  const result = await safe(`legend ${slugOrId}`, () => getLegendForMetadata(slugOrId));
+  if (result.error) return unavailableMetadata(lang);
+  const data = result.data;
 
   if (!data) {
     return {

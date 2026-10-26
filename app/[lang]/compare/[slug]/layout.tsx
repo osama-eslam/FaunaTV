@@ -1,5 +1,6 @@
 import { resolveRouteLang } from "@/lib/seo/site";
 import { entityGone, getComparison } from "../../blog/lib/knowledge";
+import { safe } from "@/lib/data/safe";
 
 /**
  * Decides 200 / 308 / 404 before the response starts streaming — see
@@ -17,6 +18,9 @@ export default async function Layout({
   const { lang: langParam, slug } = await params;
   const lang = resolveRouteLang(langParam);
   const decoded = decodeURIComponent(slug);
-  if (!(await getComparison(lang, decoded))) await entityGone("comparison", lang, decoded);
+  // Only a confirmed miss is a 404 or a redirect — an outage renders the
+  // page's own fallback instead of a 404 that would be cached over it.
+  const found = await safe(`getComparison ${decoded}`, () => getComparison(lang, decoded));
+  if (!found.error && !found.data) await entityGone("comparison", lang, decoded);
   return children;
 }

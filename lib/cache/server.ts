@@ -1,18 +1,17 @@
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
-import type {
-  LegendRow,
-  LegendVideoRow,
-  WorldRow,
-  LegendWorldLink,
-  StoryChapterRow,
-  TimelineRow,
-} from "@/lib/supabase";
+import type { LegendRow, LegendVideoRow, WorldRow, LegendWorldLink } from "@/lib/supabase";
+import { LEGEND_COLUMNS, LEGEND_VIDEO_COLUMNS } from "@/lib/legendColumns";
+import { timeoutFetch } from "@/lib/data/timeoutFetch";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: timeoutFetch } }
 );
+
+/** The columns WorldRow declares — never `*`, which ships every future column too. */
+export const WORLD_COLUMNS = "id,name,name_en,cover_image_url,created_at";
 
 // Shared cache tags for tag-based revalidation
 export const CACHE_TAGS = {
@@ -28,9 +27,6 @@ export const CACHE_TAGS = {
 // 1-hour default cache for stable content (legends, worlds)
 const STABLE_CACHE_OPTIONS = { tags: [] as string[], revalidate: 3600 };
 
-// 5-minute cache for frequently-accessed pages
-const FREQUENT_CACHE_OPTIONS = { tags: [] as string[], revalidate: 300 };
-
 /**
  * Fetch a single legend by slug (with all related data).
  * Cached for 1 hour, revalidated when the legend is updated.
@@ -39,7 +35,7 @@ export const getCachedLegend = unstable_cache(
   async (slug: string) => {
     const { data: legend, error } = await supabase
       .from("legends")
-      .select("*")
+      .select(LEGEND_COLUMNS)
       .eq("slug", slug)
       .maybeSingle();
 
@@ -51,7 +47,7 @@ export const getCachedLegend = unstable_cache(
       throw new Error(`getCachedLegend(${slug}): ${error.message}`);
     }
 
-    return (legend as LegendRow) ?? null;
+    return (legend as unknown as LegendRow) ?? null;
   },
   ["get-legend"],
   { ...STABLE_CACHE_OPTIONS, tags: [CACHE_TAGS.LEGEND_SLUG("arg0")] }
@@ -64,72 +60,17 @@ export const getCachedLegendVideos = unstable_cache(
   async (legendId: string) => {
     const { data, error } = await supabase
       .from("legend_videos")
-      .select("*")
+      .select(LEGEND_VIDEO_COLUMNS)
       .eq("legend_id", legendId)
       .order("display_order", { ascending: true });
 
-    return error ? [] : ((data ?? []) as LegendVideoRow[]);
+    // Thrown rather than read as `[]`, so a failure is never stored for the
+    // hour — the caller decides what an unavailable list degrades to.
+    if (error) throw new Error(`getCachedLegendVideos(${legendId}): ${error.message}`);
+    return (data ?? []) as unknown as LegendVideoRow[];
   },
   ["get-legend-videos"],
   { ...STABLE_CACHE_OPTIONS, tags: [CACHE_TAGS.LEGEND_VIDEOS("arg0")] }
-);
-
-/**
- * Fetch story chapters for a legend.
- */
-export const getCachedStoryChapters = unstable_cache(
-  async (legendId: string) => {
-    const { data, error } = await supabase
-      .from("story_chapters")
-      .select("*")
-      .eq("legend_id", legendId)
-      .order("display_order", { ascending: true });
-
-    return error ? [] : ((data ?? []) as StoryChapterRow[]);
-  },
-  ["get-story-chapters"],
-  { ...STABLE_CACHE_OPTIONS, tags: [CACHE_TAGS.LEGEND("arg0")] }
-);
-
-/**
- * Fetch timeline events for a legend.
- */
-export const getCachedTimeline = unstable_cache(
-  async (legendId: string) => {
-    const { data, error } = await supabase
-      .from("legend_timelines")
-      .select("*")
-      .eq("legend_id", legendId)
-      .order("display_order", { ascending: true });
-
-    return error ? [] : ((data ?? []) as TimelineRow[]);
-  },
-  ["get-timeline"],
-  { ...STABLE_CACHE_OPTIONS, tags: [CACHE_TAGS.LEGEND("arg0")] }
-);
-
-type RelatedLegendRow = Pick<
-  LegendRow,
-  "id" | "slug" | "name" | "name_en" | "card_image_url" | "category" | "created_at"
->;
-
-/**
- * Fetch related legends in the same category (with pagination to reduce load).
- */
-export const getCachedRelatedLegends = unstable_cache(
-  async (category: string, excludeId: string, limit = 6) => {
-    const { data, error } = await supabase
-      .from("legends")
-      .select("id,slug,name,name_en,card_image_url,category,created_at")
-      .eq("category", category)
-      .neq("id", excludeId)
-      .order("created_at", { ascending: false })
-      .limit(limit);
-
-    return error ? [] : ((data as RelatedLegendRow[]) ?? []);
-  },
-  ["get-related-legends"],
-  { ...FREQUENT_CACHE_OPTIONS, tags: [CACHE_TAGS.RELATED_LEGENDS("arg0")] }
 );
 
 /**
@@ -160,7 +101,7 @@ export const getCachedWorld = unstable_cache(
 
     const { data, error } = await supabase
       .from("worlds")
-      .select("*")
+      .select(WORLD_COLUMNS)
       .eq("id", id)
       .maybeSingle();
 
@@ -187,70 +128,19 @@ export const getCachedLegendWorld = unstable_cache(
       .eq("legend_id", legendId)
       .limit(1);
 
-    if (linkError || !worldLinks?.[0]) return null;
+    if (linkError) throw new Error(`getCachedLegendWorld(${legendId}): ${linkError.message}`);
+    if (!worldLinks?.[0]) return null;
 
     const worldId = (worldLinks[0] as LegendWorldLink).world_id;
     const { data, error } = await supabase
       .from("worlds")
-      .select("*")
+      .select(WORLD_COLUMNS)
       .eq("id", worldId)
       .maybeSingle();
 
-    return error ? null : ((data as WorldRow) ?? null);
+    if (error) throw new Error(`getCachedLegendWorld(${legendId}): ${error.message}`);
+    return (data as WorldRow) ?? null;
   },
   ["get-legend-world"],
   { ...STABLE_CACHE_OPTIONS, tags: [CACHE_TAGS.LEGEND("arg0")] }
-);
-
-/**
- * Fetch all worlds (cached for 1 hour).
- */
-export const getCachedAllWorlds = unstable_cache(
-  async () => {
-    const { data, error } = await supabase
-      .from("worlds")
-      .select("id,name,name_en,cover_image_url,created_at")
-      .order("created_at", { ascending: true });
-
-    return error ? [] : ((data as WorldRow[]) ?? []);
-  },
-  ["get-all-worlds"],
-  { ...STABLE_CACHE_OPTIONS, tags: [CACHE_TAGS.WORLDS] }
-);
-
-/**
- * Fetch home feed data (legends + videos + worlds + links).
- */
-export const getCachedHomeFeed = unstable_cache(
-  async () => {
-    const CARD_COLUMNS = `
-      id,name,name_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,
-      category,slug,created_at
-    `;
-
-    const [legendsRes, videosRes, worldsRes, legendWorldsRes] = await Promise.all([
-      supabase
-        .from("legends")
-        .select(CARD_COLUMNS)
-        .order("created_at", { ascending: true }),
-      supabase
-        .from("legend_videos")
-        .select("id,legend_id,title,title_en,thumbnail_url,created_at,display_order")
-        .order("created_at", { ascending: true }),
-      supabase
-        .from("worlds")
-        .select("id,name,name_en,cover_image_url,created_at")
-        .order("created_at", { ascending: true }),
-      supabase.from("legend_worlds").select("legend_id,world_id"),
-    ]);
-
-    return {
-      legends: legendsRes.data ?? [],
-      videos: videosRes.data ?? [],
-      worlds: worldsRes.data ?? [],
-      legendWorlds: legendWorldsRes.data ?? [],
-    };
-  },
-  ["get-home-feed"],
-  { ...FREQUENT_CACHE_OPTIONS, tags: [CACHE_TAGS.HOME_FEED] }
 );

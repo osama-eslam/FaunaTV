@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import WorldScreen from "@/components/world/WorldScreen";
 import WorldJsonLd from "@/components/seo/WorldJsonLd";
 import { resolveWorld, getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { safe } from "@/lib/data/safe";
+import ContentUnavailable, { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 import { localizeWorld } from "@/lib/i18n/localize";
 import { getStrings } from "@/lib/i18n/strings";
 import {
@@ -17,7 +19,7 @@ import {
 } from "@/lib/seo/site";
 
 /**
- * Cached and served from the edge, regenerated at most once an hour.
+ * Cached and served from the edge, regenerated at most every five minutes.
  *
  * Raised from five minutes. With ~1,200 detail pages, a five-minute window
  * meant the first visitor to any given page after five minutes of quiet paid
@@ -34,8 +36,13 @@ import {
  *
  * Nothing on the page reads the visitor's session. The literal is required:
  * Next 16 evaluates segment config statically.
+ *
+ * Now five minutes again: the reads underneath are cached across requests on
+ * their own (lib/cache/server.ts, the hourly feed cache), so a regeneration
+ * inside that hour rebuilds from the data cache instead of re-running the
+ * Supabase reads that made short windows slow.
  */
-export const revalidate = 3600;
+export const revalidate = 300;
 
 /**
  * Empty on purpose: nothing is prerendered at build time, and every slug —
@@ -55,7 +62,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang: langParam, id } = await params;
   const lang = resolveRouteLang(langParam);
-  const resolved = await resolveWorld(id);
+  const result = await safe(`world ${id}`, () => resolveWorld(id));
+  if (result.error) return unavailableMetadata(lang);
+  const resolved = result.data;
 
   if (!resolved) {
     return {
@@ -105,10 +114,13 @@ export default async function WorldPage({
 }) {
   const { lang: langParam, id } = await params;
   const lang = resolveRouteLang(langParam);
-  const [resolved, feedData] = await Promise.all([
-    resolveWorld(id),
-    getHomeFeedForHydration(),
+  const [result, feedResult] = await Promise.all([
+    safe(`world ${id}`, () => resolveWorld(id)),
+    safe("world feed", getHomeFeedForHydration),
   ]);
+  if (result.error || feedResult.error) return <ContentUnavailable lang={lang} />;
+  const resolved = result.data;
+  const feedData = feedResult.data;
 
   // A real 404 status rather than a 200 carrying "not found" copy — see the
   // same guard in ../../legend/[slug]/page.tsx.

@@ -90,8 +90,8 @@ async function client() {
   return (await import("@/lib/supabase")).supabase;
 }
 
-/** Active categories, ascending by sort order. */
-export async function getCategories(): Promise<Category[]> {
+/** Active categories from the database, or a throw — never the FALLBACK. */
+async function fetchActiveCategories(): Promise<Category[]> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
 
   const { data, error } = await (await client())
@@ -100,15 +100,22 @@ export async function getCategories(): Promise<Category[]> {
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
 
-  if (error || !data) {
-    // Deliberately not thrown: see FALLBACK above. A stale cache, if one
-    // exists, beats the constant — it at least reflects reality once.
-    return cache?.value ?? FALLBACK;
-  }
+  if (error || !data) throw new Error(`categories: ${error?.message ?? "no data"}`);
 
   const value = (data as ContentCategoryRow[]).map(toCategory);
   cache = { at: Date.now(), value };
   return value;
+}
+
+/** Active categories, ascending by sort order. */
+export async function getCategories(): Promise<Category[]> {
+  try {
+    return await fetchActiveCategories();
+  } catch {
+    // Deliberately not thrown: see FALLBACK above. A stale cache, if one
+    // exists, beats the constant — it at least reflects reality once.
+    return cache?.value ?? FALLBACK;
+  }
 }
 
 /** Every category including retired ones — the admin panel's view. */
@@ -124,6 +131,17 @@ export async function getAllCategories(): Promise<Category[]> {
 
 export async function getCategory(slug: string): Promise<Category | null> {
   const all = await getCategories();
+  return all.find((category) => category.slug === slug) ?? null;
+}
+
+/**
+ * `getCategory` for the route that 404s on a miss: throws when the table is
+ * unreachable instead of answering from FALLBACK, because a section missing
+ * from the four-entry fallback is not a section that does not exist — a 404
+ * served on that basis would be cached and get a live section deindexed.
+ */
+export async function getCategoryStrict(slug: string): Promise<Category | null> {
+  const all = await fetchActiveCategories();
   return all.find((category) => category.slug === slug) ?? null;
 }
 

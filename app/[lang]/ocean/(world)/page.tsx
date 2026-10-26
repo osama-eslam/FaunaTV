@@ -14,6 +14,8 @@ import {
   WorldDoorway,
 } from "@/components/ocean/OceanCards";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { safe } from "@/lib/data/safe";
+import ContentUnavailable, { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 import { getOceanWorld, OCEAN_CLADES, type OceanSpecies } from "@/lib/ocean/content";
 import { formatDepth, OCEAN_ZONES, zoneLabel } from "@/lib/ocean/zones";
 import { getStrings } from "@/lib/i18n/strings";
@@ -75,7 +77,7 @@ import {
  */
 
 /**
- * Cached and regenerated at most once an hour, matching the detail routes.
+ * Cached and regenerated at most every five minutes, matching the detail routes.
  *
  * This page aggregates nine reads across two Supabase projects, which makes it
  * the most expensive single render on the site — precisely the page that must
@@ -83,8 +85,14 @@ import {
  * `/ocean/[id]`: this is an archive written in batches by scripts/blog-engine,
  * not a feed. The literal is required — Next 16 evaluates segment config
  * statically and rejects an imported binding.
+ *
+ * Five minutes rather than an hour: the expensive reads underneath are cached
+ * across requests on their own (the feed for an hour, the blog reads for five
+ * minutes), so a regeneration mostly rebuilds from cache. The short window is
+ * what bounds the life of the ContentUnavailable fallback rendered while the
+ * application database is unreachable.
  */
-export const revalidate = 3600;
+export const revalidate = 300;
 
 const PATH = "/ocean";
 
@@ -98,6 +106,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang: langParam } = await params;
   const lang = resolveRouteLang(langParam);
+  if ((await safe("ocean feed", getHomeFeedForHydration)).error) return unavailableMetadata(lang);
   const t = getStrings(lang).ocean;
 
   const title = t.title;
@@ -137,10 +146,12 @@ export default async function OceanPage({
   // The feed is already `cache()`d and is needed anyway for the header and
   // footer, so passing it into the aggregator costs nothing and saves the
   // worlds/links/legends reads from happening twice on one render.
-  const [feed, chrome] = await Promise.all([
-    getHomeFeedForHydration(),
+  const [feedResult, chrome] = await Promise.all([
+    safe("ocean feed", getHomeFeedForHydration),
     getChromeNav(lang),
   ]);
+  if (feedResult.error) return <ContentUnavailable lang={lang} />;
+  const feed = feedResult.data;
   const world = await getOceanWorld(lang, feed);
 
   const tintOf = (id: string) =>

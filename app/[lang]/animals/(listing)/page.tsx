@@ -33,6 +33,8 @@ import {
   ANIMALS_PAGE_SIZE,
   type AnimalList,
 } from "../../blog/lib/knowledge";
+import { safe } from "@/lib/data/safe";
+import ContentUnavailable from "@/components/layout/ContentUnavailable";
 
 /**
  * The animal encyclopedia index.
@@ -111,13 +113,14 @@ export default async function AnimalsIndexPage({
 
   const chrome = await getChromeNav(lang);
 
-  // A read failure throws instead of rendering an empty grid: an empty 200 is
-  // a soft 404 that a crawler would index as "this site has no animals", and
-  // an ISR page that throws keeps serving its last good render instead.
-  const [listing, groups]: [AnimalList, Array<{ group: string; count: number }>] = await Promise.all([
-    getAnimals(lang, { page, group, pageSize: ANIMALS_PAGE_SIZE }),
-    getAnimalGroups(),
-  ]);
+  // A read failure renders the fallback, never an empty grid: an empty 200 is
+  // a soft 404 that a crawler would index as "this site has no animals". The
+  // listing renders on each request, so the fallback is never cached.
+  const result = await safe("animals listing", () =>
+    Promise.all([getAnimals(lang, { page, group, pageSize: ANIMALS_PAGE_SIZE }), getAnimalGroups()])
+  );
+  if (result.error) return <ContentUnavailable lang={lang} />;
+  const [listing, groups]: [AnimalList, Array<{ group: string; count: number }>] = result.data;
 
   // ?group=<unknown> and ?page=<past the end> are not pages of this listing.
   if (group && !groups.some((g) => g.group === group)) notFound();

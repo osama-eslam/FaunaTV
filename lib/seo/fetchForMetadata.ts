@@ -19,6 +19,7 @@ import type {
 import type { LegendCardRow, VideoWithLegend } from "@/lib/useHomeFeed";
 import type { RawLegendData, RelatedRow } from "@/lib/useLegendData";
 import { getCategories } from "@/lib/categories";
+import { safeOr, timeoutFetch } from "@/lib/data/safe";
 import { findLegacyWorld } from "@/lib/worldGrouping";
 import { categoryLabel } from "@/lib/i18n/strings";
 import {
@@ -29,6 +30,15 @@ import {
   TIMELINE_COLUMNS,
 } from "@/lib/legendColumns";
 
+/** A server-side client for the application project, with the shared timeout. */
+function appClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: timeoutFetch } }
+  );
+}
+
 /**
  * Server-side data for generateMetadata/JSON-LD on entity pages. Uses server cache
  * to avoid double-fetching when both generateMetadata and the page body request
@@ -38,9 +48,11 @@ export const getLegendForMetadata = cache(async (slug: string) => {
   const legend = await getCachedLegend(slug);
   if (!legend) return null;
 
+  // Secondary to the legend row: an outage here costs the page its video
+  // rich result and world crumb, not the page.
   const [videos, world] = await Promise.all([
-    getCachedLegendVideos(legend.id),
-    getCachedLegendWorld(legend.id),
+    safeOr(`legend videos ${slug}`, () => getCachedLegendVideos(legend.id), [] as LegendVideoRow[]),
+    safeOr(`legend world ${slug}`, () => getCachedLegendWorld(legend.id), null),
   ]);
 
   return {
@@ -136,46 +148,74 @@ export const getLegendPageForHydration = cache(async (slug: string) => {
   const legend = await getCachedLegend(slug);
   if (!legend) return null;
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  // A failed secondary read degrades to an empty section rather than losing
+  // the page — the legend row itself is what decides 200-vs-404.
+  const extras = await safeOr(
+    `legend page ${slug}`,
+    () => fetchLegendExtras(legend.id, legend.category),
+    EMPTY_LEGEND_EXTRAS
   );
 
-  const [chaptersRes, timelineRes, relatedRes, videosRes] = await Promise.all([
-    supabase
-      .from("story_chapters")
-      .select(STORY_CHAPTER_COLUMNS)
-      .eq("legend_id", legend.id)
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("legend_timelines")
-      .select(TIMELINE_COLUMNS)
-      .eq("legend_id", legend.id)
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("legends")
-      .select(RELATED_COLUMNS)
-      .eq("category", legend.category)
-      .neq("id", legend.id)
-      .order("created_at", { ascending: false })
-      .limit(RELATED_CANDIDATE_LIMIT),
-    supabase
-      .from("legend_videos")
-      .select(LEGEND_VIDEO_COLUMNS)
-      .eq("legend_id", legend.id)
-      .order("display_order", { ascending: true }),
-  ]);
-
-  // A failed secondary query degrades to an empty section rather than losing
-  // the page — the legend row itself is what decides 200-vs-404.
-  return {
-    legend: legend as LegendRow,
-    videos: (videosRes.data ?? []) as LegendVideoRow[],
-    chapters: (chaptersRes.data ?? []) as StoryChapterRow[],
-    timeline: (timelineRes.data ?? []) as TimelineRow[],
-    relatedRows: (relatedRes.data ?? []) as RelatedRow[],
-  } satisfies RawLegendData;
+  return { legend: legend as LegendRow, ...extras } satisfies RawLegendData;
 });
+
+type LegendExtras = Omit<RawLegendData, "legend">;
+
+const EMPTY_LEGEND_EXTRAS: LegendExtras = {
+  videos: [],
+  chapters: [],
+  timeline: [],
+  relatedRows: [],
+};
+
+/**
+ * The legend page's four secondary reads, cached across requests for an hour
+ * like the legend row itself. They were a per-request fetch, so every
+ * regeneration of every legend page re-downloaded its chapters from the
+ * application project. Throws on any failure so a partial result is never
+ * stored; the caller degrades instead.
+ */
+const fetchLegendExtras = unstable_cache(
+  async (legendId: string, category: string): Promise<LegendExtras> => {
+    const supabase = appClient();
+    const [chaptersRes, timelineRes, relatedRes, videosRes] = await Promise.all([
+      supabase
+        .from("story_chapters")
+        .select(STORY_CHAPTER_COLUMNS)
+        .eq("legend_id", legendId)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("legend_timelines")
+        .select(TIMELINE_COLUMNS)
+        .eq("legend_id", legendId)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("legends")
+        .select(RELATED_COLUMNS)
+        .eq("category", category)
+        .neq("id", legendId)
+        .order("created_at", { ascending: false })
+        .limit(RELATED_CANDIDATE_LIMIT),
+      supabase
+        .from("legend_videos")
+        .select(LEGEND_VIDEO_COLUMNS)
+        .eq("legend_id", legendId)
+        .order("display_order", { ascending: true }),
+    ]);
+
+    const failed = [chaptersRes, timelineRes, relatedRes, videosRes].find((res) => res.error);
+    if (failed?.error) throw new Error(`legend extras(${legendId}): ${failed.error.message}`);
+
+    return {
+      videos: (videosRes.data ?? []) as unknown as LegendVideoRow[],
+      chapters: (chaptersRes.data ?? []) as unknown as StoryChapterRow[],
+      timeline: (timelineRes.data ?? []) as unknown as TimelineRow[],
+      relatedRows: (relatedRes.data ?? []) as unknown as RelatedRow[],
+    };
+  },
+  ["legend-page-extras"],
+  { revalidate: 3600 }
+);
 
 const CARD_COLUMNS =
   "id,slug,name,name_en,title,title_en,category,sub_category,sub_category_en,quote,quote_en,badge,badge_en,desc_text,desc_text_en,card_image_url,backdrop_image_url,is_featured,is_premium,created_at";
@@ -216,10 +256,7 @@ type VideoRowNoEmbed = Omit<VideoWithLegend, "legends">;
  */
 const fetchHomeFeed = unstable_cache(
   async () => {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+    const supabase = appClient();
 
     const [legendsRes, videosRes, worldsRes, legendWorldsRes, categories] =
       await Promise.all([

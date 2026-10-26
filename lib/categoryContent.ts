@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { supabase } from "@/lib/supabase";
 import { CARD_COLUMNS_PUBLIC } from "@/lib/legendColumns";
 import type { LegendCardRow } from "@/lib/cardProjection";
@@ -38,7 +39,7 @@ import type { LegendCardRow } from "@/lib/cardProjection";
  * aggregation for the homepage, not a per-slug lookup, and no second caller
  * ever asks it the same question twice in one render.
  */
-export const getLegendsInCategory = cache(async (slug: string): Promise<LegendCardRow[]> => {
+export const getLegendsInCategory = cache(unstable_cache(async (slug: string): Promise<LegendCardRow[]> => {
   const { data, error } = await supabase
     .from("legends")
     .select(CARD_COLUMNS_PUBLIC)
@@ -55,16 +56,8 @@ export const getLegendsInCategory = cache(async (slug: string): Promise<LegendCa
     throw new Error(`getLegendsInCategory(${slug}): ${error.message}`);
   }
   return (data ?? []) as LegendCardRow[];
-});
-
-/** How many legends sit in each category — drives shelf presence on the homepage. */
-export async function getCategoryCounts(): Promise<Record<string, number>> {
-  const { data, error } = await supabase.from("legends").select("category");
-  if (error || !data) return {};
-
-  const counts: Record<string, number> = {};
-  for (const row of data as { category: string }[]) {
-    counts[row.category] = (counts[row.category] ?? 0) + 1;
-  }
-  return counts;
-}
+  // Cached across requests for an hour as well, like the feed: the page
+  // regenerates every five minutes and must not re-query each time. A thrown
+  // failure is never stored, and an expired entry keeps being served while
+  // its refresh fails.
+}, ["category-legends"], { revalidate: 3600 }));

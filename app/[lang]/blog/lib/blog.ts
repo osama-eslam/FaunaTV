@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
+import { timeoutFetch } from "@/lib/data/timeoutFetch";
 import { ORGANIZATION_ID, contentRights, imageRights, websiteId } from "@/lib/seo/entity";
 import { breadcrumbList } from "@/lib/seo/structuredData";
 import { getStrings } from "@/lib/i18n/strings";
@@ -52,7 +54,31 @@ if (!url || !key) {
  */
 export const db = createClient(url, key, {
   auth: { persistSession: false, autoRefreshToken: false },
+  global: { fetch: timeoutFetch },
 });
+
+/**
+ * A blog read cached across requests for five minutes.
+ *
+ * The listings render on every request and the detail pages regenerate
+ * whenever their window lapses, and each of those used to query the blog
+ * project afresh. Cached, a given page of a listing or a given article leaves
+ * the database at most once per window however much traffic it gets.
+ *
+ * The readers wrapped in this keep throwing on a failed query, which is what
+ * makes the cache an outage buffer too: `unstable_cache` never stores a thrown
+ * result, and while the refresh of an expired entry keeps failing the last
+ * good value is what callers receive. Pages reach these through `safe()`
+ * (lib/data/safe.ts), which turns a failure with no cached value behind it
+ * into a fallback page rather than a 500.
+ */
+// Typed through `F` rather than its parameters so a reader's default
+// arguments survive — inferring `A` from a function with defaults widens them
+// to `unknown`.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function blogCached<F extends (...args: any[]) => Promise<unknown>>(name: string, read: F): F {
+  return unstable_cache(read, ["blog", name], { revalidate: 300, tags: ["blog"] }) as unknown as F;
+}
 
 /**
  * Listing pages (which read `?page=`) render on each request. Detail pages are
@@ -187,7 +213,7 @@ export interface PostList {
 }
 
 /** Published posts in one language, newest first. */
-export async function getPosts(
+export const getPosts = blogCached("getPosts", async function getPosts(
   language: Language,
   page = 1,
   pageSize = PAGE_SIZE,
@@ -212,7 +238,7 @@ export async function getPosts(
     total: count ?? 0,
     totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)),
   };
-}
+});
 
 /** A tag's stable slug and its two display names. */
 export interface TagRef {
@@ -231,7 +257,7 @@ export interface TagRef {
  * where the topic should be, which is both the page's most important on-page
  * signal and the first thing a reader sees in a result.
  */
-export async function getTag(slug: string): Promise<TagRef | null> {
+export const getTag = blogCached("getTag", async function getTag(slug: string): Promise<TagRef | null> {
   const { data, error } = await db
     .from("blog_tags")
     .select("slug, name_en, name_ar")
@@ -240,7 +266,7 @@ export async function getTag(slug: string): Promise<TagRef | null> {
 
   if (error) throw new Error(`blog tag: ${error.message}`);
   return (data as TagRef | null) ?? null;
-}
+});
 
 /** A tag's display name in one language, falling back to the other, then the slug. */
 export function tagName(tag: TagRef | null, language: Language, slug: string): string {
@@ -252,24 +278,29 @@ export function tagName(tag: TagRef | null, language: Language, slug: string): s
 /** Published posts carrying a tag. */
 // `cache()`d: generateMetadata reads the total to decide `noindex`, and the
 // page reads the same listing to render — one query per request between them.
-export const getPostsByTag = cache(async function getPostsByTag(
+export const getPostsByTag = cache(blogCached("getPostsByTag", async function getPostsByTag(
   language: Language,
   tagSlug: string,
   page = 1,
   pageSize = PAGE_SIZE
 ): Promise<PostList> {
-  const { data: tag } = await db
+  // Both lookups throw on failure like the main query: read as "no rows", an
+  // outage would be cached as an empty archive (see blogCached).
+  const { data: tag, error: tagError } = await db
     .from("blog_tags")
     .select("id")
     .eq("slug", tagSlug)
     .maybeSingle();
 
+  if (tagError) throw new Error(`blog tag: ${tagError.message}`);
   if (!tag) return { posts: [], page, total: 0, totalPages: 1 };
 
-  const { data: joins } = await db
+  const { data: joins, error: joinError } = await db
     .from("blog_article_tags")
     .select("article_id")
     .eq("tag_id", tag.id);
+
+  if (joinError) throw new Error(`blog tag: ${joinError.message}`);
 
   const ids = (joins ?? []).map((j) => j.article_id);
   if (!ids.length) return { posts: [], page, total: 0, totalPages: 1 };
@@ -293,7 +324,7 @@ export const getPostsByTag = cache(async function getPostsByTag(
     total: count ?? 0,
     totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)),
   };
-});
+}));
 
 /* -------------------------------------------------------------------------- */
 /* Slug redirects                                                              */
@@ -362,7 +393,7 @@ export async function postGone(
 }
 
 /** One published article, or null. */
-export const getPost = cache(async function getPost(
+export const getPost = cache(blogCached("getPost", async function getPost(
   language: Language,
   slug: string,
   kind: ContentKind = "article"
@@ -399,7 +430,7 @@ export const getPost = cache(async function getPost(
     .filter(Boolean);
 
   return post;
-});
+}));
 
 /**
  * The same article in the other language.
@@ -475,7 +506,7 @@ export async function getRelated(post: Post, limit = 3): Promise<PostSummary[]> 
  * extra round-trip; the alternative was a second query per corpus purely to
  * learn the picture a page was already rendering.
  */
-export async function getAllPublished(language: Language, kind?: ContentKind) {
+export const getAllPublished = blogCached("getAllPublished", async function getAllPublished(language: Language, kind?: ContentKind) {
   let q = db
     .from("blog_articles")
     .select(
@@ -504,7 +535,7 @@ export async function getAllPublished(language: Language, kind?: ContentKind) {
         : null,
     };
   });
-}
+});
 
 /** The shape `getAllPublished` reads, before its media relation is flattened. */
 interface SitemapRow {
@@ -539,7 +570,7 @@ export const MIN_INDEXABLE_TAG_ARTICLES = 3;
  * pairing — so the sitemap must enumerate tags per language rather than once
  * for the whole site.
  */
-export async function getPublishedTagSlugs(language: Language): Promise<string[]> {
+export const getPublishedTagSlugs = blogCached("getPublishedTagSlugs", async function getPublishedTagSlugs(language: Language): Promise<string[]> {
   const { data: posts, error } = await db
     .from("blog_articles")
     .select("id")
@@ -576,7 +607,7 @@ export async function getPublishedTagSlugs(language: Language): Promise<string[]
     .filter(([, count]) => count >= MIN_INDEXABLE_TAG_ARTICLES)
     .map(([slug]) => slug)
     .sort();
-}
+});
 
 /** Date in the article's own language. */
 export function formatPostDate(iso: string | null, locale: Language): string {

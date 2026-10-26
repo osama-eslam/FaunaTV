@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { createClient } from "@supabase/supabase-js";
 import {
   LANGS,
   absoluteUrl,
@@ -9,11 +8,11 @@ import {
 } from "@/lib/seo/site";
 import { legendBasePath } from "@/lib/seo/legendMetadata";
 import { escapeXml, xmlMediaUrl } from "@/lib/seo/sitemapXml";
-import { getCategories } from "@/lib/categories";
-import { getCategoryCounts } from "@/lib/categoryContent";
 import { OCEAN_CATEGORY_SLUG } from "@/lib/ocean/marine";
 import { DOCUMENTS, legalPath } from "@/lib/legal/registry";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { safe } from "@/lib/data/safe";
+import { holdBriefly } from "@/lib/data/holdBriefly";
 import { bucketLegendsByWorld, slugifyWorldKey, worldGroupCandidates } from "@/lib/worldGrouping";
 import {
   articlePath,
@@ -41,14 +40,6 @@ import {
 } from "./[lang]/blog/lib/knowledge";
 
 export const revalidate = 3600;
-
-// A plain, session-less anon client — this route runs server-side and only
-// does public SELECTs, so it deliberately doesn't use the browser client
-// from lib/supabase.ts (that one's storage adapter is browser-only).
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates">;
 
@@ -344,39 +335,32 @@ function legendVideos(legend: LegendRow, videos: LegendVideoRow[], lang: (typeof
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [legendsRes, worldsRes, legendVideosRes] = await Promise.all([
-    // The card and backdrop images ride along so each legend URL can declare
-    // the artwork it actually shows. Name and description feed the video
-    // entries' required title/description fields below.
-    supabase
-      .from("legends")
-      .select(
-        "id, slug, name, name_en, category, created_at, card_image_url, backdrop_image_url, desc_text, desc_text_en, is_premium"
-      ),
-    supabase.from("worlds").select("id, created_at"),
-    // Videos are the whole point of a legend page, and none of them were
-    // declared anywhere a crawler could see. A `<video:video>` block is what
-    // makes a page eligible for a video result and for the Videos tab; without
-    // one, Google has to infer the video from an iframe it may not render.
-    supabase
-      .from("legend_videos")
-      .select("legend_id, title, title_en, youtube_id, youtube_id_en, poster_url, poster_url_en"),
-  ]);
+  /*
+   * Everything from the application project comes out of the home feed, which
+   * is cached across requests for an hour and already carries every column
+   * used below — legends with their artwork and copy, videos with their
+   * YouTube ids and posters, worlds, and the active categories. This route
+   * used to run three queries of its own plus a fourth for the category
+   * counts, re-downloading the whole catalogue on every regeneration.
+   *
+   * No source may take the sitemap down. It used to throw when a read failed,
+   * on the reasoning that a sitemap missing a corpus should not ship; in
+   * practice that turned a Supabase outage into a failed build and a 500 on
+   * /sitemap.xml. Now an unavailable source contributes no entries,
+   * the static routes are always present, and `holdBriefly()` keeps such a
+   * partial sitemap cached for a minute rather than the full hour, so the
+   * complete one is back as soon as the data is.
+   */
+  const feedResult = await safe("sitemap feed", getHomeFeedForHydration);
+  const feed = feedResult.data;
+  const legends = (feed?.legends ?? []) as LegendRow[];
+  const worlds = feed?.worlds ?? [];
+  const categories = feed?.categories ?? [];
 
-  // Fail loudly. Both queries used to be destructured straight to `data` and
-  // read as `data ?? []`, so any error — an RLS change, an unreachable
-  // database during the build — silently published a sitemap containing the
-  // home page and nothing else, which reads to a crawler as "every other URL
-  // was removed". A build that cannot enumerate the content should not ship.
-  // The same rule applies to the knowledge-project readers below, which throw
-  // on their own errors: a sitemap missing a whole corpus is a broken sitemap.
-  const failure = legendsRes.error ?? worldsRes.error ?? legendVideosRes.error;
-  if (failure) {
-    throw new Error(`sitemap: could not read content from Supabase — ${failure.message}`);
+  const legendCounts: Record<string, number> = {};
+  for (const legend of legends) {
+    legendCounts[legend.category] = (legendCounts[legend.category] ?? 0) + 1;
   }
-
-  const legends = legendsRes.data;
-  const worlds = worldsRes.data;
 
   // ------------------------------------------------------------------ //
   // Static pages and the structural section indexes                     //
@@ -453,16 +437,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // page is: it renders species files, comparisons and articles from a second
   // database rather than a grid of legends, so an empty `legends` query says
   // nothing about whether that page has content.
-  const categories = await getCategories();
-  const legendCounts = await getCategoryCounts();
   const categoryRoutes = [
     ...categories
       .filter((category) => category.slug !== OCEAN_CATEGORY_SLUG)
       .filter((category) => (legendCounts[category.slug] ?? 0) > 0)
       .map((category) => `/category/${category.slug}`),
     // Ocean is exempt from the count filter above, but it is still only listed
-    // while the category itself is active — `getCategories()` reads
-    // `is_active = true`, so retiring the hub drops it from the sitemap here
+    // while the category itself is active — the feed's categories are read
+    // with `is_active = true`, so retiring the hub drops it from the sitemap here
     // rather than leaving a URL behind for a page that is on its way out.
     ...(categories.some((category) => category.slug === OCEAN_CATEGORY_SLUG)
       ? [`/category/${OCEAN_CATEGORY_SLUG}`]
@@ -480,14 +462,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Videos bucketed by the legend they belong to, so each legend page can
   // declare every video it embeds.
   const videosByLegend = new Map<string, LegendVideoRow[]>();
-  for (const video of (legendVideosRes.data ?? []) as LegendVideoRow[]) {
+  for (const video of (feed?.videos ?? []) as LegendVideoRow[]) {
     const bucket = videosByLegend.get(video.legend_id);
     if (bucket) bucket.push(video);
     else videosByLegend.set(video.legend_id, [video]);
   }
 
-  const legendRoutes = (legends ?? []).flatMap((legend) => {
-    const row = legend as LegendRow;
+  const legendRoutes = legends.flatMap((row) => {
     // The card image first: it is the one the page leads with, and Google
     // treats the first image in an entry as the representative one. The
     // backdrop follows when it is a genuinely different file.
@@ -525,7 +506,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // out of step with what the route actually serves. The legacy grouping uses
   // the exact same code path the route does, so the sitemap's set of world
   // URLs and the route's set of 200s are identical by construction.
-  const worldRoutes = (worlds ?? []).flatMap((world) =>
+  const worldRoutes = worlds.flatMap((world) =>
     localizedEntries(`/world/${world.id}`, {
       lastModified: world.created_at ?? undefined,
       changeFrequency: "weekly",
@@ -533,11 +514,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
-  const feed = await getHomeFeedForHydration();
   const premiumSlugs = new Set(
-    feed.categories.filter((c) => c.isPremiumByDefault && c.isActive).map((c) => c.slug)
+    categories.filter((c) => c.isPremiumByDefault && c.isActive).map((c) => c.slug)
   );
-  const legacyWorlds = bucketLegendsByWorld(worldGroupCandidates(feed.legends, premiumSlugs));
+  const legacyWorlds = bucketLegendsByWorld(worldGroupCandidates(feed?.legends ?? [], premiumSlugs));
   const legacyWorldRoutes = [...legacyWorlds].flatMap(([key, items]) =>
     localizedEntries(`/world/${slugifyWorldKey(key)}`, {
       // The grouping has no timestamp of its own; the earliest legend in the
@@ -552,17 +532,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // ------------------------------------------------------------------ //
   // Knowledge project — blog, events, legends, animals, comparisons, tags //
   // ------------------------------------------------------------------ //
-  const [blogAr, blogEn, animalsAr, animalsEn, comparisonAr, comparisonEn, tagsAr, tagsEn] =
-    await Promise.all([
-      getAllPublished("ar"),
-      getAllPublished("en"),
-      getAllPublishedAnimalSlugs("ar"),
-      getAllPublishedAnimalSlugs("en"),
-      getAllPublishedComparisonSlugs("ar"),
-      getAllPublishedComparisonSlugs("en"),
-      getPublishedTagSlugs("ar"),
-      getPublishedTagSlugs("en"),
-    ]);
+  const corpora = await Promise.all([
+    safe("sitemap blog ar", () => getAllPublished("ar")),
+    safe("sitemap blog en", () => getAllPublished("en")),
+    safe("sitemap animals ar", () => getAllPublishedAnimalSlugs("ar")),
+    safe("sitemap animals en", () => getAllPublishedAnimalSlugs("en")),
+    safe("sitemap comparisons ar", () => getAllPublishedComparisonSlugs("ar")),
+    safe("sitemap comparisons en", () => getAllPublishedComparisonSlugs("en")),
+    safe("sitemap tags ar", () => getPublishedTagSlugs("ar")),
+    safe("sitemap tags en", () => getPublishedTagSlugs("en")),
+  ]);
+  const [blogAr, blogEn, animalsAr, animalsEn, comparisonAr, comparisonEn, tagsAr, tagsEn] = [
+    corpora[0].data ?? [],
+    corpora[1].data ?? [],
+    corpora[2].data ?? [],
+    corpora[3].data ?? [],
+    corpora[4].data ?? [],
+    corpora[5].data ?? [],
+    corpora[6].data ?? [],
+    corpora[7].data ?? [],
+  ];
+
+  if (feedResult.error || corpora.some((result) => result.error)) await holdBriefly();
 
   // A tag slug is a language-neutral ASCII identifier, so unlike an article
   // the same slug serves both trees — but they are still two distinct URLs,

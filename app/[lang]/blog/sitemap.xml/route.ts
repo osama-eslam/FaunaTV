@@ -2,6 +2,7 @@ import { articlePath, blogBasePath, getPublishedTagSlugs } from "../lib/blog";
 import { articleSectionSitemap } from "../lib/sectionSitemap";
 import { localizedPath } from "@/lib/seo/site";
 import { pairedEntries, type SitemapEntry } from "@/lib/seo/sitemapXml";
+import { safeOr } from "@/lib/data/safe";
 
 /**
  * The blog's own sitemap, at /blog/sitemap.xml.
@@ -41,9 +42,11 @@ export const revalidate = 3600;
  * solo rather than pointing at a URL that would 404.
  */
 async function tagEntries(): Promise<SitemapEntry[]> {
+  // Tag archives are an extra, not the sitemap's point: unavailable, they are
+  // simply left out this time.
   const [arabic, english] = await Promise.all([
-    getPublishedTagSlugs("ar"),
-    getPublishedTagSlugs("en"),
+    safeOr("tag sitemap ar", () => getPublishedTagSlugs("ar"), [] as string[]),
+    safeOr("tag sitemap en", () => getPublishedTagSlugs("en"), [] as string[]),
   ]);
   const arSet = new Set(arabic);
   const enSet = new Set(english);

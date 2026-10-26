@@ -5,6 +5,7 @@ import { useGridReveal } from "@/lib/motionPresets";
 import Eyebrow from "@/components/ui/Eyebrow";
 import type { LegendPageData } from "@/lib/useLegendData";
 import { useT } from "@/lib/i18n/useT";
+import { proxiedMediaUrl } from "@/lib/mediaProxy";
 
 /** Cycled to give an adaptive magazine grid regardless of how many photos exist. */
 const SPAN_PATTERN = [
@@ -56,7 +57,7 @@ export default function LegendGallery({ chapters }: { chapters: LegendPageData["
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={url}
+                src={proxiedMediaUrl(url)}
                 alt={title}
                 className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-cine)] group-hover:scale-105"
               />

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { resolveWorld } from "@/lib/seo/fetchForMetadata";
+import { safe } from "@/lib/data/safe";
 
 /**
  * 404-before-streaming guard — see ../../legend/[slug]/layout.tsx for why this
@@ -19,6 +20,8 @@ export default async function WorldLayout({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!(await resolveWorld(id))) notFound();
+  // Only a confirmed miss is a 404 — an outage renders the page's fallback.
+  const world = await safe(`world ${id}`, () => resolveWorld(id));
+  if (!world.error && !world.data) notFound();
   return children;
 }

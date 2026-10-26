@@ -24,6 +24,8 @@ import {
 import { postListingGraph } from "../../blog/lib/listingJsonLd";
 import { getPosts, PAGE_SIZE, type PostList } from "../../blog/lib/blog";
 import { eventsIndexPath } from "../../blog/lib/knowledge";
+import { safe } from "@/lib/data/safe";
+import ContentUnavailable from "@/components/layout/ContentUnavailable";
 
 /**
  * The Wildlife Events index — content_kind='event' rows from the same
@@ -92,7 +94,11 @@ export default async function EventsIndexPage({
   // soft 404 a crawler indexes as an empty section, and a throwing render
   // keeps the last good page in the cache. A page past the end of the
   // listing, or a listing with nothing published, is a real 404.
-  const listing: PostList = await getPosts(lang, page, PAGE_SIZE, "event");
+  const result = await safe(`events listing`, () => getPosts(lang, page, PAGE_SIZE, "event"));
+  // Rendered on each request, so the fallback is never cached — the next
+  // visit after the database is back gets the real listing.
+  if (result.error) return <ContentUnavailable lang={lang} />;
+  const listing: PostList = result.data;
   if (listing.total === 0 || page > listing.totalPages) notFound();
 
   const events = listing.posts;

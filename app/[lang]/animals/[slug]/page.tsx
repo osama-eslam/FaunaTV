@@ -25,9 +25,11 @@ import {
   getRelatedEntities,
   type Measurement,
 } from "../../blog/lib/knowledge";
+import { safe } from "@/lib/data/safe";
+import ContentUnavailable, { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 
 /**
- * Cached and served from the edge, regenerated at most once an hour.
+ * Cached and served from the edge, regenerated at most every five minutes.
  *
  * Raised from five minutes. With ~1,200 detail pages, a five-minute window
  * meant the first visitor to any given page after five minutes of quiet paid
@@ -44,8 +46,14 @@ import {
  *
  * Nothing on the page reads the visitor's session. The literal is required:
  * Next 16 evaluates segment config statically.
+ *
+ * Now five minutes: the read underneath is cached across requests
+ * (blogCached in app/[lang]/blog/lib/blog.ts), so a regeneration mostly
+ * rebuilds from the data cache instead of re-running the Supabase reads that
+ * made short windows slow. The short window bounds how long a page rendered
+ * during an outage can stay cached.
  */
-export const revalidate = 3600;
+export const revalidate = 300;
 
 /**
  * Empty on purpose: nothing is prerendered at build time, and every slug —
@@ -91,7 +99,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang: langParam, slug } = await params;
   const lang = resolveRouteLang(langParam);
-  const animal = await getAnimal(lang, decodeURIComponent(slug));
+  const result = await safe(`animal ${slug}`, () => getAnimal(lang, decodeURIComponent(slug)));
+  if (result.error) return unavailableMetadata(lang);
+  const animal = result.data;
   if (!animal) return {};
 
   const title = animalTitle(lang, animal);
@@ -164,10 +174,12 @@ export default async function AnimalProfilePage({ params }: { params: Promise<Pa
   const lang = resolveRouteLang(langParam);
   const t = getStrings(lang).knowledge;
 
-  const [found, chrome] = await Promise.all([
-    getAnimal(lang, decodeURIComponent(slug)),
+  const [result, chrome] = await Promise.all([
+    safe(`animal ${slug}`, () => getAnimal(lang, decodeURIComponent(slug))),
     getChromeNav(lang),
   ]);
+  if (result.error) return <ContentUnavailable lang={lang} />;
+  const found = result.data;
 
   // A slug that no longer resolves is either renamed — 308 to its new URL, so
   // the Arabic-slug corpus retired in migration 0004 keeps its inbound links —

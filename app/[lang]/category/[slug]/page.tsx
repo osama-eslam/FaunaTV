@@ -11,7 +11,9 @@ import { OCEAN_CATEGORY_SLUG } from "@/lib/ocean/marine";
 import { animalPath, comparePath } from "@/app/[lang]/blog/lib/knowledge";
 import { postPath } from "@/app/[lang]/blog/lib/blog";
 import { collectionPageGraph } from "@/lib/seo/structuredData";
-import { getCategories, getCategory, categoryName, categoryDescription } from "@/lib/categories";
+import { getCategories, getCategoryStrict, categoryName, categoryDescription } from "@/lib/categories";
+import { safe } from "@/lib/data/safe";
+import ContentUnavailable, { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 import { getLegendsInCategory } from "@/lib/categoryContent";
 import { toCard } from "@/lib/cardProjection";
 import {
@@ -27,7 +29,7 @@ import {
 } from "@/lib/seo/site";
 
 /**
- * Cached and served from the edge, regenerated at most once an hour.
+ * Cached and served from the edge, regenerated at most every five minutes.
  *
  * Raised from five minutes. With ~1,200 detail pages, a five-minute window
  * meant the first visitor to any given page after five minutes of quiet paid
@@ -44,8 +46,13 @@ import {
  *
  * Nothing on the page reads the visitor's session. The literal is required:
  * Next 16 evaluates segment config statically.
+ *
+ * Now five minutes again: the reads underneath are cached across requests on
+ * their own (lib/cache/server.ts, the hourly feed cache), so a regeneration
+ * inside that hour rebuilds from the data cache instead of re-running the
+ * Supabase reads that made short windows slow.
  */
-export const revalidate = 3600;
+export const revalidate = 300;
 
 /**
  * Empty on purpose: nothing is prerendered at build time, and every slug —
@@ -89,7 +96,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang: langParam, slug } = await params;
   const lang = resolveRouteLang(langParam);
-  const category = await getCategory(slug);
+  const categoryResult = await safe(`category ${slug}`, () => getCategoryStrict(slug));
+  if (categoryResult.error) return unavailableMetadata(lang);
+  const category = categoryResult.data;
 
   if (!category) {
     return {
@@ -136,7 +145,11 @@ export async function generateMetadata({
    * publishes a shell that may stay indexed for months.
    */
   const isOcean = category.slug === OCEAN_CATEGORY_SLUG;
-  const items = isOcean ? null : await getLegendsInCategory(category.slug);
+  const itemsResult = isOcean
+    ? null
+    : await safe(`category legends ${category.slug}`, () => getLegendsInCategory(category.slug));
+  if (itemsResult?.error) return unavailableMetadata(lang);
+  const items = itemsResult ? itemsResult.data : null;
   const isEmpty = items !== null && items.length === 0;
 
   return {
@@ -170,7 +183,12 @@ export default async function CategoryPage({
   const { lang: langParam, slug } = await params;
   const lang = resolveRouteLang(langParam);
 
-  const [category, categories] = await Promise.all([getCategory(slug), getCategories()]);
+  const [categoryResult, categories] = await Promise.all([
+    safe(`category ${slug}`, () => getCategoryStrict(slug)),
+    getCategories(),
+  ]);
+  if (categoryResult.error) return <ContentUnavailable lang={lang} />;
+  const category = categoryResult.data;
 
   // A real 404 rather than a 200 carrying "not found" copy — same guard as
   // the legend and world routes.
@@ -207,8 +225,9 @@ export default async function CategoryPage({
    * created in the admin panel tomorrow still needs no deploy.
    */
   if (category.slug === OCEAN_CATEGORY_SLUG) {
-    const feed = await getHomeFeedForHydration();
-    const world = await getOceanWorld(lang, feed, {
+    const feedResult = await safe("category feed", getHomeFeedForHydration);
+    if (feedResult.error) return <ContentUnavailable lang={lang} />;
+    const world = await getOceanWorld(lang, feedResult.data, {
       // A dedicated section page can carry more of each kind than a band on
       // the descent does — this is the page a reader came to the sea for.
       articles: 10,
@@ -269,8 +288,11 @@ export default async function CategoryPage({
     );
   }
 
-  const rows = await getLegendsInCategory(category.slug);
-  const items = rows.map((row) => toCard(row, lang, categories));
+  const rowsResult = await safe(`category legends ${category.slug}`, () =>
+    getLegendsInCategory(category.slug)
+  );
+  if (rowsResult.error) return <ContentUnavailable lang={lang} />;
+  const items = rowsResult.data.map((row) => toCard(row, lang, categories));
 
   /**
    * The ocean branch above already returns inside `LegalPageShell`, so it had

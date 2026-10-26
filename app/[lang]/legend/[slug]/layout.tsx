@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getLegendForMetadata } from "@/lib/seo/fetchForMetadata";
+import { safe } from "@/lib/data/safe";
 
 /**
  * Exists purely to decide 200-vs-404 before the response starts streaming.
@@ -25,6 +26,10 @@ export default async function LegendLayout({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  if (!(await getLegendForMetadata(slug))) notFound();
+  // Only a confirmed miss is a 404. An unreachable database renders the
+  // page's own fallback instead — a 404 cached over an outage would get a
+  // live legend dropped from the index.
+  const legend = await safe(`legend ${slug}`, () => getLegendForMetadata(slug));
+  if (!legend.error && !legend.data) notFound();
   return children;
 }

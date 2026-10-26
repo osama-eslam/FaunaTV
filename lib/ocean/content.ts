@@ -1,7 +1,5 @@
 import "server-only";
 
-import { supabase } from "@/lib/supabase";
-import { CARD_COLUMNS_PUBLIC } from "@/lib/legendColumns";
 import { toCard, type LegendCardRow, type ShelfCardData } from "@/lib/cardProjection";
 import { pickText } from "@/lib/i18n/pick";
 import type { Language } from "@/lib/i18n/language";
@@ -127,17 +125,19 @@ export type OceanWorld = {
  * Ocean legends, ordered the way every other surface on the site orders them:
  * an editor's `is_featured` first, then newest. An editor who pins something
  * to the top of the homepage shelf expects it pinned here too.
+ *
+ * Taken from the feed the caller already holds rather than queried again: the
+ * feed carries every legend with the same card columns, and the extra round
+ * trip downloaded the ocean legends a second time on every render.
  */
-async function readOceanLegends(): Promise<LegendCardRow[]> {
-  const { data, error } = await supabase
-    .from("legends")
-    .select(CARD_COLUMNS_PUBLIC)
-    .eq("category", OCEAN_CATEGORY_SLUG)
-    .order("is_featured", { ascending: false })
-    .order("created_at", { ascending: false });
-
-  if (error || !data) return [];
-  return data as LegendCardRow[];
+function oceanLegends(legends: LegendCardRow[]): LegendCardRow[] {
+  return legends
+    .filter((row) => row.category === OCEAN_CATEGORY_SLUG)
+    .sort(
+      (a, b) =>
+        Number(b.is_featured) - Number(a.is_featured) ||
+        (b.created_at ?? "").localeCompare(a.created_at ?? "")
+    );
 }
 
 /**
@@ -559,8 +559,8 @@ export async function getOceanWorld(
 ): Promise<OceanWorld> {
   const take: OceanLimits = { ...LIMITS, ...limits };
 
-  const [legendRows, species, articles, events, extinct, endangered] = await Promise.all([
-    readOceanLegends(),
+  const legendRows = oceanLegends(feed.legends);
+  const [species, articles, events, extinct, endangered] = await Promise.all([
     readMarineSpecies(lang),
     readMarinePosts(lang, "article", take.articles),
     readMarinePosts(lang, "event", take.events),
