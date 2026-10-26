@@ -19,6 +19,7 @@ import type {
 import type { LegendCardRow, VideoWithLegend } from "@/lib/useHomeFeed";
 import type { RawLegendData, RelatedRow } from "@/lib/useLegendData";
 import { getCategories } from "@/lib/categories";
+import { deferOnBuildFailure } from "@/lib/deferOnBuildFailure";
 import { findLegacyWorld } from "@/lib/worldGrouping";
 import { categoryLabel } from "@/lib/i18n/strings";
 import {
@@ -269,7 +270,13 @@ const fetchHomeFeed = unstable_cache(
  * Throws when the database is unreachable — see fetchHomeFeed.
  */
 export const getHomeFeedForHydration = cache(async () => {
-  const raw = await fetchHomeFeed();
+  let raw: Awaited<ReturnType<typeof fetchHomeFeed>>;
+  try {
+    raw = await fetchHomeFeed();
+  } catch (error) {
+    await deferOnBuildFailure(error);
+    throw error;
+  }
 
   // Restores the `legends(...)` embed the browser query still returns, field
   // for field, so the two sources hand buildFeed the same shape.

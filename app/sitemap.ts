@@ -14,6 +14,7 @@ import { getCategoryCounts } from "@/lib/categoryContent";
 import { OCEAN_CATEGORY_SLUG } from "@/lib/ocean/marine";
 import { DOCUMENTS, legalPath } from "@/lib/legal/registry";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
+import { deferOnBuildFailure } from "@/lib/deferOnBuildFailure";
 import { bucketLegendsByWorld, slugifyWorldKey, worldGroupCandidates } from "@/lib/worldGrouping";
 import {
   articlePath,
@@ -372,6 +373,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // on their own errors: a sitemap missing a whole corpus is a broken sitemap.
   const failure = legendsRes.error ?? worldsRes.error ?? legendVideosRes.error;
   if (failure) {
+    await deferOnBuildFailure(failure);
     throw new Error(`sitemap: could not read content from Supabase — ${failure.message}`);
   }
 
