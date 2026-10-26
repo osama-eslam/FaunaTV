@@ -1,6 +1,5 @@
 import { cache } from "react";
 import { supabase } from "@/lib/supabase";
-import { deferOnBuildFailure } from "@/lib/deferOnBuildFailure";
 import { CARD_COLUMNS_PUBLIC } from "@/lib/legendColumns";
 import type { LegendCardRow } from "@/lib/cardProjection";
 
@@ -53,7 +52,6 @@ export const getLegendsInCategory = cache(async (slug: string): Promise<LegendCa
   // `noindex` page and kept that state for the whole revalidate window. Thrown,
   // the regeneration fails and the last good page stays in the cache instead.
   if (error) {
-    await deferOnBuildFailure(error);
     throw new Error(`getLegendsInCategory(${slug}): ${error.message}`);
   }
   return (data ?? []) as LegendCardRow[];

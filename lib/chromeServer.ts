@@ -1,6 +1,5 @@
 import "server-only";
 import { cache } from "react";
-import { unstable_rethrow } from "next/navigation";
 
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
 import { buildFeed, toLocalizedCard } from "@/lib/feed/build";
@@ -35,10 +34,6 @@ export const getChromeNav = cache(async (lang: Language): Promise<ChromeNav> => 
   try {
     raw = await getHomeFeedForHydration();
   } catch (error) {
-    // Lets the build-time `connection()` bail-out in getHomeFeedForHydration
-    // through, so the route is deferred to request time instead of baked
-    // with an empty nav.
-    unstable_rethrow(error);
     console.error("[chrome] feed unavailable, rendering without nav:", error);
     return EMPTY_CHROME;
   }
