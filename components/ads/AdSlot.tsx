@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { adsAllowedOnPath } from "@/lib/seo/contentQuality";
 
 /**
  * One Google AdSense display unit.
@@ -92,7 +94,10 @@ export default function AdSlot({
   slot: AdSlotName;
   className?: string;
 }) {
-  const slotId = AD_SLOTS[slot];
+  const pathname = usePathname() ?? "/";
+  // Same rule as the loader in app/[lang]/layout.tsx: no unit, and no reserved
+  // blank box, on pages built around third-party video.
+  const slotId = adsAllowedOnPath(pathname) ? AD_SLOTS[slot] : "";
   const pushed = useRef(false);
 
   useEffect(() => {

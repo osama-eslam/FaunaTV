@@ -1,4 +1,5 @@
 import "server-only";
+import { animalIsSubstantial, comparisonIsSubstantial } from "@/lib/seo/contentQuality";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -423,7 +424,7 @@ export const getAllPublishedAnimalSlugs = blogCached("getAllPublishedAnimalSlugs
   const { data, error } = await db
     .from("blog_animal_translations")
     .select(
-      "slug, common_name, image_alt, animal:animal_id!inner ( id, updated_at, status, media:featured_image_id ( public_url ) )"
+      "slug, common_name, image_alt, summary, habitat, distribution, diet, hunting_behaviour, predators, threats, defences, senses, abilities, reproduction, social_behaviour, facts, animal:animal_id!inner ( id, updated_at, status, media:featured_image_id ( public_url ) )"
     )
     .eq("language", language)
     .eq("animal.status", "published");
@@ -433,6 +434,9 @@ export const getAllPublishedAnimalSlugs = blogCached("getAllPublishedAnimalSlugs
   return (data ?? [])
     .map((r) => {
       const row = r as Row;
+      // A thin fact sheet renders noindex, so it must not be submitted
+      // either — see lib/seo/contentQuality.ts.
+      if (!animalIsSubstantial(language, row)) return null;
       const a = one(row.animal as Row | Row[] | null);
       if (!a) return null;
       return {
@@ -646,7 +650,7 @@ export const getAllPublishedComparisonSlugs = blogCached("getAllPublishedCompari
   const { data, error } = await db
     .from("blog_comparison_translations")
     .select(
-      "slug, title, image_alt, comparison:comparison_id!inner ( id, updated_at, status, media:featured_image_id ( public_url ) )"
+      "slug, title, image_alt, summary, key_differences, similarities, body, comparison:comparison_id!inner ( id, updated_at, status, media:featured_image_id ( public_url ) )"
     )
     .eq("language", language)
     .eq("comparison.status", "published");
@@ -656,6 +660,7 @@ export const getAllPublishedComparisonSlugs = blogCached("getAllPublishedCompari
   return (data ?? [])
     .map((r) => {
       const row = r as Row;
+      if (!comparisonIsSubstantial(language, row)) return null;
       const c = one(row.comparison as Row | Row[] | null);
       if (!c) return null;
       return {

@@ -26,6 +26,7 @@ import {
   type Measurement,
 } from "../../blog/lib/knowledge";
 import { safe } from "@/lib/data/safe";
+import { animalIsSubstantial, substanceRobots } from "@/lib/seo/contentQuality";
 import ContentUnavailable, { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 
 /**
@@ -145,6 +146,9 @@ export async function generateMetadata({
     }),
     twitter: twitterFor({ title, description, images }),
     keywords: animal.keywords?.length ? animal.keywords : undefined,
+    // Thin fact sheets are noindex (and so ad-free) until expanded — see
+    // lib/seo/contentQuality.ts for the AdSense "low value content" rationale.
+    robots: substanceRobots(animalIsSubstantial(lang, animal as unknown as Record<string, unknown>)),
   };
 }
 

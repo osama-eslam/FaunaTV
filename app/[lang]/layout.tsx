@@ -300,6 +300,14 @@ export default async function LangLayout({
               `var r=document.querySelector('meta[name="robots"]');`,
               `if(r&&/noindex/i.test(r.content))return;`,
               `if(/^[/](en[/])?(premium|login|register|profile|forgot-password|reset-password)([/]|$)/.test(location.pathname))return;`,
+              //    Pages whose main content is an embedded third-party
+              //    documentary (legend/ocean/world detail pages) or a grid of
+              //    them (category) never request ads: monetising someone
+              //    else's video is "replicated content" under AdSense policy.
+              //    Kept in step with NO_ADS_PATH_PREFIXES in
+              //    lib/seo/contentQuality.ts and checked by
+              //    scripts/seo/adsense-audit.mjs.
+              `if(/^[/](en[/])?(legend|ocean|world|category)[/]./.test(location.pathname))return;`,
               `var s=document.createElement('script');`,
               `s.async=true;s.crossOrigin='anonymous';`,
               `s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}';`,

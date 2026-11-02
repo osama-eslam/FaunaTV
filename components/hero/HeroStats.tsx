@@ -1,28 +1,33 @@
 "use client";
 
-import { useCountUp } from "@/lib/motionPresets";
-import { getGrowingStats } from "@/lib/heroGrowth";
+import { getStrings } from "@/lib/i18n/strings";
 import { useLanguage } from "@/lib/i18n/language";
 
 /**
- * Presentation-only headline numbers under the Hero — see lib/heroGrowth.ts
- * for why these are deliberately NOT the live `stats` prop (still accepted
- * here, and still computed correctly upstream, just intentionally unused —
- * do not wire it back in).
+ * The headline numbers under the Hero — the archive's real counts.
+ *
+ * These used to be "presentation-only" figures that grew with the wall clock
+ * (500+ legends, 120+ documentaries…) regardless of what the archive held, and
+ * a count-up hook that started from 0 meant the server HTML said "0+" for all
+ * three. AdSense reviews a site for trustworthiness: inflated numbers are a
+ * misrepresentation risk, and a raw-HTML homepage of zeros reads as an empty
+ * site. Both were part of the "low value content" rejection. The numbers are
+ * now the live `stats`, rendered as final values on the server.
  */
-function StatValue({ target }: { target: number }) {
-  const value = useCountUp(target);
-  return <>{value}</>;
-}
-
 export default function HeroStats({
-  stats: _stats,
+  stats,
 }: {
   stats: { legendsCount: number; documentariesCount: number; worldsCount: number };
 }) {
-  void _stats;
   const { lang } = useLanguage();
-  const items = getGrowingStats(lang);
+  const labels = getStrings(lang).heroStats;
+  const items = [
+    { id: "legends", value: stats.legendsCount, label: labels.legends },
+    { id: "documentaries", value: stats.documentariesCount, label: labels.documentaries },
+    { id: "worlds", value: stats.worldsCount, label: labels.worlds },
+  ].filter((item) => item.value > 0);
+
+  if (items.length === 0) return null;
 
   return (
     <div className="flex items-center gap-7 sm:gap-10">
@@ -36,8 +41,7 @@ export default function HeroStats({
               dir="ltr"
               className="font-heading text-h3 leading-none font-black text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.9)]"
             >
-              <StatValue target={item.value} />
-              <span className="text-accent-gold">+</span>
+              {item.value}
             </div>
             <div className="mt-2 text-nano font-semibold tracking-[0.14em] text-neutral-400 sm:text-micro">
               {item.label}

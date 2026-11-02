@@ -28,6 +28,7 @@ import {
   type AnimalSummary,
 } from "../../blog/lib/knowledge";
 import { safe } from "@/lib/data/safe";
+import { comparisonIsSubstantial, substanceRobots } from "@/lib/seo/contentQuality";
 import ContentUnavailable, { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 
 /**
@@ -102,6 +103,9 @@ export async function generateMetadata({
   return {
     title,
     description,
+    // Thin comparisons are noindex (and so ad-free) until expanded — see
+    // lib/seo/contentQuality.ts.
+    robots: substanceRobots(comparisonIsSubstantial(lang, comparison as unknown as Record<string, unknown>)),
     alternates: { canonical, languages },
     openGraph: openGraphFor({
       lang,

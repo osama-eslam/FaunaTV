@@ -558,8 +558,14 @@ interface SitemapRow {
  * AdSense's and Search's low-value-content checks count against a site. Below
  * this threshold the archive still renders for readers (and keeps `follow`),
  * but carries `noindex` and is left out of every sitemap.
+ *
+ * Raised from 3 to 10 after the AdSense "low value content" rejection: the
+ * 2026-11-02 crawl found 39 of 66 submitted tag archives under 500 words —
+ * pages of nothing but repeated titles and excerpts. Ten cards is the point
+ * where an archive is a genuine topic hub rather than a duplicate of a few
+ * article teasers.
  */
-export const MIN_INDEXABLE_TAG_ARTICLES = 3;
+export const MIN_INDEXABLE_TAG_ARTICLES = 10;
 
 /**
  * Tag slugs carried by at least MIN_INDEXABLE_TAG_ARTICLES published articles
