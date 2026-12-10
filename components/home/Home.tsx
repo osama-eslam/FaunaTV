@@ -38,11 +38,10 @@ export default function Home({
             stats row and the first section's heading — not pull the two
             sections into an overlap like the old, much-taller Hero needed. */}
         <div className="relative -mt-4 md:-mt-6">
-          <HomeSections status={status} legendsCount={legends.length} feed={feed} />
+          <HomeSections status={status} legendsCount={legends.length} feed={feed} articles={articles} />
         </div>
-        {/* Sections showcase, then the luxurious editorial manifesto closes
-            the homepage just before the footer. */}
-        {articles}
+        {/* The luxurious editorial manifesto closes the homepage just
+            before the footer. */}
         <EditorialIntro lang={lang} />
       </main>
       <div className="relative z-10">

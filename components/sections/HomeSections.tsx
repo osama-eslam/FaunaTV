@@ -38,10 +38,12 @@ export default function HomeSections({
   status,
   legendsCount,
   feed,
+  articles,
 }: {
   status: "loading" | "ready";
   legendsCount: number;
   feed: HomeFeed;
+  articles?: React.ReactNode;
 }) {
   const t = useT();
   if (status === "loading") {
@@ -103,6 +105,8 @@ export default function HomeSections({
       <div className="defer-paint">
         <DocumentaryReel items={feed.documentaryShelf} />
       </div>
+      {/* Alternating section rows sit directly under Documentary Collection. */}
+      {articles}
       <BrandDivider numeral="IV" />
       <div className="defer-paint">
         <HomeCTA legendsCount={legendsCount} />
