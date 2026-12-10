@@ -19,6 +19,7 @@
 
 export default {
   key: "jaguar-bite-force",
+  publishedAt: "2026-08-10",
   category: "big-cats",
   tags: ["jaguar", "predation"],
   imageQueries: ["jaguar", "jaguar panthera onca portrait", "jaguar in water"],

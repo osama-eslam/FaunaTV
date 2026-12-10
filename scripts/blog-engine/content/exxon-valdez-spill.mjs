@@ -12,6 +12,7 @@
 
 export default {
   key: "exxon-valdez-spill",
+  publishedAt: "2026-10-02",
   category: "conservation",
   tags: ["marine", "north-america", "history", "human-wildlife-conflict"],
   imageQueries: [

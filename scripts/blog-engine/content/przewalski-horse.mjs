@@ -11,6 +11,7 @@
 
 export default {
   key: "przewalski-horse",
+  publishedAt: "2026-10-11",
   category: "conservation",
   tags: ["extinction", "rewilding", "history", "field-research", "migration"],
   imageQueries: [

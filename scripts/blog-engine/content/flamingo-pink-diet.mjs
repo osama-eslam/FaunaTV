@@ -25,6 +25,7 @@
 
 export default {
   key: "flamingo-pink-diet",
+  publishedAt: "2026-03-26",
   category: "behaviour",
   tags: ["birds", "wildlife-myths"],
   imageQueries: [

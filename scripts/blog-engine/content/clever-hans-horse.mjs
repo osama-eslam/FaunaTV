@@ -9,6 +9,7 @@
 
 export default {
   key: "clever-hans-horse",
+  publishedAt: "2026-10-13",
   category: "famous-animals",
   tags: ["animal-intelligence", "communication", "wildlife-myths", "field-research", "history"],
   imageQueries: [

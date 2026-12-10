@@ -12,6 +12,7 @@
 
 export default {
   key: "heath-hen",
+  publishedAt: "2026-03-15",
   category: "conservation",
   tags: ["birds", "extinction", "history", "north-america"],
   imageQueries: [

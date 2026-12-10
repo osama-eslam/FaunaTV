@@ -19,6 +19,7 @@
 
 export default {
   key: "tiger-territory",
+  publishedAt: "2026-05-21",
   category: "big-cats",
   tags: ["tiger", "field-research", "india", "social-structure"],
   imageQueries: [

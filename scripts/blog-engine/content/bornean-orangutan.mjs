@@ -11,6 +11,7 @@
 
 export default {
   key: "bornean-orangutan",
+  publishedAt: "2026-10-04",
   category: "conservation",
   tags: ["primates", "extinction", "poaching"],
   imageQueries: [

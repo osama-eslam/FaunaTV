@@ -10,6 +10,7 @@
 
 export default {
   key: "orca-vs-great-white",
+  publishedAt: "2026-09-23",
   category: "marine",
   tags: ["orca", "shark", "south-africa", "predation", "field-research"],
   imageQueries: [

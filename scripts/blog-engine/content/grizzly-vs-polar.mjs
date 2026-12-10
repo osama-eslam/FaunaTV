@@ -14,6 +14,7 @@
 
 export default {
   key: "grizzly-vs-polar",
+  publishedAt: "2026-07-14",
   category: "bears",
   tags: ["bear", "north-america", "arctic", "wildlife-myths", "human-wildlife-conflict"],
   imageQueries: [

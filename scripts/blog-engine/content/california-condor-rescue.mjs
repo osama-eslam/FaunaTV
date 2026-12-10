@@ -10,6 +10,7 @@
 
 export default {
   key: "california-condor-rescue",
+  publishedAt: "2026-07-17",
   category: "conservation",
   tags: ["birds", "north-america", "history", "extinction", "rewilding"],
   imageQueries: [

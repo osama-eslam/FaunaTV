@@ -14,6 +14,7 @@
 
 export default {
   key: "shark-finning-crisis",
+  publishedAt: "2026-08-29",
   category: "marine",
   tags: ["shark", "extinction"],
   imageQueries: [

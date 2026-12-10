@@ -18,6 +18,7 @@
 
 export default {
   key: "zebra-stripes-function",
+  publishedAt: "2026-11-16",
   category: "behaviour",
   tags: ["wildlife-myths", "field-research", "africa"],
   imageQueries: [

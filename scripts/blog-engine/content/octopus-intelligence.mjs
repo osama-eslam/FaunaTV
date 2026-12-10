@@ -10,6 +10,7 @@
 
 export default {
   key: "octopus-intelligence",
+  publishedAt: "2026-08-02",
   category: "behaviour",
   tags: ["animal-intelligence", "field-research", "communication"],
   imageQueries: [

@@ -10,6 +10,7 @@
 
 export default {
   key: "grizzly-399",
+  publishedAt: "2026-04-09",
   category: "famous-animals",
   tags: ["bear", "north-america", "human-wildlife-conflict", "field-research"],
   imageQueries: [

@@ -16,6 +16,7 @@
 
 export default {
   key: "vaquita",
+  publishedAt: "2026-05-05",
   category: "conservation",
   tags: ["extinction", "human-wildlife-conflict", "field-research", "north-america", "whale"],
   imageQueries: [

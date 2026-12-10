@@ -12,6 +12,7 @@
 
 export default {
  key: "sea-mink",
+  publishedAt: "2026-05-07",
  category: "conservation",
  tags: ["extinction", "history"],
  imageQueries: [

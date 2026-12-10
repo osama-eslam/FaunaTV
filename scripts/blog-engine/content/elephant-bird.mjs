@@ -12,6 +12,7 @@
 
 export default {
   key: "elephant-bird",
+  publishedAt: "2026-11-30",
   category: "famous-animals",
   tags: ["birds", "extinction", "history"],
   imageQueries: [

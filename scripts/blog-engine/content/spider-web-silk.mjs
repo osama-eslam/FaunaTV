@@ -20,6 +20,7 @@
 
 export default {
   key: "spider-web-silk",
+  publishedAt: "2026-07-21",
   category: "behaviour",
   tags: ["field-research", "animal-intelligence", "predation"],
   imageQueries: [

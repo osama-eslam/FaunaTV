@@ -22,6 +22,7 @@
 
 export default {
   key: "gustave-crocodile",
+  publishedAt: "2026-07-07",
   category: "reptiles",
   tags: ["crocodile", "wildlife-myths", "africa"],
   imageQueries: [

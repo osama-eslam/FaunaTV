@@ -9,6 +9,7 @@
 
 export default {
   key: "leopards-of-mumbai",
+  publishedAt: "2026-03-21",
   category: "big-cats",
   tags: ["leopard", "india", "human-wildlife-conflict", "field-research", "predation"],
   imageQueries: [

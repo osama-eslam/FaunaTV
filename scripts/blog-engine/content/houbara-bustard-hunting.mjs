@@ -14,6 +14,7 @@
 
 export default {
   key: "houbara-bustard-hunting",
+  publishedAt: "2026-04-24",
   category: "conservation",
   tags: ["arabia", "birds"],
   imageQueries: [

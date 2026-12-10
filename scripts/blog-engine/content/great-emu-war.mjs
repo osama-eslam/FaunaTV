@@ -11,6 +11,7 @@
 
 export default {
   key: "great-emu-war",
+  publishedAt: "2026-08-27",
   category: "conservation",
   tags: ["birds", "australia", "history", "human-wildlife-conflict"],
   imageQueries: [

@@ -11,6 +11,7 @@
 
 export default {
   key: "gorongosa-restoration",
+  publishedAt: "2026-11-25",
   category: "conservation",
   tags: ["africa", "rewilding", "conservation", "history", "human-wildlife-conflict"],
   imageQueries: [

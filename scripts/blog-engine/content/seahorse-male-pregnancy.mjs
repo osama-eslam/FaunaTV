@@ -12,6 +12,7 @@
 
 export default {
   key: "seahorse-male-pregnancy",
+  publishedAt: "2026-05-28",
   category: "marine",
   tags: ["field-research", "wildlife-myths"],
   imageQueries: [

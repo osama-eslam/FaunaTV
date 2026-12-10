@@ -15,6 +15,7 @@
 
 export default {
   key: "deer-antlers-velvet",
+  publishedAt: "2026-06-20",
   category: "behaviour",
   tags: ["field-research", "wildlife-myths", "north-america"],
   imageQueries: [

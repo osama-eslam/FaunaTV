@@ -13,6 +13,7 @@
 
 export default {
   key: "devils-hole-pupfish",
+  publishedAt: "2026-04-11",
   category: "conservation",
   tags: ["north-america", "extinction", "field-research"],
   imageQueries: [

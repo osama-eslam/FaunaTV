@@ -1,5 +1,6 @@
 export default {
   key: "mountain-gorilla",
+  publishedAt: "2026-09-19",
   category: "conservation",
   tags: ["primates", "extinction", "africa", "poaching"],
   imageQueries: [

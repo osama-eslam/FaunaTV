@@ -12,6 +12,7 @@
 
 export default {
   key: "gecko-adhesion",
+  publishedAt: "2026-06-19",
   category: "reptiles",
   tags: ["wildlife-myths", "field-research"],
   imageQueries: [

@@ -10,6 +10,7 @@
 
 export default {
   key: "keiko-orca",
+  publishedAt: "2026-07-18",
   category: "famous-animals",
   tags: ["orca", "whale", "field-research", "rewilding", "social-structure"],
   imageQueries: [

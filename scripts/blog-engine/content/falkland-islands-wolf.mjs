@@ -11,6 +11,7 @@
 
 export default {
   key: "falkland-islands-wolf",
+  publishedAt: "2026-07-22",
   category: "wolves",
   tags: ["extinction", "history"],
   imageQueries: [

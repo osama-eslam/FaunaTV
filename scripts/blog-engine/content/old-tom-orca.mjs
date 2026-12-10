@@ -15,6 +15,7 @@
 
 export default {
   key: "old-tom-orca",
+  publishedAt: "2026-10-08",
   category: "marine",
   tags: ["orca", "history"],
   imageQueries: [

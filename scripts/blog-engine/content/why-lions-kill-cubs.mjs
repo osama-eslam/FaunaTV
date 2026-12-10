@@ -10,6 +10,7 @@
 
 export default {
   key: "why-lions-kill-cubs",
+  publishedAt: "2026-08-07",
   category: "big-cats",
   tags: ["lion", "africa", "tanzania", "social-structure", "predation", "field-research"],
   imageQueries: [

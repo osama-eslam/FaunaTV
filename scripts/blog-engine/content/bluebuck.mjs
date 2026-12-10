@@ -12,6 +12,7 @@
 
 export default {
  key: "bluebuck",
+  publishedAt: "2026-11-19",
  category: "conservation",
  tags: ["extinction", "history"],
  imageQueries: [

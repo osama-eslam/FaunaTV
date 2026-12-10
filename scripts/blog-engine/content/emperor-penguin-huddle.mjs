@@ -11,6 +11,7 @@
 
 export default {
   key: "emperor-penguin-huddle",
+  publishedAt: "2026-11-20",
   category: "behaviour",
   tags: ["birds", "arctic", "social-structure", "field-research"],
   imageQueries: [

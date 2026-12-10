@@ -10,6 +10,7 @@
 
 export default {
   key: "huia",
+  publishedAt: "2026-05-19",
   category: "famous-animals",
   tags: ["birds", "extinction", "history"],
   imageQueries: [

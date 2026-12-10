@@ -13,6 +13,7 @@
 
 export default {
   key: "ivory-trade-ban-debate",
+  publishedAt: "2026-03-19",
   category: "elephants",
   tags: ["elephant", "poaching", "africa"],
   imageQueries: [

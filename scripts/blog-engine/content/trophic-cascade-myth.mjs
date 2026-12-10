@@ -10,6 +10,7 @@
 
 export default {
   key: "trophic-cascade-myth",
+  publishedAt: "2026-07-24",
   category: "wolves",
   tags: ["wolf", "yellowstone", "north-america", "rewilding", "wildlife-myths", "field-research"],
   imageQueries: [

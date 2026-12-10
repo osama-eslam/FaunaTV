@@ -9,6 +9,7 @@
 
 export default {
   key: "wildebeest-migration",
+  publishedAt: "2026-06-24",
   category: "behaviour",
   tags: ["migration", "tanzania", "kenya", "africa", "predation", "field-research"],
   imageQueries: [

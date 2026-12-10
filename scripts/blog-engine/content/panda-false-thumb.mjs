@@ -21,6 +21,7 @@
 
 export default {
   key: "panda-false-thumb",
+  publishedAt: "2026-03-28",
   category: "behaviour",
   tags: ["field-research"],
   imageQueries: [

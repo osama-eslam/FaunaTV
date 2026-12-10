@@ -15,6 +15,7 @@
 
 export default {
   key: "lonesome-george",
+  publishedAt: "2026-08-21",
   category: "conservation",
   tags: ["conservation", "extinction"],
   imageQueries: [

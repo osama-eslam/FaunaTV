@@ -10,6 +10,7 @@
 
 export default {
   key: "camera-trap-science",
+  publishedAt: "2026-05-18",
   category: "documentary",
   tags: ["filmmaking", "field-research", "tiger", "india", "animal-intelligence", "history"],
   // Widened after the first pass found nothing licence-clean: Commons has few

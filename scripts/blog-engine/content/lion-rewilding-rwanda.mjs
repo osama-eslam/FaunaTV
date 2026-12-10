@@ -11,6 +11,7 @@
 
 export default {
   key: "lion-rewilding-rwanda",
+  publishedAt: "2026-03-03",
   category: "conservation",
   tags: ["lion", "rewilding", "africa"],
   imageQueries: [

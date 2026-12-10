@@ -16,6 +16,7 @@
 
 export default {
   key: "tardigrade-survival",
+  publishedAt: "2026-11-23",
   category: "behaviour",
   tags: ["wildlife-myths", "field-research", "animal-intelligence"],
   imageQueries: [

@@ -13,6 +13,7 @@
 
 export default {
   key: "iberian-orca-boat-attacks",
+  publishedAt: "2026-04-28",
   category: "marine",
   tags: ["orca", "europe", "field-research"],
   imageQueries: [

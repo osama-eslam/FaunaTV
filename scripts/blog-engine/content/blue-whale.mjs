@@ -6,6 +6,7 @@
 
 export default {
   key: "blue-whale",
+  publishedAt: "2026-05-26",
   category: "marine",
   tags: ["whale", "migration", "extinction"],
   imageQueries: [

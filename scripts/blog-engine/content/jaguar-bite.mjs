@@ -11,6 +11,7 @@
 
 export default {
   key: "jaguar-bite",
+  publishedAt: "2026-03-13",
   category: "big-cats",
   tags: ["jaguar", "predation", "south-africa", "wildlife-myths"],
   imageQueries: [

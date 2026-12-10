@@ -11,6 +11,7 @@
 
 export default {
   key: "xerces-blue-butterfly",
+  publishedAt: "2026-06-09",
   category: "conservation",
   tags: ["extinction", "history", "north-america"],
   imageQueries: [

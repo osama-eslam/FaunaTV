@@ -17,6 +17,7 @@
 
 export default {
   key: "dolphin-names",
+  publishedAt: "2026-08-06",
   category: "behaviour",
   tags: ["animal-intelligence", "communication", "social-structure", "field-research"],
   imageQueries: [

@@ -10,6 +10,7 @@
 
 export default {
   key: "human-elephant-conflict",
+  publishedAt: "2026-06-11",
   category: "conservation",
   tags: ["elephant", "kenya", "africa", "india", "human-wildlife-conflict", "field-research"],
   imageQueries: [

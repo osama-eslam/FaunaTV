@@ -9,6 +9,7 @@
 
 export default {
   key: "maasai-lion-guardians",
+  publishedAt: "2026-06-12",
   category: "conservation",
   tags: ["lion", "kenya", "africa", "human-wildlife-conflict", "field-research"],
   imageQueries: [

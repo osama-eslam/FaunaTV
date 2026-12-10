@@ -16,6 +16,7 @@
 
 export default {
   key: "honey-badger-fearless",
+  publishedAt: "2026-11-07",
   category: "predators",
   tags: ["wildlife-myths", "predation", "africa"],
   imageQueries: [

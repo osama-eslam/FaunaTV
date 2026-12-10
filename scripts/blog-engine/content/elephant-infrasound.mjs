@@ -8,6 +8,7 @@
 
 export default {
   key: "elephant-infrasound",
+  publishedAt: "2026-08-01",
   category: "elephants",
   tags: ["elephant", "communication", "africa", "kenya", "field-research", "animal-intelligence"],
   imageQueries: [

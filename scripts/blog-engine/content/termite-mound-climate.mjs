@@ -21,6 +21,7 @@
 
 export default {
   key: "termite-mound-climate",
+  publishedAt: "2026-09-27",
   category: "behaviour",
   tags: ["social-structure", "field-research", "africa"],
   imageQueries: [

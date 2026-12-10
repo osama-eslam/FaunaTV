@@ -12,6 +12,7 @@
 
 export default {
   key: "haasts-eagle",
+  publishedAt: "2026-05-15",
   category: "predators",
   tags: ["birds", "extinction", "history"],
   imageQueries: [

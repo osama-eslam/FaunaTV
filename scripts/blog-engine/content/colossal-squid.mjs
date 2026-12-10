@@ -20,6 +20,7 @@
 
 export default {
   key: "colossal-squid",
+  publishedAt: "2026-03-11",
   category: "marine",
   tags: ["whale", "field-research", "antarctica"],
   imageQueries: [

@@ -12,6 +12,7 @@
 
 export default {
   key: "jonathan-tortoise",
+  publishedAt: "2026-05-31",
   category: "famous-animals",
   tags: ["history", "field-research", "extinction", "animal-intelligence"],
   imageQueries: [

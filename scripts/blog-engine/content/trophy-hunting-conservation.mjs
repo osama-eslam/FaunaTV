@@ -13,6 +13,7 @@
 
 export default {
   key: "trophy-hunting-conservation-debate",
+  publishedAt: "2026-11-22",
   category: "conservation",
   tags: ["poaching", "africa"],
   imageQueries: [

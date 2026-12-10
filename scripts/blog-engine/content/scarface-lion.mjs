@@ -12,6 +12,7 @@
 
 export default {
   key: "scarface-lion",
+  publishedAt: "2026-09-06",
   category: "famous-animals",
   tags: ["lion", "kenya", "africa", "social-structure", "field-research"],
   imageQueries: [

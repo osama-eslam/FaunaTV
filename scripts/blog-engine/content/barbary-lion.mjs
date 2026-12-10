@@ -10,6 +10,7 @@
 
 export default {
   key: "barbary-lion",
+  publishedAt: "2026-10-31",
   category: "big-cats",
   tags: ["lion", "extinction", "history", "africa", "arabia"],
   imageQueries: [

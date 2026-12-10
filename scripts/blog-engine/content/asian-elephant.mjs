@@ -11,6 +11,7 @@
 
 export default {
   key: "asian-elephant",
+  publishedAt: "2026-11-27",
   category: "elephants",
   tags: ["elephant", "human-wildlife-conflict", "india", "extinction"],
   imageQueries: [

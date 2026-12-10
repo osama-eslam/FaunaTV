@@ -11,6 +11,7 @@
 
 export default {
   key: "sumatran-orangutan",
+  publishedAt: "2026-04-08",
   category: "conservation",
   tags: ["primates", "extinction", "poaching"],
   imageQueries: [

@@ -15,6 +15,7 @@
 
 export default {
   key: "capuchin-tool-use",
+  publishedAt: "2026-10-19",
   category: "behaviour",
   tags: ["animal-intelligence", "social-structure", "field-research"],
   imageQueries: [

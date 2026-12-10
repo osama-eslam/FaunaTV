@@ -10,6 +10,7 @@
 
 export default {
   key: "wildlife-filming-techniques",
+  publishedAt: "2026-03-24",
   category: "documentary",
   tags: ["filmmaking", "field-research", "history"],
   imageQueries: [

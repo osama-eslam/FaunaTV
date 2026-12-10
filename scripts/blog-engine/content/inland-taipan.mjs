@@ -11,6 +11,7 @@
 
 export default {
   key: "inland-taipan",
+  publishedAt: "2026-09-28",
   category: "reptiles",
   tags: ["wildlife-myths", "field-research", "india"],
   imageQueries: [

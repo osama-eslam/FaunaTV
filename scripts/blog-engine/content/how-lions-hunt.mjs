@@ -9,6 +9,7 @@
 
 export default {
   key: "how-lions-hunt",
+  publishedAt: "2026-05-01",
   category: "big-cats",
   tags: ["lion", "africa", "tanzania", "predation", "social-structure", "field-research"],
   imageQueries: [

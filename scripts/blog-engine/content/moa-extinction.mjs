@@ -11,6 +11,7 @@
 
 export default {
   key: "moa-extinction",
+  publishedAt: "2026-03-12",
   category: "conservation",
   tags: ["birds", "extinction", "history"],
   imageQueries: [

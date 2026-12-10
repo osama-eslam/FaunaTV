@@ -13,6 +13,7 @@
 
 export default {
   key: "rhino-dehorning-debate",
+  publishedAt: "2026-03-23",
   category: "conservation",
   tags: ["poaching", "africa", "field-research"],
   imageQueries: [

@@ -16,6 +16,7 @@
 
 export default {
   key: "hummingbird-migration",
+  publishedAt: "2026-07-02",
   category: "behaviour",
   tags: ["migration", "field-research", "north-america"],
   imageQueries: [

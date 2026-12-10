@@ -9,6 +9,7 @@
 
 export default {
   key: "lion-hyena-rivalry",
+  publishedAt: "2026-05-16",
   category: "predators",
   tags: ["lion", "hyena", "kenya", "tanzania", "africa", "predation", "wildlife-myths"],
   imageQueries: [

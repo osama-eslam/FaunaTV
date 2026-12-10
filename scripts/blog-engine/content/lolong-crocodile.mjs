@@ -9,6 +9,7 @@
 
 export default {
   key: "lolong-crocodile",
+  publishedAt: "2026-10-18",
   category: "famous-animals",
   tags: ["crocodile", "field-research", "human-wildlife-conflict", "wildlife-myths"],
   imageQueries: [

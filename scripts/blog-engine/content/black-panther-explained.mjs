@@ -10,6 +10,7 @@
 
 export default {
   key: "black-panther-explained",
+  publishedAt: "2026-06-01",
   category: "big-cats",
   tags: ["leopard", "jaguar", "wildlife-myths", "india", "field-research"],
   imageQueries: [

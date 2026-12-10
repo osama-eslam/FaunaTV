@@ -13,6 +13,7 @@
 
 export default {
   key: "tiger-farm-controversy",
+  publishedAt: "2026-11-12",
   category: "big-cats",
   tags: ["tiger", "china", "poaching"],
   imageQueries: [

@@ -11,6 +11,7 @@
 
 export default {
   key: "bird-song-learning",
+  publishedAt: "2026-09-15",
   category: "behaviour",
   tags: ["birds", "communication", "animal-intelligence", "field-research"],
   imageQueries: [

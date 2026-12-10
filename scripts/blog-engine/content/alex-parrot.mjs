@@ -9,6 +9,7 @@
 
 export default {
   key: "alex-parrot",
+  publishedAt: "2026-08-08",
   category: "behaviour",
   tags: ["birds", "animal-intelligence", "communication", "field-research"],
   imageQueries: [

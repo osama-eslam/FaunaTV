@@ -285,7 +285,7 @@ async function processTopic(db, topic, { batch, force, categoryIds, topicRows })
       .from("blog_articles")
       .update({
         status: ok ? "published" : "draft",
-        published_at: ok ? new Date().toISOString() : null,
+        published_at: ok ? (topic.publishedAt ? `${topic.publishedAt}T09:00:00.000Z` : new Date().toISOString()) : null,
         validation: { ...check, pair: pair.errors },
       })
       .eq("id", saved.id);

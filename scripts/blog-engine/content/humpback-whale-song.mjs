@@ -18,6 +18,7 @@
 
 export default {
   key: "humpback-whale-song",
+  publishedAt: "2026-11-13",
   category: "marine",
   tags: ["communication", "migration", "animal-intelligence"],
   imageQueries: [

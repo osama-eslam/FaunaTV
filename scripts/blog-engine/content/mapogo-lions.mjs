@@ -10,6 +10,7 @@
 
 export default {
   key: "mapogo-lions",
+  publishedAt: "2026-04-27",
   category: "famous-animals",
   tags: ["lion", "south-africa", "africa", "social-structure", "wildlife-myths"],
   imageQueries: [

@@ -10,6 +10,7 @@
 
 export default {
   key: "project-cheetah-india",
+  publishedAt: "2026-11-01",
   category: "conservation",
   tags: ["cheetah", "conservation", "india", "rewilding"],
   imageQueries: [

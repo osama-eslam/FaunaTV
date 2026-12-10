@@ -9,6 +9,7 @@
 
 export default {
   key: "or7-journey",
+  publishedAt: "2026-08-17",
   category: "famous-animals",
   tags: ["wolf", "north-america", "rewilding", "field-research", "migration"],
   // Broadened after the first pass found nothing: the earlier queries were too

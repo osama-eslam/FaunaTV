@@ -11,6 +11,7 @@
 
 export default {
   key: "sumatran-rhino",
+  publishedAt: "2026-04-14",
   category: "conservation",
   tags: ["extinction", "poaching"],
   imageQueries: [

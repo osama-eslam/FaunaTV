@@ -12,6 +12,7 @@
 
 export default {
   key: "cuckoo-parasitism",
+  publishedAt: "2026-03-29",
   category: "behaviour",
   tags: ["birds", "migration", "field-research", "history"],
   imageQueries: [

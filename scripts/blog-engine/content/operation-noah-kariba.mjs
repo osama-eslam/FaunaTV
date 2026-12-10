@@ -11,6 +11,7 @@
 
 export default {
   key: "operation-noah-kariba",
+  publishedAt: "2026-07-09",
   category: "conservation",
   tags: ["elephant", "africa", "history", "rewilding", "human-wildlife-conflict"],
   imageQueries: [

@@ -10,6 +10,7 @@
 
 export default {
   key: "uk-badger-cull",
+  publishedAt: "2026-05-04",
   category: "conservation",
   tags: ["britain", "field-research"],
   imageQueries: [

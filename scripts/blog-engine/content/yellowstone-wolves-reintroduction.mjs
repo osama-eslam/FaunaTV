@@ -10,6 +10,7 @@
 
 export default {
   key: "yellowstone-wolves-reintroduction",
+  publishedAt: "2026-06-13",
   category: "wolves",
   tags: ["wolf", "yellowstone", "north-america", "rewilding", "field-research", "human-wildlife-conflict"],
   // Deliberately steered away from a lone-wolf portrait: the checksum dedup in

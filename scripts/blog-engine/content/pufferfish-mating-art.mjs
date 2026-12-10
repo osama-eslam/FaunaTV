@@ -15,6 +15,7 @@
 
 export default {
   key: "pufferfish-mating-art",
+  publishedAt: "2026-08-11",
   category: "marine",
   tags: ["communication", "field-research"],
   imageQueries: [

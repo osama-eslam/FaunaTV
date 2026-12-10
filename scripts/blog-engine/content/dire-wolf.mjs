@@ -10,6 +10,7 @@
 
 export default {
   key: "dire-wolf",
+  publishedAt: "2026-11-18",
   category: "wolves",
   tags: ["wolf", "extinction", "north-america", "field-research", "history"],
   imageQueries: [

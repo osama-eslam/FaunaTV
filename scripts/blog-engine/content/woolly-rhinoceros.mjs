@@ -14,6 +14,7 @@
 
 export default {
   key: "woolly-rhinoceros",
+  publishedAt: "2026-03-05",
   category: "famous-animals",
   tags: ["extinction", "history", "arctic"],
   imageQueries: [

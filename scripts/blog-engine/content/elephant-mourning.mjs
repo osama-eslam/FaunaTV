@@ -10,6 +10,7 @@
 
 export default {
   key: "elephant-mourning",
+  publishedAt: "2026-04-15",
   category: "behaviour",
   tags: ["elephant", "kenya", "africa", "animal-intelligence", "social-structure", "field-research"],
   imageQueries: [

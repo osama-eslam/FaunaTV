@@ -12,6 +12,7 @@
 
 export default {
   key: "snow-leopard-ghost",
+  publishedAt: "2026-12-07",
   category: "big-cats",
   tags: ["leopard", "field-research", "human-wildlife-conflict", "india"],
   imageQueries: [

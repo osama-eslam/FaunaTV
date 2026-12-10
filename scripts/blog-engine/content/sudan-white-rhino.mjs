@@ -9,6 +9,7 @@
 
 export default {
   key: "sudan-white-rhino",
+  publishedAt: "2026-03-06",
   category: "conservation",
   tags: ["extinction", "poaching", "field-research", "africa", "kenya"],
   // Broadened after the first pass found nothing licence-clean: Commons has

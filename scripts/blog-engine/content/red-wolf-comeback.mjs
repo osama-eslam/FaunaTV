@@ -18,6 +18,7 @@
 
 export default {
   key: "red-wolf-comeback",
+  publishedAt: "2026-10-07",
   category: "wolves",
   tags: ["wolf", "extinction", "rewilding", "north-america"],
   imageQueries: [

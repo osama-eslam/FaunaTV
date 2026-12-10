@@ -19,6 +19,7 @@
 
 export default {
   key: "meerkat-sentinel",
+  publishedAt: "2026-06-15",
   category: "behaviour",
   tags: ["social-structure", "field-research", "africa"],
   imageQueries: [

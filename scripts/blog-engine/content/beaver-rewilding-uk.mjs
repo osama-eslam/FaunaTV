@@ -16,6 +16,7 @@
 
 export default {
   key: "beaver-rewilding-uk",
+  publishedAt: "2026-07-27",
   category: "conservation",
   tags: ["rewilding", "europe"],
   imageQueries: [

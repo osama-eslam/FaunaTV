@@ -10,6 +10,7 @@
 
 export default {
   key: "alpha-wolf-myth",
+  publishedAt: "2026-09-26",
   category: "wolves",
   tags: ["wolf", "north-america", "social-structure", "wildlife-myths", "field-research"],
   imageQueries: [

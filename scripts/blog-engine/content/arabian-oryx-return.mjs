@@ -9,6 +9,7 @@
 
 export default {
   key: "arabian-oryx-return",
+  publishedAt: "2026-11-21",
   category: "conservation",
   tags: ["arabia", "extinction", "rewilding", "conservation", "field-research"],
   imageQueries: [

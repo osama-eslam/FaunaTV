@@ -11,6 +11,7 @@
 
 export default {
   key: "naked-mole-rat",
+  publishedAt: "2026-09-29",
   category: "behaviour",
   tags: ["social-structure", "animal-intelligence", "africa", "field-research"],
   imageQueries: [

@@ -13,6 +13,7 @@
 
 export default {
   key: "black-summer-fires-wildlife",
+  publishedAt: "2026-10-12",
   category: "conservation",
   tags: ["australia", "history", "extinction", "rewilding", "field-research"],
   imageQueries: [

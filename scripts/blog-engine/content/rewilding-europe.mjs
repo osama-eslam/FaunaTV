@@ -11,6 +11,7 @@
 
 export default {
   key: "rewilding-europe",
+  publishedAt: "2026-11-08",
   category: "conservation",
   tags: ["wolf", "bear", "extinction", "rewilding", "human-wildlife-conflict"],
   imageQueries: [

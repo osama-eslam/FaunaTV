@@ -20,6 +20,7 @@
 
 export default {
   key: "leopard-vs-lion",
+  publishedAt: "2026-08-09",
   category: "big-cats",
   tags: ["leopard", "predation", "africa"],
   imageQueries: [

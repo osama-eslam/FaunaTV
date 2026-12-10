@@ -10,6 +10,7 @@
 
 export default {
   key: "52-hertz-whale",
+  publishedAt: "2026-06-28",
   category: "famous-animals",
   tags: ["whale", "communication", "field-research", "wildlife-myths"],
   imageQueries: [

@@ -10,6 +10,7 @@
 
 export default {
   key: "man-eater-biology",
+  publishedAt: "2026-08-26",
   category: "big-cats",
   tags: ["lion", "tiger", "leopard", "man-eaters", "india", "africa", "human-wildlife-conflict"],
   imageQueries: [

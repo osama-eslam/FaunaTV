@@ -11,6 +11,7 @@
 
 export default {
   key: "chimp-war",
+  publishedAt: "2026-05-03",
   category: "behaviour",
   tags: ["primates", "tanzania", "africa", "social-structure", "field-research", "predation"],
   imageQueries: [

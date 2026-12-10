@@ -15,6 +15,7 @@
 
 export default {
   key: "lion-mane-thermoregulation",
+  publishedAt: "2026-09-18",
   category: "big-cats",
   tags: ["lion", "field-research", "africa"],
   imageQueries: [

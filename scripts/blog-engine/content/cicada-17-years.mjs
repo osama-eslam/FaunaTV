@@ -22,6 +22,7 @@
 
 export default {
   key: "cicada-17-years",
+  publishedAt: "2026-07-20",
   category: "behaviour",
   tags: ["field-research", "wildlife-myths"],
   imageQueries: [

@@ -9,6 +9,7 @@
 
 export default {
   key: "komodo-dragon-venom",
+  publishedAt: "2026-04-12",
   category: "reptiles",
   tags: ["wildlife-myths", "field-research", "predation"],
   imageQueries: [

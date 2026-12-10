@@ -12,6 +12,7 @@
 
 export default {
   key: "philippine-eagle",
+  publishedAt: "2026-04-13",
   category: "predators",
   tags: ["birds", "extinction", "poaching"],
   imageQueries: [

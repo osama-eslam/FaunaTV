@@ -23,6 +23,7 @@
 
 export default {
   key: "cheetah-acceleration",
+  publishedAt: "2026-04-18",
   category: "big-cats",
   tags: ["cheetah", "predation", "field-research"],
   imageQueries: [

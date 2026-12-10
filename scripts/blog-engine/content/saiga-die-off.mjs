@@ -12,6 +12,7 @@
 
 export default {
   key: "saiga-die-off",
+  publishedAt: "2026-10-21",
   category: "conservation",
   tags: ["migration", "extinction", "poaching", "field-research", "history"],
   imageQueries: [

@@ -12,6 +12,7 @@
 
 export default {
   key: "monkey-selfie-copyright",
+  publishedAt: "2026-03-22",
   category: "behaviour",
   tags: ["primates", "animal-intelligence"],
   imageQueries: [

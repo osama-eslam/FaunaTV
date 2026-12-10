@@ -17,6 +17,7 @@
 
 export default {
   key: "dingo-apex-predator",
+  publishedAt: "2026-10-28",
   category: "wolves",
   tags: ["wolf", "predation", "australia", "human-wildlife-conflict"],
   imageQueries: [

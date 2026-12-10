@@ -12,6 +12,7 @@
 
 export default {
   key: "american-wolf-extermination",
+  publishedAt: "2026-09-22",
   category: "conservation",
   tags: ["wolf", "conservation", "extinction", "history", "north-america"],
   imageQueries: [

@@ -11,6 +11,7 @@
 
 export default {
   key: "saola",
+  publishedAt: "2026-12-08",
   category: "conservation",
   tags: ["poaching", "extinction", "field-research"],
   imageQueries: [

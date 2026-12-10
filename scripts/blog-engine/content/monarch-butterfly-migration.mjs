@@ -19,6 +19,7 @@
 
 export default {
   key: "monarch-butterfly-migration",
+  publishedAt: "2026-04-20",
   category: "behaviour",
   tags: ["migration", "field-research", "north-america"],
   imageQueries: [

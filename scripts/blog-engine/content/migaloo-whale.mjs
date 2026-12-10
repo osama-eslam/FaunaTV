@@ -16,6 +16,7 @@
 
 export default {
   key: "migaloo-whale",
+  publishedAt: "2026-09-01",
   category: "marine",
   tags: ["whale", "history"],
   imageQueries: [

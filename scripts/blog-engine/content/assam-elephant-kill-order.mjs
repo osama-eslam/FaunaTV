@@ -13,6 +13,7 @@
 
 export default {
   key: "assam-elephant-kill-order",
+  publishedAt: "2026-10-27",
   category: "elephants",
   tags: ["elephant", "india", "human-wildlife-conflict"],
   imageQueries: [

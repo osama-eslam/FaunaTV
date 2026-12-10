@@ -10,6 +10,7 @@
 
 export default {
  key: "great-auk",
+  publishedAt: "2026-07-15",
  category: "conservation",
  tags: ["birds", "extinction", "history"],
  imageQueries: [

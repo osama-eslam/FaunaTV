@@ -15,6 +15,7 @@
 
 export default {
   key: "koala-functional-extinction",
+  publishedAt: "2026-07-28",
   category: "conservation",
   tags: ["australia", "extinction"],
   imageQueries: [

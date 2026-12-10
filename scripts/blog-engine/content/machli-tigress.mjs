@@ -9,6 +9,7 @@
 
 export default {
   key: "machli-tigress",
+  publishedAt: "2026-08-04",
   category: "famous-animals",
   tags: ["tiger", "india", "field-research", "predation", "social-structure"],
   imageQueries: [

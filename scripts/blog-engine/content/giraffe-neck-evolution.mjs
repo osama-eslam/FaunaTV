@@ -22,6 +22,7 @@
 
 export default {
   key: "giraffe-neck-evolution",
+  publishedAt: "2026-07-25",
   category: "behaviour",
   tags: ["field-research", "africa"],
   imageQueries: [

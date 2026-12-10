@@ -11,6 +11,7 @@
 
 export default {
   key: "gharial",
+  publishedAt: "2026-12-09",
   category: "reptiles",
   tags: ["crocodile", "extinction", "india", "poaching"],
   imageQueries: [

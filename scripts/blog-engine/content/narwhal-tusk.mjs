@@ -13,6 +13,7 @@
 
 export default {
   key: "narwhal-tusk",
+  publishedAt: "2026-10-26",
   category: "marine",
   tags: ["whale", "arctic", "history", "wildlife-myths", "field-research"],
   imageQueries: [

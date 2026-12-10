@@ -10,6 +10,7 @@
 
 export default {
   key: "lion-vs-tiger",
+  publishedAt: "2026-04-19",
   category: "big-cats",
   tags: ["lion", "tiger", "history", "wildlife-myths"],
   imageQueries: [

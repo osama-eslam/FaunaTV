@@ -9,6 +9,7 @@
 
 export default {
   key: "passenger-pigeon",
+  publishedAt: "2026-11-15",
   category: "conservation",
   tags: ["birds", "extinction", "history", "north-america"],
   imageQueries: [

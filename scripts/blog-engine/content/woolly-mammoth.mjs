@@ -15,6 +15,7 @@
 
 export default {
   key: "woolly-mammoth",
+  publishedAt: "2026-09-12",
   category: "famous-animals",
   tags: ["extinction", "history"],
   imageQueries: [

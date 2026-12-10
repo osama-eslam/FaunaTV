@@ -10,6 +10,7 @@
 
 export default {
   key: "orca-culture",
+  publishedAt: "2026-04-05",
   category: "marine",
   tags: ["orca", "communication", "social-structure", "field-research", "predation"],
   imageQueries: [

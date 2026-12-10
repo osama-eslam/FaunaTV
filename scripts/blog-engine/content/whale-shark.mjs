@@ -6,6 +6,7 @@
 
 export default {
   key: "whale-shark",
+  publishedAt: "2026-05-13",
   category: "marine",
   tags: ["shark", "migration", "extinction"],
   imageQueries: [

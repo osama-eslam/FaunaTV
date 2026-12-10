@@ -9,6 +9,7 @@
 
 export default {
   key: "african-wild-dog",
+  publishedAt: "2026-09-05",
   category: "predators",
   tags: ["africa", "predation", "social-structure", "field-research", "human-wildlife-conflict"],
   imageQueries: [

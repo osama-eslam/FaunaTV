@@ -14,6 +14,7 @@
 
 export default {
   key: "notch-coalition",
+  publishedAt: "2026-03-14",
   category: "famous-animals",
   tags: ["lion", "social-structure", "africa", "kenya", "filmmaking"],
   imageQueries: [

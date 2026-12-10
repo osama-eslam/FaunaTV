@@ -12,6 +12,7 @@
 
 export default {
   key: "outdoor-cats-birds",
+  publishedAt: "2026-05-22",
   category: "behaviour",
   tags: ["birds", "predation"],
   imageQueries: [

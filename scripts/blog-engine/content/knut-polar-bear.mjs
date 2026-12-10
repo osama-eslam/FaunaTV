@@ -11,6 +11,7 @@
 
 export default {
   key: "knut-polar-bear",
+  publishedAt: "2026-06-30",
   category: "famous-animals",
   tags: ["bear", "arctic", "field-research", "animal-intelligence", "history"],
   imageQueries: [

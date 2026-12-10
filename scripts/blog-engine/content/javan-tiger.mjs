@@ -10,6 +10,7 @@
 
 export default {
   key: "javan-tiger",
+  publishedAt: "2026-09-02",
   category: "big-cats",
   tags: ["tiger", "extinction", "history"],
   imageQueries: [

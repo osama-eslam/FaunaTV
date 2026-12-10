@@ -15,6 +15,7 @@
 
 export default {
   key: "yellowstone-wolf-reintroduction",
+  publishedAt: "2026-09-13",
   category: "conservation",
   tags: ["wolf", "yellowstone", "north-america", "rewilding", "history"],
   imageQueries: [

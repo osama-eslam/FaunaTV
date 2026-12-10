@@ -14,6 +14,7 @@
 
 export default {
   key: "dung-beetle-navigation",
+  publishedAt: "2026-10-16",
   category: "behaviour",
   tags: ["migration", "field-research", "animal-intelligence"],
   imageQueries: [

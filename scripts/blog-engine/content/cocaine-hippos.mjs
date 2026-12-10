@@ -12,6 +12,7 @@
 
 export default {
   key: "cocaine-hippos",
+  publishedAt: "2026-03-20",
   category: "famous-animals",
   tags: ["invasive-species", "human-wildlife-conflict", "rewilding", "field-research", "history"],
   imageQueries: [

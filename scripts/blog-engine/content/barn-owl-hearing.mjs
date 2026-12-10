@@ -13,6 +13,7 @@
 
 export default {
   key: "barn-owl-hearing",
+  publishedAt: "2026-08-16",
   category: "behaviour",
   tags: ["field-research", "predation", "birds"],
   imageQueries: [

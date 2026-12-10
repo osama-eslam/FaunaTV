@@ -11,6 +11,7 @@
 
 export default {
   key: "sumatran-tiger",
+  publishedAt: "2026-07-04",
   category: "big-cats",
   tags: ["tiger", "extinction", "poaching"],
   imageQueries: [

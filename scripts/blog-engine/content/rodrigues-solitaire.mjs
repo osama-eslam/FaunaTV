@@ -12,6 +12,7 @@
 
 export default {
   key: "rodrigues-solitaire",
+  publishedAt: "2026-10-20",
   category: "famous-animals",
   tags: ["birds", "extinction", "history"],
   imageQueries: [

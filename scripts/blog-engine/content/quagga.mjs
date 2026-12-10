@@ -10,6 +10,7 @@
 
 export default {
   key: "quagga",
+  publishedAt: "2026-06-22",
   category: "conservation",
   tags: ["extinction", "history"],
   imageQueries: [

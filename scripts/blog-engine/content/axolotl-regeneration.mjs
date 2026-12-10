@@ -12,6 +12,7 @@
 
 export default {
   key: "axolotl-regeneration",
+  publishedAt: "2026-09-03",
   category: "conservation",
   tags: ["extinction", "field-research", "animal-intelligence"],
   imageQueries: [

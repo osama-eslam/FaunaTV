@@ -14,6 +14,7 @@
 
 export default {
   key: "chernobyl-wildlife",
+  publishedAt: "2026-05-12",
   category: "conservation",
   tags: ["ukraine", "history", "rewilding"],
   imageQueries: [

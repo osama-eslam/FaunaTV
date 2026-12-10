@@ -10,6 +10,7 @@
 
 export default {
   key: "lion-coalitions-explained",
+  publishedAt: "2026-07-31",
   category: "big-cats",
   tags: ["lion", "africa", "tanzania", "social-structure", "field-research", "predation"],
   imageQueries: [

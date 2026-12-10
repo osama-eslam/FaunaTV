@@ -9,6 +9,7 @@
 
 export default {
   key: "saltwater-croc-vs-shark",
+  publishedAt: "2026-08-31",
   category: "reptiles",
   tags: ["crocodile", "migration", "field-research", "predation"],
   imageQueries: [

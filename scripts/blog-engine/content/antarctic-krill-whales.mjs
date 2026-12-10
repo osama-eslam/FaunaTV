@@ -13,6 +13,7 @@
 
 export default {
   key: "antarctic-krill-whales",
+  publishedAt: "2026-10-10",
   category: "marine",
   tags: ["whale", "antarctica"],
   imageQueries: [

@@ -13,6 +13,7 @@
 
 export default {
   key: "wildhorse-roundups",
+  publishedAt: "2026-04-07",
   category: "conservation",
   tags: ["north-america", "human-wildlife-conflict"],
   imageQueries: [

@@ -11,6 +11,7 @@
 
 export default {
   key: "yellowstone-fires-1988",
+  publishedAt: "2026-05-20",
   category: "conservation",
   tags: ["conservation", "history", "yellowstone", "north-america"],
   imageQueries: [

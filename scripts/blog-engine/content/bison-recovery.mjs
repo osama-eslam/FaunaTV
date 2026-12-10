@@ -20,6 +20,7 @@
 
 export default {
   key: "bison-recovery",
+  publishedAt: "2026-12-06",
   category: "conservation",
   tags: ["rewilding", "north-america", "yellowstone"],
   imageQueries: [

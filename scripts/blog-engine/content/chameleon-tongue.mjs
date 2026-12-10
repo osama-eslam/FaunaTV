@@ -21,6 +21,7 @@
 
 export default {
   key: "chameleon-tongue",
+  publishedAt: "2026-06-27",
   category: "reptiles",
   tags: ["predation", "field-research"],
   imageQueries: [

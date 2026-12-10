@@ -10,6 +10,7 @@
 
 export default {
   key: "denmark-mink-cull",
+  publishedAt: "2026-08-28",
   category: "conservation",
   tags: ["denmark", "history"],
   imageQueries: [

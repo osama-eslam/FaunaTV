@@ -21,6 +21,7 @@
 
 export default {
   key: "firefly-light-communication",
+  publishedAt: "2026-05-25",
   category: "behaviour",
   tags: ["communication", "field-research", "animal-intelligence"],
   imageQueries: [

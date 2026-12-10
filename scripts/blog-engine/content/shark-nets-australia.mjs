@@ -10,6 +10,7 @@
 
 export default {
   key: "shark-nets-australia",
+  publishedAt: "2026-06-18",
   category: "marine",
   tags: ["shark", "australia"],
   imageQueries: [

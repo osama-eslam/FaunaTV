@@ -11,6 +11,7 @@
 
 export default {
   key: "rabbit-plague-australia",
+  publishedAt: "2026-07-03",
   category: "conservation",
   tags: ["australia", "history", "invasive-species"],
   imageQueries: [

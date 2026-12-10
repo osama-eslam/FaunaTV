@@ -12,6 +12,7 @@
 
 export default {
   key: "tsavo-man-eaters",
+  publishedAt: "2026-12-03",
   category: "famous-animals",
   tags: ["lion", "kenya", "africa", "man-eaters", "history", "field-research"],
   imageQueries: [

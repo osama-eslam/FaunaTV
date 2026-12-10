@@ -13,6 +13,7 @@
 
 export default {
   key: "wind-farms-birds-debate",
+  publishedAt: "2026-04-29",
   category: "conservation",
   tags: ["birds", "north-america"],
   imageQueries: [

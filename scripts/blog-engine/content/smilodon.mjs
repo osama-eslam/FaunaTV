@@ -13,6 +13,7 @@
 
 export default {
   key: "smilodon",
+  publishedAt: "2026-08-14",
   category: "predators",
   tags: ["extinction", "history"],
   imageQueries: [

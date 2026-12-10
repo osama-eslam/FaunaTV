@@ -14,6 +14,7 @@
 
 export default {
   key: "atlantic-gray-whale",
+  publishedAt: "2026-12-01",
   category: "marine",
   tags: ["whale", "extinction", "history"],
   imageQueries: [

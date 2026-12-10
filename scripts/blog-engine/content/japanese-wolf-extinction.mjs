@@ -18,6 +18,7 @@
 
 export default {
   key: "japanese-wolf-extinction",
+  publishedAt: "2026-03-04",
   category: "wolves",
   tags: ["wolf", "extinction", "history"],
   imageQueries: [

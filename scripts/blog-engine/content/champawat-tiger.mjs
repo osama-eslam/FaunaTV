@@ -11,6 +11,7 @@
 
 export default {
   key: "champawat-tiger",
+  publishedAt: "2026-03-16",
   category: "famous-animals",
   tags: ["tiger", "india", "man-eaters", "history", "human-wildlife-conflict"],
   imageQueries: [

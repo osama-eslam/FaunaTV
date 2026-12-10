@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Home from "@/components/home/Home";
 import EditorialIntro from "@/components/home/EditorialIntro";
+import HomeArticles from "@/components/home/HomeArticles";
 import JsonLd from "@/components/seo/JsonLd";
 import ContentUnavailable, { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
@@ -127,7 +128,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   return (
     <>
       <JsonLd data={homeGraph} />
-      <Home initialData={feed.data} lang={lang} />
+      <Home initialData={feed.data} lang={lang} articles={<HomeArticles lang={lang} />} />
     </>
   );
 }

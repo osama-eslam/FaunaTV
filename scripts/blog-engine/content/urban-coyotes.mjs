@@ -10,6 +10,7 @@
 
 export default {
   key: "urban-coyotes",
+  publishedAt: "2026-09-09",
   category: "behaviour",
   tags: ["north-america", "social-structure", "human-wildlife-conflict", "field-research", "predation"],
   imageQueries: [

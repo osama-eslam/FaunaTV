@@ -10,6 +10,7 @@
 
 export default {
   key: "p22-mountain-lion",
+  publishedAt: "2026-04-25",
   category: "famous-animals",
   tags: ["north-america", "field-research", "human-wildlife-conflict", "predation", "animal-intelligence"],
   imageQueries: [

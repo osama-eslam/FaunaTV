@@ -12,6 +12,7 @@
 
 export default {
   key: "cross-river-gorilla",
+  publishedAt: "2026-11-06",
   category: "conservation",
   tags: ["primates", "extinction", "poaching"],
   imageQueries: [

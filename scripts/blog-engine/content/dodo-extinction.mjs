@@ -14,6 +14,7 @@
 
 export default {
   key: "dodo-extinction",
+  publishedAt: "2026-03-09",
   category: "conservation",
   tags: ["birds", "history", "extinction"],
   imageQueries: [

@@ -14,6 +14,7 @@
 
 export default {
   key: "ivory-bonfire-kenya",
+  publishedAt: "2026-04-04",
   category: "elephants",
   tags: ["elephant", "kenya", "poaching"],
   imageQueries: [

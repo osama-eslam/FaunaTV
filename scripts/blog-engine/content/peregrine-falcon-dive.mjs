@@ -16,6 +16,7 @@
 
 export default {
   key: "peregrine-falcon-dive",
+  publishedAt: "2026-07-23",
   category: "behaviour",
   tags: ["field-research", "predation", "birds"],
   imageQueries: [

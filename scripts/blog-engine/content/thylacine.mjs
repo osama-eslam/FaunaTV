@@ -10,6 +10,7 @@
 
 export default {
   key: "thylacine",
+  publishedAt: "2026-05-10",
   category: "conservation",
   tags: ["extinction", "history", "field-research", "wildlife-myths"],
   imageQueries: [

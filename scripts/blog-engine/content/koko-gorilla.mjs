@@ -13,6 +13,7 @@
 
 export default {
   key: "koko-gorilla",
+  publishedAt: "2026-05-09",
   category: "famous-animals",
   tags: ["primates", "animal-intelligence", "communication", "wildlife-myths", "field-research"],
   imageQueries: [

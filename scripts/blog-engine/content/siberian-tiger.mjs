@@ -10,6 +10,7 @@
 
 export default {
   key: "siberian-tiger",
+  publishedAt: "2026-04-01",
   category: "big-cats",
   tags: ["tiger", "arctic", "extinction", "field-research", "human-wildlife-conflict"],
   imageQueries: [

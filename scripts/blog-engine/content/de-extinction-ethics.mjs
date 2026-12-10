@@ -14,6 +14,7 @@
 
 export default {
   key: "de-extinction-ethics",
+  publishedAt: "2026-04-21",
   category: "conservation",
   tags: ["extinction", "field-research"],
   imageQueries: [

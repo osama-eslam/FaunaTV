@@ -12,6 +12,7 @@
 
 export default {
   key: "happy-elephant-personhood",
+  publishedAt: "2026-09-30",
   category: "conservation",
   tags: ["elephant", "animal-intelligence"],
   imageQueries: [

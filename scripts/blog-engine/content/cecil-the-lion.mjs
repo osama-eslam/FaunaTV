@@ -10,6 +10,7 @@
 
 export default {
   key: "cecil-the-lion",
+  publishedAt: "2026-03-25",
   category: "famous-animals",
   tags: ["lion", "africa", "human-wildlife-conflict", "field-research", "poaching"],
   imageQueries: [

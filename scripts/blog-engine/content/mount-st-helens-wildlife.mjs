@@ -11,6 +11,7 @@
 
 export default {
   key: "mount-st-helens-wildlife",
+  publishedAt: "2026-06-29",
   category: "conservation",
   tags: ["conservation", "history", "north-america"],
   imageQueries: [

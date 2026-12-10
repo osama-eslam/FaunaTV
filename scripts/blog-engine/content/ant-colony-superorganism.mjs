@@ -19,6 +19,7 @@
 
 export default {
   key: "ant-colony-superorganism",
+  publishedAt: "2026-10-24",
   category: "behaviour",
   tags: ["social-structure", "field-research", "animal-intelligence"],
   imageQueries: [

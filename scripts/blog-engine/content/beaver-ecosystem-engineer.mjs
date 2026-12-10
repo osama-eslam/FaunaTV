@@ -16,6 +16,7 @@
 
 export default {
   key: "beaver-ecosystem-engineer",
+  publishedAt: "2026-04-03",
   category: "behaviour",
   tags: ["field-research", "north-america", "rewilding"],
   imageQueries: [

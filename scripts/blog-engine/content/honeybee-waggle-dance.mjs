@@ -13,6 +13,7 @@
 
 export default {
   key: "honeybee-waggle-dance",
+  publishedAt: "2026-03-10",
   category: "behaviour",
   tags: ["communication", "field-research", "animal-intelligence"],
   imageQueries: [

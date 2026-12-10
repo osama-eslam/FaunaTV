@@ -2066,3 +2066,20 @@ html.motion-ok .oc-stagger {
     --oc-card-wide: 440px;
   }
 }
+
+/* Homepage articles marquee: endless luxurious drift, pauses on hover/focus. */
+@keyframes articles-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.articles-marquee-track {
+  animation: articles-marquee 90s linear infinite;
+  will-change: transform;
+}
+.articles-marquee:hover .articles-marquee-track,
+.articles-marquee:focus-within .articles-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .articles-marquee-track { animation: none; }
+}

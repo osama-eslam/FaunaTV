@@ -17,6 +17,7 @@
 
 export default {
   key: "honey-badger",
+  publishedAt: "2026-08-30",
   category: "predators",
   tags: ["africa", "predation", "field-research"],
   imageQueries: [

@@ -11,6 +11,7 @@
 
 export default {
   key: "red-panda",
+  publishedAt: "2026-11-02",
   category: "conservation",
   tags: ["poaching", "extinction"],
   imageQueries: [

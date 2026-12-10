@@ -21,6 +21,7 @@
 
 export default {
   key: "platypus-venom",
+  publishedAt: "2026-03-30",
   category: "behaviour",
   tags: ["wildlife-myths", "australia"],
   imageQueries: [

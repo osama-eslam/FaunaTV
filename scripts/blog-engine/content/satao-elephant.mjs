@@ -10,6 +10,7 @@
 
 export default {
   key: "satao-elephant",
+  publishedAt: "2026-04-02",
   category: "elephants",
   tags: ["elephant", "kenya", "africa", "poaching", "field-research", "extinction"],
   imageQueries: [

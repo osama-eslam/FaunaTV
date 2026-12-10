@@ -10,6 +10,7 @@
 
 export default {
   key: "staged-wildlife-footage",
+  publishedAt: "2026-08-12",
   category: "documentary",
   tags: ["filmmaking", "wildlife-myths", "history"],
   imageQueries: [

@@ -11,6 +11,7 @@
 
 export default {
   key: "pyrenean-ibex",
+  publishedAt: "2026-07-19",
   category: "conservation",
   tags: ["extinction", "history", "rewilding"],
   imageQueries: [

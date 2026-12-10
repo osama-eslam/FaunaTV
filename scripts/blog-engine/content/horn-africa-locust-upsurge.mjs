@@ -11,6 +11,7 @@
 
 export default {
   key: "horn-africa-locust-upsurge",
+  publishedAt: "2026-08-20",
   category: "conservation",
   tags: ["conservation", "invasive-species", "africa", "human-wildlife-conflict"],
   imageQueries: [

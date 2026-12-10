@@ -9,6 +9,7 @@
 
 export default {
   key: "sariska-tigers-vanish",
+  publishedAt: "2026-06-04",
   category: "big-cats",
   tags: ["tiger", "conservation", "poaching", "india", "extinction"],
   imageQueries: [

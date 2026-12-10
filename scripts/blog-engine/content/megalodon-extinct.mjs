@@ -11,6 +11,7 @@
 
 export default {
   key: "megalodon-extinct",
+  publishedAt: "2026-09-16",
   category: "marine",
   tags: ["shark", "extinction", "wildlife-myths"],
   imageQueries: [

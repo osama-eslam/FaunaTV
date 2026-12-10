@@ -19,6 +19,7 @@
 
 export default {
   key: "crow-toolmaking",
+  publishedAt: "2026-03-02",
   category: "behaviour",
   tags: ["animal-intelligence", "communication"],
   imageQueries: [

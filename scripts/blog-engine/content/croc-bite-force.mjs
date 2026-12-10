@@ -10,6 +10,7 @@
 
 export default {
   key: "croc-bite-force",
+  publishedAt: "2026-07-11",
   category: "reptiles",
   tags: ["crocodile", "field-research", "predation", "wildlife-myths"],
   imageQueries: [

@@ -10,6 +10,7 @@
 
 export default {
   key: "honeyguide-humans",
+  publishedAt: "2026-11-17",
   category: "behaviour",
   tags: ["birds", "africa", "communication", "field-research", "animal-intelligence"],
   imageQueries: [

@@ -14,6 +14,7 @@
 
 export default {
   key: "sperm-whale-coda",
+  publishedAt: "2026-07-12",
   category: "marine",
   tags: ["communication", "social-structure", "field-research"],
   imageQueries: [

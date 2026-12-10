@@ -9,6 +9,7 @@
 
 export default {
   key: "ganges-river-dolphin",
+  publishedAt: "2026-03-08",
   category: "marine",
   tags: ["whale", "extinction", "india"],
   imageQueries: [

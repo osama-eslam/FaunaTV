@@ -9,6 +9,7 @@
 
 export default {
   key: "polar-bear-hunting",
+  publishedAt: "2026-06-23",
   category: "bears",
   tags: ["bear", "arctic", "predation", "field-research", "extinction"],
   imageQueries: [

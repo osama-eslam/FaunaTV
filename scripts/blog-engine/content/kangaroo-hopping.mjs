@@ -20,6 +20,7 @@
 
 export default {
   key: "kangaroo-hopping",
+  publishedAt: "2026-04-17",
   category: "behaviour",
   tags: ["australia", "field-research"],
   imageQueries: [

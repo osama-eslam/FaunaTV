@@ -13,6 +13,7 @@
 
 export default {
   key: "palm-oil-orangutans",
+  publishedAt: "2026-11-03",
   category: "conservation",
   tags: ["primates", "indonesia"],
   imageQueries: [

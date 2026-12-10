@@ -20,6 +20,7 @@
 
 export default {
   key: "tiger-subspecies",
+  publishedAt: "2026-03-18",
   category: "big-cats",
   tags: ["tiger", "conservation", "extinction", "history"],
   imageQueries: [

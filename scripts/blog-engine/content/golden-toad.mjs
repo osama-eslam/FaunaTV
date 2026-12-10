@@ -10,6 +10,7 @@
 
 export default {
   key: "golden-toad",
+  publishedAt: "2026-09-25",
   category: "conservation",
   tags: ["extinction", "history"],
   imageQueries: [

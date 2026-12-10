@@ -9,6 +9,7 @@
 
 export default {
   key: "great-white-migration",
+  publishedAt: "2026-05-11",
   category: "marine",
   tags: ["shark", "migration", "field-research", "south-africa", "north-america"],
   imageQueries: [

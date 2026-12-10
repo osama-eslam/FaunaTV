@@ -11,6 +11,7 @@
 
 export default {
   key: "panda-diplomacy",
+  publishedAt: "2026-04-10",
   category: "conservation",
   tags: ["china", "history"],
   imageQueries: [

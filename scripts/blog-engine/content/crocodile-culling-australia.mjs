@@ -11,6 +11,7 @@
 
 export default {
   key: "crocodile-culling-australia",
+  publishedAt: "2026-04-22",
   category: "reptiles",
   tags: ["crocodile", "australia", "human-wildlife-conflict"],
   imageQueries: [

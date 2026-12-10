@@ -10,6 +10,7 @@
 
 export default {
   key: "bat-echolocation",
+  publishedAt: "2026-10-14",
   category: "behaviour",
   tags: ["animal-intelligence", "communication", "predation", "field-research", "history"],
   imageQueries: [

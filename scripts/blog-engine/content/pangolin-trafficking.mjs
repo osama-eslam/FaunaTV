@@ -12,6 +12,7 @@
 
 export default {
   key: "pangolin-trafficking",
+  publishedAt: "2026-04-30",
   category: "conservation",
   tags: ["poaching", "extinction", "africa", "field-research"],
   imageQueries: [

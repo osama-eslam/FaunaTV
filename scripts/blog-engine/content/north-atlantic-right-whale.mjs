@@ -7,6 +7,7 @@
 
 export default {
   key: "north-atlantic-right-whale",
+  publishedAt: "2026-05-02",
   category: "marine",
   tags: ["whale", "migration", "extinction"],
   imageQueries: [

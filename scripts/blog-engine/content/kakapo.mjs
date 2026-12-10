@@ -10,6 +10,7 @@
 
 export default {
   key: "kakapo",
+  publishedAt: "2026-06-21",
   category: "conservation",
   tags: ["birds", "extinction", "rewilding", "field-research", "animal-intelligence"],
   imageQueries: [

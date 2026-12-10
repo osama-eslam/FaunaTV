@@ -14,6 +14,7 @@
 
 export default {
   key: "ivorybill-search",
+  publishedAt: "2026-10-06",
   category: "conservation",
   tags: ["birds", "extinction", "north-america", "field-research", "history"],
   imageQueries: [

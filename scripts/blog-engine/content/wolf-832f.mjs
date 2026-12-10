@@ -10,6 +10,7 @@
 
 export default {
   key: "wolf-832f",
+  publishedAt: "2026-07-13",
   category: "famous-animals",
   tags: ["wolf", "yellowstone", "north-america", "social-structure", "field-research", "human-wildlife-conflict"],
   imageQueries: [

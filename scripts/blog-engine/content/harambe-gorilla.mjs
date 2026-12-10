@@ -12,6 +12,7 @@
 
 export default {
   key: "harambe-gorilla",
+  publishedAt: "2026-06-02",
   category: "conservation",
   tags: ["primates", "human-wildlife-conflict"],
   imageQueries: [

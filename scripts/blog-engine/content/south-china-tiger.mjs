@@ -11,6 +11,7 @@
 
 export default {
   key: "south-china-tiger",
+  publishedAt: "2026-06-08",
   category: "big-cats",
   tags: ["tiger", "extinction", "poaching"],
   imageQueries: [

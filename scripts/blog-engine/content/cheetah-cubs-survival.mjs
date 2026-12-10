@@ -13,6 +13,7 @@
 
 export default {
   key: "cheetah-cubs-survival",
+  publishedAt: "2026-06-03",
   category: "big-cats",
   tags: ["cheetah", "predation", "tanzania", "africa", "field-research"],
   imageQueries: [

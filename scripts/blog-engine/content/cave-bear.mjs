@@ -14,6 +14,7 @@
 
 export default {
   key: "cave-bear",
+  publishedAt: "2026-08-24",
   category: "bears",
   tags: ["extinction", "history"],
   imageQueries: [

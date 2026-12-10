@@ -11,6 +11,7 @@
 
 export default {
   key: "taiji-dolphin-hunt",
+  publishedAt: "2026-05-30",
   category: "conservation",
   tags: ["japan", "history"],
   imageQueries: [

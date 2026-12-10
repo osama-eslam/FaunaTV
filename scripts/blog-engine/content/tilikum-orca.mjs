@@ -18,6 +18,7 @@
 
 export default {
   key: "tilikum-orca",
+  publishedAt: "2026-10-29",
   category: "marine",
   tags: ["orca", "field-research"],
   imageQueries: [

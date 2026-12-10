@@ -10,6 +10,7 @@
 
 export default {
   key: "elephant-tourism-abuse",
+  publishedAt: "2026-03-31",
   category: "elephants",
   tags: ["elephant", "thailand"],
   imageQueries: [

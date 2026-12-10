@@ -12,6 +12,7 @@
 
 export default {
   key: "dian-fossey-gorillas",
+  publishedAt: "2026-05-24",
   category: "famous-animals",
   tags: ["primates", "africa", "poaching", "field-research", "social-structure"],
   imageQueries: [

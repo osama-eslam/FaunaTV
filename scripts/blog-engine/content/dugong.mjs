@@ -5,6 +5,7 @@
 
 export default {
   key: "dugong",
+  publishedAt: "2026-10-30",
   category: "marine",
   tags: ["whale", "migration", "extinction"],
   imageQueries: [

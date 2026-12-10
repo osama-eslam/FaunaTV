@@ -13,6 +13,7 @@
 
 export default {
   key: "carolina-parakeet",
+  publishedAt: "2026-08-18",
   category: "famous-animals",
   tags: ["birds", "extinction", "history", "north-america"],
   imageQueries: [

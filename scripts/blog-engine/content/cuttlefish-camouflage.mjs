@@ -17,6 +17,7 @@
 
 export default {
   key: "cuttlefish-camouflage",
+  publishedAt: "2026-09-21",
   category: "marine",
   tags: ["animal-intelligence", "field-research", "communication"],
   imageQueries: [

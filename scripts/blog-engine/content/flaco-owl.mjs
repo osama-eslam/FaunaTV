@@ -11,6 +11,7 @@
 
 export default {
   key: "flaco-owl",
+  publishedAt: "2026-12-05",
   category: "famous-animals",
   tags: ["birds", "north-america", "human-wildlife-conflict", "field-research", "predation"],
   imageQueries: [

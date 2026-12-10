@@ -18,6 +18,7 @@
 
 export default {
   key: "white-lions-timbavati",
+  publishedAt: "2026-06-05",
   category: "big-cats",
   tags: ["lion", "wildlife-myths", "south-africa"],
   imageQueries: [

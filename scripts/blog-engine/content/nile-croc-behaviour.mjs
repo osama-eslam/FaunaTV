@@ -11,6 +11,7 @@
 
 export default {
   key: "nile-croc-behaviour",
+  publishedAt: "2026-08-23",
   category: "reptiles",
   tags: ["crocodile", "kenya", "tanzania", "africa", "predation", "migration"],
   imageQueries: [

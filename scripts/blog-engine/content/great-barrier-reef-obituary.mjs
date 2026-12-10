@@ -13,6 +13,7 @@
 
 export default {
   key: "great-barrier-reef-obituary",
+  publishedAt: "2026-11-29",
   category: "marine",
   tags: ["australia", "extinction"],
   imageQueries: [

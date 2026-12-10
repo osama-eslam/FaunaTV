@@ -13,6 +13,7 @@
 
 export default {
   key: "caspian-tiger",
+  publishedAt: "2026-04-23",
   category: "big-cats",
   tags: ["tiger", "extinction", "history"],
   imageQueries: [

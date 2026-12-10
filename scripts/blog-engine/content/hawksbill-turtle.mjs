@@ -6,6 +6,7 @@
 
 export default {
   key: "hawksbill-turtle",
+  publishedAt: "2026-05-23",
   category: "reptiles",
   tags: ["extinction", "migration", "poaching"],
   imageQueries: [

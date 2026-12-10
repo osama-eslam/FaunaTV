@@ -20,6 +20,7 @@
 
 export default {
   key: "ahmed-marsabit",
+  publishedAt: "2026-08-13",
   category: "elephants",
   tags: ["elephant", "poaching", "africa", "kenya", "history"],
   imageQueries: [

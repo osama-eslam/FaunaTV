@@ -11,6 +11,7 @@
 
 export default {
   key: "grand-banks-cod-collapse",
+  publishedAt: "2026-07-10",
   category: "marine",
   tags: ["marine", "extinction", "conservation", "history", "north-america"],
   imageQueries: [

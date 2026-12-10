@@ -15,6 +15,7 @@
 
 export default {
   key: "camel-hump-facts",
+  publishedAt: "2026-10-03",
   category: "behaviour",
   tags: ["wildlife-myths", "arabia", "africa"],
   imageQueries: [

@@ -10,6 +10,7 @@
 
 export default {
   key: "deepwater-horizon-wildlife",
+  publishedAt: "2026-07-08",
   category: "conservation",
   tags: ["marine", "birds", "conservation", "history", "north-america"],
   imageQueries: [

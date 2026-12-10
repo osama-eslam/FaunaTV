@@ -11,6 +11,7 @@
 
 export default {
   key: "elsa-lioness-born-free",
+  publishedAt: "2026-10-17",
   category: "famous-animals",
   tags: ["lion", "kenya", "rewilding", "africa", "field-research"],
   imageQueries: [

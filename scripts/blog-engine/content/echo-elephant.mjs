@@ -9,6 +9,7 @@
 
 export default {
   key: "echo-elephant",
+  publishedAt: "2026-05-14",
   category: "elephants",
   tags: ["elephant", "kenya", "africa", "social-structure", "field-research", "communication"],
   imageQueries: [

@@ -18,6 +18,7 @@
 
 export default {
   key: "polar-grizzly-hybrids",
+  publishedAt: "2026-06-10",
   category: "bears",
   tags: ["bear", "arctic", "north-america", "field-research"],
   imageQueries: [

@@ -12,6 +12,7 @@
 
 export default {
   key: "yangtze-finless-porpoise",
+  publishedAt: "2026-10-23",
   category: "marine",
   tags: ["extinction", "poaching"],
   imageQueries: [

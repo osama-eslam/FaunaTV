@@ -14,6 +14,7 @@
 
 export default {
   key: "mantis-shrimp-vision",
+  publishedAt: "2026-09-08",
   category: "marine",
   tags: ["field-research", "animal-intelligence", "communication"],
   imageQueries: [

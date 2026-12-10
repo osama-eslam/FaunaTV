@@ -17,6 +17,7 @@
 
 export default {
   key: "cockroach-nuclear-myth",
+  publishedAt: "2026-11-11",
   category: "behaviour",
   tags: ["wildlife-myths", "field-research", "social-structure"],
   imageQueries: [

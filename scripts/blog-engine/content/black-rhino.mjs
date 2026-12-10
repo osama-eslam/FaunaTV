@@ -11,6 +11,7 @@
 
 export default {
   key: "black-rhino",
+  publishedAt: "2026-10-22",
   category: "conservation",
   tags: ["poaching", "extinction", "africa"],
   imageQueries: [

@@ -19,6 +19,7 @@
 
 export default {
   key: "wojtek-bear",
+  publishedAt: "2026-10-01",
   category: "bears",
   tags: ["bear", "history"],
   imageQueries: [

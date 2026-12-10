@@ -9,6 +9,7 @@
 
 export default {
   key: "crow-intelligence",
+  publishedAt: "2026-09-07",
   category: "behaviour",
   tags: ["birds", "animal-intelligence", "field-research", "communication"],
   imageQueries: [

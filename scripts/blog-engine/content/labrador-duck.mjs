@@ -11,6 +11,7 @@
 
 export default {
   key: "labrador-duck",
+  publishedAt: "2026-09-11",
   category: "famous-animals",
   tags: ["birds", "extinction", "history", "north-america"],
   imageQueries: [

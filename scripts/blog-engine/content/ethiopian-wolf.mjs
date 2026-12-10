@@ -15,6 +15,7 @@
 
 export default {
   key: "ethiopian-wolf",
+  publishedAt: "2026-12-02",
   category: "wolves",
   tags: ["wolf", "extinction", "africa", "field-research"],
   imageQueries: [

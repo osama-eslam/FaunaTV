@@ -9,6 +9,7 @@
 
 export default {
   key: "asiatic-lion-gir",
+  publishedAt: "2026-09-17",
   category: "big-cats",
   tags: ["lion", "india", "conservation", "field-research", "human-wildlife-conflict"],
   imageQueries: [

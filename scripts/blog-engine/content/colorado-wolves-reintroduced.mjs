@@ -12,6 +12,7 @@
 
 export default {
   key: "colorado-wolf-reintroduction",
+  publishedAt: "2026-10-09",
   category: "conservation",
   tags: ["wolf", "rewilding", "north-america"],
   imageQueries: [

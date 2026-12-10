@@ -9,6 +9,7 @@
 
 export default {
   key: "hyena-matriarchy",
+  publishedAt: "2026-08-03",
   category: "predators",
   tags: ["hyena", "kenya", "africa", "social-structure", "animal-intelligence", "field-research"],
   imageQueries: [

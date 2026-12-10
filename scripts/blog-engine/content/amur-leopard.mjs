@@ -12,6 +12,7 @@
 
 export default {
   key: "amur-leopard",
+  publishedAt: "2026-11-10",
   category: "big-cats",
   tags: ["leopard", "extinction", "poaching"],
   imageQueries: [

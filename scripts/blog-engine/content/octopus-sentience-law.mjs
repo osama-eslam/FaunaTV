@@ -10,6 +10,7 @@
 
 export default {
   key: "octopus-sentience-law",
+  publishedAt: "2026-08-22",
   category: "behaviour",
   tags: ["animal-intelligence", "field-research"],
   imageQueries: [

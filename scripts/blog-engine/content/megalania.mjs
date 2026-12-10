@@ -12,6 +12,7 @@
 
 export default {
   key: "megalania",
+  publishedAt: "2026-06-07",
   category: "reptiles",
   tags: ["extinction", "history", "australia"],
   imageQueries: [

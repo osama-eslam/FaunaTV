@@ -10,6 +10,7 @@
 
 export default {
  key: "stellers-sea-cow",
+  publishedAt: "2026-08-19",
  category: "marine",
  tags: ["extinction", "history"],
  imageQueries: [

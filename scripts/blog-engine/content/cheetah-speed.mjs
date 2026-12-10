@@ -9,6 +9,7 @@
 
 export default {
   key: "cheetah-speed",
+  publishedAt: "2026-11-26",
   category: "big-cats",
   tags: ["cheetah", "africa", "predation", "field-research", "wildlife-myths"],
   imageQueries: [

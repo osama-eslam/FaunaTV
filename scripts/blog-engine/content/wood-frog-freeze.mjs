@@ -21,6 +21,7 @@
 
 export default {
   key: "wood-frog-freeze",
+  publishedAt: "2026-09-20",
   category: "behaviour",
   tags: ["field-research", "north-america"],
   imageQueries: [

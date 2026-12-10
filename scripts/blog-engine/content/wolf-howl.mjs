@@ -12,6 +12,7 @@
 
 export default {
   key: "wolf-howl",
+  publishedAt: "2026-07-30",
   category: "wolves",
   tags: ["wolf", "communication", "field-research", "north-america", "social-structure"],
   imageQueries: [

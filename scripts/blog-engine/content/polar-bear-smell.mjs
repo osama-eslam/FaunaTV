@@ -24,6 +24,7 @@
 
 export default {
   key: "polar-bear-smell",
+  publishedAt: "2026-06-14",
   category: "bears",
   tags: ["bear", "arctic", "wildlife-myths"],
   imageQueries: [

@@ -11,6 +11,7 @@
 
 export default {
   key: "african-forest-elephant",
+  publishedAt: "2026-11-09",
   category: "elephants",
   tags: ["elephant", "poaching", "extinction", "africa"],
   imageQueries: [

@@ -10,6 +10,7 @@
 
 export default {
   key: "hainan-gibbon",
+  publishedAt: "2026-07-01",
   category: "conservation",
   tags: ["primates", "extinction", "poaching"],
   imageQueries: [

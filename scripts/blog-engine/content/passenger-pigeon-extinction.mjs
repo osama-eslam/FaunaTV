@@ -10,6 +10,7 @@
 
 export default {
   key: "passenger-pigeon-extinction",
+  publishedAt: "2026-11-05",
   category: "conservation",
   tags: ["birds", "north-america", "history", "extinction"],
   imageQueries: [

@@ -11,6 +11,7 @@
 
 export default {
   key: "tapanuli-orangutan",
+  publishedAt: "2026-06-17",
   category: "conservation",
   tags: ["primates", "extinction", "poaching"],
   imageQueries: [

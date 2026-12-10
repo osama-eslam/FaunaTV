@@ -11,6 +11,7 @@
 
 export default {
   key: "javan-rhino",
+  publishedAt: "2026-05-08",
   category: "conservation",
   tags: ["poaching", "extinction"],
   imageQueries: [

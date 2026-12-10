@@ -17,6 +17,7 @@
 
 export default {
   key: "immortal-jellyfish",
+  publishedAt: "2026-11-28",
   category: "marine",
   tags: ["field-research", "wildlife-myths"],
   imageQueries: [

@@ -11,6 +11,7 @@
 
 export default {
   key: "kauai-oo-extinction",
+  publishedAt: "2026-07-29",
   category: "conservation",
   tags: ["birds", "extinction", "history"],
   imageQueries: [

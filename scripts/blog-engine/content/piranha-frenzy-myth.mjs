@@ -17,6 +17,7 @@
 
 export default {
   key: "piranha-frenzy-myth",
+  publishedAt: "2026-05-29",
   category: "marine",
   tags: ["wildlife-myths", "predation", "field-research"],
   imageQueries: [

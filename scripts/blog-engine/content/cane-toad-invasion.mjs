@@ -10,6 +10,7 @@
 
 export default {
   key: "cane-toad-invasion",
+  publishedAt: "2026-07-05",
   category: "conservation",
   tags: ["australia", "history", "invasive-species", "human-wildlife-conflict"],
   imageQueries: [

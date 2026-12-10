@@ -12,6 +12,7 @@
 
 export default {
   key: "baiji",
+  publishedAt: "2026-06-25",
   category: "marine",
   tags: ["extinction", "history"],
   imageQueries: [
