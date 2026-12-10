@@ -307,7 +307,7 @@ export default async function LangLayout({
               //    Kept in step with NO_ADS_PATH_PREFIXES in
               //    lib/seo/contentQuality.ts and checked by
               //    scripts/seo/adsense-audit.mjs.
-              `if(/^[/](en[/])?(legend|ocean|world|category)[/]./.test(location.pathname))return;`,
+              `if(/^[/](en[/])?(legend|ocean|world|category|animals|compare)[/]./.test(location.pathname))return;`,
               `var s=document.createElement('script');`,
               `s.async=true;s.crossOrigin='anonymous';`,
               `s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}';`,

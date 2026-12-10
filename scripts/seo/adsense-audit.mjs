@@ -26,7 +26,7 @@ const MIN_WORDS = 500;
 const CONCURRENCY = 10;
 // Required trust pages: short by nature, reported but never failed.
 const EXEMPT = /^\/(en\/)?(about|contact|legal)(\/|$)/;
-const NO_ADS = /^\/(en\/)?(premium|login|register|profile|forgot-password|reset-password)(\/|$)|^\/(en\/)?(legend|ocean|world|category)\/./;
+const NO_ADS = /^\/(en\/)?(premium|login|register|profile|forgot-password|reset-password)(\/|$)|^\/(en\/)?(legend|ocean|world|category|animals|compare)\/./;
 
 async function get(url) {
   const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; FaunaTV-AdSense-Audit)" }, redirect: "follow" });

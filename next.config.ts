@@ -374,6 +374,16 @@ const nextConfig: NextConfig = {
       },
       { source: "/legal/refunds", destination: "/legal/terms", permanent: true },
       { source: "/en/legal/refunds", destination: "/en/legal/terms", permanent: true },
+      // Legacy singular/old-section URLs still indexed (Search Console 404s):
+      // fold them onto the nearest live section instead of answering 404.
+      { source: "/animal/:slug", destination: "/animals/:slug", permanent: true },
+      { source: "/en/animal/:slug", destination: "/en/animals/:slug", permanent: true },
+      { source: "/comparison/:slug", destination: "/compare/:slug", permanent: true },
+      { source: "/en/comparison/:slug", destination: "/en/compare/:slug", permanent: true },
+      { source: "/comparisons/:slug", destination: "/compare/:slug", permanent: true },
+      { source: "/en/comparisons/:slug", destination: "/en/compare/:slug", permanent: true },
+      { source: "/species/:slug", destination: "/animals/:slug", permanent: true },
+      { source: "/en/species/:slug", destination: "/en/animals/:slug", permanent: true },
     ];
   },
 

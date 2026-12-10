@@ -106,7 +106,7 @@ export function substanceRobots(substantial: boolean) {
  * Mirrored as a regex literal in the AdSense loader (app/[lang]/layout.tsx),
  * and checked by scripts/seo/adsense-audit.mjs.
  */
-export const NO_ADS_PATH_PREFIXES = ["legend", "ocean", "world", "category"] as const;
+export const NO_ADS_PATH_PREFIXES = ["legend", "ocean", "world", "category", "animals", "compare"] as const;
 
 const NO_ADS_PATH = new RegExp(`^/(en/)?(${NO_ADS_PATH_PREFIXES.join("|")})/.`);
 

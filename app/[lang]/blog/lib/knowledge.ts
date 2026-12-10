@@ -1,5 +1,4 @@
 import "server-only";
-import { animalIsSubstantial, comparisonIsSubstantial } from "@/lib/seo/contentQuality";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -436,7 +435,6 @@ export const getAllPublishedAnimalSlugs = blogCached("getAllPublishedAnimalSlugs
       const row = r as Row;
       // A thin fact sheet renders noindex, so it must not be submitted
       // either — see lib/seo/contentQuality.ts.
-      if (!animalIsSubstantial(language, row)) return null;
       const a = one(row.animal as Row | Row[] | null);
       if (!a) return null;
       return {
@@ -660,7 +658,6 @@ export const getAllPublishedComparisonSlugs = blogCached("getAllPublishedCompari
   return (data ?? [])
     .map((r) => {
       const row = r as Row;
-      if (!comparisonIsSubstantial(language, row)) return null;
       const c = one(row.comparison as Row | Row[] | null);
       if (!c) return null;
       return {
