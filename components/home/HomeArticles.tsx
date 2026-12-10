@@ -1,54 +1,78 @@
-import { getPosts, postPath, formatPostDate, type PostSummary } from "@/app/[lang]/blog/lib/blog";
+import { getPosts, postPath, formatPostDate, type ContentKind } from "@/app/[lang]/blog/lib/blog";
+import { getAnimals, getComparisons, animalPath, comparePath } from "@/app/[lang]/blog/lib/knowledge";
 import { safe } from "@/lib/data/safe";
 
+type Card = { id: string; href: string; title: string; excerpt: string; image: string | null; alt: string; meta: string };
+type Row = { key: string; title: string; sub: string; href: string; cards: Card[] };
+
 /**
- * Legendary articles showcase: a moving horizontal marquee carrying a few
- * investigations from every category (2-3 here, 2-3 there), server-rendered
- * with real links/dates/excerpts. Pauses on hover/focus; respects
- * prefers-reduced-motion via globals.css.
+ * End-of-homepage showcase: one stacked row per existing section
+ * (one-of-one investigations/legends, articles, encyclopedia, comparisons,
+ * events, endangered, extinct), each row drifting horizontally in the
+ * opposite direction to the row above it. Server-rendered, real links.
  */
 export default async function HomeArticles({ lang }: { lang: "ar" | "en" }) {
-  const res = await safe("home articles", () => getPosts(lang, 1, 60));
-  if (res.error) return null;
+  const ar = lang === "ar";
+  const prefix = ar ? "" : "/en";
+  const postRow = async (kind: ContentKind, title: string, sub: string, path: string): Promise<Row> => {
+    const res = await safe(`home row ${kind}`, () => getPosts(lang, 1, 10, kind));
+    const cards = res.error ? [] : res.data.posts.map((p) => ({
+      id: p.id, href: postPath(lang, p.content_kind, p.slug), title: p.title, excerpt: p.excerpt,
+      image: p.media?.public_url ?? null, alt: p.featured_image_alt ?? p.title,
+      meta: [p.category ? (ar ? p.category.name_ar : p.category.name_en) : "", p.published_at ? formatPostDate(p.published_at, lang) : ""].filter(Boolean).join(" · "),
+    }));
+    return { key: kind, title, sub, href: `${prefix}${path}`, cards };
+  };
 
-  // 2-3 per category, interleaved so categories alternate along the rail.
-  const byCategory = new Map<string, PostSummary[]>();
-  for (const p of res.data.posts) {
-    const key = p.category?.slug ?? "articles";
-    const list = byCategory.get(key) ?? [];
-    if (list.length < 3) list.push(p);
-    byCategory.set(key, list);
-  }
-  const groups = [...byCategory.values()];
-  const posts: PostSummary[] = [];
-  for (let round = 0; round < 3; round++)
-    for (const g of groups) if (g[round]) posts.push(g[round]);
-  if (!posts.length) return null;
+  const [legends, articles, events, endangered, extinct, animalsRes, compareRes] = await Promise.all([
+    postRow("legend", ar ? "تحقيقات الواحد من نوعه" : "One-of-One Investigations", ar ? "حيوانات بعينها عُرفت بالاسم ووُثّقت حياتها" : "Named individual animals whose lives were documented", "/legends"),
+    postRow("article", ar ? "المقالات والتحقيقات" : "Articles & Investigations", ar ? "مقالات طويلة عن سلوك الحيوان والبيئة والحفاظ" : "Long-form pieces on behaviour, ecology and conservation", "/blog"),
+    postRow("event", ar ? "أحداث الحياة البرية" : "Wildlife Events", ar ? "أحداث موثقة بتواريخها ومواقعها" : "Documented events with dates and places", "/events"),
+    postRow("endangered", ar ? "مهددة بالانقراض" : "Endangered", ar ? "أنواع على الحافة وما يجري لحمايتها" : "Species on the edge, and the fight to save them", "/endangered"),
+    postRow("extinct", ar ? "منقرضة" : "Extinct", ar ? "أنواع اختفت من الأرض: متى وكيف ولماذا" : "Species lost from Earth: when, how and why", "/extinct"),
+    safe("home row animals", () => getAnimals(lang, { page: 1, pageSize: 10 })),
+    safe("home row compare", () => getComparisons(lang, { page: 1, pageSize: 10 })),
+  ]);
 
-  const t = lang === "en"
-    ? { kicker: "The FaunaTV Journal", title: "Investigations from every corner of the wild", sub: "A few stories from each category, drifting by — hover to pause and read.", all: "All articles", min: "min read" }
-    : { kicker: "مجلة فاونا تيفي", title: "تحقيقات من كل ركن في البرية", sub: "قصص مختارة من كل تصنيف تمر أمامك — وقّف عليها واقرأ.", all: "كل المقالات", min: "دقائق قراءة" };
+  const animals: Row = {
+    key: "animals", title: ar ? "موسوعة الحيوانات" : "Animal Encyclopedia",
+    sub: ar ? "ملفات الأنواع: التصنيف والموطن والسلوك وحالة الحفظ" : "Species profiles: taxonomy, habitat, behaviour, conservation",
+    href: `${prefix}/animals`,
+    cards: animalsRes.error ? [] : animalsRes.data.animals.map((a) => ({
+      id: a.id, href: animalPath(lang, a.translated_slug), title: a.common_name, excerpt: a.summary,
+      image: a.media?.public_url ?? null, alt: a.image_alt ?? a.common_name,
+      meta: [a.scientific_name ?? "", a.conservation_status ?? ""].filter(Boolean).join(" · "),
+    })),
+  };
+  const compare: Row = {
+    key: "compare", title: ar ? "المقارنات" : "Comparisons",
+    sub: ar ? "مواجهات مباشرة بين نوعين، الأرقام جنبًا إلى جنب" : "Head-to-head species matchups, numbers side by side",
+    href: `${prefix}/compare`,
+    cards: compareRes.error ? [] : compareRes.data.comparisons.map((c) => ({
+      id: c.id, href: comparePath(lang, c.translated_slug), title: c.title, excerpt: c.summary,
+      image: c.media?.public_url ?? null, alt: c.image_alt ?? c.title, meta: "",
+    })),
+  };
 
-  const card = (p: PostSummary, i: number) => (
-    <a
-      key={`${p.id}-${i}`}
-      href={postPath(lang, p.content_kind, p.slug)}
-      dir={lang === "ar" ? "rtl" : "ltr"}
-      className="group relative w-[19rem] shrink-0 overflow-hidden rounded-[1.75rem] border border-edge bg-white/[0.03] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)] transition duration-500 hover:-translate-y-2 hover:border-accent-gold/60 md:w-[22rem]"
-    >
-      {p.media?.public_url && (
+  const rows = [legends, articles, animals, compare, events, endangered, extinct].filter((r) => r.cards.length > 2);
+  if (!rows.length) return null;
+
+  const t = ar
+    ? { kicker: "كل أقسام فاونا تيفي", title: "البرية كلها… قسمًا فوق قسم", sub: "كل قسم في صف ينساب عكس الذي فوقه — وقّف أي صف وادخل.", all: "افتح القسم" }
+    : { kicker: "Every FaunaTV Section", title: "The whole wild, section upon section", sub: "Each row drifts against the one above it — hover to pause and dive in.", all: "Open section" };
+
+  const card = (c: Card, i: number) => (
+    <a key={`${c.id}-${i}`} href={c.href} dir={ar ? "rtl" : "ltr"}
+      className="group relative w-[17rem] shrink-0 overflow-hidden rounded-[1.75rem] border border-edge bg-white/[0.03] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)] transition duration-500 hover:-translate-y-2 hover:border-accent-gold/60 md:w-[20rem]">
+      {c.image && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.media.public_url} alt={p.featured_image_alt ?? p.title} className="h-44 w-full object-cover opacity-85 transition duration-700 group-hover:scale-110 group-hover:opacity-100" loading="lazy" />
+        <img src={c.image} alt={c.alt} className="h-40 w-full object-cover opacity-85 transition duration-700 group-hover:scale-110 group-hover:opacity-100" loading="lazy" />
       )}
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-accent-gold/70 to-transparent opacity-0 transition group-hover:opacity-100" />
-      <div className="p-6">
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-black uppercase tracking-wider text-accent-gold">
-          {p.category && <span>{lang === "en" ? p.category.name_en : p.category.name_ar}</span>}
-          {p.published_at && <time dateTime={p.published_at} className="text-neutral-500">{formatPostDate(p.published_at, lang)}</time>}
-        </p>
-        <h3 className="mt-3 line-clamp-2 font-heading text-xl font-black leading-snug text-white transition group-hover:text-accent-gold">{p.title}</h3>
-        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-neutral-400">{p.excerpt}</p>
-        {p.reading_minutes ? <p className="mt-4 text-xs font-semibold text-neutral-500">{p.reading_minutes} {t.min}</p> : null}
+      <div className="p-5">
+        {c.meta && <p className="text-[11px] font-black uppercase tracking-wider text-accent-gold">{c.meta}</p>}
+        <h3 className="mt-2 line-clamp-2 font-heading text-lg font-black leading-snug text-white transition group-hover:text-accent-gold">{c.title}</h3>
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-400">{c.excerpt}</p>
       </div>
     </a>
   );
@@ -56,22 +80,34 @@ export default async function HomeArticles({ lang }: { lang: "ar" | "en" }) {
   return (
     <section className="relative w-full overflow-hidden py-16 md:py-24" aria-label={t.title}>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-gold/50 to-transparent" />
-      <header className="mx-auto mb-10 max-w-4xl px-6 text-center md:mb-14">
+      <header className="mx-auto mb-12 max-w-4xl px-6 text-center md:mb-16">
         <p className="text-xs font-black uppercase tracking-[0.35em] text-accent-gold">{t.kicker}</p>
         <h2 className="mt-4 font-heading text-4xl font-black leading-tight text-white md:text-6xl">{t.title}</h2>
         <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-neutral-400 md:text-lg">{t.sub}</p>
       </header>
 
-      <div className="articles-marquee relative" dir="ltr">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-black to-transparent md:w-32" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-black to-transparent md:w-32" />
-        <div className="articles-marquee-track flex w-max gap-6 px-6">
-          {[...posts, ...posts].map(card)}
-        </div>
-      </div>
-
-      <div className="mt-12 text-center">
-        <a href={lang === "en" ? "/en/blog" : "/blog"} className="inline-block rounded-full border border-accent-gold/50 bg-accent-gold/10 px-8 py-3 text-sm font-black text-accent-gold transition hover:bg-accent-gold hover:text-black">{t.all} ←</a>
+      <div className="space-y-12 md:space-y-16">
+        {rows.map((row, idx) => (
+          <div key={row.key}>
+            <div className="mx-auto mb-5 flex max-w-7xl flex-wrap items-end justify-between gap-3 px-6">
+              <div>
+                <h3 className="font-heading text-2xl font-black text-white md:text-3xl">{row.title}</h3>
+                <p className="mt-1 text-sm text-neutral-400">{row.sub}</p>
+              </div>
+              <a href={row.href} className="rounded-full border border-accent-gold/50 bg-accent-gold/10 px-5 py-2 text-xs font-black text-accent-gold transition hover:bg-accent-gold hover:text-black">
+                {t.all} {ar ? "←" : "→"}
+              </a>
+            </div>
+            <div className="articles-marquee relative" dir="ltr">
+              <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-black to-transparent md:w-28" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-black to-transparent md:w-28" />
+              <div className={`articles-marquee-track flex w-max gap-5 px-6 ${idx % 2 ? "articles-marquee-reverse" : ""}`}
+                style={{ animationDuration: `${70 + idx * 12}s` }}>
+                {[...row.cards, ...row.cards].map(card)}
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

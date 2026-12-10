@@ -2076,6 +2076,7 @@ html.motion-ok .oc-stagger {
   animation: articles-marquee 90s linear infinite;
   will-change: transform;
 }
+.articles-marquee-reverse { animation-direction: reverse; }
 .articles-marquee:hover .articles-marquee-track,
 .articles-marquee:focus-within .articles-marquee-track {
   animation-play-state: paused;
