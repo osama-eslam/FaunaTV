@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Home from "@/components/home/Home";
+import EditorialIntro from "@/components/home/EditorialIntro";
 import JsonLd from "@/components/seo/JsonLd";
 import ContentUnavailable, { unavailableMetadata } from "@/components/layout/ContentUnavailable";
 import { getHomeFeedForHydration } from "@/lib/seo/fetchForMetadata";
@@ -63,7 +64,13 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   const lang = resolveRouteLang((await params).lang);
 
   const feed = await safe("home feed", getHomeFeedForHydration);
-  if (feed.error) return <ContentUnavailable lang={lang} />;
+  if (feed.error)
+    return (
+      <>
+        <ContentUnavailable lang={lang} />
+        <EditorialIntro lang={lang} />
+      </>
+    );
 
   /**
    * The home page is the site's primary entity page and it emitted nothing of
@@ -120,7 +127,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   return (
     <>
       <JsonLd data={homeGraph} />
-      <Home initialData={feed.data} />
+      <Home initialData={feed.data} lang={lang} />
     </>
   );
 }

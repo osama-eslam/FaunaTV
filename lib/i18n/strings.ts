@@ -337,6 +337,8 @@ const ar = {
         body: "نعمل من الإسكندرية في جمهورية مصر العربية. الموقع متاح بالعربية والإنجليزية، والتواصل معنا عبر البريد الإلكتروني وحده.",
       },
     ],
+    editorialTitle: "من يحرّر هذا الأرشيف؟",
+    editorialBody: "المقالات والملفات من إعداد فريق تحرير فاونا تيفي في الإسكندرية. نعمل من التوثيق المنشور والتقارير الميدانية والأفلام الوثائقية، ونذكر مصادر كل مقال في نهايته، ونفرّق بين القياس الموثّق والتقدير. حين نستعين بالذكاء الاصطناعي في الترجمة أو التحرير نعلن ذلك في سياسة الذكاء الاصطناعي، ويظل القرار التحريري الأخير بشريًا. التصحيحات مرحّب بها عبر صفحة التواصل، وتُوثَّق عند إجرائها.",
     ctaTitle: "لديك سؤال أو ملاحظة؟",
     ctaBody: "صفحة التواصل فيها عنواننا وعناوين البريد المخصّصة لكل نوع من الطلبات، مع زمن الرد المُعلن لكل منها.",
     ctaPrimary: "تواصل معنا",
@@ -627,6 +629,10 @@ const ar = {
     sourcesHeading: "المصادر",
     imageCreditPrefix: "الصورة:",
     tagsHeading: "الوسوم",
+    bylinePrefix: "إعداد وتحرير:",
+    bylineName: "فريق تحرير فاونا تيفي",
+    bylineNote: "كل مقال يُبنى على مصادر منشورة مذكورة في نهايته، ويخضع لمراجعة تحريرية قبل النشر. إن وجدت خطأ، راسلنا وسنصحّحه ونوثّق التصحيح.",
+    editorialPolicyLink: "سياستنا التحريرية والتصحيحات",
   },
 
   /**
@@ -1089,6 +1095,8 @@ const en = {
         body: "We work from Alexandria, in the Arab Republic of Egypt. The site is published in Arabic and English, and we are reachable by email alone.",
       },
     ],
+    editorialTitle: "Who edits this archive?",
+    editorialBody: "Articles and species files are researched and edited by the FaunaTV editorial team in Alexandria, Egypt. We work from published documentation, field reporting and documentary film, list each article's sources at its end, and separate documented measurement from estimate. Where AI assists with translation or editing we disclose it in our AI policy, and the final editorial decision stays human. Corrections are welcome through the contact page and are recorded when made.",
     ctaTitle: "A question, or something to tell us?",
     ctaBody: "The contact page carries our address and the mailbox for each category of request — each with the response time we commit to.",
     ctaPrimary: "Contact us",
@@ -1348,6 +1356,10 @@ const en = {
     sourcesHeading: "Sources",
     imageCreditPrefix: "Image:",
     tagsHeading: "Tags",
+    bylinePrefix: "Researched and edited by",
+    bylineName: "the FaunaTV editorial team",
+    bylineNote: "Every article is built from the published sources listed at its end and passes an editorial review before publication. If you spot an error, write to us and we will correct it and record the correction.",
+    editorialPolicyLink: "Our editorial and corrections policy",
   },
 
   /** /ocean — see the note on the Arabic block for how this copy is organised. */

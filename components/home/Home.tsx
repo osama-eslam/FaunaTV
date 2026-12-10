@@ -1,6 +1,7 @@
 "use client";
 
 import Hero from "@/components/hero/Hero";
+import EditorialIntro from "@/components/home/EditorialIntro";
 import HomeSections from "@/components/sections/HomeSections";
 import Footer from "@/components/layout/Footer";
 import { AmbientProvider } from "@/components/sections/AmbientBackdrop";
@@ -15,7 +16,13 @@ import { useChromeNav } from "@/lib/useChromeNav";
  * into the 72 legend pages, and nothing to read on the site's most important
  * page.
  */
-export default function Home({ initialData }: { initialData?: RawFeed }) {
+export default function Home({
+  initialData,
+  lang = "ar",
+}: {
+  initialData?: RawFeed;
+  lang?: "ar" | "en";
+}) {
   const { status, legends, feed, stats } = useHomeFeed(initialData);
   const chrome = useChromeNav(feed, legends);
 
@@ -23,6 +30,7 @@ export default function Home({ initialData }: { initialData?: RawFeed }) {
     <AmbientProvider>
       <main id="top" className="relative z-10 flex-1">
         <Hero legends={legends} stats={stats} feed={feed} />
+        <EditorialIntro lang={lang} />
         {/* The Hero's own bottom fade already resolves to solid background
             color at its edge (no visible seam to hide), so this only needs
             to trim the small double-padding gap left between the Hero's

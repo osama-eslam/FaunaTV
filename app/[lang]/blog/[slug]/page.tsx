@@ -173,6 +173,27 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                 </>
               ) : null}
             </div>
+
+            {/* Editorial accountability: a named team, its method, and a
+                corrections path — on the article itself, not buried in a
+                policy page a reviewer may never open. */}
+            <p className="mt-4 text-xs leading-relaxed text-neutral-500">
+              {t.bylinePrefix}{" "}
+              <Link
+                href={`${lang === "en" ? "/en" : ""}/about#editorial`}
+                className="font-semibold text-neutral-300 underline decoration-white/20 underline-offset-2 hover:text-accent-gold"
+              >
+                {t.bylineName}
+              </Link>
+              {" — "}
+              {t.bylineNote}{" "}
+              <Link
+                href={`${lang === "en" ? "/en" : ""}/legal/editorial-policy`}
+                className="underline decoration-white/20 underline-offset-2 hover:text-accent-gold"
+              >
+                {t.editorialPolicyLink}
+              </Link>
+            </p>
           </header>
 
           <BlogImageEditor

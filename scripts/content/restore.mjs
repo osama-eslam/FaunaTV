@@ -19,4 +19,4 @@ for (let i = 0; i < rows.length; i += 200) {
   const { error } = await db.from(table).upsert(rows.slice(i, i + 200), { onConflict: conflict });
   if (error) { console.error(error.message); process.exit(1); }
 }
-console.log(`restored ${rows.length} rows into ${table}`);
+console.warn(`restored ${rows.length} rows into ${table}`);

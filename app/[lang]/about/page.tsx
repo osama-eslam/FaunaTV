@@ -168,6 +168,19 @@ export default async function AboutPage({
           </div>
 
           <section
+            id="editorial"
+            aria-labelledby="about-editorial"
+            className="mt-4 scroll-mt-32 rounded-2xl border border-edge bg-white/[0.02] p-6 md:p-8"
+          >
+            <h2 id="about-editorial" className="font-heading text-h4 font-black text-white">
+              {t.aboutPage.editorialTitle}
+            </h2>
+            <p className="mt-4 text-body leading-body text-neutral-400">
+              {t.aboutPage.editorialBody}
+            </p>
+          </section>
+
+          <section
             aria-labelledby="about-cta"
             className="mt-16 rounded-[24px] border border-accent-gold/20 bg-gradient-to-b from-accent-gold/[0.07] to-transparent p-8 text-center md:p-12"
           >

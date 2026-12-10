@@ -31,7 +31,7 @@ export async function backup(tables = CONTENT_TABLES) {
     const rows = await fetchAll(db, table);
     const file = path.join("backups", `${table}-${stamp}.json`);
     fs.writeFileSync(file, JSON.stringify(rows, null, 1));
-    console.log(`${table}: ${rows.length} rows -> ${file}`);
+    console.warn(`${table}: ${rows.length} rows -> ${file}`);
     files.push(file);
   }
   return files;

@@ -5,7 +5,7 @@
  * Usage: node scripts/blog-engine/fix-images.mjs
  */
 
-import { blogAdmin, log, retry, BUCKET } from "./lib/core.mjs";
+import { blogAdmin, log, retry } from "./lib/core.mjs";
 import { downloadImage, uploadImage } from "./lib/images.mjs";
 
 const COMMONS_API = "https://commons.wikimedia.org/w/api.php";
